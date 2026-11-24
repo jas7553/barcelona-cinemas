@@ -18,13 +18,13 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 
 ## Open questions
 
-- **Google place IDs (slice 3, blocks merge only).** The schema requires a `place_id` per cinema and plan §2 says "hand-curated". Getting them needs either you (Google's Place ID Finder, 19 lookups, ~10 min) or the Places API (a key on a billed Google Cloud project; this volume sits in the free tier, but it's a new paid-capable account). Recommendation: you look them up once; T1 leaves a clearly failing placeholder until then and everything else proceeds.
+(none)
 
 ## Decided
 
 - **Ended films (2026-11-24; slices 3 and 7).** Kept in the document for 30 days after their last showing. The film page shows the film's details and "No longer showing in Barcelona." with a link home. After 30 days the address 301s home.
 - **Film title (2026-11-24; slice 3).** TMDb's English title, falling back to the listed title for unmatched films. No `original_title` field.
-- **Real recordings (2026-11-24; slice 3).** `app/pipeline/fixtures/recorded/live-2026-11-24-2303/` holds a full live run: all four sources and TMDb, 101 films, 659 responses, 22 MB. It's untracked so far: slice 3 decides what to commit (likely trimmed, or kept outside git) when it builds the eval sets from it.
+- **Real recordings (2026-11-24; slice 3).** `app/pipeline/fixtures/recorded/full-2026-11-24-2303/` holds a full live run: all four sources and TMDb, 101 films, 659 responses, 22 MB. It's untracked so far: slice 3 decides what to commit (likely trimmed, or kept outside git) when it builds the eval sets from it.
 
 ## Slice log
 
@@ -52,6 +52,7 @@ Branch `slice/3-data`.
 
 **Decisions (no escalation needed)**
 - Internal pipeline state goes in `v2/state.json`, not the document, so the slice-1 schema is unchanged.
+- T1 done (`slice/3-registry`, d9cdf98 + 26c2a81, to merge). Place IDs and pins from Google Maps (looked up via the user's browser agent, matched by address); Filmoteca's old pin was ~250 m off. Espai Texas has two Maps listings at one address ("Espai Texas" chosen over "Cine Texas"). Mooby Sarrià → Les Tres Torres (Ajuntament barri boundaries). † checks: Verdi 1987 kept (Time Out, Cinema Treasures); Espai Texas theater confirmed (Time Out, Ajuntament); Cinesa Diagonal Les Corts kept (barcelona.cat), near the Sant Gervasi border; Mooby Sarrià left as Sant Gervasi (no clear source); Arenas "Plaça d'Espanya" kept. `address`/`maps_url` stay registry-only for legacy Python; goldens regenerated for the neighborhood renames only.
 
 ### Slice 2: Port the pipeline
 
