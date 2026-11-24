@@ -15,12 +15,17 @@ function caseFold(value: string): string {
   return value.toUpperCase().toLowerCase().replaceAll("ς", "σ");
 }
 
-/** Case-folded, whitespace collapsed, edge punctuation and quotes stripped. */
-export function normalizeTitle(title: string): string {
-  return caseFold(title.replace(EDGE_CHARS, ""))
+/** Case-folded and whitespace collapsed; unlike `normalizeTitle`, punctuation still counts. */
+export function foldTitle(title: string): string {
+  return caseFold(title)
     .split(WHITESPACE)
     .filter((word) => word !== "")
     .join(" ");
+}
+
+/** Case-folded, whitespace collapsed, edge punctuation and quotes stripped. */
+export function normalizeTitle(title: string): string {
+  return foldTitle(title.replace(EDGE_CHARS, ""));
 }
 
 /** The same film: equal imdb ids when both have one, otherwise equal normalized titles. */

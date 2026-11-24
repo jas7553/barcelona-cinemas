@@ -1,0 +1,138 @@
+{
+  "fetched_at": "2026-11-24T04:00:35.705000+00:00",
+  "movies": [
+    {
+      "title": "Dune: Part Two",
+      "tmdb_id": 693134,
+      "imdb_id": "tt15239678",
+      "year": 2024,
+      "poster_url": "https://image.tmdb.org/t/p/w342/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
+      "backdrop_url": "https://image.tmdb.org/t/p/w1280/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg",
+      "trailer_url": "https://www.youtube.com/watch?v=Way9Dexny3w",
+      "tagline": "Long live the fighters.",
+      "synopsis": "Follow the mythic journey of Paul Atreides.",
+      "rating": 8.1,
+      "vote_count": 6500,
+      "runtime_mins": 167,
+      "genres": ["Science Fiction", "Adventure"],
+      "english_title": "Dune: Part Two",
+      "original_lang": "en",
+      "director": "Denis Villeneuve",
+      "cast": ["Timothée Chalamet", "Zendaya"],
+      "enriched_at": "2026-11-23T04:00:33.123456+00:00",
+      "tmdb_match_version": 4,
+      "showtimes": [
+        {
+          "cinema": "Verdi",
+          "neighborhood": "Gràcia",
+          "address": "Carrer de Verdi, 32",
+          "date": "2026-11-25",
+          "time": "18:00",
+          "language": "vo"
+        }
+      ]
+    },
+    {
+      "title": "Mirall trencat",
+      "tmdb_id": null,
+      "imdb_id": null,
+      "year": null,
+      "poster_url": null,
+      "synopsis": null,
+      "rating": null,
+      "runtime_mins": null,
+      "genres": null,
+      "showtimes": []
+    },
+    {
+      "title": "Conclave",
+      "tmdb_id": 974576,
+      "imdb_id": null,
+      "year": 2024,
+      "poster_url": "",
+      "synopsis": null,
+      "rating": "high",
+      "runtime_mins": 0,
+      "genres": null,
+      "english_title": "Conclave",
+      "original_lang": "EN",
+      "cast": null,
+      "enriched_at": "2026-11-20T16:00:34.000000+00:00",
+      "tmdb_match_version": 4,
+      "showtimes": []
+    },
+    {
+      "title": "Wicked",
+      "tmdb_id": 402431,
+      "imdb_id": "tt1262426",
+      "year": 2024,
+      "poster_url": null,
+      "synopsis": null,
+      "rating": 7.2,
+      "runtime_mins": 160,
+      "genres": null,
+      "enriched_at": "2026-11-22T04:00:34.000000+00:00",
+      "tmdb_match_version": 3,
+      "showtimes": []
+    },
+    {
+      "title": "Aftersun",
+      "tmdb_id": 965150,
+      "imdb_id": "tt19770238",
+      "year": 2022,
+      "poster_url": null,
+      "synopsis": null,
+      "rating": 7.7,
+      "runtime_mins": 102,
+      "genres": null,
+      "enriched_at": "2026-11-22T04:00:34.000000+00:00",
+      "showtimes": []
+    },
+    {
+      "tmdb_id": 1,
+      "tmdb_match_version": 4,
+      "showtimes": []
+    }
+  ],
+  "ended": [
+    {
+      "title": "The Brutalist",
+      "tmdb_id": 549509,
+      "imdb_id": "tt8999762",
+      "year": 2024,
+      "poster_url": null,
+      "synopsis": null,
+      "rating": 7.0,
+      "runtime_mins": 215,
+      "genres": ["Drama"],
+      "english_title": "The Brutalist",
+      "original_lang": "en",
+      "enriched_at": "2026-11-01T04:00:34.000000+00:00",
+      "tmdb_match_version": 4,
+      "showtimes": [],
+      "last_showing": "2026-11-10"
+    }
+  ],
+  "provider_snapshots": {
+    "verdi": { "fetched_at": "2026-11-24T04:00:31.141000+00:00", "movies": [] }
+  },
+  "enriched": [
+    {
+      "title": "Dune: Parte Dos",
+      "tmdb_id": 693134,
+      "imdb_id": "tt15239678",
+      "year": 2024,
+      "poster_url": null,
+      "synopsis": null,
+      "rating": 8.1,
+      "vote_count": 6500,
+      "runtime_mins": 167,
+      "genres": null,
+      "english_title": "Dune: Part Two",
+      "original_lang": "en",
+      "enriched_at": "2026-11-23T04:00:33.123456+00:00",
+      "tmdb_match_version": 4,
+      "showtimes": []
+    }
+  ]
+}

@@ -10,7 +10,7 @@ function lenient<T extends z.ZodType>(schema: T) {
 }
 
 /** `items` that parse, the rest dropped. */
-function each<T extends z.ZodType>(item: T) {
+export function each<T extends z.ZodType>(item: T) {
   return z.array(z.unknown()).transform((items) =>
     items.flatMap((raw) => {
       const parsed = item.safeParse(raw);
@@ -50,6 +50,7 @@ export const Detail = z.object({
   tagline: lenient(Text),
   vote_average: lenient(z.number().min(0).max(10)),
   vote_count: lenient(z.int().min(0)),
+  popularity: lenient(z.number().min(0)),
   /** As given: TMDb's 0 (unknown) and negative values matter to ranking. */
   runtime: lenient(z.int()),
   genres: lenient(each(Genre)),
@@ -164,6 +165,7 @@ export function tmdbMetadata(
     ...(d.tagline !== undefined && { tagline: d.tagline }),
     ...(d.vote_average !== undefined && { rating: d.vote_average }),
     ...(d.vote_count !== undefined && { vote_count: d.vote_count }),
+    ...(d.popularity !== undefined && { popularity: d.popularity }),
     ...(d.runtime !== undefined && d.runtime > 0 && { runtime_mins: d.runtime }),
     ...(d.genres !== undefined && d.genres.length > 0 && { genres: d.genres }),
     ...(directors !== undefined && { director: directors }),
