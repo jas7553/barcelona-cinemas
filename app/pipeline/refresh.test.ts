@@ -122,6 +122,19 @@ describe("collectAndEnrich", () => {
     ]);
   });
 
+  it("hands a miss on to the next refresh, as it does a match", async () => {
+    const miss = { title: "Aftersun", enriched_at: NOW.toISOString(), tmdb_match_version: 4 };
+    const { films, enriched } = await collectAndEnrich(context(), {
+      providers: [provider("one", [film("Aftersun")])],
+      previousEnrichment: [miss],
+      tmdbApiKey: "key",
+      timer,
+    });
+
+    expect(films).toEqual([{ ...film("Aftersun"), ...miss }]);
+    expect(enriched).toEqual([{ ...miss, showings: [] }]);
+  });
+
   it("skips enrichment without a TMDb key", async () => {
     const warnings: string[] = [];
     const { films, stats, enriched } = await collectAndEnrich(

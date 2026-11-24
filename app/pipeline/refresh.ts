@@ -59,7 +59,7 @@ export interface Refreshed {
   /** The next refresh's `previousSnapshots`. */
   snapshots: Record<string, ProviderSnapshot>;
   /**
-   * The next refresh's `previousEnrichment`: every TMDb match, taken before the second
+   * The next refresh's `previousEnrichment`: every TMDb match and miss, taken before the second
    * reconciliation so a title it merges away still finds its match.
    */
   enriched: PreviousEnrichment[];
@@ -118,7 +118,9 @@ export async function collectAndEnrich(
     },
     snapshots: collection.snapshots,
     enriched: enriched.flatMap((film) =>
-      film.tmdb_id === undefined ? [] : [{ ...film, showings: [] }],
+      film.tmdb_id === undefined && film.enriched_at === undefined
+        ? []
+        : [{ ...film, showings: [] }],
     ),
   };
 }

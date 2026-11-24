@@ -1,13 +1,13 @@
 /**
  * TMDb enrichment: each film's TMDb match and the metadata that comes with it (synopsis, rating,
- * runtime, genres, poster, trailer, director, cast). Per film: a search, then the candidates'
- * details, then the match's videos and credits. A film TMDb can't match, or a lookup that fails,
- * leaves the film as listed; enrichment never throws.
+ * popularity, runtime, genres, poster, trailer, director, cast). Per film: a search, then the
+ * candidates' details, then the match's videos and credits. A film TMDb can't match, or a lookup
+ * that fails, leaves the film as listed; enrichment never throws.
  */
 import { madridWallClock } from "../shared/madrid.ts";
 import { FetchError, HttpError } from "./errors.ts";
 import type { Fetcher } from "./http.ts";
-import { normalizeTitle } from "./reconcile.ts";
+import { foldTitle, normalizeTitle } from "./reconcile.ts";
 import {
   exactMatches,
   inSpanishFirstRun,
@@ -33,17 +33,32 @@ import type { PipelineContext, ScrapedFilm } from "./types.ts";
 export const TMDB_MATCH_VERSION = 4;
 
 const DEFAULT_ENRICH_TTL_DAYS = 7;
+/** A film TMDb doesn't know yet may be added any day. */
+const MISS_TTL_DAYS = 1;
+
+/**
+ * A lookup (about four requests) took about 0.4 s in production, so 100 take about 40 s, a small
+ * part of a refresh's time limit and far under TMDb's rate limit. A cold cache of a few hundred
+ * films converges in a few runs.
+ */
+const DEFAULT_MAX_LOOKUPS = 100;
 
 interface Enrichment extends TmdbMetadata {
   /** ISO-8601 instant of the lookup. */
   enriched_at: string;
-  /** The `TMDB_MATCH_VERSION` the match was made under; absent reads as 1. */
+  /** The `TMDB_MATCH_VERSION` the lookup was made under; absent reads as 1. */
   tmdb_match_version: number;
+  /**
+   * The match's TMDb details are incomplete (a seeded match has no popularity): they're fetched
+   * again, one request, when a run's lookups leave room.
+   */
+  details_due: true;
 }
 
 /**
- * A film after enrichment. Every enrichment field is optional: an unmatched film has none, and a
- * reused or merged one has whatever its sources had.
+ * A film after enrichment. Every enrichment field is optional: a film not yet looked up has none,
+ * one TMDb didn't match has only `enriched_at` and `tmdb_match_version`, and a reused or merged one
+ * has whatever its sources had.
  */
 export interface EnrichedFilm extends ScrapedFilm, Partial<Enrichment> {}
 
@@ -55,6 +70,9 @@ export interface EnrichmentStats {
   tmdb_reenriched_count: number;
   tmdb_cache_hit_count: number;
   tmdb_failure_count: number;
+  /** Films left for a later run by `maxLookups`. */
+  tmdb_deferred_count: number;
+  tmdb_details_refreshed_count: number;
 }
 
 interface RetryPolicy {
@@ -68,10 +86,14 @@ const TMDB_RETRY: RetryPolicy = { delaysMs: [0, 2000] };
 
 export interface EnrichOptions {
   apiKey: string;
-  /** Earlier results, reused while within `ttlDays` and the current match version. */
+  /** Earlier results, matches and misses, reused while fresh and of the current match version. */
   previous?: readonly PreviousEnrichment[];
+  /** A match's TTL; a miss's is at most a day. */
   ttlDays?: number;
-  /** At most this many films are looked up on TMDb in one run; the rest wait for a later run. */
+  /**
+   * At most this many films are looked up on TMDb in one run; the rest wait for a later run. A
+   * details refresh counts as one.
+   */
   maxLookups?: number;
   retry?: RetryPolicy;
 }
@@ -242,16 +264,34 @@ async function lookUp(
     ctx.log.warn("tmdb_lookup_failed", { title: film.title, error: errorDetail(error) });
     return { film, enriched: false, failed: true };
   }
-  if (metadata === undefined) return { film, enriched: false, failed: false };
-  // TMDb's imdb id and year replace the source's, even when TMDb has none.
-  const enriched: EnrichedFilm = {
-    title: film.title,
-    showings: film.showings,
-    ...metadata,
-    enriched_at: ctx.now.toISOString(),
-    tmdb_match_version: TMDB_MATCH_VERSION,
-  };
-  return { film: enriched, enriched: true, failed: false };
+  const stamp = { enriched_at: ctx.now.toISOString(), tmdb_match_version: TMDB_MATCH_VERSION };
+  if (metadata === undefined)
+    return { film: { ...film, ...stamp }, enriched: false, failed: false };
+  // TMDb's imdb id and year replace the source's, unless TMDb has none.
+  return { film: { ...film, ...metadata, ...stamp }, enriched: true, failed: false };
+}
+
+/** `film` with its TMDb details fetched again, or `undefined` when that fails. */
+async function refreshDetails(
+  client: TmdbClient,
+  film: EnrichedFilm & { tmdb_id: number },
+  ctx: PipelineContext,
+): Promise<EnrichedFilm | undefined> {
+  let metadata;
+  try {
+    metadata = tmdbMetadata(await client.detail(film.tmdb_id), undefined, undefined);
+  } catch (error) {
+    ctx.log.warn("tmdb_fetch_failed", {
+      title: film.title,
+      part: "details",
+      error: errorDetail(error),
+    });
+    return undefined;
+  }
+  if (metadata?.tmdb_id !== film.tmdb_id) return undefined;
+  const refreshed: EnrichedFilm = { ...film, ...metadata };
+  delete refreshed.details_due;
+  return refreshed;
 }
 
 /** An offset-less instant is read as UTC. */
@@ -261,27 +301,41 @@ function parseInstant(value: string): number {
   return Date.parse(dateOnly || zoned ? value : `${value}Z`);
 }
 
-function needsLookup(previous: PreviousEnrichment, now: Date, ttlDays: number): boolean {
-  if ((previous.tmdb_match_version ?? 1) < TMDB_MATCH_VERSION) return true;
-  if (!previous.enriched_at) return true;
+function isFresh(
+  previous: PreviousEnrichment,
+  now: Date,
+  ttlDays: number,
+): previous is PreviousEnrichment & { enriched_at: string } {
+  if ((previous.tmdb_match_version ?? 1) < TMDB_MATCH_VERSION) return false;
+  if (!previous.enriched_at) return false;
   const enrichedAt = parseInstant(previous.enriched_at);
-  return Number.isNaN(enrichedAt) || now.getTime() - enrichedAt > ttlDays * DAY_MS;
+  const ttl = previous.tmdb_id === undefined ? Math.min(ttlDays, MISS_TTL_DAYS) : ttlDays;
+  return !Number.isNaN(enrichedAt) && now.getTime() - enrichedAt <= ttl * DAY_MS;
 }
 
-/** Finds a film's earlier result by imdb id, else by its listed or English title. */
+/**
+ * Finds a film's earlier result by imdb id, else by its listed or English title. Under one key, a
+ * match wins over a miss.
+ *
+ * Titles are folded, not normalized as reconciliation does: the quotes in '"Wuthering Heights"'
+ * (2026) are all that tell it from an earlier match for "Wuthering Heights" (1992).
+ */
 function previousIndex(
   previous: readonly PreviousEnrichment[],
 ): (film: ScrapedFilm) => PreviousEnrichment | undefined {
   const byImdb = new Map<string, PreviousEnrichment>();
   const byTitle = new Map<string, PreviousEnrichment>();
+  const put = (index: Map<string, PreviousEnrichment>, key: string, film: PreviousEnrichment) => {
+    if (film.tmdb_id !== undefined || index.get(key)?.tmdb_id === undefined) index.set(key, film);
+  };
   for (const film of previous) {
-    if (film.imdb_id) byImdb.set(film.imdb_id, film);
+    if (film.imdb_id) put(byImdb, film.imdb_id, film);
     // The English title too: another provider's Spanish-titled listing may hold the match.
-    if (film.english_title) byTitle.set(film.english_title.toLowerCase(), film);
+    if (film.english_title) put(byTitle, foldTitle(film.english_title), film);
   }
-  for (const film of previous) byTitle.set(film.title.toLowerCase(), film);
+  for (const film of previous) put(byTitle, foldTitle(film.title), film);
   return (film) =>
-    (film.imdb_id ? byImdb.get(film.imdb_id) : undefined) ?? byTitle.get(film.title.toLowerCase());
+    (film.imdb_id ? byImdb.get(film.imdb_id) : undefined) ?? byTitle.get(foldTitle(film.title));
 }
 
 function englishKey(film: EnrichedFilm): string {
@@ -306,14 +360,20 @@ function namesakeClashes(films: readonly EnrichedFilm[]): Set<number> {
 }
 
 /**
- * Each film with its TMDb metadata, in input order. An earlier result is reused while fresh; a
- * stale one whose lookup fails or finds nothing is kept rather than lost. Logs
- * `tmdb_enrichment_summary`.
+ * Each film with its TMDb metadata, in input order. An earlier result, match or miss, is reused
+ * while fresh; a stale match is kept rather than lost when its lookup fails, finds nothing or is
+ * over `maxLookups`. Logs `tmdb_enrichment_summary`.
  */
 export async function enrich(
   films: readonly ScrapedFilm[],
   ctx: PipelineContext,
-  { apiKey, previous = [], ttlDays = DEFAULT_ENRICH_TTL_DAYS, retry = TMDB_RETRY }: EnrichOptions,
+  {
+    apiKey,
+    previous = [],
+    ttlDays = DEFAULT_ENRICH_TTL_DAYS,
+    maxLookups = DEFAULT_MAX_LOOKUPS,
+    retry = TMDB_RETRY,
+  }: EnrichOptions,
 ): Promise<{ films: EnrichedFilm[]; stats: EnrichmentStats }> {
   const client = new TmdbClient(ctx.fetcher, apiKey, retry);
   const findPrevious = previousIndex(previous);
@@ -322,10 +382,16 @@ export async function enrich(
     tmdb_reenriched_count: 0,
     tmdb_cache_hit_count: 0,
     tmdb_failure_count: 0,
+    tmdb_deferred_count: 0,
+    tmdb_details_refreshed_count: 0,
   };
-  const count = (result: LookupResult): void => {
+  let lookupsLeft = maxLookups;
+  const lookUpCounted = async (film: ScrapedFilm, knownTitle?: string): Promise<LookupResult> => {
+    lookupsLeft--;
+    const result = await lookUp(client, film, ctx, knownTitle);
     if (result.enriched) stats.tmdb_enriched_count++;
     if (result.failed) stats.tmdb_failure_count++;
+    return result;
   };
 
   const enriched: EnrichedFilm[] = [];
@@ -333,31 +399,58 @@ export async function enrich(
   for (const [index, film] of films.entries()) {
     const earlier = findPrevious(film);
     const match = earlier?.tmdb_id === undefined ? undefined : earlier;
-    if (match && !needsLookup(match, ctx.now, ttlDays)) {
+    const kept = match ? { ...match, showings: film.showings } : film;
+    if (earlier && isFresh(earlier, ctx.now, ttlDays)) {
       reused.add(index);
-      enriched.push({ ...match, showings: film.showings });
+      const { enriched_at } = earlier;
+      enriched.push(
+        match ? kept : { ...film, enriched_at, tmdb_match_version: TMDB_MATCH_VERSION },
+      );
+      continue;
+    }
+    if (lookupsLeft <= 0) {
+      stats.tmdb_deferred_count++;
+      enriched.push(kept);
       continue;
     }
     if (match) stats.tmdb_reenriched_count++;
-    const result = await lookUp(client, film, ctx, earlier?.english_title);
-    count(result);
-    enriched.push(!result.enriched && match ? { ...match, showings: film.showings } : result.film);
+    const result = await lookUpCounted(film, earlier?.english_title);
+    enriched.push(!result.enriched && match ? kept : result.film);
   }
 
   // A reused match can be stale (a classic matched before its remake was listed) or reached
   // through a provider's wrong imdb id. Either shows up as two films sharing an English title, so
-  // those are looked up again by their listed title, as if nothing had been reused.
+  // those are looked up again by their listed title, as if nothing had been reused. Over the cap,
+  // such a film waits unmatched: a wrong match is worse than none.
   const clashes = namesakeClashes(enriched);
   for (const index of [...reused].filter((i) => clashes.has(i)).sort((a, b) => a - b)) {
     const film = films[index];
     if (film === undefined) continue;
     reused.delete(index);
+    if (lookupsLeft <= 0) {
+      stats.tmdb_deferred_count++;
+      enriched[index] = film;
+      continue;
+    }
     stats.tmdb_reenriched_count++;
-    const result = await lookUp(client, film, ctx);
-    count(result);
+    const result = await lookUpCounted(film);
     if (result.enriched) enriched[index] = result.film;
   }
   stats.tmdb_cache_hit_count = reused.size;
+
+  for (const index of reused) {
+    const film = enriched[index];
+    if (lookupsLeft <= 0) break;
+    if (film?.tmdb_id === undefined || film.details_due === undefined) continue;
+    lookupsLeft--;
+    const refreshed = await refreshDetails(client, { ...film, tmdb_id: film.tmdb_id }, ctx);
+    if (refreshed) {
+      enriched[index] = refreshed;
+      stats.tmdb_details_refreshed_count++;
+    } else {
+      stats.tmdb_failure_count++;
+    }
+  }
 
   ctx.log.info("tmdb_enrichment_summary", { movie_count: films.length, ...stats });
   return { films: enriched, stats };

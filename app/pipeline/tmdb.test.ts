@@ -77,6 +77,20 @@ function match(film: EnrichedFilm): Match {
   };
 }
 
+/** A film without what Python never had: popularity, and the stamp on a miss. */
+function withoutTsOnly(film: EnrichedFilm): EnrichedFilm {
+  const legacy = { ...film };
+  delete legacy.popularity;
+  if (legacy.tmdb_id === undefined) {
+    delete legacy.enriched_at;
+    delete legacy.tmdb_match_version;
+  }
+  return legacy;
+}
+
+/** Counts Python never had, zero without a cap or a seeded cache. */
+const TS_ONLY_STATS = { tmdb_deferred_count: 0, tmdb_details_refreshed_count: 0 };
+
 describe("TMDb enrichment parity with Python", () => {
   const cases = readdirSync(new URL("recorded/inline/tmdb/", FIXTURES)).sort();
   const matches = readJson("goldens/inline/tmdb-matches.json") as Record<string, Match[]>;
@@ -115,10 +129,15 @@ describe("TMDb enrichment parity with Python", () => {
     const reconciled = reconcile(result.films, { stage: "post_enrichment", log });
 
     expect(requests).toEqual(golden.requests);
-    expect(result.films.map(toCanonicalPython)).toEqual(golden.enriched.map(canonicalPython));
-    expect(reconciled.map(toCanonicalPython)).toEqual(golden.reconciled.map(canonicalPython));
-    expect(result.stats).toEqual(golden.stats);
-    expect(events).toEqual(golden.events);
+    const legacy = (films: EnrichedFilm[]) => films.map(withoutTsOnly).map(toCanonicalPython);
+    expect(legacy(result.films)).toEqual(golden.enriched.map(canonicalPython));
+    expect(legacy(reconciled)).toEqual(golden.reconciled.map(canonicalPython));
+    expect(result.stats).toEqual({ ...(golden.stats as object), ...TS_ONLY_STATS });
+    expect(events).toEqual(
+      golden.events.map((fields) =>
+        fields["event"] === "tmdb_enrichment_summary" ? { ...fields, ...TS_ONLY_STATS } : fields,
+      ),
+    );
     expect(result.films.map(match)).toEqual(matches[name]);
   });
 });
@@ -264,6 +283,173 @@ describe("enrich", () => {
         ttlDays: 0.5,
       });
       expect(stats.tmdb_reenriched_count).toBe(1);
+    });
+
+    it("finds it under a title that differs only in case and spacing", async () => {
+      const fetcher = fakeTmdb({});
+      const { films, stats } = await enrich([listing("DUNE:  part two")], context(fetcher), {
+        apiKey: "k",
+        previous: [{ ...previous(NOW.toISOString()), title: "Dune: Part Two" }],
+      });
+      expect(fetcher.urls).toEqual([]);
+      expect(stats.tmdb_cache_hit_count).toBe(1);
+      expect(films[0]?.tmdb_id).toBe(7);
+    });
+  });
+
+  describe("a match", () => {
+    const routes = (detail: Record<string, unknown>) => ({
+      "/search/movie?query=Dune": [
+        ok({ results: [{ id: 7, title: "Dune", release_date: "2021-09-15", genre_ids: [] }] }),
+      ],
+      "/movie/7": [ok({ id: 7, title: "Dune", runtime: 155, ...detail })],
+    });
+    const listed: ScrapedFilm = { ...listing("Dune"), imdb_id: "tt0000001", year: 2021 };
+
+    it("keeps the source's imdb id and year when TMDb has none", async () => {
+      const { films } = await enrich([listed], context(fakeTmdb(routes({}))), { apiKey: "k" });
+      expect(films[0]).toMatchObject({ tmdb_id: 7, imdb_id: "tt0000001", year: 2021 });
+    });
+
+    it("takes TMDb's imdb id and year when it has them", async () => {
+      const fetcher = fakeTmdb(routes({ imdb_id: "tt1160419", release_date: "2020-09-03" }));
+      const { films } = await enrich([listed], context(fetcher), { apiKey: "k" });
+      expect(films[0]).toMatchObject({ tmdb_id: 7, imdb_id: "tt1160419", year: 2020 });
+    });
+
+    it.each([[-1], ["high"], [null]])("leaves out a popularity of %j", async (popularity) => {
+      const { films } = await enrich([listed], context(fakeTmdb(routes({ popularity }))), {
+        apiKey: "k",
+      });
+      expect(films[0]?.tmdb_id).toBe(7);
+      expect(films[0]).not.toHaveProperty("popularity");
+    });
+  });
+
+  describe("a miss", () => {
+    const routes = { "/search/movie?query=Mirall trencat": [ok({ results: [] })] };
+    const at = (hours: number) => new Date(NOW.getTime() + hours * 3_600_000);
+
+    it("is stamped, reused for a day without a request, then looked up again", async () => {
+      const fetcher = fakeTmdb(routes);
+      const first = await enrich([listing("Mirall trencat")], context(fetcher), { apiKey: "k" });
+      const stamp = { enriched_at: NOW.toISOString(), tmdb_match_version: TMDB_MATCH_VERSION };
+      expect(first.films).toEqual([{ ...listing("Mirall trencat"), ...stamp }]);
+      const requests = fetcher.urls.length;
+
+      const next = (hours: number) =>
+        enrich(
+          [listing("Mirall trencat")],
+          { ...context(fetcher), now: at(hours) },
+          {
+            apiKey: "k",
+            previous: first.films,
+          },
+        );
+      const reused = await next(24);
+      expect(fetcher.urls).toHaveLength(requests);
+      expect(reused.stats.tmdb_cache_hit_count).toBe(1);
+      expect(reused.films).toEqual(first.films);
+
+      await next(24.001);
+      expect(fetcher.urls).toHaveLength(2 * requests);
+    });
+
+    it("gives way to a match under the same title", async () => {
+      const miss = { title: "Dune", enriched_at: NOW.toISOString(), tmdb_match_version: 4 };
+      const match = { ...miss, tmdb_id: 7 };
+      for (const previous of [
+        [miss, match],
+        [match, miss],
+      ]) {
+        const { films } = await enrich([listing("Dune")], context(fakeTmdb({})), {
+          apiKey: "k",
+          previous,
+        });
+        expect(films[0]?.tmdb_id).toBe(7);
+      }
+    });
+  });
+
+  describe("over maxLookups", () => {
+    it("keeps a stale match rather than dropping it", async () => {
+      const fetcher = fakeTmdb(DUNE_ROUTES);
+      const stale = { title: "Dune", tmdb_id: 7, enriched_at: "2026-01-01T00:00:00Z" };
+      const { films, stats } = await enrich([listing("Dune")], context(fetcher), {
+        apiKey: "k",
+        previous: [{ ...stale, tmdb_match_version: TMDB_MATCH_VERSION }],
+        maxLookups: 0,
+      });
+      expect(fetcher.urls).toEqual([]);
+      expect(films[0]).toMatchObject(stale);
+      expect(stats.tmdb_deferred_count).toBe(1);
+    });
+
+    it("leaves a reused match that clashes unmatched until it can be looked up", async () => {
+      const fetcher = fakeTmdb({
+        "/search/movie?query=Cumbres borrascosas": [
+          ok({ results: [{ id: 2, title: "Cumbres borrascosas", genre_ids: [] }] }),
+        ],
+        "/movie/2": [ok({ id: 2, title: "Wuthering Heights", runtime: 136 })],
+      });
+      const cached: PreviousEnrichment = {
+        title: "Wuthering Heights",
+        tmdb_id: 1,
+        english_title: "Wuthering Heights",
+        enriched_at: NOW.toISOString(),
+        tmdb_match_version: TMDB_MATCH_VERSION,
+      };
+      const { films, stats } = await enrich(
+        [listing("Wuthering Heights"), listing("Cumbres borrascosas")],
+        context(fetcher),
+        { apiKey: "k", previous: [cached], maxLookups: 1 },
+      );
+      expect(films.map((film) => film.tmdb_id)).toEqual([undefined, 2]);
+      expect(films[0]).toEqual(listing("Wuthering Heights"));
+      expect(stats).toMatchObject({ tmdb_deferred_count: 1, tmdb_cache_hit_count: 0 });
+    });
+  });
+
+  describe("a match due a details refresh", () => {
+    const due: PreviousEnrichment = {
+      title: "Dune",
+      tmdb_id: 7,
+      director: "Denis Villeneuve",
+      enriched_at: "2026-10-19T08:00:00Z",
+      tmdb_match_version: TMDB_MATCH_VERSION,
+      details_due: true,
+    };
+
+    it("is refreshed with one request, keeping its match and the rest of its metadata", async () => {
+      const fetcher = fakeTmdb({
+        "/movie/7": [ok({ id: 7, title: "Dune", popularity: 85.5, vote_count: 12 })],
+      });
+      const { films, stats } = await enrich([listing("Dune")], context(fetcher), {
+        apiKey: "k",
+        previous: [due],
+      });
+      expect(fetcher.urls.map((url) => new URL(url).pathname)).toEqual(["/3/movie/7"]);
+      const refreshed = { ...due, english_title: "Dune", popularity: 85.5, vote_count: 12 };
+      delete refreshed.details_due;
+      expect(films).toEqual([{ ...refreshed, showings: [] }]);
+      expect(stats).toMatchObject({ tmdb_cache_hit_count: 1, tmdb_details_refreshed_count: 1 });
+    });
+
+    it("stays due when the cap is spent or the request fails", async () => {
+      const down = fakeTmdb({ "/movie/7": [{ status: 500 }] });
+      for (const [fetcher, maxLookups] of [
+        [fakeTmdb({}), 0],
+        [down, 1],
+      ] as const) {
+        const { films } = await enrich([listing("Dune")], context(fetcher), {
+          apiKey: "k",
+          previous: [due],
+          maxLookups,
+          retry: { delaysMs: [] },
+        });
+        expect(films).toEqual([{ ...due, showings: [] }]);
+      }
+      expect(down.urls).toHaveLength(1);
     });
   });
 });
