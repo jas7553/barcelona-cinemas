@@ -8,7 +8,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 |---|---|---|---|
 | 1 TypeScript foundation + guardrails | — | done | #186 |
 | 2 Port the pipeline | data | done | #187 |
-| 3 Extend the data | data | not started | |
+| 3 Extend the data | data | in progress | |
 | 4 Renderer and infrastructure | UI | not started | |
 | 5 Visual foundation | UI | not started | |
 | 6 Home | — | not started | |
@@ -18,7 +18,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 
 ## Open questions
 
-(none)
+- **Google place IDs (slice 3, blocks merge only).** The schema requires a `place_id` per cinema and plan §2 says "hand-curated". Getting them needs either you (Google's Place ID Finder, 19 lookups, ~10 min) or the Places API (a key on a billed Google Cloud project; this volume sits in the free tier, but it's a new paid-capable account). Recommendation: you look them up once; T1 leaves a clearly failing placeholder until then and everything else proceeds.
 
 ## Decided
 
@@ -29,6 +29,29 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 ## Slice log
 
 (Each slice adds its task breakdown, decisions made without escalation, rejected review findings, and plan changes here.)
+
+### Slice 3: Extend the data
+
+Branch `slice/3-data`.
+
+**Approach.** Parsers keep every showing; each provider maps its labels to `version` (original | dubbed) and `audio` (en | other | unknown), drops unknown versions (never guessed), flags events from source data, and reports its published-through. The legacy English-only steps and the 7-day window go. A `document` stage turns reconciled, enriched films into the v2 document: IDs (TMDb, else slug) with `previous_ids` carried from the previous document, ended films kept 30 days, cinemas from the registry with `coverage`, `published_through` and `checked_at`, then zod-validated. Pipeline state the document doesn't hold (provider snapshots, the TMDb cache with `enriched_at` and match version) lives in a separate internal key, `v2/state.json`, so the v2 schema stays unchanged. The refresh becomes a TypeScript Lambda (esbuild via SAM) writing `v2/listings.json` and `v2/state.json`, 4× a day; it seeds the TMDb cache once, read-only, from the Python `listings.json`.
+
+**Tasks**
+
+| # | Task | Role | Runs |
+|---|---|---|---|
+| T0 | Rule tests from the brief and plan only: version/audio and the English test (every combination), 21-day window, published-through exact vs lower bound and `checked_at`, event exclusion, film IDs and `previous_ids` (incl. all-digit and non-Latin titles), ended films kept 30 days, enrichment cap, document validates. Defines the stage interfaces as typed stubs. Accept: tests compile and fail for the right reason. | Test writer | first |
+| T1 | Registry: `cinemas.json` gets Appendix A's fields (short name, chain, code, neighborhood, description), required lat/lng, `place_id`, a zod schema; Filmax and Méliès removed; † facts checked on the web. Accept: registry parses; legacy Python still reads it (pytest). | Mechanical builder | parallel with T0 |
+| T2 | Providers: all languages, version/audio per source, event flags, published-through per source, 21-day window; `legacyEnglishOnly` steps deleted; slice 2's flagged quirks fixed (Mooby "Inglés", Verdi dub subtitles). Accept: T0's provider tests; parity goldens re-pointed where behavior intentionally changed. | Subtle builder | after T0 |
+| T3 | TMDb: popularity, English title, vote count; flagged fixes (no overwrite with missing imdb/year, cache index uses reconcile normalization); per-run enrichment cap; seeding from the Python cache. Accept: T0's tests; enrichment unit tests. | Subtle builder | after T0, parallel with T2 |
+| T4 | Document + storage + Lambda: the document stage, `v2/state.json`, S3 read/write, handler, esbuild via SAM, 4× schedule, alarms retuned, metrics, egress/host-IP diagnostics. Accept: T0's tests; `refresh:local --out` writes a valid document from the live recording; cfn-lint. | Subtle builder | after T2, T3 |
+| T5 | Eval sets (§7.3) from the live recording: TMDb matching (~120), event exclusion (~60), version/audio; trimmed recording committed. Accept: `npm test` runs them with gates. | Subtle builder | after T3 |
+| T6 | Fixture extended to every state in the brief's States table plus component edge cases. Accept: fixture validates for any `now`; state checklist in the PR. | Mechanical builder | parallel with T0 |
+| T7 | Local `fix-listing` skill. | Mechanical builder | after T5 |
+| T8 | Timed live refresh, English OV diff vs live, verify, review, `slice-done`, PR. | Orchestrator | last |
+
+**Decisions (no escalation needed)**
+- Internal pipeline state goes in `v2/state.json`, not the document, so the slice-1 schema is unchanged.
 
 ### Slice 2: Port the pipeline
 
