@@ -127,6 +127,51 @@ describe("collectAndEnrich", () => {
     ]);
   });
 
+  it("settles a showing heard in the film's language after enrichment, and passes on each cinema's status", async () => {
+    const heard = (title: string): ScrapedFilm => ({
+      title,
+      showings: [
+        {
+          cinema: "Verdi",
+          starts_at: "2026-03-28T18:00+01:00",
+          version: "original",
+          audio_lang: "other",
+          spoken: "es",
+        },
+      ],
+    });
+    const { films, stats, cinemaStatus } = await collectAndEnrich(context(), {
+      providers: [
+        {
+          name: "one",
+          fetch: () =>
+            Promise.resolve({
+              films: [heard("El mal padre"), heard("Unmatched")],
+              cinemas: { Verdi: { published_through: "2026-03-28" } },
+            }),
+        },
+      ],
+      previousEnrichment: [
+        { ...match("El mal padre", 1, "tt1"), original_lang: "es" },
+        {
+          title: "Unmatched",
+          enriched_at: NOW.toISOString(),
+          tmdb_match_version: TMDB_MATCH_VERSION,
+        },
+      ],
+      tmdbApiKey: "key",
+      timer,
+    });
+
+    expect(films.map(({ showings }) => showings.map(({ version }) => version))).toEqual([
+      ["original"],
+    ]);
+    expect(stats.unresolved_movie_count).toBe(1);
+    expect(cinemaStatus).toEqual(
+      new Map([["Verdi", { checked_at: NOW.toISOString(), published_through: "2026-03-28" }]]),
+    );
+  });
+
   it("skips enrichment without a TMDb key", async () => {
     const warnings: string[] = [];
     const { films, stats, enriched } = await collectAndEnrich(

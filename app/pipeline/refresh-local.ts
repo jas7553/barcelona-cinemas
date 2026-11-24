@@ -121,7 +121,9 @@ try {
   );
   console.log(tmdbLine(refreshed));
   if (values.out !== undefined) {
-    writeFileSync(values.out, `${JSON.stringify(refreshed, null, 2)}\n`);
+    const asJson = (_key: string, value: unknown): unknown =>
+      value instanceof Map ? Object.fromEntries(value) : value;
+    writeFileSync(values.out, `${JSON.stringify(refreshed, asJson, 2)}\n`);
     console.log(`written to ${values.out}`);
   }
 } catch (error) {
