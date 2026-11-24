@@ -3,7 +3,7 @@
  * grouped by version (`original`, `original_st`, `local`, `dubbed`, ...).
  */
 import { z } from "zod";
-import { addDays, madridWallClock } from "../../shared/madrid.ts";
+import { addDays, cinemaDay } from "../../shared/madrid.ts";
 import { getOk } from "../http.ts";
 import {
   ADMIT_ONE_ENGLISH,
@@ -13,8 +13,15 @@ import {
 } from "../normalize.ts";
 import { reportPartialFailure } from "../errors.ts";
 import { reconcile } from "../reconcile.ts";
-import type { AudioLang, Provider, ScrapedFilm, ScrapedShowing, VersionAudio } from "../types.ts";
-import { buildShowing, mapPool } from "./support.ts";
+import type { Provider, ScrapedShowing, VersionAudio } from "../types.ts";
+import {
+  buildShowing,
+  filmsOnly,
+  mapPool,
+  sourceCinemas,
+  type LabelReading,
+  type ListedFilm,
+} from "./support.ts";
 
 const SENSACINE = "sensacine";
 
@@ -22,10 +29,10 @@ const BASE_URL = "https://www.sensacine.com";
 const TIMEOUT_MS = 15_000;
 
 /**
- * One page per cinema per day, over a hundred in all. A few at a time: enough to stop one slow page
- * holding up the rest, few enough to stay a polite client.
+ * One page per cinema per day, a few hundred in all. A few cinemas at a time, each a day after
+ * another: enough to stop one slow page holding up the rest, few enough to stay a polite client.
  */
-const PAGE_WORKERS = 4;
+const CINEMA_WORKERS = 4;
 
 /** Registry key to SensaCine theatre id. Cinemas not listed there have no entry. */
 export const SENSACINE_IDS: Readonly<Record<string, string>> = {
@@ -58,11 +65,11 @@ export const ADMIT_ONE_THEATRES: Readonly<Record<string, string>> = {
   Arenas: "BAL-ARENAS",
 };
 
-/** The legacy site's window: today and the six days after. */
-export const LEGACY_DAYS_AHEAD = 7;
+/** The site's window: today's cinema day and the twenty after it. */
+const WINDOW_DAYS = 21;
 
-/** The only version key the legacy site read. */
-const LEGACY_VERSION = "original";
+/** A cinema's listings have run out after this many empty days in a row. */
+const EMPTY_DAYS_TO_STOP = 2;
 
 const SUBTITLE_TAG_PREFIX = "Localization.Subtitle.";
 const FORMAT_TAG_PREFIX = "Format.Projection.";
@@ -87,6 +94,8 @@ const Entry = z.looseObject({
   movie: z
     .looseObject({
       title: optionalText,
+      /** "FEATURE_FILM". */
+      type: optionalText,
       languages: z.array(z.unknown()).nullish().catch(undefined),
     })
     .nullish()
@@ -96,9 +105,9 @@ const Entry = z.looseObject({
 
 const Page = z.looseObject({ results: z.array(z.unknown()).nullish().catch(undefined) });
 
-/** `YYYY-MM-DD` for each of `days` days from Madrid's today at `now`. */
+/** `YYYY-MM-DD` for each of `days` days from the cinema day at `now`. */
 export function fetchDates(now: Date, days: number): string[] {
-  const today = madridWallClock(now).date;
+  const today = cinemaDay(now);
   return Array.from({ length: days }, (_, i) => addDays(today, i));
 }
 
@@ -136,10 +145,10 @@ function tagSuffix(tags: readonly string[], prefix: string): string | undefined 
 }
 
 /** One theatre-day's films, every version, or `undefined` when the page can't be read. */
-export function parsePage(body: unknown, cinema: string): ScrapedFilm[] | undefined {
+export function parsePage(body: unknown, cinema: string): ListedFilm[] | undefined {
   const page = Page.safeParse(body);
   if (!page.success) return undefined;
-  const films: ScrapedFilm[] = [];
+  const films: ListedFilm[] = [];
   for (const rawEntry of page.data.results ?? []) {
     const entry = Entry.safeParse(rawEntry);
     if (!entry.success) continue;
@@ -147,11 +156,7 @@ export function parsePage(body: unknown, cinema: string): ScrapedFilm[] | undefi
     if (!title) continue;
 
     const languages = (entry.data.movie?.languages ?? []).map(String);
-    const audio_lang: AudioLang | undefined = languages.includes("ENGLISH")
-      ? "en"
-      : languages.length > 0
-        ? "other"
-        : undefined;
+    const type = entry.data.movie?.type?.trim();
 
     const showings: ScrapedShowing[] = [];
     for (const [version, rawShowtimes] of Object.entries(entry.data.showtimes ?? {})) {
@@ -172,7 +177,7 @@ export function parsePage(body: unknown, cinema: string): ScrapedFilm[] | undefi
           cinema,
           date,
           time: rest.slice(0, 5),
-          audio_lang,
+          reading: readShowtime(version, languages, tags),
           subtitle_lang: subtitles === undefined ? undefined : normalizeSubtitleLang(subtitles),
           premium_format: format === undefined ? undefined : normalizePremiumFormat(format),
           booking_url: bookingUrl(showtime.data.data?.ticketing ?? [], ADMIT_ONE_THEATRES[cinema]),
@@ -181,9 +186,22 @@ export function parsePage(body: unknown, cinema: string): ScrapedFilm[] | undefi
         if (showing !== undefined) showings.push(showing);
       }
     }
-    if (showings.length > 0) films.push(scrapedFilm(title, undefined, showings));
+    if (showings.length > 0) {
+      films.push({ film: scrapedFilm(title, undefined, showings), kinds: type ? [type] : [] });
+    }
   }
   return films;
+}
+
+const VERSION_KEY = /^(original|local|dubbed)(?:_st)?$/;
+
+/** The languages a showing in the local language may be heard in, and their codes. */
+const LOCAL_LANGUAGES: Readonly<Record<string, string>> = { SPANISH: "es", CATALAN: "ca" };
+
+/** A local-language key for a film whose own language may be the one heard. */
+function sameLanguage(key: string, languages: readonly string[]): boolean {
+  const base = VERSION_KEY.exec(key)?.[1];
+  return base !== undefined && base !== "original" && languages.some((l) => l in LOCAL_LANGUAGES);
 }
 
 /**
@@ -194,32 +212,45 @@ export function sensacineVersion(
   key: string,
   languages: readonly string[],
 ): VersionAudio | undefined {
-  throw new Error("not implemented", { cause: [key, languages] });
+  const base = VERSION_KEY.exec(key)?.[1];
+  if (base === undefined) return undefined;
+  if (base === "original") {
+    if (languages.includes("ENGLISH")) return { version: "original", audio_lang: "en" };
+    return languages.length > 0
+      ? { version: "original", audio_lang: "other" }
+      : { version: "original" };
+  }
+  if (sameLanguage(key, languages)) {
+    return { version: base === "local" ? "original" : "dubbed", audio_lang: "other" };
+  }
+  // `local` with no film language can't tell a dub from the original.
+  return base === "dubbed" || languages.length > 0
+    ? { version: "dubbed", audio_lang: "other" }
+    : undefined;
 }
 
-/**
- * The legacy filter: only `original` showtimes, and only of films listed in English or in no
- * language at all. Drops films left with no showings.
- */
-export function legacyEnglishOnly(films: readonly ScrapedFilm[]): ScrapedFilm[] {
-  return films.flatMap((film) => {
-    const showings = film.showings.filter(
-      (showing) => showing.labels?.version === LEGACY_VERSION && showing.audio_lang !== "other",
-    );
-    return showings.length > 0 ? [{ ...film, showings }] : [];
-  });
+/** As `sensacineVersion`, and for a same-language key the language heard: Spanish unless tagged. */
+function readShowtime(
+  key: string,
+  languages: readonly string[],
+  tags: readonly string[],
+): LabelReading | undefined {
+  const reading = sensacineVersion(key, languages);
+  if (reading === undefined || !sameLanguage(key, languages)) return reading;
+  const spoken = tags.includes("Localization.Language.Catalan") ? "ca" : "es";
+  return { ...reading, spoken };
 }
 
 export interface SensacineOptions {
   /** Registry key to theatre id; narrowed in recordings. */
   ids?: Readonly<Record<string, string>>;
-  /** How many days from today to ask for. */
+  /** How many days from today to ask for, at most. */
   daysAhead?: number;
 }
 
 export function sensacineProvider({
   ids = SENSACINE_IDS,
-  daysAhead = LEGACY_DAYS_AHEAD,
+  daysAhead = WINDOW_DAYS,
 }: SensacineOptions = {}): Provider {
   return {
     name: SENSACINE,
@@ -229,18 +260,14 @@ export function sensacineProvider({
       if (missing.length > 0) {
         log.warn("sensacine_keys_not_in_registry", { provider: SENSACINE, keys: missing.sort() });
       }
-      const pages = Object.entries(ids)
-        .filter(([key]) => registry.has(key))
-        .flatMap(([cinema, id]) => dates.map((date) => ({ cinema, id, date })));
+      const theatres = Object.entries(ids).filter(([key]) => registry.has(key));
 
-      const results = await mapPool(pages, PAGE_WORKERS, async ({ cinema, id, date }) => {
+      const fetchPage = async (cinema: string, id: string, date: string) => {
         try {
           const response = await getOk(
             fetcher,
             `${BASE_URL}/_/showtimes/theater-${id}/d-${date}/`,
-            {
-              timeoutMs: TIMEOUT_MS,
-            },
+            { timeoutMs: TIMEOUT_MS },
           );
           const films = parsePage(JSON.parse(response.text), cinema);
           if (films === undefined) throw new Error("not a showtimes page");
@@ -254,13 +281,40 @@ export function sensacineProvider({
           });
           return undefined;
         }
+      };
+
+      let asked = 0;
+      let failed = 0;
+      const answered = new Set<string>();
+      const listed = await mapPool(theatres, CINEMA_WORKERS, async ([cinema, id]) => {
+        const films: ListedFilm[] = [];
+        let emptyDays = 0;
+        for (const date of dates) {
+          asked += 1;
+          const page = await fetchPage(cinema, id, date);
+          if (page === undefined) {
+            // A lost page says nothing about whether the listings ran out.
+            failed += 1;
+            emptyDays = 0;
+            continue;
+          }
+          answered.add(cinema);
+          films.push(...page);
+          emptyDays = page.length === 0 ? emptyDays + 1 : 0;
+          if (emptyDays === EMPTY_DAYS_TO_STOP) break;
+        }
+        return films;
       });
 
-      reportPartialFailure(log, SENSACINE, "pages", {
-        failed: results.filter((films) => films === undefined).length,
-        total: pages.length,
-      });
-      return { films: reconcile(legacyEnglishOnly(results.flatMap((films) => films ?? []))) };
+      reportPartialFailure(log, SENSACINE, "pages", { failed, total: asked });
+      const all = listed.flat();
+      return {
+        films: reconcile(filmsOnly(all, SENSACINE, log)),
+        cinemas: sourceCinemas(
+          theatres.flatMap(([cinema]) => (answered.has(cinema) ? [cinema] : [])),
+          all.map(({ film }) => film),
+        ),
+      };
     },
   };
 }

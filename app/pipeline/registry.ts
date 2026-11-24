@@ -5,8 +5,19 @@ import cinemasJson from "../../cinemas.json" with { type: "json" };
 
 const Text = z.string().min(1);
 
-const { id, name, short_name, chain, code, neighborhood, description, lat, lng, place_id } =
-  Cinema.shape;
+const {
+  id,
+  name,
+  short_name,
+  chain,
+  code,
+  neighborhood,
+  description,
+  lat,
+  lng,
+  place_id,
+  coverage,
+} = Cinema.shape;
 
 const CinemaInfo = z.strictObject({
   id,
@@ -18,6 +29,7 @@ const CinemaInfo = z.strictObject({
   description,
   address: Text,
   website_url: z.httpUrl(),
+  coverage,
   maps_url: z.httpUrl(),
   lat,
   lng,

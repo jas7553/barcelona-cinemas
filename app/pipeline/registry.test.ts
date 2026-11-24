@@ -15,6 +15,7 @@ const cinema = (id: string, name: string, aliases?: Record<string, string[]>) =>
   lng: 2.15,
   place_id: "ChIJ_test_place_id_0000",
   website_url: "https://example.com",
+  coverage: "full",
   maps_url: "https://maps.google.com/?q=x",
   ...(aliases && { aliases }),
 });
@@ -56,11 +57,17 @@ describe("loadRegistry", () => {
         "lat",
         "lng",
         "website_url",
+        "coverage",
       ] as const) {
         expect(fields[key].safeParse(c[key]).success, key).toBe(true);
       }
     },
   );
+
+  it("lists only the cinemas no full-programme source covers as English-only", () => {
+    const englishOnly = [...loadRegistry()].filter(([, c]) => c.coverage === "english_only");
+    expect(englishOnly.map(([key]) => key).sort()).toEqual(["FdC", "Maquinista"]);
+  });
 
   it("gives every cinema its own Google place_id", () => {
     const ids = cinemas.map((c) => c.place_id);

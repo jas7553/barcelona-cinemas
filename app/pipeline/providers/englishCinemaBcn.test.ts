@@ -62,7 +62,7 @@ describe("englishCinemaBcnProvider", () => {
     expect(films[0]?.showings[0]?.premium_format).toBe(expected);
   });
 
-  it("keeps the raw format label and every showing as vo at Madrid's offset", async () => {
+  it("keeps the raw format label and every showing as original at Madrid's offset", async () => {
     const { films } = await fetchFilm(chip("Sun 29 Mar 18:05", tag("Sala IMAX")));
     expect(films).toEqual([
       {
@@ -71,13 +71,26 @@ describe("englishCinemaBcnProvider", () => {
           {
             cinema: "Verdi",
             starts_at: "2026-03-29T18:05+02:00",
-            language: "vo",
+            version: "original",
             premium_format: "imax",
             labels: { format: "Sala IMAX" },
           },
         ],
       },
     ]);
+  });
+
+  it("reports each cinema it listed and the last cinema day it lists there", async () => {
+    const { fetcher } = stubFetcher({
+      [FEED]: catalog('<a class="film-card" data-title="Alien" href="/m/alien"></a>'),
+      "https://listings.example.test/m/alien":
+        block("Verdi", chip("Sun 29 Mar 18:00") + chip("Tue 31 Mar 01:30")) +
+        block("VP", "") +
+        block("Nowhere", chip("Sun 5 Apr 18:00")),
+    });
+    const { cinemas } = await englishCinemaBcnProvider({ feedUrl: FEED }).fetch(context(fetcher));
+    // 01:30 belongs to the cinema day before.
+    expect(cinemas).toEqual({ Verdi: { published_through: "2026-03-30" }, VP: {} });
   });
 
   it("drops an unknown cinema's showings and says which names it did not know", async () => {

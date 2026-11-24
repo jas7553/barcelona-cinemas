@@ -2,10 +2,17 @@
  * Collection: every provider fetched in parallel, each retried once on a transient failure or an
  * empty result, and a provider that still has nothing standing in with its last good snapshot.
  */
+import type { CinemaStatus } from "./document.ts";
 import { errorMessage, FetchError, HttpError, isRetryable, NotConfiguredError } from "./errors.ts";
 import type { LogFields } from "./log.ts";
 import { countShowings } from "./reconcile.ts";
-import type { Provider, ProviderContext, ProviderResult, ScrapedFilm } from "./types.ts";
+import type {
+  Provider,
+  ProviderContext,
+  ProviderResult,
+  ScrapedFilm,
+  SourceCinema,
+} from "./types.ts";
 import { validateFilms } from "./validate.ts";
 
 /** A provider's last good films, as the refresh that fetched them stored them. */
@@ -13,6 +20,7 @@ export interface ProviderSnapshot {
   /** ISO-8601 instant of that refresh. */
   fetched_at: string;
   films: ScrapedFilm[];
+  cinemas?: Readonly<Record<string, SourceCinema>>;
 }
 
 /** Keyed by provider name. */
@@ -84,6 +92,11 @@ export interface Collection {
   /** For the next refresh: fresh films at `now`, a fallback's snapshot unchanged. */
   snapshots: Record<string, ProviderSnapshot>;
   providers: ProviderReport[];
+  /**
+   * Registry key to what its sources said, merged across providers: a fresh answer is checked at
+   * `now`, a fallback's at its snapshot's `fetched_at`.
+   */
+  cinemaStatus: Map<string, CinemaStatus>;
 }
 
 /** No provider gave fresh films: the caller should keep the last published listings. */
@@ -237,8 +250,33 @@ function fallbackFilms(
 
 interface ProviderOutcome {
   films: ScrapedFilm[];
+  /** What its films came from: `undefined` when they came from nowhere. */
   snapshot: ProviderSnapshot | undefined;
   report: ProviderReport;
+}
+
+/** Each cinema's latest `checked_at` and `published_through` across the outcomes. */
+function mergeStatus(outcomes: readonly ProviderOutcome[]): Map<string, CinemaStatus> {
+  const merged = new Map<string, CinemaStatus>();
+  for (const { snapshot } of outcomes) {
+    if (snapshot === undefined) continue;
+    for (const [cinema, { published_through }] of Object.entries(snapshot.cinemas ?? {})) {
+      const known = merged.get(cinema);
+      const checked_at =
+        known !== undefined && Date.parse(known.checked_at) > Date.parse(snapshot.fetched_at)
+          ? known.checked_at
+          : snapshot.fetched_at;
+      const latest = [known?.published_through, published_through]
+        .filter((day) => day !== undefined)
+        .sort()
+        .at(-1);
+      merged.set(
+        cinema,
+        latest === undefined ? { checked_at } : { checked_at, published_through: latest },
+      );
+    }
+  }
+  return merged;
 }
 
 async function collectOne(
@@ -267,9 +305,10 @@ async function collectOne(
       showtime_count: countShowings(films),
     });
     if (films.length > 0) {
+      const { cinemas } = fetched.result;
       return {
         films,
-        snapshot: { fetched_at: ctx.now.toISOString(), films },
+        snapshot: { fetched_at: ctx.now.toISOString(), films, ...(cinemas && { cinemas }) },
         report: {
           ...base,
           source: "fresh",
@@ -348,5 +387,10 @@ export async function collect(
   for (const { report, snapshot } of outcomes) {
     if (snapshot !== undefined) snapshots[report.provider] = snapshot;
   }
-  return { films: outcomes.flatMap(({ films }) => films), snapshots, providers: reports };
+  return {
+    films: outcomes.flatMap(({ films }) => films),
+    snapshots,
+    providers: reports,
+    cinemaStatus: mergeStatus(outcomes),
+  };
 }

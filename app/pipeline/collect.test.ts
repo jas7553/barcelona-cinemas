@@ -23,7 +23,7 @@ function film(
 ): ScrapedFilm {
   return {
     title,
-    showings: startsAt.map((starts_at) => ({ cinema: "Verdi", starts_at, language: "vo" })),
+    showings: startsAt.map((starts_at) => ({ cinema: "Verdi", starts_at, version: "original" })),
   };
 }
 
@@ -529,7 +529,7 @@ describe("collect: the run as a whole", () => {
         {
           cinema: "Verdi",
           starts_at: "2026-03-28T18:00+01:00",
-          language: "vo",
+          version: "original",
           booking_url: "null",
         },
       ],
@@ -600,5 +600,65 @@ describe("collect: the run as a whole", () => {
       "none",
       "none",
     ]);
+  });
+});
+
+describe("collect: what each cinema's sources said", () => {
+  const answered = (films: ScrapedFilm[], cinemas: ProviderResult["cinemas"]): ProviderResult => ({
+    films,
+    ...(cinemas && { cinemas }),
+  });
+
+  it("checks a fresh answer at now, keeping each cinema's latest published_through", async () => {
+    const { cinemaStatus, snapshots: stored } = await run([
+      provider("one", [answered([film("A")], { Verdi: { published_through: "2026-04-10" } })]),
+      provider("two", [
+        answered([film("B")], { Verdi: { published_through: "2026-04-02" }, Malda: {} }),
+      ]),
+    ]);
+
+    expect(cinemaStatus).toEqual(
+      new Map([
+        ["Verdi", { checked_at: NOW.toISOString(), published_through: "2026-04-10" }],
+        ["Malda", { checked_at: NOW.toISOString() }],
+      ]),
+    );
+    expect(stored["two"]?.cinemas).toEqual({
+      Verdi: { published_through: "2026-04-02" },
+      Malda: {},
+    });
+  });
+
+  it("checks a fallback's cinemas when its snapshot was fetched, the latest answer winning", async () => {
+    const earlier = "2026-03-27T03:00:00.000Z";
+    const previous: ProviderSnapshots = {
+      verdi: {
+        fetched_at: earlier,
+        films: [film("A")],
+        cinemas: { Verdi: { published_through: "2026-04-20" }, VP: {} },
+      },
+    };
+    const { cinemaStatus } = await run(
+      [
+        provider("verdi", [new Error("down")]),
+        provider("one", [answered([film("B")], { VP: { published_through: "2026-04-01" } })]),
+      ],
+      { previous },
+    );
+
+    expect(cinemaStatus).toEqual(
+      new Map([
+        ["Verdi", { checked_at: earlier, published_through: "2026-04-20" }],
+        ["VP", { checked_at: NOW.toISOString(), published_through: "2026-04-01" }],
+      ]),
+    );
+  });
+
+  it("hears nothing from a provider with nothing to stand in", async () => {
+    const { cinemaStatus } = await run([
+      provider("one", [answered([], { Verdi: {} })]),
+      provider("two", [[film("B")]]),
+    ]);
+    expect(cinemaStatus).toEqual(new Map());
   });
 });

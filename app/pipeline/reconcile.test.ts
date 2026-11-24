@@ -37,15 +37,6 @@ interface ReconcileGolden {
   events: LogFields[];
 }
 
-// TypeScript keeps original-version showings only, so the one case with a dubbed showing is
-// compared without it. Python keys showings on language, so dropping them changes nothing else.
-function withoutDubbed(movies: unknown[]): unknown[] {
-  return movies.map((movie) => {
-    const { showtimes, ...rest } = movie as { showtimes: { language?: string }[] };
-    return { ...rest, showtimes: showtimes.filter((s) => s.language !== "dub") };
-  });
-}
-
 describe("reconcile parity with Python", () => {
   const cases = readdirSync(new URL("recorded/inline/reconcile/", FIXTURES)).sort();
 
@@ -64,11 +55,9 @@ describe("reconcile parity with Python", () => {
     const golden = readJson(`goldens/inline/reconcile/${name}.json`) as ReconcileGolden;
     const { log, events } = captureLog();
 
-    const result = reconcile(withoutDubbed(movies).map(filmFromPython), stage && { stage, log });
+    const result = reconcile(movies.map(filmFromPython), stage && { stage, log });
 
-    expect(result.map(toCanonicalPython)).toEqual(
-      withoutDubbed(golden.result).map(canonicalPython),
-    );
+    expect(result.map(toCanonicalPython)).toEqual(golden.result.map(canonicalPython));
     expect(events).toEqual(golden.events);
   });
 
@@ -93,7 +82,7 @@ describe("reconcile parity with Python", () => {
 const showing = (fields: Partial<ScrapedShowing> = {}): ScrapedShowing => ({
   cinema: "Verdi",
   starts_at: "2026-06-14T18:00+02:00",
-  language: "vo",
+  version: "original",
   ...fields,
 });
 

@@ -7,7 +7,7 @@ const START = "2026-03-28T18:00+01:00";
 const showing = (extra: Record<string, unknown> = {}) => ({
   cinema: "Verdi",
   starts_at: START,
-  language: "vo",
+  version: "original",
   ...extra,
 });
 

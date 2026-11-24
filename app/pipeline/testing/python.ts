@@ -6,8 +6,8 @@
  * - `null` and absent are the same: Python writes unknown fields either way, TypeScript omits them.
  * - Showtimes lose `neighborhood` and `address`: TypeScript reads them from the registry when it
  *   publishes, not per showing.
- * - A showtime without `language` reads as `"vo"`, as Python's reconcile reads it: every
- *   TypeScript showing is original version. A `"dub"` showtime can't be represented and throws.
+ * - A showtime without `language` reads as `"vo"`, as Python's reconcile reads it. Python's
+ *   `"vo"` and `"dub"` are TypeScript's `version`, `"original"` and `"dubbed"`.
  */
 import { z } from "zod";
 import { showingStart } from "../normalize.ts";
@@ -68,14 +68,13 @@ const PythonMovie = nullsAbsent(
 
 function showingFromPython(showtime: PythonShowtime): ScrapedShowing {
   const { cinema, date, time, language } = showtime;
-  if (language === "dub") throw new Error(`a dubbed showing can't be a ScrapedShowing: ${date}`);
   const startsAt = showingStart(date, time);
   if (startsAt === undefined) throw new Error(`not a Madrid wall-clock time: ${date} ${time}`);
   const { audio_lang, subtitle_lang, booking_url, premium_format } = showtime;
   return {
     cinema,
     starts_at: startsAt,
-    language: "vo",
+    version: language === "dub" ? "dubbed" : "original",
     ...(audio_lang && { audio_lang }),
     ...(subtitle_lang && { subtitle_lang }),
     ...(booking_url !== undefined && { booking_url }),
@@ -123,13 +122,13 @@ export function toCanonicalPython(film: EnrichedFilm): Record<string, unknown> {
     ...fields,
     ...(enriched_at !== undefined && { enriched_at: pythonIso(enriched_at) }),
     showtimes: showings.map((showing) => {
-      const { cinema, starts_at, language, audio_lang, subtitle_lang } = showing;
+      const { cinema, starts_at, version, audio_lang, subtitle_lang } = showing;
       const { booking_url, premium_format } = showing;
       return {
         cinema,
         date: starts_at.slice(0, 10),
         time: starts_at.slice(11, 16),
-        language,
+        ...(version !== undefined && { language: version === "original" ? "vo" : "dub" }),
         ...(audio_lang !== undefined && { audio_lang }),
         ...(subtitle_lang !== undefined && { subtitle_lang }),
         ...(booking_url !== undefined && { booking_url }),

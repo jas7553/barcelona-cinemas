@@ -56,6 +56,7 @@ const cinema = (id: string, name: string, aliases?: Record<string, string[]>) =>
   address: `${name} street`,
   neighborhood: `${name} quarter`,
   website_url: "https://example.test/",
+  coverage: "full",
   maps_url: "https://example.test/maps",
   ...(aliases && { aliases }),
 });

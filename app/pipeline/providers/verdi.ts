@@ -14,7 +14,7 @@ import { normalizeSubtitleLang, scrapedFilm } from "../normalize.ts";
 import { reportPartialFailure } from "../errors.ts";
 import { reconcile } from "../reconcile.ts";
 import type { Provider, ScrapedFilm, ScrapedShowing, VersionAudio } from "../types.ts";
-import { buildShowing, mapPool } from "./support.ts";
+import { buildShowing, filmsOnly, mapPool, sourceCinemas, type LabelReading } from "./support.ts";
 
 const VERDI = "verdi";
 
@@ -114,23 +114,23 @@ export function parseSessions(html: string): VerdiSession[] {
   );
 }
 
-/** V.O. (original-version) sessions: the label starts "V.O". */
-export function isVo(label: string): boolean {
-  return label.trim().toUpperCase().startsWith("V.O");
-}
+/** Labels naming only the language heard: Verdi shows Spanish films in Spanish this way. */
+const SPOKEN: Readonly<Record<string, string>> = { CASTELLÀ: "es", CATALÀ: "ca" };
 
 /** A session button's version and audio ("V.O. SUB. CASTELLÀ"); `undefined` for a label it can't read. */
 export function verdiVersion(label: string): VersionAudio | undefined {
-  throw new Error("not implemented", { cause: label });
+  const normalized = label.trim().toUpperCase();
+  if (normalized.startsWith("V.O")) return { version: "original" };
+  return SPOKEN[normalized] === undefined
+    ? undefined
+    : { version: "original", audio_lang: "other" };
 }
 
-/**
- * The legacy filter: V.O. sessions only, and no film without one. The sala lookups run on what
- * this leaves.
- */
-export function legacyEnglishOnly(film: VerdiFilm): VerdiFilm | undefined {
-  const sessions = film.sessions.filter((session) => isVo(session.label));
-  return sessions.length > 0 ? { ...film, sessions } : undefined;
+/** `verdiVersion`, naming the language heard where the version waits on the film's language. */
+function readLabel(label: string): LabelReading | undefined {
+  const reading = verdiVersion(label);
+  const spoken = SPOKEN[label.trim().toUpperCase()];
+  return reading && spoken !== undefined ? { ...reading, spoken } : reading;
 }
 
 /** Session ids by time slot, each slot's latest date first: a slot's sessions share a sala. */
@@ -189,7 +189,7 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
         return undefined;
       };
 
-      // The one failure that means "Verdi is unreachable" rather than "nothing in English": it
+      // The one failure that means "Verdi is unreachable" rather than "nothing listed": it
       // propagates. One bad film page is skipped and counted.
       const cartellera = await getOk(fetcher, `${VERDI_BASE}/cartellera`, {
         timeoutMs: PAGE_TIMEOUT_MS,
@@ -206,8 +206,7 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
         try {
           const page = await getOk(fetcher, `${VERDI_BASE}${slug}`, { timeoutMs: PAGE_TIMEOUT_MS });
           const meta = extractFilmMeta(page.text);
-          const film = meta && legacyEnglishOnly({ ...meta, sessions: parseSessions(page.text) });
-          if (film) films.push(film);
+          if (meta) films.push({ ...meta, sessions: parseSessions(page.text) });
         } catch (error) {
           log.warn("verdi_film_page_failed", { provider: VERDI, slug, error: String(error) });
           failedPages += 1;
@@ -239,11 +238,17 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
           const cinema = salas.get(session.id);
           if (cinema === undefined) unresolved += 1;
           else if (registry.has(cinema)) {
+            const reading = readLabel(session.label);
             const showing = buildShowing({
               cinema,
               date: session.date,
               time: session.time,
-              subtitle_lang: normalizeSubtitleLang(session.label),
+              reading,
+              // A dub's label names the language heard, not the subtitles.
+              subtitle_lang:
+                reading?.version === "original" && reading.spoken === undefined
+                  ? normalizeSubtitleLang(session.label)
+                  : undefined,
               booking_url: session.bookingUrl,
               labels: { version: session.label },
             });
@@ -256,7 +261,18 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
         failed: unresolved,
         total: films.reduce((sum, film) => sum + film.sessions.length, 0),
       });
-      return { films: reconcile(out), entry: cartellera };
+      const answered = [...VERDI_CINEMA_KEYS].filter((key) => registry.has(key));
+      return {
+        films: reconcile(
+          filmsOnly(
+            out.map((film) => ({ film, kinds: [] })),
+            VERDI,
+            log,
+          ),
+        ),
+        entry: cartellera,
+        cinemas: sourceCinemas(answered, out),
+      };
     },
   };
 }

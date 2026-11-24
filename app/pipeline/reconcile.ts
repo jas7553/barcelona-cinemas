@@ -104,14 +104,18 @@ function mergePair<F extends ScrapedFilm>(left: F, right: F): F {
   return { ...right, ...left, title: longerTitle(left.title, right.title), showings };
 }
 
-/** Start, cinema and canonical language: every field a duplicate must share. */
+/** Every field a duplicate must share. */
+function identity(showing: ScrapedShowing): string[] {
+  return [showing.starts_at, showing.cinema, showing.version ?? "", showing.spoken ?? ""];
+}
+
 function showingKey(showing: ScrapedShowing): string {
-  return `${showing.starts_at}|${showing.cinema}|${showing.language}`;
+  return identity(showing).join("|");
 }
 
 function compareShowings(a: ScrapedShowing, b: ScrapedShowing): number {
-  const left = [a.starts_at, a.cinema, a.language];
-  const right = [b.starts_at, b.cinema, b.language];
+  const left = identity(a);
+  const right = identity(b);
   for (const [i, value] of left.entries()) {
     const other = right[i] ?? "";
     if (value !== other) return value < other ? -1 : 1;
@@ -120,13 +124,7 @@ function compareShowings(a: ScrapedShowing, b: ScrapedShowing): number {
 }
 
 // The fields a duplicate copy may or may not carry; each provider knows a different subset.
-const INFO_FIELDS = [
-  "language",
-  "booking_url",
-  "audio_lang",
-  "subtitle_lang",
-  "premium_format",
-] as const;
+const INFO_FIELDS = ["booking_url", "audio_lang", "subtitle_lang", "premium_format"] as const;
 
 function mergeShowingInfo(base: ScrapedShowing, other: ScrapedShowing): ScrapedShowing {
   let merged = base;

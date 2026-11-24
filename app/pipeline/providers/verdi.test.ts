@@ -2,15 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HttpError, PartialFetchError } from "../errors.ts";
 import type { ScrapedFilm } from "../types.ts";
 import { context, recordingLogger, stubFetcher, TIMEOUT, type Page } from "./testFetcher.ts";
-import {
-  extractFilmMeta,
-  isVo,
-  legacyEnglishOnly,
-  parseSessions,
-  salaMapFromFilms,
-  slots,
-  verdiProvider,
-} from "./verdi.ts";
+import { extractFilmMeta, parseSessions, salaMapFromFilms, slots, verdiProvider } from "./verdi.ts";
 
 const SEATS = "https://verdibcn.admit-one.eu/seats";
 const FILM_BASE = "https://barcelona.cines-verdi.com";
@@ -73,26 +65,6 @@ describe("parseSessions", () => {
   });
 });
 
-describe("isVo and the legacy step", () => {
-  it("takes a V.O. prefix, not a dubbed label", () => {
-    expect([isVo("V.O. SUB. CASTELLÀ"), isVo(" v.o.s.e."), isVo("CASTELLÀ")]).toEqual([
-      true,
-      true,
-      false,
-    ]);
-  });
-
-  it("keeps V.O. sessions and drops a film with none", () => {
-    const sessions = parseSessions(button(1, 28, "18:00") + button(2, 28, "16:00", "CASTELLÀ"));
-    expect(
-      legacyEnglishOnly({ title: "T", imdbId: undefined, sessions })?.sessions.map(({ id }) => id),
-    ).toEqual(["1"]);
-    expect(
-      legacyEnglishOnly({ title: "T", imdbId: undefined, sessions: sessions.slice(1) }),
-    ).toBeUndefined();
-  });
-});
-
 describe("slots", () => {
   it("groups session ids by time, latest date first", () => {
     const sessions = parseSessions(
@@ -108,7 +80,11 @@ describe("slots", () => {
 describe("salaMapFromFilms", () => {
   const film = (showings: { cinema: string; booking_url?: string }[]): ScrapedFilm => ({
     title: "T",
-    showings: showings.map((s) => ({ starts_at: "2026-07-28T20:00+02:00", language: "vo", ...s })),
+    showings: showings.map((s) => ({
+      starts_at: "2026-07-28T20:00+02:00",
+      version: "original",
+      ...s,
+    })),
   });
 
   it("reads session ids from Verdi and Verdi Park booking URLs", () => {
@@ -183,16 +159,46 @@ describe("verdiProvider", () => {
     });
   });
 
-  it("does not ask about the sala of a session the legacy step dropped", async () => {
-    const { fetcher, requests } = stubFetcher(
+  it("lists every language, naming the language heard and no subtitles for a Spanish label", async () => {
+    const { fetcher } = stubFetcher(
       pages({
         [`${FILM_BASE}/obsession`]:
           ldJson() + button(100001, 28, "18:30") + button(100009, 28, "16:00", "CASTELLÀ"),
         [`${SEATS}/100001/`]: SEAT_VERDI,
+        [`${SEATS}/100009/`]: SEAT_VERDI,
       }),
     );
-    await verdiProvider().fetch(context(fetcher));
-    expect(requests.map(({ url }) => url)).not.toContain(`${SEATS}/100009/`);
+    const { films } = await verdiProvider().fetch(context(fetcher));
+    expect(
+      films[0]?.showings.map(({ version, audio_lang, spoken, subtitle_lang }) => ({
+        version,
+        audio_lang,
+        spoken,
+        subtitle_lang,
+      })),
+    ).toEqual([
+      { version: "original", audio_lang: undefined, spoken: undefined, subtitle_lang: "es" },
+      { version: "original", audio_lang: "other", spoken: "es", subtitle_lang: undefined },
+    ]);
+  });
+
+  it("leaves out a session whose label it can't read, but counts it as listed", async () => {
+    const { fetcher } = stubFetcher(
+      pages({
+        [`${FILM_BASE}/obsession`]:
+          ldJson() + button(100001, 28, "18:30") + button(100009, 29, "16:00", "3D"),
+        [`${SEATS}/100001/`]: SEAT_VERDI,
+        [`${SEATS}/100009/`]: "Sala D V.Park",
+      }),
+    );
+    const result = await verdiProvider().fetch(context(fetcher));
+    expect(result.films[0]?.showings.map(({ booking_url }) => booking_url)).toEqual([
+      `${SEATS}/100001/`,
+    ]);
+    expect(result.cinemas).toEqual({
+      Verdi: { published_through: "2026-06-28" },
+      VP: { published_through: "2026-06-29" },
+    });
   });
 
   it("leaves out sessions with no sala, whether the page errors or names none", async () => {
@@ -257,7 +263,7 @@ describe("verdiProvider", () => {
           {
             cinema: "VP",
             starts_at: "2026-06-27T18:30+02:00",
-            language: "vo",
+            version: "original",
             booking_url: `${SEATS}/100001/`,
           },
         ],

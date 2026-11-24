@@ -8,6 +8,7 @@ import { replayFetcher } from "./recordings.ts";
 import { collectAndEnrich } from "./refresh.ts";
 import { parseRegistry } from "./registry.ts";
 import { liveSources, readReplayCase } from "./sources.ts";
+import { legacyEnglishOnly } from "./testing/legacy.ts";
 import { canonicalPython, toCanonicalPython } from "./testing/python.ts";
 import { TMDB_MATCH_VERSION, type PreviousEnrichment } from "./tmdb.ts";
 import type { PipelineContext, Provider, ProviderContext, ScrapedFilm } from "./types.ts";
@@ -35,7 +36,11 @@ function film(
   startsAt = "2026-03-28T18:00+01:00",
   extra: Partial<ScrapedFilm> = {},
 ): ScrapedFilm {
-  return { title, showings: [{ cinema: "Verdi", starts_at: startsAt, language: "vo" }], ...extra };
+  return {
+    title,
+    showings: [{ cinema: "Verdi", starts_at: startsAt, version: "original" }],
+    ...extra,
+  };
 }
 
 function provider(name: string, films: ScrapedFilm[] | Error): Provider {
@@ -201,12 +206,12 @@ describe("collectAndEnrich", () => {
 describe("collectAndEnrich: the live recording", () => {
   const dir = `${FIXTURES}recorded/live-2026-11-24`;
 
-  it("reproduces Python's reconciled set from the recorded sources", async () => {
+  it("reproduces Python's reconciled set from the recorded sources, read as Python read them", async () => {
     const { now, config } = readReplayCase(dir);
     const registry = parseRegistry(JSON.parse(readFileSync(`${FIXTURES}cinemas.json`, "utf8")));
 
     const { films, providers } = await collectAndEnrich(
-      context({ fetcher: replayFetcher(dir), now, registry }),
+      context({ fetcher: legacyEnglishOnly(replayFetcher(dir)), now, registry }),
       { providers: liveSources.providers.map((build) => build(config)), timer },
     );
 

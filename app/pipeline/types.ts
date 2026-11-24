@@ -35,11 +35,14 @@ export interface ScrapedShowing {
   cinema: string;
   /** Madrid wall clock at Madrid's offset, from `showingStart()`. */
   starts_at: string;
-  /** Hard-coded by every provider while they keep only original-version showings. */
-  language: "vo";
   /** From the source's labels; a showing without one is never published. */
   version?: Version;
   audio_lang?: AudioLang;
+  /**
+   * The language heard (`"es"`), when the source names only that and it may be the film's own: a
+   * Spanish film in Spanish, or a dub. `version` is then provisional until `resolveVersions`.
+   */
+  spoken?: string;
   subtitle_lang?: SubtitleLang;
   premium_format?: PremiumFormat;
   booking_url?: string;
@@ -63,9 +66,17 @@ interface EntryPage {
   text: string;
 }
 
+/** What a source listed at one registry cinema, whatever the language or kind of each item. */
+export interface SourceCinema {
+  /** The latest cinema day it lists there; absent when it lists nothing there. */
+  published_through?: string;
+}
+
 export interface ProviderResult {
   films: ScrapedFilm[];
   entry?: EntryPage;
+  /** Registry key to what the source listed there, for every cinema it answered for. */
+  cinemas?: Readonly<Record<string, SourceCinema>>;
 }
 
 /** Everything a pipeline stage reads from outside itself. */

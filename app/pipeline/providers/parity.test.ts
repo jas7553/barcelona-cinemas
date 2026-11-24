@@ -1,7 +1,8 @@
 /**
  * Output parity with the legacy Python providers: every recording under `fixtures/recorded` is
  * replayed through the TS provider, projected to the Python shape and compared with the golden
- * Python produced from the same recording, requests and failure included.
+ * Python produced from the same recording, requests and failure included. The replay answers as
+ * the legacy English-only steps read the recording (`testing/legacy.ts`): Python kept nothing else.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,6 +16,7 @@ import { replayFetcher, UnrecordedRequestError } from "../recordings.ts";
 import { parseRegistry } from "../registry.ts";
 import { reconcile } from "../reconcile.ts";
 import { readReplayCase, type SourceConfig } from "../sources.ts";
+import { legacyEnglishOnly } from "../testing/legacy.ts";
 import { canonicalPython, toCanonicalPython } from "../testing/python.ts";
 import type { Provider, ScrapedFilm } from "../types.ts";
 import { englishCinemaBcnProvider } from "./englishCinemaBcn.ts";
@@ -64,7 +66,7 @@ function previousFilmsFor(salaMap: Readonly<Record<string, string>>): ScrapedFil
       showings: Object.entries(salaMap).map(([id, cinema]) => ({
         cinema,
         starts_at: "2026-01-01T00:00+01:00",
-        language: "vo",
+        version: "original",
         booking_url: `https://verdibcn.admit-one.eu/seats/${id}/`,
       })),
     },
@@ -94,13 +96,16 @@ async function run(
   const { now, config } = readReplayCase(dir);
   const { salaMap = {} } = SalaMap.parse(readJson(join(dir, "case.json")));
   const replay = replayFetcher(dir);
+  const legacy = legacyEnglishOnly({
+    get: async (url, options) => rewrite(await replay.get(url, options)),
+  });
   const requests: string[] = [];
   const gaps: string[] = [];
   const fetcher: Fetcher = {
     async get(url, options) {
       requests.push(url);
       try {
-        return rewrite(await replay.get(url, options));
+        return await legacy.get(url, options);
       } catch (error) {
         if (error instanceof UnrecordedRequestError) gaps.push(url);
         throw error;
@@ -212,10 +217,21 @@ describe("every recording is covered", () => {
   });
 });
 
+/** Cases whose rule the port has since changed on purpose, and where the new rule is tested. */
+const SUPERSEDED: Readonly<Record<string, string>> = {
+  "sensacine/madrid-day-boundary": "the window starts on the cinema day: fetchDates' tests",
+};
+
+it("supersedes only recorded cases", () => {
+  for (const name of Object.keys(SUPERSEDED)) {
+    expect(existsSync(join(FIXTURES, "recorded", "inline", name))).toBe(true);
+  }
+});
+
 for (const kind of PROVIDER_KINDS) {
   const recorded = join(FIXTURES, "recorded", "inline", kind);
   const cases = readdirSync(recorded, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !(`${kind}/${entry.name}` in SUPERSEDED))
     .map((entry) => entry.name)
     .sort();
 

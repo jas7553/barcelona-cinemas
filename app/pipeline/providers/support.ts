@@ -1,6 +1,19 @@
-/** What the four providers share: their failure type, a bounded-concurrency map, showing assembly. */
+/**
+ * What the four providers share: their failure type, a bounded-concurrency map, showing assembly,
+ * and what they report beyond their films.
+ */
+import { cinemaDay } from "../../shared/madrid.ts";
+import { isEvent } from "../events.ts";
+import type { Logger } from "../log.ts";
 import { showingStart } from "../normalize.ts";
-import type { AudioLang, PremiumFormat, ScrapedShowing, SubtitleLang } from "../types.ts";
+import type {
+  PremiumFormat,
+  ScrapedFilm,
+  ScrapedShowing,
+  SourceCinema,
+  SubtitleLang,
+  VersionAudio,
+} from "../types.ts";
 
 /** A source's page did not have the shape the provider reads. */
 export class ProviderParseError extends Error {
@@ -22,12 +35,18 @@ export async function mapPool<T, R>(
   return results;
 }
 
+/** A showing's version and audio as its labels read, and `ScrapedShowing.spoken` when they name it. */
+export interface LabelReading extends VersionAudio {
+  spoken?: string;
+}
+
 export interface ShowingParts {
   cinema: string;
   /** Madrid `YYYY-MM-DD` and `HH:MM`. */
   date: string;
   time: string;
-  audio_lang?: AudioLang | undefined;
+  /** From the labels; `undefined` when they can't be read. */
+  reading: LabelReading | undefined;
   subtitle_lang?: SubtitleLang | undefined;
   premium_format?: PremiumFormat | undefined;
   booking_url?: string | undefined;
@@ -51,14 +70,78 @@ export function buildShowing(parts: ShowingParts): ScrapedShowing | undefined {
     ...(subtitles && { subtitles }),
     ...(format && { format }),
   };
+  const { reading } = parts;
   return {
     cinema: parts.cinema,
     starts_at,
-    language: "vo",
-    ...(parts.audio_lang !== undefined && { audio_lang: parts.audio_lang }),
+    ...(reading !== undefined && { version: reading.version }),
+    ...(reading?.audio_lang !== undefined && { audio_lang: reading.audio_lang }),
+    ...(reading?.spoken !== undefined && { spoken: reading.spoken }),
     ...(parts.subtitle_lang !== undefined && { subtitle_lang: parts.subtitle_lang }),
     ...(parts.premium_format !== undefined && { premium_format: parts.premium_format }),
     ...(parts.booking_url !== undefined && { booking_url: parts.booking_url }),
     ...(Object.keys(labels).length > 0 && { labels }),
   };
+}
+
+/** A parsed item, and the source's labels for what kind of item it is (see `isEvent`). */
+export interface ListedFilm {
+  film: ScrapedFilm;
+  kinds: readonly string[];
+}
+
+/**
+ * For every cinema in `answered`, the latest cinema day `films` list there. Pass every film the
+ * source listed, events and unreadable labels included: they are listings too.
+ */
+export function sourceCinemas(
+  answered: Iterable<string>,
+  films: readonly ScrapedFilm[],
+): Record<string, SourceCinema> {
+  const latest = new Map<string, string>();
+  for (const { cinema, starts_at } of films.flatMap(({ showings }) => showings)) {
+    const day = cinemaDay(new Date(starts_at));
+    if (day > (latest.get(cinema) ?? "")) latest.set(cinema, day);
+  }
+  return Object.fromEntries(
+    [...answered].map((cinema): [string, SourceCinema] => {
+      const day = latest.get(cinema);
+      return [cinema, day === undefined ? {} : { published_through: day }];
+    }),
+  );
+}
+
+/**
+ * The films `listed` holds, events and showings whose version the labels don't give left out, and
+ * films left with no showings dropped. Logs what it left out.
+ */
+export function filmsOnly(
+  listed: readonly ListedFilm[],
+  provider: string,
+  log: Logger,
+): ScrapedFilm[] {
+  const events = new Set<string>();
+  const unknown = new Map<string, number>();
+  const films = listed.flatMap(({ film, kinds }) => {
+    if (isEvent({ title: film.title, kinds })) {
+      events.add(film.title);
+      return [];
+    }
+    const showings = film.showings.filter((showing) => {
+      if (showing.version !== undefined) return true;
+      const label = JSON.stringify(showing.labels ?? {});
+      unknown.set(label, (unknown.get(label) ?? 0) + 1);
+      return false;
+    });
+    return showings.length > 0 ? [{ ...film, showings }] : [];
+  });
+  if (events.size > 0) log.info("events_excluded", { provider, titles: [...events].sort() });
+  if (unknown.size > 0) {
+    log.warn("version_unknown", {
+      provider,
+      showing_count: [...unknown.values()].reduce((sum, n) => sum + n, 0),
+      labels: Object.fromEntries([...unknown].sort(([, a], [, b]) => b - a)),
+    });
+  }
+  return films;
 }
