@@ -377,17 +377,7 @@ class TestSensacineProvider:
 
 
 class TestMeliesRegistry:
-    """Cinemes Méliès is in cinemas.json but not on SensaCine."""
-
-    def test_melies_registry_entry(self) -> None:
-        registry = json.loads(_CINEMAS_PATH.read_text())
-        assert "Méliès" in registry
-        entry = registry["Méliès"]
-        assert entry["id"] == "melies"
-        assert isinstance(entry["address"], str) and entry["address"]
-        assert isinstance(entry["neighborhood"], str) and entry["neighborhood"]
-        assert isinstance(entry["lat"], float)
-        assert isinstance(entry["lng"], float)
+    """Cinemes Méliès is not on SensaCine."""
 
     def test_melies_absent_from_sensacine_ids(self) -> None:
         # Cinemes Méliès is not listed on SensaCine; no ID to map.

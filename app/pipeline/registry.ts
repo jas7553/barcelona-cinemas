@@ -1,19 +1,27 @@
 /** The cinemas the site covers (`cinemas.json`), and how each source names them. */
 import { z } from "zod";
+import { Cinema } from "../shared/listings.ts";
 import cinemasJson from "../../cinemas.json" with { type: "json" };
 
 const Text = z.string().min(1);
 
+const { id, name, short_name, chain, code, neighborhood, description, lat, lng, place_id } =
+  Cinema.shape;
+
 const CinemaInfo = z.strictObject({
-  id: Text,
-  name: Text,
-  short_name: Text.exactOptional(),
+  id,
+  name,
+  short_name,
+  chain,
+  code,
+  neighborhood,
+  description,
   address: Text,
-  neighborhood: Text,
   website_url: z.httpUrl(),
   maps_url: z.httpUrl(),
-  lat: z.number().nullable().exactOptional(),
-  lng: z.number().nullable().exactOptional(),
+  lat,
+  lng,
+  place_id,
   /** Per source (a provider's `name`): the other names it lists the cinema under. */
   aliases: z.record(z.string(), z.array(z.string())).exactOptional(),
 });
