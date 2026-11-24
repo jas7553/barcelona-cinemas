@@ -52,6 +52,12 @@ Branch `slice/3-data`.
 
 **Decisions (no escalation needed)**
 - Internal pipeline state goes in `v2/state.json`, not the document, so the slice-1 schema is unchanged.
+- T0 done (a1ab74c): 134 failing rule tests + stubs (`document.ts`, `film-id.ts`, `events.ts`, `shared/english.ts`, per-provider `*Version`, `EnrichOptions.maxLookups`). Satisfiability checked with a throwaway implementation (not committed).
+- Same-language labels (Verdi CASTELLÀ/CATALÀ, SensaCine `dubbed`/`local` + SPANISH, Mooby ESP/CAT) are ambiguous: Spanish films in Spanish, or dubs. The source's spoken language is kept internally and the version resolved after enrichment: same as TMDb's original language → original, different → dubbed, unmatched → dropped (never guessed).
+- `coverage` is a static registry field: `english_only` for La Maquinista and Filmoteca, `full` otherwise.
+- Ended films: the 30 days count in cinema days from the last showing's cinema day.
+- Enrichment misses are cached too (stamped, no `tmdb_id`), so a capped cold cache converges.
+- The full live recording moved to `recorded/full-2026-11-24-2303/` (the parity suite treats `live-*` as golden sets).
 - T1 done (`slice/3-registry`, d9cdf98 + 26c2a81, to merge). Place IDs and pins from Google Maps (looked up via the user's browser agent, matched by address); Filmoteca's old pin was ~250 m off. Espai Texas has two Maps listings at one address ("Espai Texas" chosen over "Cine Texas"). Mooby Sarrià → Les Tres Torres (Ajuntament barri boundaries). † checks: Verdi 1987 kept (Time Out, Cinema Treasures); Espai Texas theater confirmed (Time Out, Ajuntament); Cinesa Diagonal Les Corts kept (barcelona.cat), near the Sant Gervasi border; Mooby Sarrià left as Sant Gervasi (no clear source); Arenas "Plaça d'Espanya" kept. `address`/`maps_url` stay registry-only for legacy Python; goldens regenerated for the neighborhood renames only.
 
 ### Slice 2: Port the pipeline
