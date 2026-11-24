@@ -1,6 +1,7 @@
 /**
- * Runs collection and enrichment from a cold start, live or from a recording, and prints what each
- * provider gave. Nothing is stored. The sources' config and the TMDb key come from the environment
+ * Runs collection, enrichment and the document stage from a cold start, live or from a recording,
+ * and prints what each provider gave and what the document lists. Nothing is stored; `--out` writes
+ * the v2 document to a file. The sources' config and the TMDb key come from the environment
  * (see `sourceConfigFromEnv`); a recording's `case.json`, when it has one, supplies the instant and
  * the narrowing it was recorded with. Log events go to stderr, the summary to stdout.
  *
@@ -9,7 +10,9 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import type { Listings } from "../shared/listings.ts";
 import { CollectionError, realTimer, type ProviderReport, type Timer } from "./collect.ts";
+import { buildDocument, cinemaFacts } from "./document.ts";
 import { liveFetcher } from "./http.ts";
 import type { Logger, LogFields } from "./log.ts";
 import { countShowings } from "./reconcile.ts";
@@ -92,17 +95,38 @@ function tmdbLine({ films, stats }: Refreshed): string {
   ].join("; ");
 }
 
+function documentLines({ films, cinemas }: Listings): string[] {
+  const showings = films.flatMap((f) => f.showings);
+  const byKind = new Map<string, number>();
+  for (const { version, audio } of showings) {
+    const kind = `${version}/${audio}`;
+    byKind.set(kind, (byKind.get(kind) ?? 0) + 1);
+  }
+  const ended = films.filter((f) => f.showings.length === 0).length;
+  return [
+    `document: ${films.length} films (${ended} ended), ${showings.length} showings: ` +
+      [...byKind.entries()]
+        .sort()
+        .map(([kind, n]) => `${kind} ${n}`)
+        .join(", "),
+    ...cinemas.map(
+      (c) => `  ${c.id.padEnd(28)} ${c.coverage.padEnd(12)} through ${c.published_through ?? "-"}`,
+    ),
+  ];
+}
+
 const mode = replay === undefined ? "live" : `replay ${replay}`;
 console.log(`refresh:local (${mode}) at ${now.toISOString()}`);
 if (replay === undefined && missing.length > 0) console.log(`unset: ${missing.join(", ")}`);
 console.log();
 
 try {
+  const registry = loadRegistry();
   const refreshed = await collectAndEnrich(
     {
       fetcher: replay === undefined ? liveFetcher() : replayFetcher(replay),
       now,
-      registry: loadRegistry(),
+      registry,
       log: stderrLogger(),
     },
     {
@@ -120,10 +144,15 @@ try {
       `${countShowings(films)} showings`,
   );
   console.log(tmdbLine(refreshed));
+  const { listings } = buildDocument({
+    now,
+    cinemas: cinemaFacts(registry),
+    cinemaStatus: refreshed.cinemaStatus,
+    films,
+  });
+  console.log(documentLines(listings).join("\n"));
   if (values.out !== undefined) {
-    const asJson = (_key: string, value: unknown): unknown =>
-      value instanceof Map ? Object.fromEntries(value) : value;
-    writeFileSync(values.out, `${JSON.stringify(refreshed, asJson, 2)}\n`);
+    writeFileSync(values.out, `${JSON.stringify(listings, null, 2)}\n`);
     console.log(`written to ${values.out}`);
   }
 } catch (error) {

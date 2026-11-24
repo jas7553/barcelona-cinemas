@@ -2,7 +2,7 @@
  * What the four providers share: their failure type, a bounded-concurrency map, showing assembly,
  * and what they report beyond their films.
  */
-import { cinemaDay } from "../../shared/madrid.ts";
+import { addDays, cinemaDay } from "../../shared/madrid.ts";
 import { isEvent } from "../events.ts";
 import type { Logger } from "../log.ts";
 import { showingStart } from "../normalize.ts";
@@ -91,21 +91,45 @@ export interface ListedFilm {
 }
 
 /**
- * For every cinema in `answered`, the latest cinema day `films` list there. Pass every film the
- * source listed, events and unreadable labels included: they are listings too.
+ * The last of `days` before the first run of two or more days without any, counting from `today`.
+ * Undefined when `today` and the day after are both empty.
+ */
+export function lastDayBeforeGap(days: ReadonlySet<string>, today: string): string | undefined {
+  let last: string | undefined;
+  let empty = 0;
+  for (let day = today; empty < 2; day = addDays(day, 1)) {
+    if (days.has(day)) {
+      last = day;
+      empty = 0;
+    } else {
+      empty += 1;
+    }
+  }
+  return last;
+}
+
+/**
+ * For every cinema in `answered`, the last cinema day `films` list there before a gap of two or
+ * more days, from the cinema day of `now` (see `lastDayBeforeGap`): a presale months ahead says
+ * nothing about the days between. Pass every film the source listed, events and unreadable labels
+ * included: they are listings too.
  */
 export function sourceCinemas(
   answered: Iterable<string>,
   films: readonly ScrapedFilm[],
+  now: Date,
 ): Record<string, SourceCinema> {
-  const latest = new Map<string, string>();
+  const listed = new Map<string, Set<string>>();
   for (const { cinema, starts_at } of films.flatMap(({ showings }) => showings)) {
-    const day = cinemaDay(new Date(starts_at));
-    if (day > (latest.get(cinema) ?? "")) latest.set(cinema, day);
+    const days = listed.get(cinema) ?? new Set<string>();
+    days.add(cinemaDay(new Date(starts_at)));
+    listed.set(cinema, days);
   }
+  const today = cinemaDay(now);
   return Object.fromEntries(
     [...answered].map((cinema): [string, SourceCinema] => {
-      const day = latest.get(cinema);
+      const days = listed.get(cinema);
+      const day = days === undefined ? undefined : lastDayBeforeGap(days, today);
       return [cinema, day === undefined ? {} : { published_through: day }];
     }),
   );

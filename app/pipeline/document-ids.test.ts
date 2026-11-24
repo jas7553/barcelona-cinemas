@@ -1,0 +1,132 @@
+import { describe, expect, it } from "vitest";
+import { Listings } from "../shared/listings.ts";
+import { madridIso } from "../shared/madrid.ts";
+import { buildDocument, type CinemaFacts, type DocumentFilm } from "./document.ts";
+import { filmId } from "./film-id.ts";
+
+const VERDI: CinemaFacts = {
+  id: "verdi",
+  name: "Cines Verdi",
+  short_name: "Verdi",
+  chain: "Verdi",
+  code: "Ve",
+  neighborhood: "Gràcia",
+  description: "Arthouse",
+  lat: 41.4,
+  lng: 2.15,
+  place_id: "ChIJtestPlaceVe000000000",
+  website_url: "https://example.test/",
+  coverage: "full",
+};
+
+const NOW = new Date("2026-11-24T10:00:00+01:00");
+const LATER = new Date("2026-11-27T10:00:00+01:00");
+
+type Built = ReturnType<typeof buildDocument>;
+
+const film = (title: string, date: string, extra: Partial<DocumentFilm> = {}): DocumentFilm => ({
+  title,
+  showings: [{ cinema: "Verdi", starts_at: madridIso(date, "20:00"), version: "original" }],
+  ...extra,
+});
+
+function build(now: Date, films: DocumentFilm[], previous?: Built, publishedThrough?: string) {
+  const checked_at = now.toISOString();
+  return buildDocument({
+    now,
+    cinemas: new Map([["Verdi", VERDI]]),
+    cinemaStatus: new Map([
+      [
+        "Verdi",
+        publishedThrough === undefined
+          ? { checked_at }
+          : { checked_at, published_through: publishedThrough },
+      ],
+    ]),
+    films,
+    ...(previous && { previous }),
+  });
+}
+
+const idsOf = (built: Built) =>
+  Object.fromEntries(built.listings.films.map((f) => [f.id, f.previous_ids ?? []]));
+
+describe("buildDocument published_through", () => {
+  it("caps a source's far-off day at the window's end", () => {
+    const built = build(NOW, [film("Alien", "2026-11-25")], undefined, "2027-05-10");
+    expect(built.listings.cinemas[0]?.published_through).toBe("2026-12-14");
+  });
+});
+
+describe("buildDocument film ids", () => {
+  it("follows a matched film to a new TMDb id by its listed title", () => {
+    const first = build(NOW, [
+      film("Cómo robar un banco", "2026-11-25", {
+        tmdb_id: 1001,
+        english_title: "How to Rob a Bank",
+      }),
+    ]);
+    const second = build(
+      LATER,
+      [film("Cómo robar un banco", "2026-11-28", { tmdb_id: 2002 })],
+      first,
+    );
+    expect(idsOf(second)).toEqual({ "2002": ["1001"] });
+  });
+
+  it("keeps a same-titled film that ended as its own film", () => {
+    const first = build(NOW, [
+      film("Dune", "2026-11-25", { tmdb_id: 841 }),
+      film("Dune", "2026-11-25", { tmdb_id: 438631 }),
+    ]);
+    const second = build(LATER, [film("Dune", "2026-11-28", { tmdb_id: 438631 })], first);
+    expect(idsOf(second)).toEqual({ "841": [], "438631": [] });
+    expect(second.listings.films.find((f) => f.id === "841")?.showings).toEqual([]);
+  });
+
+  it("gives a new film whose slug an ended film holds another id", () => {
+    const first = build(NOW, [film("Ca va", "2026-11-25")]);
+    const second = build(LATER, [film("Ça va", "2026-11-28")], first);
+    const ids = Object.keys(idsOf(second));
+    expect(ids).toContain("ca-va");
+    expect(ids).toHaveLength(2);
+    expect(Listings.safeParse(second.listings).error).toBeUndefined();
+  });
+
+  it("records each film's listed titles and last showing for the next run", () => {
+    const built = build(NOW, [film("Cómo robar un banco", "2026-11-25", { tmdb_id: 1001 })]);
+    expect(built.state).toEqual({
+      last_showing: { "1001": madridIso("2026-11-25", "20:00") },
+      listed_titles: { "1001": ["Cómo robar un banco"] },
+    });
+  });
+});
+
+describe("buildDocument audio", () => {
+  it("hears the spoken language of a showing whose source named only that", () => {
+    const built = build(NOW, [
+      {
+        title: "Alien",
+        showings: [
+          {
+            cinema: "Verdi",
+            starts_at: madridIso("2026-11-25", "20:00"),
+            version: "dubbed",
+            spoken: "es",
+          },
+        ],
+      },
+    ]);
+    expect(built.listings.films[0]?.showings[0]?.audio).toBe("other");
+  });
+});
+
+describe("filmId spelling", () => {
+  it.each([
+    ["Col·lecció", "colleccio"],
+    ["Straße", "strasse"],
+    ["Søren", "soren"],
+  ])("slugs %j as %j", (title, slug) => {
+    expect(filmId({ title })).toBe(slug);
+  });
+});

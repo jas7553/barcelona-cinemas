@@ -191,7 +191,9 @@ describe("verdiProvider", () => {
         [`${SEATS}/100009/`]: "Sala D V.Park",
       }),
     );
-    const result = await verdiProvider().fetch(context(fetcher));
+    const result = await verdiProvider().fetch(
+      context(fetcher, { now: new Date("2026-06-28T10:00:00+02:00") }),
+    );
     expect(result.films[0]?.showings.map(({ booking_url }) => booking_url)).toEqual([
       `${SEATS}/100001/`,
     ]);

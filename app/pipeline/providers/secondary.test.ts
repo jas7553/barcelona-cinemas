@@ -165,7 +165,7 @@ describe("secondaryProvider", () => {
   });
 
   it("keeps every language, leaves out events and unread versions, and reports each cinema", async () => {
-    const later = { ...performance, schedule_date: "20260402", time: "20260402203000" };
+    const later = { ...performance, schedule_date: "20260330", time: "20260330203000" };
     const opera = {
       ...event("Italiano,", "Español", "The Royal Opera: Tosca"),
       keywords: "Eventos,Opera y Ballet",
@@ -187,7 +187,7 @@ describe("secondaryProvider", () => {
       context(fetcher, { log }),
     );
     expect(result.films.map(({ title }) => title)).toEqual(["English", "Dubbed"]);
-    expect(result.cinemas).toEqual({ Aribau: { published_through: "2026-04-02" }, Balmes: {} });
+    expect(result.cinemas).toEqual({ Aribau: { published_through: "2026-03-30" }, Balmes: {} });
     expect(events.find(({ event: name }) => name === "events_excluded")?.fields).toEqual({
       provider: "secondary",
       titles: ["The Royal Opera: Tosca"],

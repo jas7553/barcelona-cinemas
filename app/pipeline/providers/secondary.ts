@@ -242,7 +242,7 @@ export function secondaryProvider(options: SecondaryOptions): Provider {
   return {
     name: SECONDARY,
     secretUrls: true,
-    async fetch({ fetcher, registry, log }) {
+    async fetch({ fetcher, now, registry, log }) {
       if (options.listingsUrl === undefined) {
         throw new NotConfiguredError("SECONDARY_LISTINGS_URL is not set");
       }
@@ -255,6 +255,7 @@ export function secondaryProvider(options: SecondaryOptions): Provider {
         cinemas: sourceCinemas(
           cinemas,
           films.map(({ film }) => film),
+          now,
         ),
       };
     },

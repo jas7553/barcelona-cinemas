@@ -313,6 +313,7 @@ export function sensacineProvider({
         cinemas: sourceCinemas(
           theatres.flatMap(([cinema]) => (answered.has(cinema) ? [cinema] : [])),
           all.map(({ film }) => film),
+          now,
         ),
       };
     },
