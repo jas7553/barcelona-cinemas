@@ -1,11 +1,18 @@
+import { Cinema } from "../shared/listings.ts";
 import { describe, expect, it } from "vitest";
 import { buildCinemaAliasLookup, loadRegistry, normalizeAlias, parseRegistry } from "./registry.ts";
 
 const cinema = (id: string, name: string, aliases?: Record<string, string[]>) => ({
   id,
   name,
+  short_name: name,
+  chain: "Independent",
+  code: "Xx",
+  description: "Test cinema",
   address: "Carrer 1",
   neighborhood: "Gràcia",
+  lat: 41.4,
+  lng: 2.15,
   website_url: "https://example.com",
   maps_url: "https://maps.google.com/?q=x",
   ...(aliases && { aliases }),
@@ -17,6 +24,44 @@ describe("loadRegistry", () => {
     expect([...registry.keys()].slice(0, 2)).toEqual(["Verdi", "VP"]);
     expect(registry.get("VP")?.id).toBe("verdi-park");
   });
+
+  const cinemas = [...loadRegistry().values()];
+
+  it("has unique ids and codes", () => {
+    expect(new Set(cinemas.map((c) => c.id)).size).toBe(cinemas.length);
+    expect(new Set(cinemas.map((c) => c.code)).size).toBe(cinemas.length);
+  });
+
+  it("no longer lists Filmax or Méliès", () => {
+    const keys = [...loadRegistry().keys()];
+    expect(keys).not.toContain("Filmax");
+    expect(keys).not.toContain("Méliès");
+    expect(cinemas.map((c) => c.id)).not.toContain("filmax-granvia");
+    expect(cinemas.map((c) => c.id)).not.toContain("melies");
+  });
+
+  it.each(cinemas.map((c) => [c.id, c] as const))(
+    "%s passes the v2 cinema field schemas",
+    (_id, c) => {
+      const fields = Cinema.shape;
+      for (const key of [
+        "id",
+        "name",
+        "short_name",
+        "chain",
+        "code",
+        "neighborhood",
+        "description",
+        "lat",
+        "lng",
+        "website_url",
+      ] as const) {
+        expect(fields[key].safeParse(c[key]).success, key).toBe(true);
+      }
+    },
+  );
+
+  it.todo("every cinema has a Google place_id (awaiting hand lookup)");
 });
 
 describe("parseRegistry", () => {

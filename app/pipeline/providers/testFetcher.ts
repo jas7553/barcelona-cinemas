@@ -46,6 +46,12 @@ export function recordingLogger(): { log: Logger; events: { event: string; field
 const cinema = (id: string, name: string, aliases?: Record<string, string[]>) => ({
   id,
   name,
+  short_name: name,
+  chain: "Independent",
+  code: "Xx",
+  description: "Test cinema",
+  lat: 41.4,
+  lng: 2.15,
   address: `${name} street`,
   neighborhood: `${name} quarter`,
   website_url: "https://example.test/",

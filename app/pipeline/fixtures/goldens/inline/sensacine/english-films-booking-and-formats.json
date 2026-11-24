@@ -22,7 +22,7 @@
           "cinema": "Balmes",
           "date": "2026-06-29",
           "language": "vo",
-          "neighborhood": "Sarrià-Sant Gervasi",
+          "neighborhood": "Sant Gervasi",
           "subtitle_lang": "es",
           "time": "16:00"
         },
@@ -44,7 +44,7 @@
           "cinema": "Balmes",
           "date": "2026-06-29",
           "language": "vo",
-          "neighborhood": "Sarrià-Sant Gervasi",
+          "neighborhood": "Sant Gervasi",
           "premium_format": "imax",
           "subtitle_lang": "es",
           "time": "21:10"
@@ -181,7 +181,7 @@
           "cinema": "Balmes",
           "date": "2026-06-29",
           "language": "vo",
-          "neighborhood": "Sarrià-Sant Gervasi",
+          "neighborhood": "Sant Gervasi",
           "time": "16:00"
         },
         {
@@ -191,7 +191,7 @@
           "cinema": "Balmes",
           "date": "2026-06-29",
           "language": "vo",
-          "neighborhood": "Sarrià-Sant Gervasi",
+          "neighborhood": "Sant Gervasi",
           "premium_format": "imax",
           "time": "19:00"
         }
