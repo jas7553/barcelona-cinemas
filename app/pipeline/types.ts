@@ -2,11 +2,19 @@
  * What the providers produce, before reconciliation and enrichment. These are the pipeline's own
  * types, not the published document's: slice 3 maps them to `app/shared/listings.ts`.
  */
+import type { Showing } from "../shared/listings.ts";
 import type { Fetcher } from "./http.ts";
 import type { Logger } from "./log.ts";
 import type { CinemaRegistry } from "./registry.ts";
 
 export type AudioLang = "en" | "other";
+type Version = Showing["version"];
+
+/** A showing's version, and the language heard when its source says. */
+export interface VersionAudio {
+  version: Version;
+  audio_lang?: AudioLang;
+}
 export type SubtitleLang = "en" | "es" | "ca";
 
 /** Premium large formats, matched as substrings of source labels by `normalizePremiumFormat`. */
@@ -29,6 +37,8 @@ export interface ScrapedShowing {
   starts_at: string;
   /** Hard-coded by every provider while they keep only original-version showings. */
   language: "vo";
+  /** From the source's labels; a showing without one is never published. */
+  version?: Version;
   audio_lang?: AudioLang;
   subtitle_lang?: SubtitleLang;
   premium_format?: PremiumFormat;

@@ -94,6 +94,7 @@ export interface TmdbMetadata {
   /** 0–10; 0 with no votes yet. */
   rating?: number;
   vote_count?: number;
+  popularity?: number;
   runtime_mins?: number;
   genres?: string[];
   /** Comma-joined when several. */

@@ -14,7 +14,7 @@ import {
 } from "../normalize.ts";
 import { reconcile } from "../reconcile.ts";
 import { buildCinemaAliasLookup, normalizeAlias, type CinemaRegistry } from "../registry.ts";
-import type { Provider, ScrapedFilm, ScrapedShowing } from "../types.ts";
+import type { Provider, ScrapedFilm, ScrapedShowing, VersionAudio } from "../types.ts";
 import { buildShowing, ProviderParseError } from "./support.ts";
 
 const SECONDARY = "secondary";
@@ -103,6 +103,18 @@ const nonEmpty = (value: string | undefined): string | undefined =>
 function includesEnglish(value: string | undefined): boolean {
   const normalized = (value ?? "").toLowerCase();
   return ["english", "ingles", "angl"].some((needle) => normalized.includes(needle));
+}
+
+/**
+ * An event's version and audio from its `version` ("VOSE", "DOBLADA ESP"), `language` and
+ * `subtitles_lang` labels; `undefined` when they don't say.
+ */
+export function secondaryVersion(labels: {
+  version: string;
+  language: string;
+  subtitles: string;
+}): VersionAudio | undefined {
+  throw new Error("not implemented", { cause: labels });
 }
 
 /**

@@ -13,7 +13,7 @@ import { getOk } from "../http.ts";
 import { normalizeSubtitleLang, scrapedFilm } from "../normalize.ts";
 import { reportPartialFailure } from "../errors.ts";
 import { reconcile } from "../reconcile.ts";
-import type { Provider, ScrapedFilm, ScrapedShowing } from "../types.ts";
+import type { Provider, ScrapedFilm, ScrapedShowing, VersionAudio } from "../types.ts";
 import { buildShowing, mapPool } from "./support.ts";
 
 const VERDI = "verdi";
@@ -117,6 +117,11 @@ export function parseSessions(html: string): VerdiSession[] {
 /** V.O. (original-version) sessions: the label starts "V.O". */
 export function isVo(label: string): boolean {
   return label.trim().toUpperCase().startsWith("V.O");
+}
+
+/** A session button's version and audio ("V.O. SUB. CASTELLÀ"); `undefined` for a label it can't read. */
+export function verdiVersion(label: string): VersionAudio | undefined {
+  throw new Error("not implemented", { cause: label });
 }
 
 /**

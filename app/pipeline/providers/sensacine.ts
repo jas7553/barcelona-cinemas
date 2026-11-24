@@ -13,7 +13,7 @@ import {
 } from "../normalize.ts";
 import { reportPartialFailure } from "../errors.ts";
 import { reconcile } from "../reconcile.ts";
-import type { AudioLang, Provider, ScrapedFilm, ScrapedShowing } from "../types.ts";
+import type { AudioLang, Provider, ScrapedFilm, ScrapedShowing, VersionAudio } from "../types.ts";
 import { buildShowing, mapPool } from "./support.ts";
 
 const SENSACINE = "sensacine";
@@ -184,6 +184,17 @@ export function parsePage(body: unknown, cinema: string): ScrapedFilm[] | undefi
     if (showings.length > 0) films.push(scrapedFilm(title, undefined, showings));
   }
   return films;
+}
+
+/**
+ * A showtime's version and audio from its version key (`original`, `local`, `dubbed`, ...) and the
+ * film's `languages` (`["ENGLISH"]`); `undefined` for a key it can't read.
+ */
+export function sensacineVersion(
+  key: string,
+  languages: readonly string[],
+): VersionAudio | undefined {
+  throw new Error("not implemented", { cause: [key, languages] });
 }
 
 /**

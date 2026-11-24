@@ -71,6 +71,8 @@ export interface EnrichOptions {
   /** Earlier results, reused while within `ttlDays` and the current match version. */
   previous?: readonly PreviousEnrichment[];
   ttlDays?: number;
+  /** At most this many films are looked up on TMDb in one run; the rest wait for a later run. */
+  maxLookups?: number;
   retry?: RetryPolicy;
 }
 
