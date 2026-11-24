@@ -52,6 +52,7 @@ const cinema = (id: string, name: string, aliases?: Record<string, string[]>) =>
   description: "Test cinema",
   lat: 41.4,
   lng: 2.15,
+  place_id: "ChIJ_test_place_id_0000",
   address: `${name} street`,
   neighborhood: `${name} quarter`,
   website_url: "https://example.test/",

@@ -21,8 +21,7 @@ const CinemaInfo = z.strictObject({
   maps_url: z.httpUrl(),
   lat,
   lng,
-  // Optional until each ID is looked up by hand.
-  place_id: place_id.exactOptional(),
+  place_id,
   /** Per source (a provider's `name`): the other names it lists the cinema under. */
   aliases: z.record(z.string(), z.array(z.string())).exactOptional(),
 });

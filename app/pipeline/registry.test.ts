@@ -13,6 +13,7 @@ const cinema = (id: string, name: string, aliases?: Record<string, string[]>) =>
   neighborhood: "Gràcia",
   lat: 41.4,
   lng: 2.15,
+  place_id: "ChIJ_test_place_id_0000",
   website_url: "https://example.com",
   maps_url: "https://maps.google.com/?q=x",
   ...(aliases && { aliases }),
@@ -61,7 +62,10 @@ describe("loadRegistry", () => {
     },
   );
 
-  it.todo("every cinema has a Google place_id (awaiting hand lookup)");
+  it("gives every cinema its own Google place_id", () => {
+    const ids = cinemas.map((c) => c.place_id);
+    expect(new Set(ids).size).toBe(cinemas.length);
+  });
 });
 
 describe("parseRegistry", () => {
