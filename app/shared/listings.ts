@@ -59,7 +59,7 @@ export const Cinema = z
      * only the English feed lists it, so `published_through` is a lower bound.
      */
     coverage: z.enum(["full", "english_only"]),
-    /** The latest cinema day with any showing in its sources, including showings left out here. */
+    /** The last day its sources list before a gap of 2+ empty days, and never before a showing listed here. */
     published_through: IsoDate.exactOptional(),
     /** When any of its sources last answered. */
     checked_at: Instant.exactOptional(),
