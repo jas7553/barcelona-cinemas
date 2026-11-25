@@ -37,6 +37,8 @@ export interface RefreshInput {
   previousEnrichment?: readonly PreviousEnrichment[];
   /** Without one, enrichment is skipped and the films go on as listed. */
   tmdbApiKey?: string | undefined;
+  /** See `EnrichOptions.stopLookups`. */
+  stopLookups?: () => boolean;
   retry?: RetryPolicy;
   timer?: Timer;
 }
@@ -79,6 +81,7 @@ export async function collectAndEnrich(
     previousSnapshots = {},
     previousEnrichment = [],
     tmdbApiKey,
+    stopLookups,
     retry,
     timer = realTimer,
   }: RefreshInput,
@@ -106,6 +109,7 @@ export async function collectAndEnrich(
   const { films: enriched, stats: enrichment } = await enrichIfKeyed(collected, ctx, {
     apiKey: tmdbApiKey,
     previous: previousEnrichment,
+    ...(stopLookups && { stopLookups }),
   });
   const reconciled = reconcile(enriched, { stage: "post_enrichment", log: ctx.log });
   const films = resolveVersions(reconciled, ctx.log);

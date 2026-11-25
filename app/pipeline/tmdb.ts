@@ -95,6 +95,8 @@ export interface EnrichOptions {
    * details refresh counts as one.
    */
   maxLookups?: number;
+  /** Checked before each lookup: once true, no more start, and the films left wait as over the cap. */
+  stopLookups?: () => boolean;
   retry?: RetryPolicy;
 }
 
@@ -372,6 +374,7 @@ export async function enrich(
     previous = [],
     ttlDays = DEFAULT_ENRICH_TTL_DAYS,
     maxLookups = DEFAULT_MAX_LOOKUPS,
+    stopLookups = () => false,
     retry = TMDB_RETRY,
   }: EnrichOptions,
 ): Promise<{ films: EnrichedFilm[]; stats: EnrichmentStats }> {
@@ -386,6 +389,15 @@ export async function enrich(
     tmdb_details_refreshed_count: 0,
   };
   let lookupsLeft = maxLookups;
+  let stopped = false;
+  const outOfLookups = (): boolean => {
+    if (lookupsLeft <= 0) return true;
+    if (!stopped && stopLookups()) {
+      stopped = true;
+      ctx.log.warn("tmdb_lookups_stopped", { lookups_made: maxLookups - lookupsLeft });
+    }
+    return stopped;
+  };
   const lookUpCounted = async (film: ScrapedFilm, knownTitle?: string): Promise<LookupResult> => {
     lookupsLeft--;
     const result = await lookUp(client, film, ctx, knownTitle);
@@ -408,7 +420,7 @@ export async function enrich(
       );
       continue;
     }
-    if (lookupsLeft <= 0) {
+    if (outOfLookups()) {
       stats.tmdb_deferred_count++;
       enriched.push(kept);
       continue;
@@ -427,7 +439,7 @@ export async function enrich(
     const film = films[index];
     if (film === undefined) continue;
     reused.delete(index);
-    if (lookupsLeft <= 0) {
+    if (outOfLookups()) {
       stats.tmdb_deferred_count++;
       enriched[index] = film;
       continue;
@@ -440,7 +452,7 @@ export async function enrich(
 
   for (const index of reused) {
     const film = enriched[index];
-    if (lookupsLeft <= 0) break;
+    if (outOfLookups()) break;
     if (film?.tmdb_id === undefined || film.details_due === undefined) continue;
     lookupsLeft--;
     const refreshed = await refreshDetails(client, { ...film, tmdb_id: film.tmdb_id }, ctx);
