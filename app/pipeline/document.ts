@@ -202,14 +202,16 @@ interface Identified {
 
 /**
  * Each group's id, and the previous films it continues. A previous film continues a group with its
- * id. A group whose id is new continues one listed under one of its titles, or that had its TMDb id
- * before, so a film whose id changes keeps its old ids; a same-titled film that ends stays its own.
- * An unmatched film keeps the slug it had; a new one whose slug is taken gets the slug and a hash of
- * its title.
+ * id, or that had its TMDb id before. A group whose id is new continues one listed under one of its
+ * titles only on evidence it's the same film whose id changed: the previous film was still listed,
+ * and was unmatched or had showings still to come that nothing now lists under its id. A
+ * same-titled film that had ended stays its own, its id and seen entries with it. An unmatched film
+ * keeps the slug it had; a new one whose slug is taken gets the slug and a hash of its title.
  */
 function identify(
   groups: readonly Group[],
   previous: BuiltDocument | undefined,
+  now: Date,
 ): { identified: Identified[]; continued: Set<string> } {
   const previousFilms = [...(previous?.listings.films ?? [])].sort((a, b) => byString(a.id, b.id));
   const titlesOf = (id: string) => previous?.state.listed_titles[id] ?? [];
@@ -228,6 +230,9 @@ function identify(
     known.add(group);
     continued.add(film.id);
   }
+  const stillListed = (film: Film): boolean =>
+    film.showings.length > 0 &&
+    (!isTmdbId(film.id) || film.showings.some((s) => Date.parse(s.starts_at) > now.getTime()));
   for (const film of previousFilms) {
     if (continued.has(film.id)) continue;
     const titles = titlesOf(film.id);
@@ -235,7 +240,7 @@ function identify(
       if (known.has(g)) return false;
       const id = fixedId.get(g);
       return (
-        g.titles.some((t) => titles.includes(t)) ||
+        (stillListed(film) && g.titles.some((t) => titles.includes(t))) ||
         (id !== undefined && film.previous_ids?.includes(id) === true)
       );
     });
@@ -374,7 +379,7 @@ export function buildDocument(input: DocumentInput): BuiltDocument {
   const today = cinemaDay(now);
   const lastDay = addDays(today, WINDOW_DAYS - 1);
   const groups = groupFilms(input.films, { now, lastDay, cinemas });
-  const { identified, continued } = identify(groups, previous);
+  const { identified, continued } = identify(groups, previous, now);
 
   const lastShowing: Record<string, string> = {};
   const listedTitles: Record<string, readonly string[]> = {};

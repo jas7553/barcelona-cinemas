@@ -61,7 +61,7 @@ describe("buildDocument published_through", () => {
 describe("buildDocument film ids", () => {
   it("follows a matched film to a new TMDb id by its listed title", () => {
     const first = build(NOW, [
-      film("Cómo robar un banco", "2026-11-25", {
+      film("Cómo robar un banco", "2026-11-28", {
         tmdb_id: 1001,
         english_title: "How to Rob a Bank",
       }),
@@ -82,6 +82,42 @@ describe("buildDocument film ids", () => {
     const second = build(LATER, [film("Dune", "2026-11-28", { tmdb_id: 438631 })], first);
     expect(idsOf(second)).toEqual({ "841": [], "438631": [] });
     expect(second.listings.films.find((f) => f.id === "841")?.showings).toEqual([]);
+  });
+
+  // Frankenstein (2025) has ended; a week later a screening of the 1931 film appears.
+  it("gives a same-titled film another TMDb id than an ended one's, and leaves the ended one be", () => {
+    const first = build(NOW, [film("Frankenstein", "2026-11-25", { tmdb_id: 1062722 })]);
+    const ended = build(LATER, [], first);
+    const second = build(
+      new Date("2026-12-04T10:00:00+01:00"),
+      [film("Frankenstein", "2026-12-05", { tmdb_id: 3035 })],
+      ended,
+    );
+    expect(idsOf(second)).toEqual({ "1062722": [], "3035": [] });
+    expect(second.listings.films.find((f) => f.id === "1062722")?.showings).toEqual([]);
+  });
+
+  it("doesn't follow a matched film whose showings have all passed to a same-titled one", () => {
+    const first = build(NOW, [film("Frankenstein", "2026-11-25", { tmdb_id: 1062722 })]);
+    const second = build(LATER, [film("Frankenstein", "2026-11-28", { tmdb_id: 3035 })], first);
+    expect(idsOf(second)).toEqual({ "1062722": [], "3035": [] });
+  });
+
+  it.each([
+    ["an unmatched", {}],
+    ["a matched", { tmdb_id: 3035 }],
+  ])("gives %s namesake of an ended unmatched film its own id", (_, extra) => {
+    const first = build(NOW, [film("Frankenstein", "2026-11-25")]);
+    const ended = build(LATER, [], first);
+    const second = build(
+      new Date("2026-12-04T10:00:00+01:00"),
+      [film("Frankenstein", "2026-12-05", extra)],
+      ended,
+    );
+    const ids = idsOf(second);
+    expect(ids["frankenstein"]).toEqual([]);
+    expect(Object.values(ids)).toEqual([[], []]);
+    expect(second.listings.films.find((f) => f.id === "frankenstein")?.showings).toEqual([]);
   });
 
   it("gives a new film whose slug an ended film holds another id", () => {
