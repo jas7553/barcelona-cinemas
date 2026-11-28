@@ -50,7 +50,9 @@ describe("document invariants", () => {
   it("rejects duplicate cinema ids", () => {
     const d = doc();
     d.cinemas.push({ ...cinema(d), code: "Zz" });
-    expect(issues(d)).toEqual([{ path: "cinemas.6.id", message: "duplicate cinema id" }]);
+    expect(issues(d)).toEqual([
+      { path: `cinemas.${String(d.cinemas.length - 1)}.id`, message: "duplicate cinema id" },
+    ]);
   });
 
   it("rejects duplicate cinema codes", () => {
@@ -129,10 +131,10 @@ describe("document invariants", () => {
 
   it("accepts a cinema with no showings and no published_through or checked_at", () => {
     const d = doc();
-    const girona: Cinema = { ...cinema(d), id: "girona", code: "Gi" };
-    delete girona.published_through;
-    delete girona.checked_at;
-    d.cinemas.push(girona);
+    const extra: Cinema = { ...cinema(d), id: "extra", code: "Zz" };
+    delete extra.published_through;
+    delete extra.checked_at;
+    d.cinemas.push(extra);
     expect(issues(d)).toEqual([]);
   });
 
