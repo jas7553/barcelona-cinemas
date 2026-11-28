@@ -164,7 +164,7 @@ describe("secondaryProvider", () => {
     expect(result.entry?.status).toBe(200);
   });
 
-  it("keeps every language, leaves out events and unread versions, and reports each cinema", async () => {
+  it("keeps every language, leaves out events and unread versions, and reports each cinema's films", async () => {
     const later = { ...performance, schedule_date: "20260330", time: "20260330203000" };
     const opera = {
       ...event("Italiano,", "Español", "The Royal Opera: Tosca"),
@@ -187,7 +187,8 @@ describe("secondaryProvider", () => {
       context(fetcher, { log }),
     );
     expect(result.films.map(({ title }) => title)).toEqual(["English", "Dubbed"]);
-    expect(result.cinemas).toEqual({ Aribau: { published_through: "2026-03-30" }, Balmes: {} });
+    // The opera on the 30th doesn't count.
+    expect(result.cinemas).toEqual({ Aribau: { published_through: "2026-03-29" }, Balmes: {} });
     expect(events.find(({ event: name }) => name === "events_excluded")?.fields).toEqual({
       provider: "secondary",
       titles: ["The Royal Opera: Tosca"],

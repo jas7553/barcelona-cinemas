@@ -252,11 +252,7 @@ export function secondaryProvider(options: SecondaryOptions): Provider {
       return {
         films: reconcile(filmsOnly(films, SECONDARY, log)),
         entry: page,
-        cinemas: sourceCinemas(
-          cinemas,
-          films.map(({ film }) => film),
-          now,
-        ),
+        cinemas: sourceCinemas(cinemas, films, now),
       };
     },
   };

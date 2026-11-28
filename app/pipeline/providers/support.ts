@@ -93,51 +93,57 @@ export interface ListedFilm {
 }
 
 /**
- * The last of `days` before the first run of two or more days without any, counting from `today`.
- * Undefined when `today` and the day after are both empty.
+ * The last of `days` from `today` before the programme stops: at two empty days in a row, or at one
+ * empty day the next two days don't both follow, as a lone day after it is likely a presale. An
+ * empty `today` is passed over. Undefined when nothing is listed before the stop.
  */
 export function lastDayBeforeGap(days: ReadonlySet<string>, today: string): string | undefined {
   let last: string | undefined;
-  let empty = 0;
-  for (let day = today; empty < 2; day = addDays(day, 1)) {
+  for (let day = today; ; day = addDays(day, 1)) {
     if (days.has(day)) {
       last = day;
-      empty = 0;
-    } else {
-      empty += 1;
+      continue;
     }
+    const next = addDays(day, 1);
+    const resumes =
+      last === undefined
+        ? day === today && days.has(next)
+        : days.has(next) && days.has(addDays(next, 1));
+    if (!resumes) return last;
   }
-  return last;
 }
 
 /**
- * For every cinema in `answered`, the last cinema day `films` list there before a gap of two or
- * more days, from the cinema day of `now` (see `lastDayBeforeGap`): a presale months ahead says
- * nothing about the days between. Pass every film the source listed, events and unreadable labels
- * included: they are listings too.
+ * For every cinema in `answered`, the last cinema day `listed` holds films there before the
+ * programme stops, from the cinema day of `now` (see `lastDayBeforeGap`): a presale months ahead
+ * says nothing about the days between. Events don't count (see `isEvent`): a concert after the
+ * films run out doesn't publish the days before it. Films with unreadable labels do.
  *
  * `lostFrom` maps a cinema to the first day the source couldn't read for it (a failed page, or one
  * never asked for): that day may hold showings, so the last day counted is the one before it.
  */
 export function sourceCinemas(
   answered: Iterable<string>,
-  films: readonly ScrapedFilm[],
+  listed: readonly ListedFilm[],
   now: Date,
   lostFrom: ReadonlyMap<string, string> = new Map(),
 ): Record<string, SourceCinema> {
-  const listed = new Map<string, Set<string>>();
+  const filmDays = new Map<string, Set<string>>();
+  const films = listed.flatMap(({ film, kinds }) =>
+    isEvent({ title: film.title, kinds }) ? [] : [film],
+  );
   for (const { cinema, starts_at } of films.flatMap(({ showings }) => showings)) {
     const day = cinemaDay(new Date(starts_at));
     const lost = lostFrom.get(cinema);
     if (lost !== undefined && day >= lost) continue;
-    const days = listed.get(cinema) ?? new Set<string>();
+    const days = filmDays.get(cinema) ?? new Set<string>();
     days.add(day);
-    listed.set(cinema, days);
+    filmDays.set(cinema, days);
   }
   const today = cinemaDay(now);
   return Object.fromEntries(
     [...answered].map((cinema): [string, SourceCinema] => {
-      const days = listed.get(cinema);
+      const days = filmDays.get(cinema);
       const day = days === undefined ? undefined : lastDayBeforeGap(days, today);
       return [cinema, day === undefined ? {} : { published_through: day }];
     }),

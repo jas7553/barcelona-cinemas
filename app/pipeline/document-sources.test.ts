@@ -57,7 +57,11 @@ describe("buildDocument across sources", () => {
       starts_at: madridIso(day, "20:00"),
       version: "original" as const,
     }));
-    const reported = sourceCinemas(["Balmes"], [{ title: "Avatar", showings }], now);
+    const reported = sourceCinemas(
+      ["Balmes"],
+      [{ film: { title: "Avatar", showings }, kinds: [] }],
+      now,
+    );
     const { listings } = buildDocument({
       now,
       cinemas,

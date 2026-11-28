@@ -313,7 +313,7 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
         entry: cartellera,
         cinemas: sourceCinemas(
           answered,
-          out.map(({ film }) => film),
+          out,
           now,
           new Map(lostFrom === undefined ? [] : answered.map((key) => [key, lostFrom])),
         ),

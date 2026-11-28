@@ -129,7 +129,15 @@ export function englishCinemaBcnProvider(options: EnglishCinemaBcnOptions): Prov
           names: unrecognized.sort(),
         });
       }
-      return { films, entry: feed, cinemas: sourceCinemas(answered, films, now) };
+      return {
+        films,
+        entry: feed,
+        cinemas: sourceCinemas(
+          answered,
+          films.map((film) => ({ film, kinds: [] })),
+          now,
+        ),
+      };
     },
   };
 }

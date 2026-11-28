@@ -77,8 +77,8 @@ interface EntryPage {
 /** What a source listed at one registry cinema, whatever the language or kind of each item. */
 export interface SourceCinema {
   /**
-   * The last cinema day it lists there before a gap of two or more days (see `sourceCinemas`);
-   * absent when it lists nothing there.
+   * The last cinema day it lists films there before the programme stops (see `sourceCinemas`);
+   * absent when it lists none there.
    */
   published_through?: string;
 }

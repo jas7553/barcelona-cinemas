@@ -391,15 +391,12 @@ describe("runRefresh", () => {
       name: "verdi",
       fetch: (ctx) => {
         reportPartialFailure(ctx.log, "verdi", "pages", { failed: 2, total: 10 });
-        const films = filmsOnly(
-          [
-            { film: alien(), kinds: [] },
-            { film: { ...alien(), title: "The Royal Opera: Tosca" }, kinds: ["Opera y Ballet"] },
-          ].map(({ film: { title, showings }, kinds }) => ({ film: { title, showings }, kinds })),
-          "verdi",
-          ctx.log,
-        );
-        return Promise.resolve({ films, cinemas: sourceCinemas(["Verdi"], films, ctx.now) });
+        const listed = [
+          { film: alien(), kinds: [] },
+          { film: { ...alien(), title: "The Royal Opera: Tosca" }, kinds: ["Opera y Ballet"] },
+        ].map(({ film: { title, showings }, kinds }) => ({ film: { title, showings }, kinds }));
+        const films = filmsOnly(listed, "verdi", ctx.log);
+        return Promise.resolve({ films, cinemas: sourceCinemas(["Verdi"], listed, ctx.now) });
       },
     };
     const emptyTmdb: Fetcher = {

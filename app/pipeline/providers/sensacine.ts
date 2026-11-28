@@ -351,7 +351,7 @@ export function sensacineProvider({
         films: reconcile(filmsOnly(all, SENSACINE, log)),
         cinemas: sourceCinemas(
           theatres.flatMap(([cinema]) => (answered.has(cinema) ? [cinema] : [])),
-          all.map(({ film }) => film),
+          all,
           now,
           lostFrom,
         ),
