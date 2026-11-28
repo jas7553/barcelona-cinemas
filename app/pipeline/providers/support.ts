@@ -113,16 +113,23 @@ export function lastDayBeforeGap(days: ReadonlySet<string>, today: string): stri
  * more days, from the cinema day of `now` (see `lastDayBeforeGap`): a presale months ahead says
  * nothing about the days between. Pass every film the source listed, events and unreadable labels
  * included: they are listings too.
+ *
+ * `lostFrom` maps a cinema to the first day the source couldn't read for it (a failed page, or one
+ * never asked for): that day may hold showings, so the last day counted is the one before it.
  */
 export function sourceCinemas(
   answered: Iterable<string>,
   films: readonly ScrapedFilm[],
   now: Date,
+  lostFrom: ReadonlyMap<string, string> = new Map(),
 ): Record<string, SourceCinema> {
   const listed = new Map<string, Set<string>>();
   for (const { cinema, starts_at } of films.flatMap(({ showings }) => showings)) {
+    const day = cinemaDay(new Date(starts_at));
+    const lost = lostFrom.get(cinema);
+    if (lost !== undefined && day >= lost) continue;
     const days = listed.get(cinema) ?? new Set<string>();
-    days.add(cinemaDay(new Date(starts_at)));
+    days.add(day);
     listed.set(cinema, days);
   }
   const today = cinemaDay(now);

@@ -51,4 +51,19 @@ describe("sourceCinemas", () => {
       Malda: {},
     });
   });
+
+  it("stops a cinema the day before the first day it couldn't read there", () => {
+    const films = [
+      film("Verdi", "2026-11-24", "2026-11-26", "2026-11-27"),
+      film("Aribau", "2026-11-24", "2026-11-25"),
+    ];
+    const lost = new Map([
+      ["Verdi", "2026-11-25"],
+      ["Aribau", "2026-11-24"],
+    ]);
+    expect(sourceCinemas(["Verdi", "Aribau"], films, NOW, lost)).toEqual({
+      Verdi: { published_through: "2026-11-24" },
+      Aribau: {},
+    });
+  });
 });

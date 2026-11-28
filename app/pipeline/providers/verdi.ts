@@ -9,8 +9,9 @@
  * refresh's films. The film pages stay one at a time: their host has blocked this client before.
  */
 import { z } from "zod";
+import { cinemaDay } from "../../shared/madrid.ts";
 import { getOk } from "../http.ts";
-import { normalizeSubtitleLang, scrapedFilm } from "../normalize.ts";
+import { normalizeSubtitleLang, scrapedFilm, showingStart } from "../normalize.ts";
 import { reportPartialFailure } from "../errors.ts";
 import { reconcile } from "../reconcile.ts";
 import type { Provider, ScrapedFilm, ScrapedShowing, VersionAudio } from "../types.ts";
@@ -256,6 +257,9 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
 
       const out: ListedFilm[] = [];
       let unresolved = 0;
+      // A lost film page could list sessions at either cinema on any day, and a session yet to start
+      // without a sala could be at either cinema on its day.
+      let lostFrom = failedPages > 0 ? cinemaDay(now) : undefined;
       for (const film of films) {
         const showings: ScrapedShowing[] = [];
         // A film with only opera sessions goes on as an event, so the exclusion is logged; with
@@ -266,8 +270,14 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
         for (const session of film.sessions) {
           if (!allEvents && isOpera(session.label)) continue;
           const cinema = salas.get(session.id);
-          if (cinema === undefined) unresolved += 1;
-          else if (registry.has(cinema)) {
+          if (cinema === undefined) {
+            unresolved += 1;
+            const start = showingStart(session.date, session.time);
+            if (start !== undefined && Date.parse(start) > now.getTime()) {
+              const day = cinemaDay(new Date(start));
+              if (lostFrom === undefined || day < lostFrom) lostFrom = day;
+            }
+          } else if (registry.has(cinema)) {
             const reading = allEvents ? undefined : readLabel(session.label);
             const showing = buildShowing({
               cinema,
@@ -304,6 +314,7 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
           answered,
           out.map(({ film }) => film),
           now,
+          new Map(lostFrom === undefined ? [] : answered.map((key) => [key, lostFrom])),
         ),
       };
     },

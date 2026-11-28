@@ -303,6 +303,7 @@ export function sensacineProvider({
       let asked = 0;
       let failed = 0;
       const answered = new Set<string>();
+      const lostFrom = new Map<string, string>();
       const listed = await mapPool(theatres, CINEMA_WORKERS, async ([cinema, id]) => {
         const films: ListedFilm[] = [];
         let emptyDays = 0;
@@ -313,6 +314,7 @@ export function sensacineProvider({
             // A lost page says nothing about whether the listings ran out.
             failed += 1;
             emptyDays = 0;
+            if (!lostFrom.has(cinema)) lostFrom.set(cinema, date);
             continue;
           }
           answered.add(cinema);
@@ -331,6 +333,7 @@ export function sensacineProvider({
           theatres.flatMap(([cinema]) => (answered.has(cinema) ? [cinema] : [])),
           all.map(({ film }) => film),
           now,
+          lostFrom,
         ),
       };
     },

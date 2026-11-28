@@ -358,4 +358,22 @@ describe("sensacineProvider", () => {
       "2026-04-02",
     ]);
   });
+
+  it("reports a cinema published only through the day before a lost page", async () => {
+    const at = (date: string) =>
+      JSON.stringify({
+        results: [entry("Film", ["ENGLISH"], { original: [showtime(`${date}T20:00:00`)] })],
+      });
+    const { fetcher } = stubFetcher({
+      [url("E1", "2026-03-28")]: at("2026-03-28"),
+      [url("E1", "2026-03-29")]: { status: 500 },
+      [url("E1", "2026-03-30")]: at("2026-03-30"),
+      [url("E1", "2026-03-31")]: at("2026-03-31"),
+    });
+    const result = await sensacineProvider({ ids: { Verdi: "E1" }, daysAhead: 4 }).fetch(
+      context(fetcher),
+    );
+    expect(result.cinemas).toEqual({ Verdi: { published_through: "2026-03-28" } });
+    expect(result.films.flatMap(({ showings }) => showings)).toHaveLength(3);
+  });
 });

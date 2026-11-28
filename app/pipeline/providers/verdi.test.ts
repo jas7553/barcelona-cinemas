@@ -340,4 +340,43 @@ describe("verdiProvider", () => {
       entry: { url: `${FILM_BASE}/cartellera`, status: 200 },
     });
   });
+
+  describe("published through", () => {
+    const now = new Date("2026-06-28T10:00:00+02:00");
+    // Four film pages, so one lost stays under the share that fails the fetch.
+    const films = (other: Page) => ({
+      [`${FILM_BASE}/cartellera`]: cartellera("/obsession", "/other", "/alpha", "/beta"),
+      [`${FILM_BASE}/alpha`]: ldJson(undefined, "Alpha"),
+      [`${FILM_BASE}/beta`]: ldJson(undefined, "Beta"),
+      [`${FILM_BASE}/obsession`]:
+        ldJson() + button(1, 28, "18:30") + button(2, 29, "18:30") + button(3, 30, "18:30"),
+      [`${FILM_BASE}/other`]: other,
+      [`${SEATS}/3/`]: SEAT_VERDI,
+    });
+
+    it("is nothing at either cinema when a film page is lost, which could list any day", async () => {
+      const { fetcher } = stubFetcher(films({ status: 500 }));
+      const result = await verdiProvider().fetch(context(fetcher, { now }));
+      expect(result.films[0]?.showings).toHaveLength(3);
+      expect(result.cinemas).toEqual({ Verdi: {}, VP: {} });
+    });
+
+    it("stops both cinemas the day before a session yet to start whose sala is unknown", async () => {
+      const { fetcher } = stubFetcher(films(ldJson(undefined, "Other") + button(9, 30, "16:00")));
+      const result = await verdiProvider().fetch(context(fetcher, { now }));
+      expect(result.cinemas).toEqual({
+        Verdi: { published_through: "2026-06-29" },
+        VP: {},
+      });
+    });
+
+    it("isn't cut by a started session Admit One no longer names a sala for", async () => {
+      const { fetcher } = stubFetcher(films(ldJson(undefined, "Other") + button(9, 28, "09:00")));
+      const result = await verdiProvider().fetch(context(fetcher, { now }));
+      expect(result.cinemas).toEqual({
+        Verdi: { published_through: "2026-06-30" },
+        VP: {},
+      });
+    });
+  });
 });
