@@ -1,4 +1,49 @@
 {
+  "https://api.themoviedb.org/3/find/tt14173636?language=en-US&external_source=imdb_id": {
+    "movie_results": [
+      {
+        "id": 950028
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/find/tt27988879?language=en-US&external_source=imdb_id": {
+    "movie_results": [
+      {
+        "id": 656908
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/find/tt2870648?language=en-US&external_source=imdb_id": {
+    "movie_results": [
+      {
+        "id": 331781
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/find/tt35511966?language=en-US&external_source=imdb_id": {
+    "movie_results": [
+      {
+        "id": 1422041
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/find/tt37799273?language=en-US&external_source=imdb_id": {
+    "movie_results": [
+      {
+        "id": 1468846
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/find/tt38584018?language=en-US&external_source=imdb_id": {
+    "movie_results": []
+  },
+  "https://api.themoviedb.org/3/find/tt38773219?language=en-US&external_source=imdb_id": {
+    "movie_results": [
+      {
+        "id": 1567605
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/movie/1003596?language=en-US&append_to_response=release_dates": {
     "id": 1003596,
     "title": "Avengers: Doomsday",
@@ -15,6 +60,40 @@
             {
               "type": 3,
               "release_date": "2026-12-18T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/1016836?language=en-US&append_to_response=release_dates": {
+    "id": 1016836,
+    "title": "Chopin",
+    "original_title": "Chopin",
+    "original_language": "zh",
+    "release_date": "2026-11-01",
+    "runtime": 85,
+    "imdb_id": "tt48413160",
+    "release_dates": {
+      "results": []
+    }
+  },
+  "https://api.themoviedb.org/3/movie/1025391?language=en-US&append_to_response=release_dates": {
+    "id": 1025391,
+    "title": "Far From the Trees",
+    "original_title": "Lejos de los árboles",
+    "original_language": "es",
+    "release_date": "2026-12-11",
+    "runtime": 117,
+    "imdb_id": "tt39384835",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 3,
+              "release_date": "2026-12-11T00:00:00.000Z"
             }
           ]
         }
@@ -45,6 +124,54 @@
             {
               "type": 3,
               "release_date": "2026-10-30T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/1070449?language=en-US&append_to_response=release_dates": {
+    "id": 1070449,
+    "title": "On the Adamant",
+    "original_title": "Sur l'Adamant",
+    "original_language": "fr",
+    "release_date": "2023-03-22",
+    "runtime": 109,
+    "imdb_id": "tt26448811",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 3,
+              "release_date": "2024-02-02T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/1074074?language=en-US&append_to_response=release_dates": {
+    "id": 1074074,
+    "title": "The Beloved",
+    "original_title": "El ser querido",
+    "original_language": "es",
+    "release_date": "2026-05-16",
+    "runtime": 136,
+    "imdb_id": "tt33451014",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 1,
+              "release_date": "2026-08-02T00:00:00.000Z"
+            },
+            {
+              "type": 3,
+              "release_date": "2026-08-28T00:00:00.000Z"
             }
           ]
         }
@@ -105,6 +232,28 @@
             {
               "type": 3,
               "release_date": "2014-05-09T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/11104?language=en-US&append_to_response=release_dates": {
+    "id": 11104,
+    "title": "Chungking Express",
+    "original_title": "重慶森林",
+    "original_language": "cn",
+    "release_date": "1994-07-14",
+    "runtime": 102,
+    "imdb_id": "tt0109424",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 3,
+              "release_date": "1996-07-01T00:00:00.000Z"
             }
           ]
         }
@@ -263,6 +412,28 @@
     "imdb_id": "tt28545823",
     "release_dates": {
       "results": []
+    }
+  },
+  "https://api.themoviedb.org/3/movie/12140?language=en-US&append_to_response=release_dates": {
+    "id": 12140,
+    "title": "Ghost in the Shell 2: Innocence",
+    "original_title": "イノセンス",
+    "original_language": "ja",
+    "release_date": "2004-03-06",
+    "runtime": 100,
+    "imdb_id": "tt0347246",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 5,
+              "release_date": "2017-04-05T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
     }
   },
   "https://api.themoviedb.org/3/movie/1228569?language=en-US&append_to_response=release_dates": {
@@ -435,6 +606,28 @@
       ]
     }
   },
+  "https://api.themoviedb.org/3/movie/128?language=en-US&append_to_response=release_dates": {
+    "id": 128,
+    "title": "Princess Mononoke",
+    "original_title": "もののけ姫",
+    "original_language": "ja",
+    "release_date": "1997-07-12",
+    "runtime": 134,
+    "imdb_id": "tt0119698",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 3,
+              "release_date": "2000-03-30T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "https://api.themoviedb.org/3/movie/1291143?language=en-US&append_to_response=release_dates": {
     "id": 1291143,
     "title": "How to Rob a Bank",
@@ -577,6 +770,50 @@
       "results": []
     }
   },
+  "https://api.themoviedb.org/3/movie/1339284?language=en-US&append_to_response=release_dates": {
+    "id": 1339284,
+    "title": "PARA VIVIR: The Implacable Times of Pablo Milanés",
+    "original_title": "Para vivir. El implacable tiempo de Pablo Milanés",
+    "original_language": "es",
+    "release_date": "2026-11-27",
+    "runtime": 106,
+    "imdb_id": "tt32033583",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 3,
+              "release_date": "2026-11-27T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/13398?language=en-US&append_to_response=release_dates": {
+    "id": 13398,
+    "title": "Tokyo Godfathers",
+    "original_title": "東京ゴッドファーザーズ",
+    "original_language": "ja",
+    "release_date": "2003-12-05",
+    "runtime": 92,
+    "imdb_id": "tt0388473",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 5,
+              "release_date": "2004-10-19T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "https://api.themoviedb.org/3/movie/1365683?language=en-US&append_to_response=release_dates": {
     "id": 1365683,
     "title": "Primavera",
@@ -641,6 +878,36 @@
             {
               "type": 3,
               "release_date": "2026-11-06T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/1387981?language=en-US&append_to_response=release_dates": {
+    "id": 1387981,
+    "title": "Double Freedom",
+    "original_title": "La libertad doble",
+    "original_language": "es",
+    "release_date": "2026-11-25",
+    "runtime": 100,
+    "imdb_id": "tt33037660",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 1,
+              "release_date": "2026-10-30T00:00:00.000Z"
+            },
+            {
+              "type": 1,
+              "release_date": "2026-11-17T00:00:00.000Z"
+            },
+            {
+              "type": 3,
+              "release_date": "2026-11-27T00:00:00.000Z"
             }
           ]
         }
@@ -825,6 +1092,32 @@
       ]
     }
   },
+  "https://api.themoviedb.org/3/movie/1432596?language=en-US&append_to_response=release_dates": {
+    "id": 1432596,
+    "title": "Palestine 36",
+    "original_title": "Palestine 36",
+    "original_language": "en",
+    "release_date": "2025-10-31",
+    "runtime": 120,
+    "imdb_id": "tt29271622",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 1,
+              "release_date": "2026-04-30T00:00:00.000Z"
+            },
+            {
+              "type": 3,
+              "release_date": "2026-08-14T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "https://api.themoviedb.org/3/movie/1433583?language=en-US&append_to_response=release_dates": {
     "id": 1433583,
     "title": "The Weight",
@@ -915,6 +1208,54 @@
       ]
     }
   },
+  "https://api.themoviedb.org/3/movie/1461893?language=en-US&append_to_response=release_dates": {
+    "id": 1461893,
+    "title": "Corren las liebres",
+    "original_title": "Corren las liebres",
+    "original_language": "es",
+    "release_date": "2025-05-13",
+    "runtime": 70,
+    "imdb_id": "tt37618867",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 1,
+              "release_date": "2025-05-13T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/1468846?language=en-US&append_to_response=release_dates": {
+    "id": 1468846,
+    "title": "Species",
+    "original_title": "Sanguine",
+    "original_language": "fr",
+    "release_date": "2026-10-28",
+    "runtime": 103,
+    "imdb_id": "tt37799273",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 1,
+              "release_date": "2026-10-12T00:00:00.000Z"
+            },
+            {
+              "type": 3,
+              "release_date": "2026-11-06T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "https://api.themoviedb.org/3/movie/1477104?language=en-US&append_to_response=release_dates": {
     "id": 1477104,
     "title": "Shaun the Sheep: The Beast of Mossy Bottom",
@@ -935,6 +1276,32 @@
             {
               "type": 3,
               "release_date": "2026-10-30T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/1498915?language=en-US&append_to_response=release_dates": {
+    "id": 1498915,
+    "title": "The Day She Returns",
+    "original_title": "그녀가 돌아온 날",
+    "original_language": "ko",
+    "release_date": "2026-05-06",
+    "runtime": 85,
+    "imdb_id": "tt39368030",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 1,
+              "release_date": "2026-11-17T00:00:00.000Z"
+            },
+            {
+              "type": 3,
+              "release_date": "2026-12-11T00:00:00.000Z"
             }
           ]
         }
@@ -1043,6 +1410,18 @@
           ]
         }
       ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/1535903?language=en-US&append_to_response=release_dates": {
+    "id": 1535903,
+    "title": "Forbidden Zone",
+    "original_title": "금지구역: 세 가지 파편",
+    "original_language": "ko",
+    "release_date": "2025-09-09",
+    "runtime": 95,
+    "imdb_id": null,
+    "release_dates": {
+      "results": []
     }
   },
   "https://api.themoviedb.org/3/movie/1538497?language=en-US&append_to_response=release_dates": {
@@ -1165,6 +1544,32 @@
       ]
     }
   },
+  "https://api.themoviedb.org/3/movie/1576961?language=en-US&append_to_response=release_dates": {
+    "id": 1576961,
+    "title": "Los Cangrejos",
+    "original_title": "Los Cangrejos",
+    "original_language": "es",
+    "release_date": "2026-11-27",
+    "runtime": 64,
+    "imdb_id": "tt34607052",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 1,
+              "release_date": "2025-10-25T00:00:00.000Z"
+            },
+            {
+              "type": 3,
+              "release_date": "2026-11-27T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "https://api.themoviedb.org/3/movie/1585239?language=en-US&append_to_response=release_dates": {
     "id": 1585239,
     "title": "Club Kid",
@@ -1233,6 +1638,18 @@
       ]
     }
   },
+  "https://api.themoviedb.org/3/movie/16127?language=en-US&append_to_response=release_dates": {
+    "id": 16127,
+    "title": "Forbidden Zone",
+    "original_title": "Forbidden Zone",
+    "original_language": "en",
+    "release_date": "1982-03-21",
+    "runtime": 74,
+    "imdb_id": "tt0080752",
+    "release_dates": {
+      "results": []
+    }
+  },
   "https://api.themoviedb.org/3/movie/1637058?language=en-US&append_to_response=release_dates": {
     "id": 1637058,
     "title": "Cabaret",
@@ -1243,6 +1660,74 @@
     "imdb_id": null,
     "release_dates": {
       "results": []
+    }
+  },
+  "https://api.themoviedb.org/3/movie/1648662?language=en-US&append_to_response=release_dates": {
+    "id": 1648662,
+    "title": "La Pietà",
+    "original_title": "La Pietà",
+    "original_language": "is",
+    "release_date": "2026-03-13",
+    "runtime": 82,
+    "imdb_id": "tt40150394",
+    "release_dates": {
+      "results": []
+    }
+  },
+  "https://api.themoviedb.org/3/movie/1650850?language=en-US&append_to_response=release_dates": {
+    "id": 1650850,
+    "title": "Hermanas",
+    "original_title": "Hermanas",
+    "original_language": "es",
+    "release_date": "2025-11-21",
+    "runtime": 6,
+    "imdb_id": null,
+    "release_dates": {
+      "results": []
+    }
+  },
+  "https://api.themoviedb.org/3/movie/1651199?language=en-US&append_to_response=release_dates": {
+    "id": 1651199,
+    "title": "Meditar",
+    "original_title": "Meditar",
+    "original_language": "es",
+    "release_date": "2026-03-08",
+    "runtime": 0,
+    "imdb_id": null,
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 1,
+              "release_date": "2026-03-08T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/1690387?language=en-US&append_to_response=release_dates": {
+    "id": 1690387,
+    "title": "Hermanas",
+    "original_title": "Hermanas",
+    "original_language": "es",
+    "release_date": "2026-05-15",
+    "runtime": 0,
+    "imdb_id": null,
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 1,
+              "release_date": "2026-05-15T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
     }
   },
   "https://api.themoviedb.org/3/movie/1732872?language=en-US&append_to_response=release_dates": {
@@ -1287,6 +1772,28 @@
             {
               "type": 3,
               "release_date": "2026-11-20T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/1736729?language=en-US&append_to_response=release_dates": {
+    "id": 1736729,
+    "title": "Jaleos",
+    "original_title": "Jaleos",
+    "original_language": "es",
+    "release_date": "2026-09-26",
+    "runtime": 80,
+    "imdb_id": "tt43621154",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 1,
+              "release_date": "2026-09-26T00:00:00.000Z"
             }
           ]
         }
@@ -1623,6 +2130,58 @@
       "results": []
     }
   },
+  "https://api.themoviedb.org/3/movie/331781?language=en-US&append_to_response=release_dates": {
+    "id": 331781,
+    "title": "Amy",
+    "original_title": "Amy",
+    "original_language": "en",
+    "release_date": "2015-07-02",
+    "runtime": 128,
+    "imdb_id": "tt2870648",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 3,
+              "release_date": "2015-07-17T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/348?language=en-US&append_to_response=release_dates": {
+    "id": 348,
+    "title": "Alien",
+    "original_title": "Alien",
+    "original_language": "en",
+    "release_date": "1979-05-25",
+    "runtime": 117,
+    "imdb_id": "tt0078748",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 1,
+              "release_date": "1979-09-16T00:00:00.000Z"
+            },
+            {
+              "type": 3,
+              "release_date": "1979-09-24T00:00:00.000Z"
+            },
+            {
+              "type": 3,
+              "release_date": "2003-10-24T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "https://api.themoviedb.org/3/movie/36685?language=en-US&append_to_response=release_dates": {
     "id": 36685,
     "title": "The Rocky Horror Picture Show",
@@ -1665,6 +2224,56 @@
           ]
         }
       ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/390?language=en-US&append_to_response=release_dates": {
+    "id": 390,
+    "title": "Lisbon Story",
+    "original_title": "Lisbon Story",
+    "original_language": "en",
+    "release_date": "1994-12-16",
+    "runtime": 100,
+    "imdb_id": "tt0110361",
+    "release_dates": {
+      "results": []
+    }
+  },
+  "https://api.themoviedb.org/3/movie/404?language=en-US&append_to_response=release_dates": {
+    "id": 404,
+    "title": "The Straight Story",
+    "original_title": "The Straight Story",
+    "original_language": "en",
+    "release_date": "1999-10-15",
+    "runtime": 112,
+    "imdb_id": "tt0166896",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 3,
+              "release_date": "2000-02-18T00:00:00.000Z"
+            },
+            {
+              "type": 5,
+              "release_date": "2000-05-22T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/42703?language=en-US&append_to_response=release_dates": {
+    "id": 42703,
+    "title": "The Way West",
+    "original_title": "The Way West",
+    "original_language": "en",
+    "release_date": "1967-05-24",
+    "runtime": 122,
+    "imdb_id": "tt0062479",
+    "release_dates": {
+      "results": []
     }
   },
   "https://api.themoviedb.org/3/movie/438631?language=en-US&append_to_response=release_dates": {
@@ -1875,6 +2484,28 @@
       ]
     }
   },
+  "https://api.themoviedb.org/3/movie/656908?language=en-US&append_to_response=release_dates": {
+    "id": 656908,
+    "title": "Ramayana: Rise of a Legend",
+    "original_title": "रामायणम्",
+    "original_language": "hi",
+    "release_date": "2026-11-05",
+    "runtime": 195,
+    "imdb_id": "tt27988879",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 3,
+              "release_date": "2026-11-06T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
   "https://api.themoviedb.org/3/movie/69141?language=en-US&append_to_response=release_dates": {
     "id": 69141,
     "title": "Celia",
@@ -1885,6 +2516,32 @@
     "imdb_id": "tt0094849",
     "release_dates": {
       "results": []
+    }
+  },
+  "https://api.themoviedb.org/3/movie/693134?language=en-US&append_to_response=release_dates": {
+    "id": 693134,
+    "title": "Dune: Part Two",
+    "original_title": "Dune: Part Two",
+    "original_language": "en",
+    "release_date": "2024-02-27",
+    "runtime": 167,
+    "imdb_id": "tt15239678",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 3,
+              "release_date": "2024-03-01T00:00:00.000Z"
+            },
+            {
+              "type": 4,
+              "release_date": "2024-05-21T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
     }
   },
   "https://api.themoviedb.org/3/movie/702?language=en-US&append_to_response=release_dates": {
@@ -1903,6 +2560,32 @@
             {
               "type": 3,
               "release_date": "1951-09-18T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/783?language=en-US&append_to_response=release_dates": {
+    "id": 783,
+    "title": "Gandhi",
+    "original_title": "Gandhi",
+    "original_language": "en",
+    "release_date": "1982-12-01",
+    "runtime": 192,
+    "imdb_id": "tt0083987",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 3,
+              "release_date": "1983-03-28T00:00:00.000Z"
+            },
+            {
+              "type": 5,
+              "release_date": "2019-02-01T00:00:00.000Z"
             }
           ]
         }
@@ -1995,6 +2678,28 @@
             {
               "type": 3,
               "release_date": "1957-12-25T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/875298?language=en-US&append_to_response=release_dates": {
+    "id": 875298,
+    "title": "Inside the Uffizi",
+    "original_title": "In den Uffizien",
+    "original_language": "de",
+    "release_date": "2021-11-25",
+    "runtime": 96,
+    "imdb_id": "tt15583714",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 3,
+              "release_date": "2024-05-06T00:00:00.000Z"
             }
           ]
         }
@@ -2228,6 +2933,170 @@
         "original_language": "en",
         "release_date": "2026-11-21",
         "genre_ids": [35, 10749]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Alien": {
+    "results": [
+      {
+        "id": 348,
+        "title": "Alien",
+        "original_title": "Alien",
+        "original_language": "en",
+        "release_date": "1979-05-25",
+        "genre_ids": [27, 878]
+      },
+      {
+        "id": 945961,
+        "title": "Alien: Romulus",
+        "original_title": "Alien: Romulus",
+        "original_language": "en",
+        "release_date": "2024-08-13",
+        "genre_ids": [27, 878]
+      },
+      {
+        "id": 126889,
+        "title": "Alien: Covenant",
+        "original_title": "Alien: Covenant",
+        "original_language": "en",
+        "release_date": "2017-05-09",
+        "genre_ids": [27, 878]
+      },
+      {
+        "id": 8077,
+        "title": "Alien³",
+        "original_title": "Alien³",
+        "original_language": "en",
+        "release_date": "1992-05-22",
+        "genre_ids": [878, 28, 27]
+      },
+      {
+        "id": 8078,
+        "title": "Alien Resurrection",
+        "original_title": "Alien Resurrection",
+        "original_language": "en",
+        "release_date": "1997-11-12",
+        "genre_ids": [878, 27, 28]
+      },
+      {
+        "id": 395,
+        "title": "AVP: Alien vs. Predator",
+        "original_title": "AVP: Alien vs. Predator",
+        "original_language": "en",
+        "release_date": "2004-08-12",
+        "genre_ids": [12, 878, 28, 27]
+      },
+      {
+        "id": 593035,
+        "title": "Alien Warfare",
+        "original_title": "Alien Warfare",
+        "original_language": "en",
+        "release_date": "2019-04-05",
+        "genre_ids": [28, 878, 53]
+      },
+      {
+        "id": 258193,
+        "title": "Alien Abduction",
+        "original_title": "Alien Abduction",
+        "original_language": "en",
+        "release_date": "2014-04-04",
+        "genre_ids": [27, 878, 53]
+      },
+      {
+        "id": 574037,
+        "title": "Crazy Alien",
+        "original_title": "疯狂的外星人",
+        "original_language": "zh",
+        "release_date": "2019-02-05",
+        "genre_ids": [35, 878]
+      },
+      {
+        "id": 9773,
+        "title": "Alien Autopsy",
+        "original_title": "Alien Autopsy",
+        "original_language": "en",
+        "release_date": "2006-04-07",
+        "genre_ids": [35, 878]
+      },
+      {
+        "id": 22076,
+        "title": "Alien Hunter",
+        "original_title": "Alien Hunter",
+        "original_language": "en",
+        "release_date": "2003-07-19",
+        "genre_ids": [878, 28, 12]
+      },
+      {
+        "id": 10128,
+        "title": "Alien Nation",
+        "original_title": "Alien Nation",
+        "original_language": "en",
+        "release_date": "1988-10-07",
+        "genre_ids": [878, 80, 53, 28]
+      },
+      {
+        "id": 312526,
+        "title": "Alien Outpost",
+        "original_title": "Alien Outpost",
+        "original_language": "en",
+        "release_date": "2014-09-19",
+        "genre_ids": [53, 28, 878]
+      },
+      {
+        "id": 1080959,
+        "title": "Alien Storm",
+        "original_title": "Alien Storm",
+        "original_language": "en",
+        "release_date": "2026-07-21",
+        "genre_ids": [878, 27]
+      },
+      {
+        "id": 800705,
+        "title": "Alien Conquest",
+        "original_title": "Alien Conquest",
+        "original_language": "en",
+        "release_date": "2021-02-26",
+        "genre_ids": [878, 28, 10770]
+      },
+      {
+        "id": 25642,
+        "title": "Ben 10: Alien Swarm",
+        "original_title": "Ben 10: Alien Swarm",
+        "original_language": "en",
+        "release_date": "2009-11-15",
+        "genre_ids": [28, 10770, 878]
+      },
+      {
+        "id": 16634,
+        "title": "Alien Trespass",
+        "original_title": "Alien Trespass",
+        "original_language": "en",
+        "release_date": "2009-04-03",
+        "genre_ids": [35, 878, 27]
+      },
+      {
+        "id": 527014,
+        "title": "Alien Psychosis",
+        "original_title": "Alien Psychosis",
+        "original_language": "en",
+        "release_date": "2018-02-24",
+        "genre_ids": [27]
+      },
+      {
+        "id": 13954,
+        "title": "Alien Raiders",
+        "original_title": "Alien Raiders",
+        "original_language": "en",
+        "release_date": "2008-09-21",
+        "genre_ids": [27, 878, 53]
+      },
+      {
+        "id": 67317,
+        "title": "Dr. Alien",
+        "original_title": "Dr. Alien",
+        "original_language": "en",
+        "release_date": "1989-10-12",
+        "genre_ids": [35, 878]
       }
     ]
   },
@@ -2930,6 +3799,34 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Camino+de+Oreg%C3%B3n": {
+    "results": [
+      {
+        "id": 42703,
+        "title": "The Way West",
+        "original_title": "The Way West",
+        "original_language": "en",
+        "release_date": "1967-05-24",
+        "genre_ids": [28, 12, 18, 37]
+      },
+      {
+        "id": 279388,
+        "title": "The Oregon Trail",
+        "original_title": "The Oregon Trail",
+        "original_language": "en",
+        "release_date": "1959-08-31",
+        "genre_ids": [37]
+      },
+      {
+        "id": 74786,
+        "title": "The Oregon Trail",
+        "original_title": "The Oregon Trail",
+        "original_language": "en",
+        "release_date": "1939-07-04",
+        "genre_ids": [28, 37]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=Canaletto+%26+the+Art+of+Venice": {
     "results": [
       {
@@ -3282,6 +4179,218 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Chopin": {
+    "results": [
+      {
+        "id": 1299799,
+        "title": "Chopin, a Sonata in Paris",
+        "original_title": "Chopin, Chopin!",
+        "original_language": "pl",
+        "release_date": "2025-10-10",
+        "genre_ids": [18, 36, 10402]
+      },
+      {
+        "id": 1016836,
+        "title": "Chopin",
+        "original_title": "Chopin",
+        "original_language": "zh",
+        "release_date": "2026-11-01",
+        "genre_ids": [18]
+      },
+      {
+        "id": 204165,
+        "title": "Chopin",
+        "original_title": "Sciopèn",
+        "original_language": "it",
+        "release_date": "1982-12-31",
+        "genre_ids": [35]
+      },
+      {
+        "id": 204293,
+        "title": "Young Chopin",
+        "original_title": "Młodość Chopina",
+        "original_language": "pl",
+        "release_date": "1952-03-25",
+        "genre_ids": [18, 36]
+      },
+      {
+        "id": 1738339,
+        "title": "Chopin",
+        "original_title": "Chopin",
+        "original_language": "pl",
+        "release_date": "2008-06-01",
+        "genre_ids": [16, 10402]
+      },
+      {
+        "id": 756249,
+        "title": "Chopin",
+        "original_title": "Chopin",
+        "original_language": "en",
+        "release_date": "2018-01-01",
+        "genre_ids": [99]
+      },
+      {
+        "id": 69006,
+        "title": "Chopin: Desire for Love",
+        "original_title": "Chopin. Pragnienie miłości",
+        "original_language": "pl",
+        "release_date": "2002-03-01",
+        "genre_ids": [18, 10749, 36]
+      },
+      {
+        "id": 1463934,
+        "title": "Timeless Chopin",
+        "original_title": "Timeless Chopin",
+        "original_language": "en",
+        "release_date": "2025-04-13",
+        "genre_ids": [16, 10402]
+      },
+      {
+        "id": 676308,
+        "title": "Chop, Chop, Chop, Chopin ...",
+        "original_title": "Szop, Szop, Szop, Szopa ...",
+        "original_language": "pl",
+        "release_date": "1999-01-03",
+        "genre_ids": [16, 10402]
+      },
+      {
+        "id": 219149,
+        "title": "Chopin's Brilliant Waltz",
+        "original_title": "Valse brillante de Chopin",
+        "original_language": "fr",
+        "release_date": "1936-01-22",
+        "genre_ids": [99, 10402]
+      },
+      {
+        "id": 1237141,
+        "title": "Traditionally Chopin",
+        "original_title": "Традиционно Шопен",
+        "original_language": "ru",
+        "release_date": "2023-01-01",
+        "genre_ids": [18]
+      },
+      {
+        "id": 929035,
+        "title": "Chopin. Caribbean Key",
+        "original_title": "Antyle Chopina",
+        "original_language": "pl",
+        "release_date": "2020-01-01",
+        "genre_ids": [99]
+      },
+      {
+        "id": 479843,
+        "title": "Chopin-Express",
+        "original_title": "Chopin-Express",
+        "original_language": "de",
+        "release_date": "1971-03-22",
+        "genre_ids": [18]
+      },
+      {
+        "id": 1181396,
+        "title": "Chip Chip : Chopin par Desjardins",
+        "original_title": "Chip Chip : Chopin par Desjardins",
+        "original_language": "fr",
+        "release_date": "2023-10-13",
+        "genre_ids": [99, 10402]
+      },
+      {
+        "id": 1397234,
+        "title": "Listen to Chopin",
+        "original_title": "უსმინე შოპენს",
+        "original_language": "ka",
+        "release_date": "2002-12-20",
+        "genre_ids": [35]
+      },
+      {
+        "id": 1226928,
+        "title": "Martha Argerich - Chopin",
+        "original_title": "Martha Argerich - Chopin",
+        "original_language": "en",
+        "release_date": "2021-05-07",
+        "genre_ids": [10402]
+      },
+      {
+        "id": 443641,
+        "title": "The Floating Chopin",
+        "original_title": "The Floating Chopin",
+        "original_language": "id",
+        "release_date": "2016-11-29",
+        "genre_ids": [12, 18]
+      },
+      {
+        "id": 645247,
+        "title": "Michelangeli Plays Chopin",
+        "original_title": "Michelangeli Plays Chopin",
+        "original_language": "en",
+        "release_date": "1962-01-01",
+        "genre_ids": [10402]
+      },
+      {
+        "id": 466869,
+        "title": "Nocturne of Chopin",
+        "original_title": "Ноктюрн Шопена",
+        "original_language": "ru",
+        "release_date": "1992-07-17",
+        "genre_ids": [10749, 18]
+      },
+      {
+        "id": 512297,
+        "title": "Chopin: The Chopin Piano Concertos",
+        "original_title": "Chopin: The Chopin Piano Concertos",
+        "original_language": "en",
+        "release_date": "2011-09-19",
+        "genre_ids": [10402]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Chungking+Express": {
+    "results": [
+      {
+        "id": 11104,
+        "title": "Chungking Express",
+        "original_title": "重慶森林",
+        "original_language": "cn",
+        "release_date": "1994-07-14",
+        "genre_ids": [18, 35, 10749]
+      },
+      {
+        "id": 1152699,
+        "title": "Moving Pictures: Chungking Express",
+        "original_title": "Moving Pictures: Chungking Express",
+        "original_language": "en",
+        "release_date": "",
+        "genre_ids": []
+      },
+      {
+        "id": 1152694,
+        "title": "Christopher Doyle: Chungking Express",
+        "original_title": "Christopher Doyle: Chungking Express",
+        "original_language": "en",
+        "release_date": "",
+        "genre_ids": []
+      },
+      {
+        "id": 1392891,
+        "title": "Narrative Symmetry in Chungking Express",
+        "original_title": "Narrative Symmetry in Chungking Express",
+        "original_language": "en",
+        "release_date": "",
+        "genre_ids": []
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Citas%3A+La+pel%C3%ADcula": {
+    "results": [
+      {
+        "id": 1732872,
+        "title": "Citas: la película",
+        "original_title": "Citas: la película",
+        "original_language": "es",
+        "release_date": "2026-11-20",
+        "genre_ids": [10749, 35]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=Citas": {
     "results": [
       {
@@ -3590,6 +4699,18 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Corren+las+liebres": {
+    "results": [
+      {
+        "id": 1461893,
+        "title": "Corren las liebres",
+        "original_title": "Corren las liebres",
+        "original_language": "es",
+        "release_date": "2025-05-13",
+        "genre_ids": [18]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=Detective+Conan%3A+The+Counterfeit+Case+of+Ultra+30": {
     "results": [
       {
@@ -3826,6 +4947,18 @@
         "original_title": "Dune: Part Three",
         "original_language": "en",
         "release_date": "2026-12-15",
+        "genre_ids": [878, 12]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Dune%3A+Parte+dos": {
+    "results": [
+      {
+        "id": 693134,
+        "title": "Dune: Part Two",
+        "original_title": "Dune: Part Two",
+        "original_language": "en",
+        "release_date": "2024-02-27",
         "genre_ids": [878, 12]
       }
     ]
@@ -4358,6 +5491,30 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=El+d%C3%ADa+que+ella+volvi%C3%B3": {
+    "results": [
+      {
+        "id": 1498915,
+        "title": "The Day She Returns",
+        "original_title": "그녀가 돌아온 날",
+        "original_language": "ko",
+        "release_date": "2026-05-06",
+        "genre_ids": [18]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=El+gato+con+sombrero": {
+    "results": [
+      {
+        "id": 1117898,
+        "title": "The Cat in the Hat",
+        "original_title": "The Cat in the Hat",
+        "original_language": "en",
+        "release_date": "2026-10-31",
+        "genre_ids": [16, 14, 12, 10751, 35]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=El+mal+padre": {
     "results": [
       {
@@ -4367,6 +5524,62 @@
         "original_language": "es",
         "release_date": "2026-11-20",
         "genre_ids": [35, 18]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=El+ser+querido": {
+    "results": [
+      {
+        "id": 1074074,
+        "title": "The Beloved",
+        "original_title": "El ser querido",
+        "original_language": "es",
+        "release_date": "2026-05-16",
+        "genre_ids": [18]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=El+tren+fluvial": {
+    "results": [
+      {
+        "id": 1574074,
+        "title": "The River Train",
+        "original_title": "El Tren Fluvial",
+        "original_language": "es",
+        "release_date": "2026-11-13",
+        "genre_ids": [18, 14]
+      },
+      {
+        "id": 1821719,
+        "title": "El Tren Fluvial",
+        "original_title": "El Tren Fluvial",
+        "original_language": "es",
+        "release_date": "",
+        "genre_ids": []
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=En+el+Adamant": {
+    "results": [
+      {
+        "id": 1070449,
+        "title": "On the Adamant",
+        "original_title": "Sur l'Adamant",
+        "original_language": "fr",
+        "release_date": "2023-03-22",
+        "genre_ids": [99]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=En+el+coraz%C3%B3n+de+la+bestia": {
+    "results": [
+      {
+        "id": 1263337,
+        "title": "Heart of the Beast",
+        "original_title": "Heart of the Beast",
+        "original_language": "en",
+        "release_date": "2026-09-23",
+        "genre_ids": [12, 53]
       }
     ]
   },
@@ -4574,6 +5787,306 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Forbidden+Zone": {
+    "results": [
+      {
+        "id": 16127,
+        "title": "Forbidden Zone",
+        "original_title": "Forbidden Zone",
+        "original_language": "en",
+        "release_date": "1982-03-21",
+        "genre_ids": [10402, 35, 14]
+      },
+      {
+        "id": 26978,
+        "title": "Spacehunter: Adventures in the Forbidden Zone",
+        "original_title": "Spacehunter: Adventures in the Forbidden Zone",
+        "original_language": "en",
+        "release_date": "1983-05-20",
+        "genre_ids": [12, 878, 28]
+      },
+      {
+        "id": 1154609,
+        "title": "Forbidden Zone",
+        "original_title": "遮天：禁区",
+        "original_language": "zh",
+        "release_date": "2023-07-21",
+        "genre_ids": [28, 12, 14, 53]
+      },
+      {
+        "id": 899115,
+        "title": "The Forbidden Zone",
+        "original_title": "The Forbidden Zone",
+        "original_language": "en",
+        "release_date": "2025-06-01",
+        "genre_ids": [16, 18, 878]
+      },
+      {
+        "id": 1535903,
+        "title": "Forbidden Zone",
+        "original_title": "금지구역: 세 가지 파편",
+        "original_language": "ko",
+        "release_date": "2025-09-09",
+        "genre_ids": [27, 53]
+      },
+      {
+        "id": 1320148,
+        "title": "Forbidden Zone: Effigy",
+        "original_title": "Forbidden Zone: Effigy",
+        "original_language": "en",
+        "release_date": "2024-07-22",
+        "genre_ids": [28, 878, 53]
+      },
+      {
+        "id": 329497,
+        "title": "Forbidden Zone",
+        "original_title": "Zone Interdite",
+        "original_language": "ar",
+        "release_date": "1974-01-02",
+        "genre_ids": [18]
+      },
+      {
+        "id": 1018022,
+        "title": "Red Shoe Diaries: Forbidden Zone",
+        "original_title": "Red Shoe Diaries: Forbidden Zone",
+        "original_language": "en",
+        "release_date": "2002-08-28",
+        "genre_ids": []
+      },
+      {
+        "id": 381689,
+        "title": "A Look Into 'The Forbidden Zone'",
+        "original_title": "A Look Into 'The Forbidden Zone'",
+        "original_language": "en",
+        "release_date": "",
+        "genre_ids": [99]
+      },
+      {
+        "id": 701097,
+        "title": "Forbidden Zone - Wildlife on the Battlefield",
+        "original_title": "Tiltott zóna - Harctéren a vadvilág",
+        "original_language": "hu",
+        "release_date": "2017-07-31",
+        "genre_ids": [99]
+      },
+      {
+        "id": 231156,
+        "title": "My Afghanistan: Life in the Forbidden Zone",
+        "original_title": "Mit Afghanistan: Livet i den forbudte zone",
+        "original_language": "en",
+        "release_date": "2013-11-09",
+        "genre_ids": [99]
+      },
+      {
+        "id": 108704,
+        "title": "Alien Abduction: Intimate Secrets",
+        "original_title": "Alien Abduction: Intimate Secrets",
+        "original_language": "en",
+        "release_date": "1996-06-25",
+        "genre_ids": [18, 27, 878]
+      },
+      {
+        "id": 381214,
+        "title": "Bunker of the Dead",
+        "original_title": "Bunker of the Dead",
+        "original_language": "de",
+        "release_date": "2016-02-18",
+        "genre_ids": [28, 27, 35]
+      },
+      {
+        "id": 609740,
+        "title": "Soaking Wet: Touching All Over the Body",
+        "original_title": "ぐしょ濡れ全身愛撫 BODY TOUCH",
+        "original_language": "ja",
+        "release_date": "1990-02-10",
+        "genre_ids": [18]
+      },
+      {
+        "id": 945794,
+        "title": "真爱禁区",
+        "original_title": "真爱禁区",
+        "original_language": "zh",
+        "release_date": "2017-08-25",
+        "genre_ids": [10749]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Gandhi": {
+    "results": [
+      {
+        "id": 783,
+        "title": "Gandhi",
+        "original_title": "Gandhi",
+        "original_language": "en",
+        "release_date": "1982-12-01",
+        "genre_ids": [18, 36]
+      },
+      {
+        "id": 786567,
+        "title": "Gandhi Talks",
+        "original_title": "காந்தி டாக்ஸ்",
+        "original_language": "ta",
+        "release_date": "2026-01-30",
+        "genre_ids": [35]
+      },
+      {
+        "id": 1416760,
+        "title": "Gandhi Park",
+        "original_title": "Gandhi Park",
+        "original_language": "en",
+        "release_date": "2008-09-16",
+        "genre_ids": [10749]
+      },
+      {
+        "id": 1506282,
+        "title": "Gandhi Kannadi",
+        "original_title": "காந்தி கண்ணாடி",
+        "original_language": "ta",
+        "release_date": "2025-09-05",
+        "genre_ids": [18, 28]
+      },
+      {
+        "id": 38428,
+        "title": "Gandhi, My Father",
+        "original_title": "Gandhi, My Father",
+        "original_language": "hi",
+        "release_date": "2007-08-03",
+        "genre_ids": [18, 36]
+      },
+      {
+        "id": 988185,
+        "title": "Neti Gandhi",
+        "original_title": "నేటి గాంధీ",
+        "original_language": "te",
+        "release_date": "1999-01-08",
+        "genre_ids": [18]
+      },
+      {
+        "id": 804429,
+        "title": "Welcome Back Gandhi",
+        "original_title": "முதல்வர் மகாத்மா",
+        "original_language": "ta",
+        "release_date": "2012-01-30",
+        "genre_ids": [18]
+      },
+      {
+        "id": 944052,
+        "title": "Gandhi & Co.",
+        "original_title": "Gandhi & Co.",
+        "original_language": "gu",
+        "release_date": "2022-05-26",
+        "genre_ids": []
+      },
+      {
+        "id": 479747,
+        "title": "Little Gandhi",
+        "original_title": "Little Gandhi",
+        "original_language": "en",
+        "release_date": "2016-03-01",
+        "genre_ids": [99]
+      },
+      {
+        "id": 573511,
+        "title": "The Gandhi Murder",
+        "original_title": "The Gandhi Murder",
+        "original_language": "en",
+        "release_date": "2019-01-30",
+        "genre_ids": [53, 18, 36]
+      },
+      {
+        "id": 72580,
+        "title": "Gandhi to Hitler",
+        "original_title": "Gandhi to Hitler",
+        "original_language": "hi",
+        "release_date": "2011-07-29",
+        "genre_ids": []
+      },
+      {
+        "id": 998427,
+        "title": "The American Gandhi",
+        "original_title": "The American Gandhi",
+        "original_language": "en",
+        "release_date": "2016-06-01",
+        "genre_ids": [12, 18, 53]
+      },
+      {
+        "id": 1417308,
+        "title": "Gandhi Tatha Chettu",
+        "original_title": "గాంధీ తాత చెట్టు",
+        "original_language": "te",
+        "release_date": "2025-01-24",
+        "genre_ids": [18, 10751]
+      },
+      {
+        "id": 78970,
+        "title": "Gandhi Pirantha Mann",
+        "original_title": "காந்தி பிறந்த மண்",
+        "original_language": "ta",
+        "release_date": "1995-07-22",
+        "genre_ids": [18]
+      },
+      {
+        "id": 1067209,
+        "title": "Gandhi Godse Ek Yudh",
+        "original_title": "Gandhi Godse Ek Yudh",
+        "original_language": "hi",
+        "release_date": "2023-01-26",
+        "genre_ids": [18, 36]
+      },
+      {
+        "id": 829054,
+        "title": "Mr. Attenborough and Mr. Gandhi",
+        "original_title": "Mr. Attenborough and Mr. Gandhi",
+        "original_language": "en",
+        "release_date": "1983-02-01",
+        "genre_ids": [99]
+      },
+      {
+        "id": 1752867,
+        "title": "Gandhi and My Mother",
+        "original_title": "Gandhi and My Mother",
+        "original_language": "hi",
+        "release_date": "",
+        "genre_ids": [18]
+      },
+      {
+        "id": 1391199,
+        "title": "Gandhi - A Perspective",
+        "original_title": "Gandhi - A Perspective",
+        "original_language": "en",
+        "release_date": "2020-10-02",
+        "genre_ids": []
+      },
+      {
+        "id": 162607,
+        "title": "Mahatma Gandhi Talks",
+        "original_title": "Mahatma Gandhi Talks",
+        "original_language": "en",
+        "release_date": "1931-05-15",
+        "genre_ids": []
+      },
+      {
+        "id": 738171,
+        "title": "Gandhi of the Month",
+        "original_title": "Gandhi of the Month",
+        "original_language": "en",
+        "release_date": "2014-01-13",
+        "genre_ids": [18]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Ghost+in+the+Shell+2%3A+Innocence": {
+    "results": [
+      {
+        "id": 12140,
+        "title": "Ghost in the Shell 2: Innocence",
+        "original_title": "イノセンス",
+        "original_language": "ja",
+        "release_date": "2004-03-06",
+        "genre_ids": [16, 18, 878]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=Heart+of+the+Beast": {
     "results": [
       {
@@ -4627,6 +6140,170 @@
         "original_language": "en",
         "release_date": "2026-11-25",
         "genre_ids": [16, 14, 10751]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Hermanas": {
+    "results": [
+      {
+        "id": 1556887,
+        "title": "Sisters",
+        "original_title": "Hermanas",
+        "original_language": "es",
+        "release_date": "2026-11-27",
+        "genre_ids": [18]
+      },
+      {
+        "id": 138258,
+        "title": "Hermanas",
+        "original_title": "Hermanas",
+        "original_language": "es",
+        "release_date": "2005-04-14",
+        "genre_ids": [18]
+      },
+      {
+        "id": 809529,
+        "title": "Hermanas",
+        "original_title": "Hermanas",
+        "original_language": "es",
+        "release_date": "2020-09-18",
+        "genre_ids": []
+      },
+      {
+        "id": 1197262,
+        "title": "Sisters",
+        "original_title": "Hermanas",
+        "original_language": "es",
+        "release_date": "2023-10-27",
+        "genre_ids": [27]
+      },
+      {
+        "id": 1554299,
+        "title": "Medias Hermanas",
+        "original_title": "Medias Hermanas",
+        "original_language": "es",
+        "release_date": "2025-12-04",
+        "genre_ids": [35, 18, 10751]
+      },
+      {
+        "id": 971038,
+        "title": "Hermanas",
+        "original_title": "Hermanas",
+        "original_language": "es",
+        "release_date": "2013-03-09",
+        "genre_ids": [18]
+      },
+      {
+        "id": 1207308,
+        "title": "Hermanas",
+        "original_title": "Hermanas",
+        "original_language": "es",
+        "release_date": "2022-11-30",
+        "genre_ids": [18]
+      },
+      {
+        "id": 1578107,
+        "title": "Hermanas",
+        "original_title": "Hermanas",
+        "original_language": "en",
+        "release_date": "",
+        "genre_ids": []
+      },
+      {
+        "id": 1126683,
+        "title": "Hermanas",
+        "original_title": "Hermanas",
+        "original_language": "es",
+        "release_date": "2021-11-20",
+        "genre_ids": [99]
+      },
+      {
+        "id": 1650850,
+        "title": "Hermanas",
+        "original_title": "Hermanas",
+        "original_language": "es",
+        "release_date": "2025-11-21",
+        "genre_ids": [99]
+      },
+      {
+        "id": 887205,
+        "title": "Hermanas",
+        "original_title": "Hermanas",
+        "original_language": "pt",
+        "release_date": "2021-09-17",
+        "genre_ids": []
+      },
+      {
+        "id": 1690387,
+        "title": "Hermanas",
+        "original_title": "Hermanas",
+        "original_language": "es",
+        "release_date": "2026-05-15",
+        "genre_ids": [28]
+      },
+      {
+        "id": 1751409,
+        "title": "SISTERS",
+        "original_title": "HERMANAS",
+        "original_language": "es",
+        "release_date": "2026-10-12",
+        "genre_ids": [27, 18]
+      },
+      {
+        "id": 904660,
+        "title": "Medias hermanas",
+        "original_title": "Medias hermanas",
+        "original_language": "es",
+        "release_date": "2021-11-18",
+        "genre_ids": [35]
+      },
+      {
+        "id": 1546645,
+        "title": "Tres Hermanas",
+        "original_title": "Tres Hermanas",
+        "original_language": "es",
+        "release_date": "2025-09-01",
+        "genre_ids": []
+      },
+      {
+        "id": 128533,
+        "title": "Dos Hermanas",
+        "original_title": "Dos Hermanas",
+        "original_language": "es",
+        "release_date": "1997-01-01",
+        "genre_ids": []
+      },
+      {
+        "id": 1106052,
+        "title": "(Un)lucky Sisters",
+        "original_title": "Las hermanas fantásticas",
+        "original_language": "es",
+        "release_date": "2024-08-30",
+        "genre_ids": [35, 18]
+      },
+      {
+        "id": 731747,
+        "title": "Like Sisters",
+        "original_title": "Como Hermanas",
+        "original_language": "es",
+        "release_date": "2019-10-24",
+        "genre_ids": []
+      },
+      {
+        "id": 809304,
+        "title": "Dos hermanas",
+        "original_title": "Dos hermanas",
+        "original_language": "es",
+        "release_date": "2021-03-20",
+        "genre_ids": []
+      },
+      {
+        "id": 1731067,
+        "title": "Hermanas Perro",
+        "original_title": "Hermanas Perro",
+        "original_language": "es",
+        "release_date": "2011-01-01",
+        "genre_ids": []
       }
     ]
   },
@@ -5194,6 +6871,18 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Inside+the+Uffizi": {
+    "results": [
+      {
+        "id": 875298,
+        "title": "Inside the Uffizi",
+        "original_title": "In den Uffizien",
+        "original_language": "de",
+        "release_date": "2021-11-25",
+        "genre_ids": [99]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=Iron+Boy": {
     "results": [
       {
@@ -5342,6 +7031,18 @@
         "original_title": "It Was a Wonderful Life",
         "original_language": "en",
         "release_date": "1992-09-10",
+        "genre_ids": [99]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Jaleos": {
+    "results": [
+      {
+        "id": 1736729,
+        "title": "Jaleos",
+        "original_title": "Jaleos",
+        "original_language": "es",
+        "release_date": "2026-09-26",
         "genre_ids": [99]
       }
     ]
@@ -5854,6 +7555,138 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=La+Pieta": {
+    "results": [
+      {
+        "id": 1648662,
+        "title": "La Pietà",
+        "original_title": "La Pietà",
+        "original_language": "is",
+        "release_date": "2026-03-13",
+        "genre_ids": [99]
+      },
+      {
+        "id": 1591661,
+        "title": "La Pietà",
+        "original_title": "La Pietà",
+        "original_language": "en",
+        "release_date": "",
+        "genre_ids": []
+      },
+      {
+        "id": 967084,
+        "title": "La pietà di novembre",
+        "original_title": "La pietà di novembre",
+        "original_language": "it",
+        "release_date": "1968-12-28",
+        "genre_ids": []
+      },
+      {
+        "id": 419234,
+        "title": "Calle de la pietà",
+        "original_title": "Calle de la pietà",
+        "original_language": "it",
+        "release_date": "2010-01-01",
+        "genre_ids": [99]
+      },
+      {
+        "id": 492578,
+        "title": "Angèle Dubeau & La Pietà - Pour une dernière fois",
+        "original_title": "Angèle Dubeau & La Pietà - Pour une dernière fois",
+        "original_language": "fr",
+        "release_date": "2017-12-11",
+        "genre_ids": [10402]
+      },
+      {
+        "id": 20853,
+        "title": "Detective Story",
+        "original_title": "Detective Story",
+        "original_language": "en",
+        "release_date": "1951-10-19",
+        "genre_ids": [80, 18]
+      },
+      {
+        "id": 42491,
+        "title": "Ulzana's Raid",
+        "original_title": "Ulzana's Raid",
+        "original_language": "en",
+        "release_date": "1972-10-27",
+        "genre_ids": [37]
+      },
+      {
+        "id": 100088,
+        "title": "Black Gunn",
+        "original_title": "Black Gunn",
+        "original_language": "en",
+        "release_date": "1972-12-20",
+        "genre_ids": [28, 53, 80]
+      },
+      {
+        "id": 60664,
+        "title": "The Perfect Assistant",
+        "original_title": "The Perfect Assistant",
+        "original_language": "en",
+        "release_date": "2008-01-02",
+        "genre_ids": [53, 80, 9648, 10770]
+      },
+      {
+        "id": 389,
+        "title": "12 Angry Men",
+        "original_title": "12 Angry Men",
+        "original_language": "en",
+        "release_date": "1957-04-10",
+        "genre_ids": [18]
+      },
+      {
+        "id": 1262519,
+        "title": "The Sorrow and the Pity: The Film That Shocked France",
+        "original_title": "« Le Chagrin et la Pitié » : La France de Vichy dynamitée",
+        "original_language": "fr",
+        "release_date": "2024-03-20",
+        "genre_ids": [99, 36, 10770]
+      },
+      {
+        "id": 121250,
+        "title": "Home Before Dark",
+        "original_title": "Home Before Dark",
+        "original_language": "en",
+        "release_date": "1958-11-16",
+        "genre_ids": [18]
+      },
+      {
+        "id": 987578,
+        "title": "Piety",
+        "original_title": "La Piedad",
+        "original_language": "es",
+        "release_date": "2023-01-13",
+        "genre_ids": [14, 35, 18, 27]
+      },
+      {
+        "id": 3085,
+        "title": "His Girl Friday",
+        "original_title": "His Girl Friday",
+        "original_language": "en",
+        "release_date": "1940-01-18",
+        "genre_ids": [35, 10749, 80]
+      },
+      {
+        "id": 106254,
+        "title": "The End of St. Petersburg",
+        "original_title": "Конец Санкт-Петербурга",
+        "original_language": "ru",
+        "release_date": "1927-12-13",
+        "genre_ids": [18]
+      },
+      {
+        "id": 1087596,
+        "title": "Ruthless: Monopoly's Secret History",
+        "original_title": "Ruthless: Monopoly's Secret History",
+        "original_language": "en",
+        "release_date": "2023-02-20",
+        "genre_ids": [99]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=La+bola+negra": {
     "results": [
       {
@@ -5982,6 +7815,50 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=La+libertad+doble": {
+    "results": [
+      {
+        "id": 1387981,
+        "title": "Double Freedom",
+        "original_title": "La libertad doble",
+        "original_language": "es",
+        "release_date": "2026-11-25",
+        "genre_ids": [18]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=La+oveja+Shaun%3A+Misi%C3%B3n+calabaza": {
+    "results": [
+      {
+        "id": 1477104,
+        "title": "Shaun the Sheep: The Beast of Mossy Bottom",
+        "original_title": "Shaun the Sheep: The Beast of Mossy Bottom",
+        "original_language": "en",
+        "release_date": "2026-09-17",
+        "genre_ids": [16, 878, 35, 10751]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=La+princesa+Mononoke": {
+    "results": [
+      {
+        "id": 128,
+        "title": "Princess Mononoke",
+        "original_title": "もののけ姫",
+        "original_language": "ja",
+        "release_date": "1997-07-12",
+        "genre_ids": [12, 14, 16]
+      },
+      {
+        "id": 974758,
+        "title": "Hisaishi Symphonique",
+        "original_title": "Hisaishi Symphonique",
+        "original_language": "fr",
+        "release_date": "2022-06-22",
+        "genre_ids": [10402, 10770]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=Las+nuevas+desventuras+de+Cliff+Booth": {
     "results": [
       {
@@ -5991,6 +7868,26 @@
         "original_language": "en",
         "release_date": "2026-11-24",
         "genre_ids": [35, 18, 53]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Lejos+de+los+%C3%A1rboles": {
+    "results": [
+      {
+        "id": 256804,
+        "title": "Far from the Trees",
+        "original_title": "Lejos de los árboles",
+        "original_language": "es",
+        "release_date": "1972-05-19",
+        "genre_ids": [99]
+      },
+      {
+        "id": 1025391,
+        "title": "Far From the Trees",
+        "original_title": "Lejos de los árboles",
+        "original_language": "es",
+        "release_date": "2026-12-11",
+        "genre_ids": [12, 18]
       }
     ]
   },
@@ -6078,7 +7975,135 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Lisboa+Story": {
+    "results": [
+      {
+        "id": 390,
+        "title": "Lisbon Story",
+        "original_title": "Lisbon Story",
+        "original_language": "en",
+        "release_date": "1994-12-16",
+        "genre_ids": [18, 10402]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Los+Inmortales": {
+    "results": [
+      {
+        "id": 37958,
+        "title": "Immortals",
+        "original_title": "Immortals",
+        "original_language": "en",
+        "release_date": "2011-11-10",
+        "genre_ids": [14, 28, 18]
+      },
+      {
+        "id": 8009,
+        "title": "Highlander",
+        "original_title": "Highlander",
+        "original_language": "en",
+        "release_date": "1986-03-07",
+        "genre_ids": [12, 28, 14]
+      },
+      {
+        "id": 8011,
+        "title": "Highlander III: The Sorcerer",
+        "original_title": "Highlander III: The Sorcerer",
+        "original_language": "en",
+        "release_date": "1994-11-29",
+        "genre_ids": [14, 28, 12]
+      },
+      {
+        "id": 8010,
+        "title": "Highlander II: The Quickening",
+        "original_title": "Highlander II: The Quickening",
+        "original_language": "en",
+        "release_date": "1991-01-13",
+        "genre_ids": [14, 28, 12, 878]
+      },
+      {
+        "id": 12211,
+        "title": "Highlander: Endgame",
+        "original_title": "Highlander: Endgame",
+        "original_language": "en",
+        "release_date": "2000-09-01",
+        "genre_ids": [28, 12, 14]
+      },
+      {
+        "id": 13360,
+        "title": "Highlander: The Source",
+        "original_title": "Highlander: The Source",
+        "original_language": "en",
+        "release_date": "2007-02-06",
+        "genre_ids": [28, 14, 12, 10770]
+      },
+      {
+        "id": 13194,
+        "title": "Highlander: The Search for Vengeance",
+        "original_title": "Highlander: The Search for Vengeance",
+        "original_language": "ja",
+        "release_date": "2007-06-05",
+        "genre_ids": [28, 16, 14, 878]
+      },
+      {
+        "id": 1223082,
+        "title": "The Immortals: The Wonder of the Museo Egizio",
+        "original_title": "Uomini e Dei - Le meraviglie del Museo Egizio",
+        "original_language": "it",
+        "release_date": "2024-02-13",
+        "genre_ids": [99]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=Los+Juegos+del+Hambre%3A+Amanecer+en+la+cosecha": {
+    "results": [
+      {
+        "id": 1300968,
+        "title": "The Hunger Games: Sunrise on the Reaping",
+        "original_title": "The Hunger Games: Sunrise on the Reaping",
+        "original_language": "en",
+        "release_date": "2026-11-18",
+        "genre_ids": [878, 28, 12]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Los+cangrejos": {
+    "results": [
+      {
+        "id": 1576961,
+        "title": "Los Cangrejos",
+        "original_title": "Los Cangrejos",
+        "original_language": "es",
+        "release_date": "2026-11-27",
+        "genre_ids": [99]
+      },
+      {
+        "id": 724515,
+        "title": "El Vuelo de los Cangrejos",
+        "original_title": "El Vuelo de los Cangrejos",
+        "original_language": "es",
+        "release_date": "2016-02-01",
+        "genre_ids": []
+      },
+      {
+        "id": 26946,
+        "title": "Attack of the Crab Monsters",
+        "original_title": "Attack of the Crab Monsters",
+        "original_language": "en",
+        "release_date": "1957-02-10",
+        "genre_ids": [878, 27]
+      },
+      {
+        "id": 339537,
+        "title": "Krabi",
+        "original_title": "Krabi",
+        "original_language": "cs",
+        "release_date": "1976-01-01",
+        "genre_ids": [16, 878]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Los+juegos+del+hambre%3A+Amanecer+en+la+cosecha": {
     "results": [
       {
         "id": 1300968,
@@ -6163,6 +8188,18 @@
         "original_language": "en",
         "release_date": "2017-03-24",
         "genre_ids": [10770, 35, 10749]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Meditar": {
+    "results": [
+      {
+        "id": 1651199,
+        "title": "Meditar",
+        "original_title": "Meditar",
+        "original_language": "es",
+        "release_date": "2026-03-08",
+        "genre_ids": [99]
       }
     ]
   },
@@ -6330,6 +8367,18 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Noche+y+d%C3%ADa%2C+de+Virginia+Woolf": {
+    "results": [
+      {
+        "id": 1291375,
+        "title": "Virginia Woolf's Night & Day",
+        "original_title": "Virginia Woolf's Night & Day",
+        "original_language": "en",
+        "release_date": "2026-06-19",
+        "genre_ids": [35, 18, 10749]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=North+by+Northwest": {
     "results": [
       {
@@ -6363,6 +8412,50 @@
         "original_language": "en",
         "release_date": "2000-09-10",
         "genre_ids": [99]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Oro+sin+ley": {
+    "results": [
+      {
+        "id": 1433583,
+        "title": "The Weight",
+        "original_title": "The Weight",
+        "original_language": "en",
+        "release_date": "2026-09-16",
+        "genre_ids": [18, 53]
+      },
+      {
+        "id": 17660,
+        "title": "Dodge City",
+        "original_title": "Dodge City",
+        "original_language": "en",
+        "release_date": "1939-04-08",
+        "genre_ids": [37]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Palestina+36": {
+    "results": [
+      {
+        "id": 1432596,
+        "title": "Palestine 36",
+        "original_title": "Palestine 36",
+        "original_language": "en",
+        "release_date": "2025-10-31",
+        "genre_ids": [18, 36, 10752]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Para+vivir%3A+El+implacable+tiempo+de+Pablo+Milan%C3%A9s": {
+    "results": [
+      {
+        "id": 1339284,
+        "title": "PARA VIVIR: The Implacable Times of Pablo Milanés",
+        "original_title": "Para vivir. El implacable tiempo de Pablo Milanés",
+        "original_language": "es",
+        "release_date": "2026-11-27",
+        "genre_ids": [99, 10402]
       }
     ]
   },
@@ -6590,6 +8683,18 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Ramayana%3A+El+nacimiento+de+una+leyenda": {
+    "results": [
+      {
+        "id": 656908,
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "रामायणम्",
+        "original_language": "hi",
+        "release_date": "2026-11-05",
+        "genre_ids": [14, 28, 12]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=Ramayana": {
     "results": [
       {
@@ -6625,20 +8730,20 @@
         "genre_ids": [16, 28, 12]
       },
       {
-        "id": 1252019,
-        "title": "Ramayana",
-        "original_title": "Рамаяна",
-        "original_language": "ru",
-        "release_date": "1976-06-06",
-        "genre_ids": [14, 10751]
-      },
-      {
         "id": 1228328,
         "title": "The Ramayana",
         "original_title": "The Ramayana",
         "original_language": "en",
         "release_date": "1965-01-01",
         "genre_ids": [99]
+      },
+      {
+        "id": 1252019,
+        "title": "Ramayana",
+        "original_title": "Рамаяна",
+        "original_language": "ru",
+        "release_date": "1976-06-06",
+        "genre_ids": [14, 10751]
       },
       {
         "id": 777478,
@@ -6751,6 +8856,18 @@
         "original_language": "hi",
         "release_date": "1961-01-01",
         "genre_ids": []
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Ratones+al+ataque%3A+Operaci%C3%B3n+Navidad": {
+    "results": [
+      {
+        "id": 1427833,
+        "title": "A Mouse Hunt for Christmas",
+        "original_title": "Hvis ingen går i fella",
+        "original_language": "no",
+        "release_date": "2025-11-06",
+        "genre_ids": [10751, 16, 35]
       }
     ]
   },
@@ -7113,6 +9230,9 @@
         "genre_ids": []
       }
     ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Sanguine+%28Spieces%29": {
+    "results": []
   },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=Sanguine": {
     "results": [
@@ -8982,6 +11102,26 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Straight+Story": {
+    "results": [
+      {
+        "id": 404,
+        "title": "The Straight Story",
+        "original_title": "The Straight Story",
+        "original_language": "en",
+        "release_date": "1999-10-15",
+        "genre_ids": [18]
+      },
+      {
+        "id": 1804195,
+        "title": "The Straight Story: On Set With David Lynch",
+        "original_title": "The Straight Story: On Set With David Lynch",
+        "original_language": "en",
+        "release_date": "2024-04-18",
+        "genre_ids": [99]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Weight": {
     "results": [
       {
@@ -9155,6 +11295,26 @@
         "original_language": "fr",
         "release_date": "2026-04-15",
         "genre_ids": [35, 18]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Tokyo+Godfathers": {
+    "results": [
+      {
+        "id": 13398,
+        "title": "Tokyo Godfathers",
+        "original_title": "東京ゴッドファーザーズ",
+        "original_language": "ja",
+        "release_date": "2003-12-05",
+        "genre_ids": [16, 18, 35]
+      },
+      {
+        "id": 1534952,
+        "title": "Unexpected Tours: The Making of Tokyo Godfathers",
+        "original_title": "Unexpected Tours: The Making of Tokyo Godfathers",
+        "original_language": "en",
+        "release_date": "2004-04-13",
+        "genre_ids": []
       }
     ]
   },
@@ -9638,6 +11798,34 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Camino+de+Oreg%C3%B3n": {
+    "results": [
+      {
+        "id": 42703,
+        "title": "Camino de Oregón",
+        "original_title": "The Way West",
+        "original_language": "en",
+        "release_date": "1967-05-24",
+        "genre_ids": [28, 12, 18, 37]
+      },
+      {
+        "id": 279388,
+        "title": "El camino de Oregón",
+        "original_title": "The Oregon Trail",
+        "original_language": "en",
+        "release_date": "1959-08-31",
+        "genre_ids": [37]
+      },
+      {
+        "id": 74786,
+        "title": "El camino de Oregón",
+        "original_title": "The Oregon Trail",
+        "original_language": "en",
+        "release_date": "1939-07-04",
+        "genre_ids": [28, 37]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Canaletto+y+el+arte+de+Venecia": {
     "results": [
       {
@@ -10050,6 +12238,18 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Dune%3A+Parte+dos": {
+    "results": [
+      {
+        "id": 693134,
+        "title": "Dune: Parte dos",
+        "original_title": "Dune: Part Two",
+        "original_language": "en",
+        "release_date": "2024-02-27",
+        "genre_ids": [878, 12]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Ebenezer%3A+A+Christmas+Carol": {
     "results": [
       {
@@ -10151,6 +12351,66 @@
         "original_language": "en",
         "release_date": "2021-02-10",
         "genre_ids": [99, 10752]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=El+d%C3%ADa+que+ella+volvi%C3%B3": {
+    "results": [
+      {
+        "id": 1498915,
+        "title": "El día que ella volvió",
+        "original_title": "그녀가 돌아온 날",
+        "original_language": "ko",
+        "release_date": "2026-05-06",
+        "genre_ids": [18]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=El+gato+con+sombrero": {
+    "results": [
+      {
+        "id": 1117898,
+        "title": "El gato con sombrero",
+        "original_title": "The Cat in the Hat",
+        "original_language": "en",
+        "release_date": "2026-10-31",
+        "genre_ids": [16, 14, 12, 10751, 35]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=El+ser+querido": {
+    "results": [
+      {
+        "id": 1074074,
+        "title": "El ser querido",
+        "original_title": "El ser querido",
+        "original_language": "es",
+        "release_date": "2026-05-16",
+        "genre_ids": [18]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=En+el+Adamant": {
+    "results": [
+      {
+        "id": 1070449,
+        "title": "En el Adamant",
+        "original_title": "Sur l'Adamant",
+        "original_language": "fr",
+        "release_date": "2023-03-22",
+        "genre_ids": [99]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=En+el+coraz%C3%B3n+de+la+bestia": {
+    "results": [
+      {
+        "id": 1263337,
+        "title": "En el corazón de la bestia",
+        "original_title": "Heart of the Beast",
+        "original_language": "en",
+        "release_date": "2026-09-23",
+        "genre_ids": [12, 53]
       }
     ]
   },
@@ -10394,6 +12654,182 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=La+Pieta": {
+    "results": [
+      {
+        "id": 1648662,
+        "title": "La Pietà",
+        "original_title": "La Pietà",
+        "original_language": "is",
+        "release_date": "2026-03-13",
+        "genre_ids": [99]
+      },
+      {
+        "id": 1591661,
+        "title": "La Pietà",
+        "original_title": "La Pietà",
+        "original_language": "en",
+        "release_date": "",
+        "genre_ids": []
+      },
+      {
+        "id": 967084,
+        "title": "La pietà di novembre",
+        "original_title": "La pietà di novembre",
+        "original_language": "it",
+        "release_date": "1968-12-28",
+        "genre_ids": []
+      },
+      {
+        "id": 419234,
+        "title": "Calle de la pietà",
+        "original_title": "Calle de la pietà",
+        "original_language": "it",
+        "release_date": "2010-01-01",
+        "genre_ids": [99]
+      },
+      {
+        "id": 492578,
+        "title": "Angèle Dubeau & La Pietà - Pour une dernière fois",
+        "original_title": "Angèle Dubeau & La Pietà - Pour une dernière fois",
+        "original_language": "fr",
+        "release_date": "2017-12-11",
+        "genre_ids": [10402]
+      },
+      {
+        "id": 20853,
+        "title": "Brigada 21",
+        "original_title": "Detective Story",
+        "original_language": "en",
+        "release_date": "1951-10-19",
+        "genre_ids": [80, 18]
+      },
+      {
+        "id": 42491,
+        "title": "La venganza de Ulzana",
+        "original_title": "Ulzana's Raid",
+        "original_language": "en",
+        "release_date": "1972-10-27",
+        "genre_ids": [37]
+      },
+      {
+        "id": 100088,
+        "title": "Pólvora negra",
+        "original_title": "Black Gunn",
+        "original_language": "en",
+        "release_date": "1972-12-20",
+        "genre_ids": [28, 53, 80]
+      },
+      {
+        "id": 60664,
+        "title": "La ayudante perfecta",
+        "original_title": "The Perfect Assistant",
+        "original_language": "en",
+        "release_date": "2008-01-02",
+        "genre_ids": [53, 80, 9648, 10770]
+      },
+      {
+        "id": 389,
+        "title": "Doce hombres sin piedad",
+        "original_title": "12 Angry Men",
+        "original_language": "en",
+        "release_date": "1957-04-10",
+        "genre_ids": [18]
+      },
+      {
+        "id": 1262519,
+        "title": "« Le Chagrin et la Pitié » : La France de Vichy dynamitée",
+        "original_title": "« Le Chagrin et la Pitié » : La France de Vichy dynamitée",
+        "original_language": "fr",
+        "release_date": "2024-03-20",
+        "genre_ids": [99, 36, 10770]
+      },
+      {
+        "id": 121250,
+        "title": "Después de la oscuridad",
+        "original_title": "Home Before Dark",
+        "original_language": "en",
+        "release_date": "1958-11-16",
+        "genre_ids": [18]
+      },
+      {
+        "id": 987578,
+        "title": "La Piedad",
+        "original_title": "La Piedad",
+        "original_language": "es",
+        "release_date": "2023-01-13",
+        "genre_ids": [14, 35, 18, 27]
+      },
+      {
+        "id": 3085,
+        "title": "Luna nueva",
+        "original_title": "His Girl Friday",
+        "original_language": "en",
+        "release_date": "1940-01-18",
+        "genre_ids": [35, 10749, 80]
+      },
+      {
+        "id": 106254,
+        "title": "El fin de San Petersburgo",
+        "original_title": "Конец Санкт-Петербурга",
+        "original_language": "ru",
+        "release_date": "1927-12-13",
+        "genre_ids": [18]
+      },
+      {
+        "id": 1087596,
+        "title": "La historia secreta del Monopoly",
+        "original_title": "Ruthless: Monopoly's Secret History",
+        "original_language": "en",
+        "release_date": "2023-02-20",
+        "genre_ids": [99]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=La+libertad+doble": {
+    "results": [
+      {
+        "id": 1387981,
+        "title": "La libertad doble",
+        "original_title": "La libertad doble",
+        "original_language": "es",
+        "release_date": "2026-11-25",
+        "genre_ids": [18]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=La+oveja+Shaun%3A+Misi%C3%B3n+calabaza": {
+    "results": [
+      {
+        "id": 1477104,
+        "title": "La oveja Shaun: Misión calabaza",
+        "original_title": "Shaun the Sheep: The Beast of Mossy Bottom",
+        "original_language": "en",
+        "release_date": "2026-09-17",
+        "genre_ids": [16, 878, 35, 10751]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=La+princesa+Mononoke": {
+    "results": [
+      {
+        "id": 128,
+        "title": "La princesa Mononoke",
+        "original_title": "もののけ姫",
+        "original_language": "ja",
+        "release_date": "1997-07-12",
+        "genre_ids": [12, 14, 16]
+      },
+      {
+        "id": 974758,
+        "title": "Hisaishi Symphonique",
+        "original_title": "Hisaishi Symphonique",
+        "original_language": "fr",
+        "release_date": "2022-06-22",
+        "genre_ids": [10402, 10770]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Las+nuevas+desventuras+de+Cliff+Booth": {
     "results": [
       {
@@ -10403,6 +12839,106 @@
         "original_language": "en",
         "release_date": "2026-11-24",
         "genre_ids": [35, 18, 53]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Lejos+de+los+%C3%A1rboles": {
+    "results": [
+      {
+        "id": 256804,
+        "title": "Lejos de los árboles",
+        "original_title": "Lejos de los árboles",
+        "original_language": "es",
+        "release_date": "1972-05-19",
+        "genre_ids": [99]
+      },
+      {
+        "id": 1025391,
+        "title": "Lejos de los árboles",
+        "original_title": "Lejos de los árboles",
+        "original_language": "es",
+        "release_date": "2026-12-11",
+        "genre_ids": [12, 18]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Lisboa+Story": {
+    "results": [
+      {
+        "id": 390,
+        "title": "Historias de Lisboa",
+        "original_title": "Lisbon Story",
+        "original_language": "en",
+        "release_date": "1994-12-16",
+        "genre_ids": [18, 10402]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Los+Inmortales": {
+    "results": [
+      {
+        "id": 8009,
+        "title": "Los inmortales",
+        "original_title": "Highlander",
+        "original_language": "en",
+        "release_date": "1986-03-07",
+        "genre_ids": [12, 28, 14]
+      },
+      {
+        "id": 8011,
+        "title": "Los inmortales III. El hechicero",
+        "original_title": "Highlander III: The Sorcerer",
+        "original_language": "en",
+        "release_date": "1994-11-29",
+        "genre_ids": [14, 28, 12]
+      },
+      {
+        "id": 8010,
+        "title": "Los inmortales II. El desafío",
+        "original_title": "Highlander II: The Quickening",
+        "original_language": "en",
+        "release_date": "1991-01-13",
+        "genre_ids": [14, 28, 12, 878]
+      },
+      {
+        "id": 12211,
+        "title": "Los inmortales IV. Juego final",
+        "original_title": "Highlander: Endgame",
+        "original_language": "en",
+        "release_date": "2000-09-01",
+        "genre_ids": [28, 12, 14]
+      },
+      {
+        "id": 13360,
+        "title": "Los inmortales. El origen",
+        "original_title": "Highlander: The Source",
+        "original_language": "en",
+        "release_date": "2007-02-06",
+        "genre_ids": [28, 14, 12, 10770]
+      },
+      {
+        "id": 13194,
+        "title": "Los Inmortales. En busca de la venganza",
+        "original_title": "Highlander: The Search for Vengeance",
+        "original_language": "ja",
+        "release_date": "2007-06-05",
+        "genre_ids": [28, 16, 14, 878]
+      },
+      {
+        "id": 1223082,
+        "title": "Los inmortales y las maravillas del Museo Egizio de Turín",
+        "original_title": "Uomini e Dei - Le meraviglie del Museo Egizio",
+        "original_language": "it",
+        "release_date": "2024-02-13",
+        "genre_ids": [99]
+      },
+      {
+        "id": 37958,
+        "title": "Immortals",
+        "original_title": "Immortals",
+        "original_language": "en",
+        "release_date": "2011-11-10",
+        "genre_ids": [14, 28, 18]
       }
     ]
   },
@@ -10418,6 +12954,74 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Los+juegos+del+hambre%3A+Amanecer+en+la+cosecha": {
+    "results": [
+      {
+        "id": 1300968,
+        "title": "Los juegos del hambre: Amanecer en la cosecha",
+        "original_title": "The Hunger Games: Sunrise on the Reaping",
+        "original_language": "en",
+        "release_date": "2026-11-18",
+        "genre_ids": [878, 28, 12]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Noche+y+d%C3%ADa%2C+de+Virginia+Woolf": {
+    "results": [
+      {
+        "id": 1291375,
+        "title": "Noche y día, de Virginia Woolf",
+        "original_title": "Virginia Woolf's Night & Day",
+        "original_language": "en",
+        "release_date": "2026-06-19",
+        "genre_ids": [35, 18, 10749]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Oro+sin+ley": {
+    "results": [
+      {
+        "id": 1433583,
+        "title": "Oro sin ley",
+        "original_title": "The Weight",
+        "original_language": "en",
+        "release_date": "2026-09-16",
+        "genre_ids": [18, 53]
+      },
+      {
+        "id": 17660,
+        "title": "Dodge, ciudad sin ley",
+        "original_title": "Dodge City",
+        "original_language": "en",
+        "release_date": "1939-04-08",
+        "genre_ids": [37]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Palestina+36": {
+    "results": [
+      {
+        "id": 1432596,
+        "title": "Palestina 36",
+        "original_title": "Palestine 36",
+        "original_language": "en",
+        "release_date": "2025-10-31",
+        "genre_ids": [18, 36, 10752]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Para+vivir%3A+El+implacable+tiempo+de+Pablo+Milan%C3%A9s": {
+    "results": [
+      {
+        "id": 1339284,
+        "title": "Para vivir. El implacable tiempo de Pablo Milanés",
+        "original_title": "Para vivir. El implacable tiempo de Pablo Milanés",
+        "original_language": "es",
+        "release_date": "2026-11-27",
+        "genre_ids": [99, 10402]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Puedes+verlo+todo": {
     "results": [
       {
@@ -10427,6 +13031,30 @@
         "original_language": "en",
         "release_date": "2026-10-16",
         "genre_ids": [99]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Ramayana%3A+El+nacimiento+de+una+leyenda": {
+    "results": [
+      {
+        "id": 656908,
+        "title": "Ramayana: El Nacimiento de una Leyenda",
+        "original_title": "रामायणम्",
+        "original_language": "hi",
+        "release_date": "2026-11-05",
+        "genre_ids": [14, 28, 12]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Ratones+al+ataque%3A+Operaci%C3%B3n+Navidad": {
+    "results": [
+      {
+        "id": 1427833,
+        "title": "Ratones al ataque: Operación Navidad",
+        "original_title": "Hvis ingen går i fella",
+        "original_language": "no",
+        "release_date": "2025-11-06",
+        "genre_ids": [10751, 16, 35]
       }
     ]
   },
