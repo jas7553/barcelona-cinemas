@@ -4,15 +4,15 @@
  * document written. Logs a `data_diff` against the previous document and meters the run.
  *
  * Write order: the state goes first, so a document is only ever visible once the state the next
- * run continues from is stored. If the document write then fails, the next run pairs the old
- * document with a newer state, which only knows more films than it lists.
+ * run continues from is stored. If the document write then fails, the next run finds the state
+ * stamped for another document, and reads the films' part of it from the document instead.
  */
 import { z } from "zod";
 import { Listings } from "../shared/listings.ts";
 import { CollectionError, realTimer, type ProviderReport, type Timer } from "./collect.ts";
 import type { Diagnose } from "./diagnostics.ts";
 import { diffDocuments } from "./diff.ts";
-import { buildDocument, cinemaFacts } from "./document.ts";
+import { buildDocument, cinemaFacts, stateFromDocument } from "./document.ts";
 import type { Fetcher } from "./http.ts";
 import type { Logger, LogFields } from "./log.ts";
 import type { Metrics } from "./metrics.ts";
@@ -174,7 +174,10 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
 
     const previous = previousDocument && {
       listings: previousDocument,
-      state: state?.document ?? { last_showing: {}, listed_titles: {} },
+      state:
+        state?.generated_at === previousDocument.generated_at
+          ? state.document
+          : stateFromDocument(previousDocument, state?.document),
     };
     let built: ReturnType<typeof buildDocument>;
     try {

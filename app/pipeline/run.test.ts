@@ -110,6 +110,8 @@ interface Options {
   tmdbApiKey?: string | null;
   providers?: readonly Provider[];
   fetcher?: Fetcher;
+  /** A write to a key in it fails, once. */
+  failWrites?: Set<string>;
 }
 
 function harness(options: Options = {}) {
@@ -122,6 +124,9 @@ function harness(options: Options = {}) {
       return Promise.resolve(files.get(key));
     },
     write: (key, body) => {
+      if (options.failWrites?.delete(key) === true) {
+        return Promise.reject(new Error(`write to ${key} failed`));
+      }
       writes.push(key);
       files.set(key, body);
       return Promise.resolve();
@@ -248,10 +253,39 @@ describe("runRefresh", () => {
     expect(h.event("state_cold_start")).toMatchObject({ reason: "invalid" });
     const [, input] = h.collect.mock.calls[1] ?? [];
     expect(input?.previousSnapshots).toBeUndefined();
-    expect(h.build.mock.calls[1]?.[0].previous).toMatchObject({
-      state: { last_showing: {}, listed_titles: {} },
+    expect(h.build.mock.calls[1]?.[0].previous?.state).toEqual({
+      last_showing: { "348": "2026-11-25T20:00+01:00" },
+      listed_titles: { "348": ["Alien"] },
     });
     expect(h.writes).toEqual([STATE_KEY, DOCUMENT_KEY, STATE_KEY, DOCUMENT_KEY]);
+  });
+
+  it("after a failed document write, continues from the document it has", async () => {
+    const cat = (tmdbId?: number): EnrichedFilm => ({
+      title: "The Cat in the Hat",
+      ...(tmdbId !== undefined && { tmdb_id: tmdbId, original_lang: "en" }),
+      showings: [{ cinema: "Verdi", starts_at: "2026-11-27T20:00+01:00", version: "original" }],
+    });
+    const failWrites = new Set<string>();
+    const h = harness({
+      collect: (ctx) =>
+        Promise.resolve(refreshed(ctx.now, [cat(ctx.now === NOW ? undefined : 1234)])),
+      failWrites,
+    });
+    await h.run();
+    failWrites.add(DOCUMENT_KEY);
+    await expect(h.run(new Date(NOW.getTime() + 6 * HOUR))).rejects.toThrow();
+    const ahead = readState(h.files.get(STATE_KEY), recordingLogger().log);
+    await h.run(new Date(NOW.getTime() + 12 * HOUR));
+
+    expect(h.event("state_document_mismatch")).toBeDefined();
+    const [, input] = h.collect.mock.calls[2] ?? [];
+    expect(input?.previousSnapshots).toEqual(ahead?.snapshots);
+    expect(input?.previousEnrichment).toEqual(ahead?.enrichment);
+    const document = Listings.parse(JSON.parse(h.files.get(DOCUMENT_KEY) ?? ""));
+    expect(document.films.map(({ id, previous_ids }) => ({ id, previous_ids }))).toEqual([
+      { id: "1234", previous_ids: ["the-cat-in-the-hat"] },
+    ]);
   });
 
   it("writes nothing and fails, metered, when the document isn't valid", async () => {

@@ -64,7 +64,7 @@ export type DocumentFilm = Omit<EnrichedFilm, "showings"> & {
 };
 
 /** What the next run needs that the document doesn't hold, stored beside it. */
-interface DocumentState {
+export interface DocumentState {
   /** Film id to the `starts_at` of its last showing. */
   last_showing: Readonly<Record<string, string>>;
   /** Film id to the titles its sources listed it under, to follow a film whose id changes. */
@@ -421,4 +421,20 @@ export function buildDocument(input: DocumentInput): BuiltDocument {
     films: listedFilms,
   });
   return { listings, state: { last_showing: lastShowing, listed_titles: listedTitles } };
+}
+
+/**
+ * `listings`' state read back from the document itself, for when the stored state belongs to
+ * another document: each film's last showing, and its title. `stored` adds titles for the same id,
+ * and an ended film's last showing; one it doesn't know of ended by `generated_at`.
+ */
+export function stateFromDocument(listings: Listings, stored?: DocumentState): DocumentState {
+  const last_showing: Record<string, string> = {};
+  const listed_titles: Record<string, readonly string[]> = {};
+  for (const film of listings.films) {
+    last_showing[film.id] =
+      film.showings.at(-1)?.starts_at ?? stored?.last_showing[film.id] ?? listings.generated_at;
+    listed_titles[film.id] = [...new Set([film.title, ...(stored?.listed_titles[film.id] ?? [])])];
+  }
+  return { last_showing, listed_titles };
 }
