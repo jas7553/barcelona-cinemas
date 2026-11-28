@@ -32,6 +32,11 @@ export type SearchResult = z.infer<typeof SearchResult>;
 
 export const SearchResponse = z.object({ results: each(SearchResult).catch([]) });
 
+/** `/find` by an external id: the films with it. */
+export const FindResponse = z.object({
+  movie_results: each(z.object({ id: z.int() })).catch([]),
+});
+
 const CinemaRelease = z.object({
   type: lenient(z.int()),
   release_date: lenient(z.string()),

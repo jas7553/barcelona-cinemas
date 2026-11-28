@@ -1,5 +1,5 @@
 {
-  "description": "A cached match with a fresh enriched_at but no tmdb_match_version (read as 1, older than the current rules) is looked up again.",
+  "description": "A cached match with a fresh enriched_at but no tmdb_match_version (read as 1, older than the current rules) is looked up again. Since match version 6 (not Python's rules), the lone same-title film's imdb id contradicts the listing's, TMDb has no film for the listing's id, and the old match gives way to no match.",
   "source": [
     "tests/test_enricher.py::test_a_match_from_older_rules_is_looked_up_again"
   ],

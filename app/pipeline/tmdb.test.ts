@@ -326,9 +326,11 @@ describe("enrich", () => {
       expect(films[0]).toMatchObject({ tmdb_id: 7, imdb_id: "tt0000001", year: 2021 });
     });
 
-    it("takes TMDb's imdb id and year when it has them", async () => {
+    it("takes TMDb's imdb id, and its year over the source's", async () => {
       const fetcher = fakeTmdb(routes({ imdb_id: "tt1160419", release_date: "2020-09-03" }));
-      const { films } = await enrich([listed], context(fetcher), { apiKey: "k" });
+      const { films } = await enrich([{ ...listing("Dune"), year: 2021 }], context(fetcher), {
+        apiKey: "k",
+      });
       expect(films[0]).toMatchObject({ tmdb_id: 7, imdb_id: "tt1160419", year: 2020 });
     });
 
@@ -388,8 +390,10 @@ describe("enrich", () => {
         "/movie/1": [ok({ id: 1, runtime: 155, imdb_id: "tt1160419" })],
       };
 
+      const noFilm = (imdbId: string) => ({ [`/find/${imdbId}`]: [ok({ movie_results: [] })] });
+
       it("loses: the most popular of several films of the title isn't the source's", async () => {
-        const { films } = await lookUp(dune("tt0087182"), namesakes);
+        const { films } = await lookUp(dune("tt0087182"), { ...namesakes, ...noFilm("tt0087182") });
         expect(films[0]).toMatchObject({ imdb_id: "tt0087182" });
         expect(films[0]?.tmdb_id).toBeUndefined();
       });
@@ -407,32 +411,151 @@ describe("enrich", () => {
               ok({ results: [result(7, "Scrooge", "1951-10-31")] }),
             ],
             "/movie/7": [ok({ id: 7, runtime: 86, imdb_id: "tt0044008" })],
+            ...noFilm("tt38773219"),
           },
         );
         expect(films[0]?.tmdb_id).toBeUndefined();
       });
 
-      it("stands as the only film of the title, or one in its Spanish first run", async () => {
-        const preview = { ...listing("Sense and Sensibility"), imdb_id: "tt0114388" };
-        const remake = { id: 1, runtime: 166, imdb_id: "tt13609648" };
-        const only = await lookUp(preview, {
-          "/search/movie?query=Sense and Sensibility": [
-            ok({ results: [result(1, "Sense and Sensibility", "2026-09-20")] }),
+      describe("over the only film of the title", () => {
+        const invite = { ...listing("La invitación"), imdb_id: "tt14173636" };
+        const namesake = {
+          "/search/movie?query=La invitación": [
+            ok({ results: [result(3, "La invitación", "1982-05-13")] }),
           ],
-          "/movie/1": [ok(remake)],
+          "/movie/3": [ok({ id: 3, runtime: 95, imdb_id: "tt0181353" })],
+        };
+
+        it("loses", async () => {
+          const { films } = await lookUp(invite, { ...namesake, ...noFilm("tt14173636") });
+          expect(films[0]?.tmdb_id).toBeUndefined();
         });
-        const firstRun = await lookUp(preview, {
-          "/search/movie?query=Sense and Sensibility": [
-            ok({
-              results: [
-                result(2, "Sense and Sensibility", "1995-12-13"),
-                result(1, "Sense and Sensibility", "2026-09-20"),
-              ],
-            }),
-          ],
-          "/movie/1": [ok({ ...remake, ...inSpanishCinemas })],
+
+        it("stands as a first run: a remake's preview may carry the original's id", async () => {
+          const preview = { ...listing("Sense and Sensibility"), imdb_id: "tt0114388" };
+          const { films } = await lookUp(preview, {
+            "/search/movie?query=Sense and Sensibility": [
+              ok({
+                results: [
+                  result(2, "Sense and Sensibility", "1995-12-13"),
+                  result(1, "Sense and Sensibility", "2026-09-20"),
+                ],
+              }),
+            ],
+            "/movie/1": [ok({ id: 1, runtime: 166, imdb_id: "tt13609648", ...inSpanishCinemas })],
+          });
+          expect(films[0]?.tmdb_id).toBe(1);
         });
-        expect([only.films[0]?.tmdb_id, firstRun.films[0]?.tmdb_id]).toEqual([1, 1]);
+      });
+    });
+
+    describe("without one it trusts, the film TMDb has for the source's imdb id", () => {
+      const invite: ScrapedFilm = { ...listing("La invitación"), imdb_id: "tt14173636" };
+      const search = {
+        "/search/movie?query=La invitación": [
+          ok({ results: [result(3, "La invitación", "1982-05-13")] }),
+        ],
+        "/movie/3": [ok({ id: 3, runtime: 95, imdb_id: "tt0181353" })],
+      };
+      const theInvite = {
+        "/movie/950028": [
+          ok({ id: 950028, title: "The Invite", runtime: 105, imdb_id: "tt14173636" }),
+        ],
+        "/movie/950028/credits": [ok({ crew: [{ name: "Olivia Wilde", job: "Director" }] })],
+      };
+      const found = (...ids: number[]) => ({
+        "/find/tt14173636": [ok({ movie_results: ids.map((id) => ({ id })) })],
+      });
+      const paths = (fetcher: { urls: string[] }) =>
+        fetcher.urls.map((url) => {
+          const { pathname, searchParams } = new URL(url);
+          return pathname === "/3/find/tt14173636"
+            ? `${pathname}?external_source=${searchParams.get("external_source") ?? ""}`
+            : pathname;
+        });
+
+      it("is the match, with its details, in one more request", async () => {
+        const fetcher = fakeTmdb({ ...search, ...found(950028), ...theInvite });
+        const { films, stats } = await enrich([invite], context(fetcher), { apiKey: "k" });
+        expect(films[0]).toMatchObject({
+          tmdb_id: 950028,
+          english_title: "The Invite",
+          imdb_id: "tt14173636",
+          director: "Olivia Wilde",
+        });
+        expect(stats.tmdb_enriched_count).toBe(1);
+        expect(paths(fetcher)).toEqual([
+          "/3/search/movie",
+          "/3/movie/3",
+          "/3/find/tt14173636?external_source=imdb_id",
+          "/3/movie/950028",
+          "/3/movie/950028/videos",
+          "/3/movie/950028/credits",
+        ]);
+      });
+
+      it("is the match when the search finds nothing", async () => {
+        const fetcher = fakeTmdb({
+          "/search/movie?query=La invitación": [ok({ results: [] })],
+          ...found(950028),
+          ...theInvite,
+        });
+        const { films } = await enrich([invite], context(fetcher), { apiKey: "k" });
+        expect(films[0]?.tmdb_id).toBe(950028);
+      });
+
+      it.each([
+        ["none", found()],
+        ["several", found(950028, 950029)],
+      ])("isn't looked for further when TMDb has %s", async (_, find) => {
+        const fetcher = fakeTmdb({ ...search, ...find, ...theInvite });
+        const { films } = await enrich([invite], context(fetcher), { apiKey: "k" });
+        expect(films[0]).toEqual({
+          ...invite,
+          enriched_at: NOW.toISOString(),
+          tmdb_match_version: TMDB_MATCH_VERSION,
+        });
+        expect(paths(fetcher)).not.toContain("/3/movie/950028");
+      });
+
+      it("isn't taken when its details give another imdb id", async () => {
+        const fetcher = fakeTmdb({
+          ...search,
+          ...found(950028),
+          "/movie/950028": [ok({ id: 950028, runtime: 105, imdb_id: "tt0000002" })],
+        });
+        const { films } = await enrich([invite], context(fetcher), { apiKey: "k" });
+        expect(films[0]?.tmdb_id).toBeUndefined();
+      });
+
+      it("isn't asked for when the search settles it, or the source gives no imdb id", async () => {
+        const agreed = fakeTmdb({
+          ...search,
+          "/movie/3": [ok({ id: 3, runtime: 95, imdb_id: "tt14173636" })],
+        });
+        const unnamed = fakeTmdb(search);
+        await enrich([invite], context(agreed), { apiKey: "k" });
+        await enrich([listing("La invitación")], context(unnamed), { apiKey: "k" });
+        for (const fetcher of [agreed, unnamed]) {
+          expect(paths(fetcher).some((path) => path.startsWith("/3/find/"))).toBe(false);
+        }
+      });
+
+      it("fails the lookup when the request fails, keeping a stale match", async () => {
+        const stale: PreviousEnrichment = {
+          title: "La invitación",
+          tmdb_id: 950028,
+          enriched_at: "2026-01-01T00:00:00Z",
+          tmdb_match_version: TMDB_MATCH_VERSION,
+        };
+        const fetcher = fakeTmdb({ ...search, "/find/tt14173636": [{ status: 500 }] });
+        const { films, stats } = await enrich([invite], context(fetcher), {
+          apiKey: "k",
+          previous: [stale],
+          retry: { delaysMs: [] },
+        });
+        expect(films[0]).toEqual({ ...stale, showings: [] });
+        expect(stats.tmdb_failure_count).toBe(1);
       });
     });
   });

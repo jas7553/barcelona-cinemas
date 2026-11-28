@@ -1,8 +1,9 @@
 /**
  * TMDb enrichment: each film's TMDb match and the metadata that comes with it (synopsis, rating,
  * popularity, runtime, genres, poster, trailer, director, cast). Per film: a search, then the
- * candidates' details, then the match's videos and credits. A film TMDb can't match, or a lookup
- * that fails, leaves the film as listed; enrichment never throws.
+ * candidates' details or, failing those, TMDb's film for the source's imdb id, then the match's
+ * videos and credits. A film TMDb can't match, or a lookup that fails, leaves the film as listed;
+ * enrichment never throws.
  */
 import { madridWallClock } from "../shared/madrid.ts";
 import { FetchError, HttpError } from "./errors.ts";
@@ -20,6 +21,7 @@ import {
 import {
   Credits,
   Detail,
+  FindResponse,
   SearchResponse,
   tmdbMetadata,
   Videos,
@@ -32,7 +34,7 @@ import type { PipelineContext, ScrapedFilm } from "./types.ts";
  * Bump when the matching rules change, so matches made under the old rules are looked up again on
  * the next refresh rather than at their TTL.
  */
-export const TMDB_MATCH_VERSION = 5;
+export const TMDB_MATCH_VERSION = 6;
 
 const DEFAULT_ENRICH_TTL_DAYS = 7;
 /** A film TMDb doesn't know yet may be added any day. */
@@ -165,6 +167,12 @@ class TmdbClient {
     return SearchResponse.parse(body).results;
   }
 
+  /** TMDb's ids for the films with this imdb id. */
+  async findByImdb(imdbId: string): Promise<number[]> {
+    const body = await this.#get(`/find/${imdbId}`, { external_source: "imdb_id" });
+    return FindResponse.parse(body).movie_results.map((result) => result.id);
+  }
+
   async detail(id: number): Promise<Detail> {
     return Detail.parse(await this.#get(`/movie/${id}`, { append_to_response: "release_dates" }));
   }
@@ -187,7 +195,8 @@ interface LookupResult {
 }
 
 /**
- * The TMDb match for a listed title, or `undefined`.
+ * The TMDb match for a listed title, or `undefined`. When the search finds no film it trusts, the
+ * source's imdb id names the film, if TMDb has exactly one with it.
  *
  * `knownTitle` is the English title an earlier match gave this listing. It's searched only when
  * the listed title names no film exactly, in English or Spanish: searching it first would repeat
@@ -219,20 +228,20 @@ async function findMatch(
 
   const { firstRun, ordered } = rankCandidates(title, results, { year: film.year, today });
   const details = new Map<number, Detail>();
-  const detailOf = async (candidate: SearchResult): Promise<Detail> => {
-    const known = details.get(candidate.id);
+  const detailOf = async (id: number): Promise<Detail> => {
+    const known = details.get(id);
     if (known) return known;
-    const detail = await client.detail(candidate.id);
-    details.set(candidate.id, detail);
+    const detail = await client.detail(id);
+    details.set(id, detail);
     return detail;
   };
 
   // Runtime and release dates are only in the detail, so each probe costs a request.
-  let chosen: SearchResult | undefined;
+  let chosen: number | undefined;
   for (const candidate of firstRun) {
-    const detail = await detailOf(candidate);
+    const detail = await detailOf(candidate.id);
     if (inSpanishFirstRun(detail, today) && isFeatureLength(detail)) {
-      chosen = candidate;
+      chosen = candidate.id;
       break;
     }
   }
@@ -240,20 +249,24 @@ async function findMatch(
     let pick: SearchResult | undefined;
     for (const candidate of ordered.slice(0, MAX_DETAIL_PROBES)) {
       pick ??= candidate;
-      if (isFeatureLength(await detailOf(candidate))) {
+      if (isFeatureLength(await detailOf(candidate.id))) {
         pick = candidate;
         break;
       }
     }
     if (pick !== undefined) {
-      const detail = await detailOf(pick);
-      const sameTitle = exactMatches(title, results).length;
-      // The source's imdb id overrules a pick the title doesn't settle: a stand-in, or one of
-      // several films of that title. Not a first run: a provider has tagged a remake's preview
-      // with the original's id.
-      const overruled = sameTitle !== 1 && contradictsSource(detail, film.imdb_id);
-      if (!overruled && (sameTitle > 0 || backsStandIn(pick, detail, today))) chosen = pick;
+      const detail = await detailOf(pick.id);
+      const sameTitle = exactMatches(title, results).length > 0;
+      // The source's imdb id overrules any pick but a first run: a provider has tagged a remake's
+      // preview with the original's id.
+      const overruled = contradictsSource(detail, film.imdb_id);
+      if (!overruled && (sameTitle || backsStandIn(pick, detail, today))) chosen = pick.id;
     }
+  }
+  if (chosen === undefined && film.imdb_id !== undefined) {
+    const found = await client.findByImdb(film.imdb_id);
+    const only = found.length === 1 ? found[0] : undefined;
+    if (only !== undefined && !contradictsSource(await detailOf(only), film.imdb_id)) chosen = only;
   }
   if (chosen === undefined) return undefined;
 
@@ -261,11 +274,9 @@ async function findMatch(
   const warn = (part: string) => (error: unknown) => {
     ctx.log.warn("tmdb_fetch_failed", { title, part, error: errorDetail(error) });
   };
-  const videos = Videos.safeParse(
-    await client.optional(`/movie/${chosen.id}/videos`, warn("videos")),
-  );
+  const videos = Videos.safeParse(await client.optional(`/movie/${chosen}/videos`, warn("videos")));
   const credits = Credits.safeParse(
-    await client.optional(`/movie/${chosen.id}/credits`, warn("credits")),
+    await client.optional(`/movie/${chosen}/credits`, warn("credits")),
   );
   return tmdbMetadata(detail, videos.data, credits.data);
 }

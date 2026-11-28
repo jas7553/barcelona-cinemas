@@ -105,11 +105,11 @@
   ],
   "match-from-older-rules-is-looked-up-again": [
     {
-      "english_title": "Sense and Sensibility",
-      "imdb_id": "tt15239678",
+      "english_title": null,
+      "imdb_id": "tt0114388",
       "title": "Sense and Sensibility",
-      "tmdb_id": 42,
-      "year": 1995
+      "tmdb_id": null,
+      "year": null
     }
   ],
   "new-film-without-spanish-release-keeps-tmdb-rank": [

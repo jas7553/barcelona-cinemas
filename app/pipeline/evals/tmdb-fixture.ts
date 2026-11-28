@@ -5,7 +5,7 @@
 import { z } from "zod";
 import type { Fetcher } from "../http.ts";
 import { replayFetcher, stripCredentials } from "../recordings.ts";
-import { lookUpCase, TMDB_ORIGIN, type TmdbCase, type Truth } from "./tmdb-eval.ts";
+import { isFind, lookUpCase, TMDB_ORIGIN, type TmdbCase, type Truth } from "./tmdb-eval.ts";
 
 const optionalText = z.string().nullish();
 
@@ -52,16 +52,22 @@ const Detail = z
     },
   }));
 
+const FindResults = z.object({ movie_results: z.array(z.object({ id: z.int() })) });
+
 const SEARCH_PATH = "/3/search/movie";
 const DETAIL_PATH = /^\/3\/movie\/\d+$/;
 
 function readByMatching(url: string): boolean {
   const { origin, pathname } = new URL(url);
-  return origin === TMDB_ORIGIN && (pathname === SEARCH_PATH || DETAIL_PATH.test(pathname));
+  return (
+    origin === TMDB_ORIGIN &&
+    (pathname === SEARCH_PATH || DETAIL_PATH.test(pathname) || isFind(url))
+  );
 }
 
-/** The parts of a search or details response that matching reads. */
+/** The parts of a search, find or details response that matching reads. */
 function trimResponse(url: string, body: unknown): unknown {
+  if (isFind(url)) return FindResults.parse(body);
   return new URL(url).pathname === SEARCH_PATH ? SearchResults.parse(body) : Detail.parse(body);
 }
 
@@ -88,6 +94,8 @@ export interface Captured {
   match: { tmdb_id?: number; imdb_id?: string };
   /** Search and details requests no recording answered. */
   missing: string[];
+  /** The same for `isFind` requests. */
+  unrecordedFinds: string[];
 }
 
 /**
@@ -124,7 +132,12 @@ export async function captureCase(
     const response = await replay.get(right, { timeoutMs: 0 }).catch(() => undefined);
     if (response !== undefined) keep(right, response.text);
   }
-  return { responses, match, missing };
+  return {
+    responses,
+    match,
+    missing: missing.filter((url) => !isFind(url)),
+    unrecordedFinds: missing.filter(isFind),
+  };
 }
 
 function rightDetailUrl(truth: Truth): string | undefined {

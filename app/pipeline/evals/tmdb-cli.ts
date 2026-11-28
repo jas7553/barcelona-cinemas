@@ -61,9 +61,15 @@ async function add(args: string[]): Promise<void> {
     tags: values.tag ?? [],
     ...(values.note !== undefined && { note: values.note }),
   });
-  const { responses, match, missing } = await captureCase(tmdbCase, [first, ...rest]);
+  const { responses, match, missing, unrecordedFinds } = await captureCase(tmdbCase, [
+    first,
+    ...rest,
+  ]);
   if (missing.length > 0) {
     throw new Error(`the recordings lack responses this lookup needs:\n  ${missing.join("\n  ")}`);
+  }
+  if (unrecordedFinds.length > 0) {
+    console.warn(`no /find response recorded; add it again from a newer recording`);
   }
   saveResponses({ ...loadResponses(), ...responses });
   saveCases([...loadCases().filter((c) => c.title !== tmdbCase.title), tmdbCase]);

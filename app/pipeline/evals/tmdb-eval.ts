@@ -22,6 +22,12 @@ export const TMDB_ORIGIN = "https://api.themoviedb.org";
 /** Requests enrichment makes for the match's extras, which don't bear on the match. */
 const EXTRAS = /^\/3\/movie\/\d+\/(?:videos|credits)$/;
 
+/**
+ * Whether `url` asks TMDb for its film by imdb id. Recordings made before matching asked that have
+ * no answer, so a case that needs one is reported as needing a re-record rather than failing.
+ */
+export const isFind = (url: string): boolean => /^\/3\/find\/[^/]+$/.test(new URL(url).pathname);
+
 const TAGS = [
   "english-title",
   "spanish-title",
@@ -143,8 +149,10 @@ const silent: Logger = { info: ignore, warn: ignore, error: ignore };
 export interface CaseResult {
   case: TmdbCase;
   outcome: Outcome;
-  /** Requests the matcher made that the fixture can't answer: the case needs re-recording. */
+  /** Search and details requests the fixture can't answer: the case needs re-recording. */
   missing: string[];
+  /** The same for `isFind` requests. */
+  unrecordedFinds: string[];
 }
 
 function verdictOf(truth: Truth, match: { tmdb_id?: number; imdb_id?: string }): Verdict {
@@ -186,12 +194,13 @@ export async function runCases(
 ): Promise<CaseResult[]> {
   const results: CaseResult[] = [];
   for (const tmdbCase of cases) {
-    const missing: string[] = [];
-    const match = await lookUpCase(tmdbCase, fixtureFetcher(responses, missing));
+    const unanswered: string[] = [];
+    const match = await lookUpCase(tmdbCase, fixtureFetcher(responses, unanswered));
     results.push({
       case: tmdbCase,
       outcome: { verdict: verdictOf(tmdbCase.truth, match), tmdb_id: match.tmdb_id ?? null },
-      missing,
+      missing: unanswered.filter((url) => !isFind(url)),
+      unrecordedFinds: unanswered.filter(isFind),
     });
   }
   return results;
@@ -298,6 +307,14 @@ export function report(results: readonly CaseResult[], comparison: Comparison): 
   if (wrong.length > 0) lines.push("Wrong matches (title: matched → right):");
   for (const { case: tmdbCase, outcome } of wrong) {
     lines.push(`  ${tmdbCase.title}: ${outcome.tmdb_id} → ${truthText(tmdbCase.truth)}`);
+  }
+  const unrecorded = results.filter((result) => result.unrecordedFinds.length > 0);
+  if (unrecorded.length > 0) {
+    lines.push(
+      `Needs a re-record (no /find response, scored as its failed lookup): ${unrecorded
+        .map((result) => result.case.title)
+        .join(", ")}`,
+    );
   }
   if (comparison.changed.length > 0) lines.push("Changed from baseline.json (before → after):");
   for (const { title, before, after } of comparison.changed) {
