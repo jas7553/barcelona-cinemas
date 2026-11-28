@@ -642,32 +642,64 @@ describe("enrich", () => {
     });
   });
 
-  describe("a match due a details refresh", () => {
-    const due: PreviousEnrichment = {
+  describe("a match's details", () => {
+    const hoursAgo = (hours: number) => new Date(NOW.getTime() - hours * 3_600_000).toISOString();
+    const lookedUp: PreviousEnrichment = {
       title: "Dune",
       tmdb_id: 7,
       director: "Denis Villeneuve",
-      enriched_at: "2026-10-19T08:00:00Z",
+      popularity: 12.5,
+      enriched_at: hoursAgo(72),
       tmdb_match_version: TMDB_MATCH_VERSION,
-      details_due: true,
     };
+    const due = { ...lookedUp, details_at: hoursAgo(21) };
+    const detail = { "/movie/7": [ok({ id: 7, title: "Dune", popularity: 85.5, vote_count: 12 })] };
 
-    it("is refreshed with one request, keeping its match and the rest of its metadata", async () => {
-      const fetcher = fakeTmdb({
-        "/movie/7": [ok({ id: 7, title: "Dune", popularity: 85.5, vote_count: 12 })],
-      });
+    it("are refreshed with one request once 20 hours old, keeping the rest of the match", async () => {
+      const fetcher = fakeTmdb(detail);
       const { films, stats } = await enrich([listing("Dune")], context(fetcher), {
         apiKey: "k",
         previous: [due],
       });
       expect(fetcher.urls.map((url) => new URL(url).pathname)).toEqual(["/3/movie/7"]);
-      const refreshed = { ...due, english_title: "Dune", popularity: 85.5, vote_count: 12 };
-      delete refreshed.details_due;
-      expect(films).toEqual([{ ...refreshed, showings: [] }]);
+      expect(films).toEqual([
+        {
+          ...due,
+          english_title: "Dune",
+          popularity: 85.5,
+          vote_count: 12,
+          details_at: NOW.toISOString(),
+          showings: [],
+        },
+      ]);
       expect(stats).toMatchObject({ tmdb_cache_hit_count: 1, tmdb_details_refreshed_count: 1 });
     });
 
-    it("stays due when the cap is spent or the request fails", async () => {
+    it.each([
+      ["a refresh", { ...lookedUp, details_at: hoursAgo(19) }],
+      ["the lookup, without a refresh since", { ...lookedUp, enriched_at: hoursAgo(19) }],
+    ])("aren't refreshed within 20 hours of %s", async (_, previous) => {
+      const fetcher = fakeTmdb(detail);
+      const { films } = await enrich([listing("Dune")], context(fetcher), {
+        apiKey: "k",
+        previous: [previous],
+      });
+      expect(fetcher.urls).toEqual([]);
+      expect(films).toEqual([{ ...previous, showings: [] }]);
+    });
+
+    it("wait until new films have been looked up", async () => {
+      const fetcher = fakeTmdb({ ...detail, "/search/movie?query=Arrival": [ok({ results: [] })] });
+      const { films } = await enrich([listing("Dune"), listing("Arrival")], context(fetcher), {
+        apiKey: "k",
+        previous: [due],
+        maxLookups: 1,
+      });
+      expect(fetcher.urls.map((url) => new URL(url).pathname)).toEqual(["/3/search/movie"]);
+      expect(films[0]).toEqual({ ...due, showings: [] });
+    });
+
+    it("stay due when the cap is spent or the request fails", async () => {
       const down = fakeTmdb({ "/movie/7": [{ status: 500 }] });
       for (const [fetcher, maxLookups] of [
         [fakeTmdb({}), 0],

@@ -37,6 +37,12 @@ export const TMDB_MATCH_VERSION = 5;
 const DEFAULT_ENRICH_TTL_DAYS = 7;
 /** A film TMDb doesn't know yet may be added any day. */
 const MISS_TTL_DAYS = 1;
+/**
+ * A match's details (popularity, votes) are fetched again, one request, once they're this old and
+ * a run's lookups leave room. Under a day, so a refresh at the same hour the next day finds them
+ * due whatever its start time.
+ */
+const DETAILS_TTL_HOURS = 20;
 
 /**
  * A lookup (about four requests) took about 0.4 s in production, so 100 take about 40 s, a small
@@ -55,11 +61,8 @@ interface Enrichment extends TmdbMetadata {
   enriched_at: string;
   /** The `TMDB_MATCH_VERSION` the lookup was made under; absent reads as 1. */
   tmdb_match_version: number;
-  /**
-   * The match's TMDb details are incomplete (a seeded match has no popularity): they're fetched
-   * again, one request, when a run's lookups leave room.
-   */
-  details_due: true;
+  /** ISO-8601 instant the match's TMDb details were last fetched; absent, `enriched_at`. */
+  details_at: string;
 }
 
 /**
@@ -110,7 +113,8 @@ export interface EnrichOptions {
 const BASE_URL = "https://api.themoviedb.org/3";
 const TIMEOUT_MS = 10_000;
 const RETRY_STATUSES: ReadonlySet<number> = new Set([500, 502, 503, 504]);
-const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -308,9 +312,7 @@ async function refreshDetails(
     return undefined;
   }
   if (metadata?.tmdb_id !== film.tmdb_id) return undefined;
-  const refreshed: EnrichedFilm = { ...film, ...metadata };
-  delete refreshed.details_due;
-  return refreshed;
+  return { ...film, ...metadata, details_at: ctx.now.toISOString() };
 }
 
 /** An offset-less instant is read as UTC. */
@@ -318,6 +320,11 @@ function parseInstant(value: string): number {
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
   const zoned = /(?:Z|[+-]\d{2}(?::?\d{2})?)$/i.test(value);
   return Date.parse(dateOnly || zoned ? value : `${value}Z`);
+}
+
+function detailsDue(film: EnrichedFilm, now: Date): boolean {
+  const fetchedAt = parseInstant(film.details_at ?? film.enriched_at ?? "");
+  return Number.isNaN(fetchedAt) || now.getTime() - fetchedAt > DETAILS_TTL_HOURS * HOUR_MS;
 }
 
 function isFresh(
@@ -469,8 +476,8 @@ export async function enrich(
 
   for (const index of reused) {
     const film = enriched[index];
+    if (film?.tmdb_id === undefined || !detailsDue(film, ctx.now)) continue;
     if (outOfLookups()) break;
-    if (film?.tmdb_id === undefined || film.details_due === undefined) continue;
     lookupsLeft--;
     const refreshed = await refreshDetails(client, { ...film, tmdb_id: film.tmdb_id }, ctx);
     if (refreshed) {

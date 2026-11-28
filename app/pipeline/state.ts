@@ -54,7 +54,7 @@ const Enrichment = z.object({
   original_lang: Text.exactOptional(),
   enriched_at: Text.exactOptional(),
   tmdb_match_version: z.int().exactOptional(),
-  details_due: z.literal(true).exactOptional(),
+  details_at: Text.exactOptional(),
 }) satisfies z.ZodType<PreviousEnrichment>;
 
 const StoredState = z.object({

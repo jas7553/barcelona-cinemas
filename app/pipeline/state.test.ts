@@ -25,7 +25,7 @@ const ENRICHED: Required<PreviousEnrichment> = {
   original_lang: "en",
   enriched_at: "2026-11-24T05:00:00.000Z",
   tmdb_match_version: 4,
-  details_due: true,
+  details_at: "2026-11-25T05:00:00.000Z",
 };
 
 const STATE: RefreshState = {
