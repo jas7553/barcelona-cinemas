@@ -128,12 +128,14 @@ function toShowing(
   if (cinema === undefined || s.version === undefined) return undefined;
   if (start.getTime() <= now.getTime() || cinemaDay(start) > lastDay) return undefined;
   const audio =
-    s.audio_lang ??
-    (s.spoken === undefined
-      ? s.version === "original"
-        ? heard(originalLang)
-        : "unknown"
-      : heard(s.spoken));
+    s.audio_lang === "none"
+      ? "unknown"
+      : (s.audio_lang ??
+        (s.spoken === undefined
+          ? s.version === "original"
+            ? heard(originalLang)
+            : "unknown"
+          : heard(s.spoken)));
   return {
     cinema_id: cinema.id,
     starts_at: s.starts_at,

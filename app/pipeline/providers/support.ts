@@ -38,6 +38,7 @@ export async function mapPool<T, R>(
 /** A showing's version and audio as its labels read, and `ScrapedShowing.spoken` when they name it. */
 export interface LabelReading extends VersionAudio {
   spoken?: string;
+  spoken_either?: readonly string[];
 }
 
 export interface ShowingParts {
@@ -77,6 +78,7 @@ export function buildShowing(parts: ShowingParts): ScrapedShowing | undefined {
     ...(reading !== undefined && { version: reading.version }),
     ...(reading?.audio_lang !== undefined && { audio_lang: reading.audio_lang }),
     ...(reading?.spoken !== undefined && { spoken: reading.spoken }),
+    ...(reading?.spoken_either !== undefined && { spoken_either: reading.spoken_either }),
     ...(parts.subtitle_lang !== undefined && { subtitle_lang: parts.subtitle_lang }),
     ...(parts.premium_format !== undefined && { premium_format: parts.premium_format }),
     ...(parts.booking_url !== undefined && { booking_url: parts.booking_url }),

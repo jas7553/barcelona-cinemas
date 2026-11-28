@@ -243,7 +243,16 @@ export function sensacineVersion(
     : undefined;
 }
 
-/** As `sensacineVersion`, and for a same-language key the language heard: Spanish unless tagged. */
+/** The language tags on a showtime, and the language each says is heard. */
+const LANGUAGE_TAGS: Readonly<Record<string, string>> = {
+  "Localization.Language.Catalan": "ca",
+  "Localization.Language.Spanish": "es",
+};
+
+/**
+ * As `sensacineVersion`, a local-language key heard in the tagged or only listed local language.
+ * Rule: original only if that's the film's language; if unknown, a Catalan or Spanish film's drops.
+ */
 function readShowtime(
   key: string,
   languages: readonly string[],
@@ -254,8 +263,10 @@ function readShowtime(
   if (reading === undefined || base === undefined || !sameLanguage(base, languages)) {
     return reading;
   }
-  const spoken = tags.includes("Localization.Language.Catalan") ? "ca" : "es";
-  return { ...reading, spoken };
+  const listed = [...new Set(languages.flatMap((l) => LOCAL_LANGUAGES[l] ?? []))].sort();
+  const tagged = tags.flatMap((t) => LANGUAGE_TAGS[t] ?? [])[0];
+  const spoken = tagged ?? (listed.length === 1 ? listed[0] : undefined);
+  return spoken === undefined ? { ...reading, spoken_either: listed } : { ...reading, spoken };
 }
 
 export interface SensacineOptions {

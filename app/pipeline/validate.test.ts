@@ -67,6 +67,11 @@ describe("validateFilms: showings", () => {
     );
   });
 
+  it("keeps the languages a showing may be heard in, and a no-dialogue audio, as a snapshot holds them", () => {
+    const extra = { audio_lang: "none", spoken_either: ["ca", "es"] };
+    expect(onlyShowing(extra)).toEqual(showing(extra));
+  });
+
   it("drops invalid audio and subtitle languages", () => {
     expect(onlyShowing({ audio_lang: "klingon", subtitle_lang: "fr" })).toEqual(showing());
   });

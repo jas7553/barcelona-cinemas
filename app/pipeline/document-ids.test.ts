@@ -139,6 +139,25 @@ describe("buildDocument film ids", () => {
 });
 
 describe("buildDocument audio", () => {
+  it("leaves the audio of a showing with no dialogue unknown, whatever the film's language", () => {
+    const built = build(NOW, [
+      {
+        title: "La oveja Shaun: Misión calabaza",
+        tmdb_id: 1477104,
+        original_lang: "en",
+        showings: [
+          {
+            cinema: "Verdi",
+            starts_at: madridIso("2026-11-25", "20:00"),
+            version: "original",
+            audio_lang: "none",
+          },
+        ],
+      },
+    ]);
+    expect(built.listings.films[0]?.showings[0]?.audio).toBe("unknown");
+  });
+
   it("hears the spoken language of a showing whose source named only that", () => {
     const built = build(NOW, [
       {

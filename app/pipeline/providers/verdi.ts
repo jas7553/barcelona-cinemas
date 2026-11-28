@@ -136,7 +136,7 @@ const SPOKEN: Readonly<Record<string, string>> = {
   CATALAN: "ca",
 };
 
-/** Labels for a screening with no dialogue: original, with no language to match. */
+/** The label for a screening with no dialogue: the original, with no language heard. */
 const NO_DIALOGUE = "SENSE DIALEGS";
 
 /** The label of an opera relay, which the site doesn't list (see `isEvent`). */
@@ -145,7 +145,8 @@ const EVENT_LABEL = "OPERA";
 /** A session button's version and audio ("V.O. SUB. CASTELLÀ"); `undefined` for a label it can't read. */
 export function verdiVersion(label: string): VersionAudio | undefined {
   const normalized = foldLabel(label);
-  if (normalized.startsWith("V.O") || normalized === NO_DIALOGUE) return { version: "original" };
+  if (normalized === NO_DIALOGUE) return { version: "original", audio_lang: "none" };
+  if (normalized.startsWith("V.O")) return { version: "original" };
   return SPOKEN[normalized] === undefined
     ? undefined
     : { version: "original", audio_lang: "other" };

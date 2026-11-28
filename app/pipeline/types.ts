@@ -7,7 +7,8 @@ import type { Fetcher } from "./http.ts";
 import type { Logger } from "./log.ts";
 import type { CinemaRegistry } from "./registry.ts";
 
-export type AudioLang = "en" | "other";
+/** `none`: there is no dialogue, so the film's language says nothing about what's heard. */
+export type AudioLang = "en" | "other" | "none";
 type Version = Showing["version"];
 
 /** A showing's version, and the language heard when its source says. */
@@ -43,6 +44,11 @@ export interface ScrapedShowing {
    * Spanish film in Spanish, or a dub. `version` is then provisional until `resolveVersions`.
    */
   spoken?: string;
+  /**
+   * Like `spoken`, when the source lists the film in several languages it may be heard in and
+   * doesn't say which: it's one of these.
+   */
+  spoken_either?: readonly string[];
   subtitle_lang?: SubtitleLang;
   premium_format?: PremiumFormat;
   booking_url?: string;

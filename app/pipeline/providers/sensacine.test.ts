@@ -151,18 +151,35 @@ describe("parsePage", () => {
   });
 
   // "Hechizo" at Arenas is tagged this way; Cinesa files Spanish films under `dubbed`, untagged.
-  it.each([
-    ["local", [], "es"],
-    ["dubbed", [], "es"],
-    ["dubbed", ["Localization.Language.Catalan"], "ca"],
-    ["local", ["Localization.Language.Spanish"], "es"],
-  ])("names the language heard for a Spanish film's %s showtime tagged %j", (key, tags, spoken) => {
+  it.each<[string, string[], string[], string]>([
+    ["local", ["SPANISH"], [], "es"],
+    ["dubbed", ["SPANISH"], [], "es"],
+    ["dubbed", ["CATALAN"], [], "ca"],
+    ["dubbed", ["SPANISH"], ["Localization.Language.Catalan"], "ca"],
+    ["local", ["SPANISH"], ["Localization.Language.Spanish"], "es"],
+    ["dubbed", ["CATALAN", "SPANISH"], ["Localization.Language.Spanish"], "es"],
+  ])(
+    "names the language heard for a %s showtime of a film in %j tagged %j",
+    (key, languages, tags, spoken) => {
+      const showings = showingsOf({
+        results: [
+          entry("El director", languages, { [key]: [showtime("2026-06-29T18:00:00", tags)] }),
+        ],
+      });
+      expect(showings?.[0]?.spoken).toBe(spoken);
+      expect(showings?.[0]).not.toHaveProperty("spoken_either");
+    },
+  );
+
+  // "Sucia: ¿Por qué no hiciste nada?" at Maldà, untagged.
+  it("names both languages for a film in Catalan and Spanish that doesn't say which is heard", () => {
     const showings = showingsOf({
       results: [
-        entry("El director", ["SPANISH"], { [key]: [showtime("2026-06-29T18:00:00", tags)] }),
+        entry("Sucia", ["CATALAN", "SPANISH"], { dubbed: [showtime("2026-06-29T18:00:00")] }),
       ],
     });
-    expect(showings?.[0]?.spoken).toBe(spoken);
+    expect(showings?.[0]).toMatchObject({ version: "dubbed", spoken_either: ["ca", "es"] });
+    expect(showings?.[0]).not.toHaveProperty("spoken");
   });
 
   it("names no language heard where the version is certain", () => {

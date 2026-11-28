@@ -5,7 +5,7 @@
  * A SensaCine case at a Mooby or Verdi cinema may carry `own`, that source's labels for the same
  * showing. Each then resolves against the film's language (`film_lang`, `null` for an unmatched
  * film) and goes through the document stage, which publishes the version and audio.
- * Gate: every case reads right, except the `failing` ones, known bugs that must still read wrong.
+ * Gate: every case reads right.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
@@ -31,8 +31,6 @@ const common = {
       audio_lang: z.enum(["en", "other"]).exactOptional(),
     }),
   ]),
-  /** Why the labels read wrong today: a known bug, kept so the fix shows. */
-  failing: z.string().min(1).exactOptional(),
   note: z.string().min(1).exactOptional(),
 };
 
@@ -162,15 +160,8 @@ function read(c: VersionCase): unknown {
 const label = (c: VersionCase): string => `${c.source} ${JSON.stringify(c.labels)} (${c.title})`;
 
 describe("version label eval", () => {
-  const passing = cases.filter((c) => c.failing === undefined);
-  const failing = cases.filter((c) => c.failing !== undefined);
-
-  it.each(passing.map((c) => [label(c), c] as const))("reads %s", (_, c) => {
+  it.each(cases.map((c) => [label(c), c] as const))("reads %s", (_, c) => {
     expect(read(c)).toEqual(c.truth);
-  });
-
-  it.each(failing.map((c) => [label(c), c] as const))("still misreads %s", (_, c) => {
-    expect(read(c), `fixed? drop "failing" from the case: ${c.failing}`).not.toEqual(c.truth);
   });
 
   it.each([
@@ -202,15 +193,5 @@ describe("version label eval", () => {
         c.film_lang === undefined && scraped(c).some((showing) => showing.spoken !== undefined),
     );
     expect(unstated.map(label)).toEqual([]);
-  });
-
-  it("reports the known misreadings", () => {
-    console.log(
-      [
-        `Version labels: ${cases.length} cases, ${passing.length} read right, ${failing.length} known misreadings`,
-        ...failing.map((c) => `  ${label(c)}: ${c.failing}`),
-      ].join("\n"),
-    );
-    expect(passing.length).toBeGreaterThan(0);
   });
 });

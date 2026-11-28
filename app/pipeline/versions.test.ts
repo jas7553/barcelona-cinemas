@@ -41,6 +41,26 @@ describe("resolveVersions", () => {
     ]);
   });
 
+  it.each([
+    ["es", []],
+    ["ca", []],
+    ["en", ["dubbed"]],
+  ])(
+    "settles a showing heard in Catalan or Spanish, unsaid which, of a film in %s as %j",
+    (language, expected) => {
+      const either = at("18:00", {
+        version: "dubbed",
+        audio_lang: "other",
+        spoken_either: ["ca", "es"],
+      });
+      const resolved = resolve([film([either], { tmdb_id: 1, original_lang: language })]);
+      expect(versions(resolved)).toEqual(expected);
+      expect(resolved.flatMap(({ showings }) => showings.map((s) => s.spoken_either))).toEqual(
+        expected.map(() => undefined),
+      );
+    },
+  );
+
   it("keeps the audio a dub is heard in, which is never the film's", () => {
     const [resolved] = resolve([film([inSpanish("18:00")], { tmdb_id: 1, original_lang: "en" })]);
     expect(resolved?.showings[0]).toMatchObject({ version: "dubbed", audio_lang: "other" });

@@ -205,7 +205,7 @@ describe("verdiProvider", () => {
     ).toEqual([
       { version: "original", audio_lang: "other", spoken: "ca" },
       { version: "original", audio_lang: "other", spoken: "es" },
-      { version: "original", audio_lang: undefined, spoken: undefined },
+      { version: "original", audio_lang: "none", spoken: undefined },
     ]);
     expect(events.map(({ event }) => event)).not.toContain("version_unknown");
   });

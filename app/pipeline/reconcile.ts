@@ -113,7 +113,12 @@ function mergePair<F extends ScrapedFilm>(left: F, right: F): F {
 
 /** Every field a duplicate must share. */
 function identity(showing: ScrapedShowing): string[] {
-  return [showing.starts_at, showing.cinema, showing.version ?? "", showing.spoken ?? ""];
+  return [
+    showing.starts_at,
+    showing.cinema,
+    showing.version ?? "",
+    showing.spoken ?? showing.spoken_either?.join("/") ?? "",
+  ];
 }
 
 function showingKey(showing: ScrapedShowing): string {

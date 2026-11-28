@@ -88,7 +88,9 @@
     },
     "truth": {
       "version": "original"
-    }
+    },
+    "film_lang": "en",
+    "note": "No dialogue: TMDb 1477104 is in English, which isn't what's heard."
   },
   {
     "source": "mooby",
@@ -443,7 +445,7 @@
   {
     "source": "sensacine",
     "title": "Palestina 36",
-    "cinema": "Girona",
+    "cinema": "Malda",
     "labels": {
       "key": "original",
       "languages": ["ARABIC"],
@@ -457,7 +459,7 @@
   {
     "source": "sensacine",
     "title": "Incendies",
-    "cinema": "Girona",
+    "cinema": "Malda",
     "labels": {
       "key": "original",
       "languages": ["ARABIC", "FRENCH"],
@@ -733,7 +735,7 @@
   {
     "source": "sensacine",
     "title": "Para vivir: El implacable tiempo de Pablo Milanés",
-    "cinema": "Girona",
+    "cinema": "Malda",
     "labels": {
       "key": "dubbed",
       "languages": ["ENGLISH", "PORTUGUESE", "SPANISH"],
@@ -790,7 +792,7 @@
       "version": "original",
       "audio_lang": "en"
     },
-    "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE."
+    "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE. TMDb 1433583 (The Weight) is in English: recording full-2026-11-28-2124."
   },
   {
     "source": "sensacine",
@@ -919,6 +921,20 @@
     "truth": {
       "version": "original"
     },
-    "note": "Verdi's own page labels it SENSE DIÀLEGS: no dialogue."
+    "film_lang": "en",
+    "note": "Verdi's own page labels it SENSE DIÀLEGS: no dialogue. TMDb 1477104 is in English, which isn't what's heard."
+  },
+  {
+    "source": "sensacine",
+    "title": "Sucia: ¿Por qué no hiciste nada?",
+    "cinema": "Malda",
+    "labels": {
+      "key": "dubbed",
+      "languages": ["CATALAN", "SPANISH"],
+      "tags": []
+    },
+    "film_lang": "ca",
+    "truth": "dropped",
+    "note": "Listed in Catalan and Spanish, its original title Catalan (\"Sucia. Per què no vas fer res?\"): which one this showing is heard in isn't said, so it may be the original or a dub."
   }
 ]
