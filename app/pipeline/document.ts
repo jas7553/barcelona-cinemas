@@ -203,12 +203,13 @@ interface Identified {
 }
 
 /**
- * Each group's id, and the previous films it continues. A previous film continues a group with its
- * id, or that had its TMDb id before. A group whose id is new continues one listed under one of its
- * titles only on evidence it's the same film whose id changed: the previous film was still listed,
- * and was unmatched or had showings still to come that nothing now lists under its id. A
- * same-titled film that had ended stays its own, its id and seen entries with it. An unmatched film
- * keeps the slug it had; a new one whose slug is taken gets the slug and a hash of its title.
+ * Each group's id, and the previous films it continues. A previous film, ended or not, continues a
+ * group with its id: its TMDb id, or for an unmatched group its title's slug, alone or with the
+ * title's hash; or a group that had its TMDb id before. A group whose id is new continues one
+ * listed under one of its titles only on evidence it's the same film whose id changed: the previous
+ * film had showings still to come that nothing now lists under its id. A same-titled film that had
+ * ended stays its own, its id and seen entries with it. An unmatched film keeps the slug it had; a
+ * new one whose slug is taken gets the slug and a hash of its title.
  */
 function identify(
   groups: readonly Group[],
@@ -222,19 +223,33 @@ function identify(
   );
   const byFixedId = new Map([...fixedId].map(([g, id]) => [id, g]));
 
+  const slugOf = (g: Group) => filmId({ title: g.titles[0] ?? "" });
+  const hashedOf = (g: Group) => `${slugOf(g)}-${shortHash(g.titles[0] ?? "")}`;
+  const unmatched = groups.filter((g) => !fixedId.has(g));
+
   const continues = new Map<Group, Film[]>(groups.map((g) => [g, []]));
   const known = new Set<Group>();
   const continued = new Set<string>();
-  for (const film of previousFilms) {
-    const group = byFixedId.get(film.id);
-    if (group === undefined) continue;
+  const follow = (film: Film, group: Group | undefined) => {
+    if (group === undefined || known.has(group) || continued.has(film.id)) return;
     continues.get(group)?.push(film);
     known.add(group);
     continued.add(film.id);
+  };
+  for (const film of previousFilms) follow(film, byFixedId.get(film.id));
+  for (const film of previousFilms) {
+    follow(
+      film,
+      unmatched.find((g) => !known.has(g) && hashedOf(g) === film.id),
+    );
+  }
+  for (const film of previousFilms) {
+    const titles = titlesOf(film.id);
+    const namesakes = unmatched.filter((g) => !known.has(g) && slugOf(g) === film.id);
+    follow(film, namesakes.find((g) => g.titles.some((t) => titles.includes(t))) ?? namesakes[0]);
   }
   const stillListed = (film: Film): boolean =>
-    film.showings.length > 0 &&
-    (!isTmdbId(film.id) || film.showings.some((s) => Date.parse(s.starts_at) > now.getTime()));
+    film.showings.some((s) => Date.parse(s.starts_at) > now.getTime());
   for (const film of previousFilms) {
     if (continued.has(film.id)) continue;
     const titles = titlesOf(film.id);

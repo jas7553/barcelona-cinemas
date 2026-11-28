@@ -103,29 +103,44 @@ describe("buildDocument film ids", () => {
     expect(idsOf(second)).toEqual({ "1062722": [], "3035": [] });
   });
 
-  it.each([
-    ["an unmatched", {}],
-    ["a matched", { tmdb_id: 3035 }],
-  ])("gives %s namesake of an ended unmatched film its own id", (_, extra) => {
+  it("gives a matched namesake of an ended unmatched film its own id", () => {
     const first = build(NOW, [film("Frankenstein", "2026-11-25")]);
     const ended = build(LATER, [], first);
     const second = build(
       new Date("2026-12-04T10:00:00+01:00"),
-      [film("Frankenstein", "2026-12-05", extra)],
+      [film("Frankenstein", "2026-12-05", { tmdb_id: 3035 })],
       ended,
     );
-    const ids = idsOf(second);
-    expect(ids["frankenstein"]).toEqual([]);
-    expect(Object.values(ids)).toEqual([[], []]);
+    expect(idsOf(second)).toEqual({ frankenstein: [], "3035": [] });
     expect(second.listings.films.find((f) => f.id === "frankenstein")?.showings).toEqual([]);
   });
 
-  it("gives a new film whose slug an ended film holds another id", () => {
+  it("doesn't follow an unmatched film whose showings have all passed to a same-titled match", () => {
+    const first = build(NOW, [film("Frankenstein", "2026-11-25")]);
+    const second = build(LATER, [film("Frankenstein", "2026-11-28", { tmdb_id: 3035 })], first);
+    expect(idsOf(second)).toEqual({ frankenstein: [], "3035": [] });
+  });
+
+  // "Mirall trencat", unmatched, missing from one run's sources.
+  it.each([
+    ["an unmatched", {}, "mirall-trencat"],
+    ["a matched", { tmdb_id: 4321 }, "4321"],
+  ])("gives %s film that comes back after a run without it its id", (_, extra, id) => {
+    const first = build(NOW, [film("Mirall trencat", "2026-11-25", extra)]);
+    const ended = build(LATER, [], first);
+    const back = build(
+      new Date("2026-11-28T10:00:00+01:00"),
+      [film("Mirall trencat", "2026-11-29", extra)],
+      ended,
+    );
+    expect(idsOf(back)).toEqual({ [id]: [] });
+    expect(back.listings.films[0]?.showings).toHaveLength(1);
+  });
+
+  it("gives a film whose title slugs to an ended film's id that id", () => {
     const first = build(NOW, [film("Ca va", "2026-11-25")]);
     const second = build(LATER, [film("Ça va", "2026-11-28")], first);
-    const ids = Object.keys(idsOf(second));
-    expect(ids).toContain("ca-va");
-    expect(ids).toHaveLength(2);
+    expect(idsOf(second)).toEqual({ "ca-va": [] });
     expect(Listings.safeParse(second.listings).error).toBeUndefined();
   });
 
