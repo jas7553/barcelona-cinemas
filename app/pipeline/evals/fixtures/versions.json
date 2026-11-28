@@ -1,0 +1,906 @@
+[
+  {
+    "source": "verdi",
+    "title": "Wild Horse Nine",
+    "labels": {
+      "label": "V.O. SUB. CASTELLÀ"
+    },
+    "truth": {
+      "version": "original"
+    }
+  },
+  {
+    "source": "verdi",
+    "title": "Rose",
+    "labels": {
+      "label": "V.O. SUB. CASTELLÀ"
+    },
+    "truth": {
+      "version": "original"
+    }
+  },
+  {
+    "source": "verdi",
+    "title": "La bola negra",
+    "labels": {
+      "label": "V.O. SUB. INGLÉS"
+    },
+    "truth": {
+      "version": "original"
+    }
+  },
+  {
+    "source": "verdi",
+    "title": "El Director",
+    "labels": {
+      "label": "CASTELLÀ",
+      "spoken": "es"
+    },
+    "film_lang": "es",
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "verdi",
+    "title": "Hechizo: Bienvenidos a Hexe",
+    "labels": {
+      "label": "CASTELLÀ",
+      "spoken": "es"
+    },
+    "film_lang": "en",
+    "truth": {
+      "version": "dubbed",
+      "audio_lang": "other"
+    },
+    "note": "Verdi's Spanish dub of an English film is labeled as its Spanish films are."
+  },
+  {
+    "source": "verdi",
+    "title": "Hechizo: Bienvenidos a Hexe",
+    "labels": {
+      "label": "CATALÁN",
+      "spoken": "ca"
+    },
+    "film_lang": "en",
+    "truth": {
+      "version": "dubbed",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "verdi",
+    "title": "Meditar",
+    "labels": {
+      "label": "CASTELLÀ",
+      "spoken": "es"
+    },
+    "film_lang": null,
+    "truth": "dropped",
+    "note": "Unmatched on TMDb: Spanish film in Spanish or a dub can't be told."
+  },
+  {
+    "source": "verdi",
+    "title": "La oveja Shaun: Misión calabaza",
+    "labels": {
+      "label": "SENSE DIÀLEGS"
+    },
+    "truth": {
+      "version": "original"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "Avengers: Doomsday",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "VOSE",
+      "language": "Anglès",
+      "subtitles": "Español"
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "en"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "Avengers: Doomsday",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "DOBLADA ESP",
+      "language": "Espanyol,",
+      "subtitles": ""
+    },
+    "truth": {
+      "version": "dubbed",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "Dune: Part Three",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "VOSE ATMOS",
+      "language": "Anglès",
+      "subtitles": "Español"
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "en"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "Dune: Part Three",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "DOBLADA ESP ATMOS",
+      "language": "Espanyol,",
+      "subtitles": ""
+    },
+    "truth": {
+      "version": "dubbed",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "Avengers: Doomsday",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "VOSE - INFINITY VISION - ATMOS",
+      "language": "Anglès",
+      "subtitles": "Español"
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "en"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "Avengers: Doomsday",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "DOBLADA ESP - INFINITY VISION - ATMOS",
+      "language": "Espanyol,",
+      "subtitles": ""
+    },
+    "truth": {
+      "version": "dubbed",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "La La Land",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "",
+      "language": "Anglès",
+      "subtitles": "Español"
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "en"
+    },
+    "note": "No version label; English with Spanish subtitles, title '(VOSE)'."
+  },
+  {
+    "source": "mooby",
+    "title": "El Director",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "ESP",
+      "language": "Espanyol,",
+      "subtitles": ""
+    },
+    "film_lang": "es",
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "Perfectos conocidos",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "ESP",
+      "language": "Espanyol,",
+      "subtitles": ""
+    },
+    "film_lang": null,
+    "truth": "dropped",
+    "note": "Not matched on TMDb in the recordings: Spanish original or dub can't be told."
+  },
+  {
+    "source": "mooby",
+    "title": "The Black Ball",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "VOSI",
+      "language": "Espanyol,",
+      "subtitles": "Inglés"
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    },
+    "note": "'La bola negra (VOSI)': Spanish film with English subtitles."
+  },
+  {
+    "source": "mooby",
+    "title": "Fatherland",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "VOSE",
+      "language": "Alemán,",
+      "subtitles": "Español"
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "The Royal Opera: Tosca",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "VOSE",
+      "language": "Italiano,",
+      "subtitles": "Español"
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "Ramayana",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "VOSE",
+      "language": "Hindi,",
+      "subtitles": "Español"
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "Ramayana",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "VOSE ATMOS",
+      "language": "Hindi,",
+      "subtitles": "Español"
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "Hope",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "VOSE",
+      "language": "Coreano,",
+      "subtitles": "Español"
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "Ebenezer: A Christmas Carol",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "VOSE",
+      "language": "",
+      "subtitles": "Español"
+    },
+    "truth": {
+      "version": "original"
+    },
+    "note": "Language left blank: the original, its language unsaid."
+  },
+  {
+    "source": "mooby",
+    "title": "Digger",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "VOSE",
+      "language": "",
+      "subtitles": ""
+    },
+    "truth": {
+      "version": "original"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "Primavera",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "DOBLADA ESP",
+      "language": "Italiano,",
+      "subtitles": ""
+    },
+    "truth": {
+      "version": "dubbed",
+      "audio_lang": "other"
+    },
+    "note": "The language label names the film's own language, not the dub's."
+  },
+  {
+    "source": "mooby",
+    "title": "Hexed",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "DOBLADA CAT",
+      "language": "Català\t",
+      "subtitles": ""
+    },
+    "truth": {
+      "version": "dubbed",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "mooby",
+    "title": "The Nutcracker (ROH)",
+    "shop": "ARENAS",
+    "labels": {
+      "version": "",
+      "language": "",
+      "subtitles": ""
+    },
+    "truth": "dropped",
+    "note": "No labels at all."
+  },
+  {
+    "source": "sensacine",
+    "title": "Los Juegos del Hambre: Amanecer en la cosecha",
+    "cinema": "CinDiag",
+    "labels": {
+      "key": "original",
+      "languages": ["ENGLISH"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "en"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Adolescencia, sexo y muerte en Campamento Miasma",
+    "cinema": "Verdi",
+    "labels": {
+      "key": "original_st",
+      "languages": ["ENGLISH"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "en"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Sanguine (Spieces)",
+    "cinema": "CinDiag",
+    "labels": {
+      "key": "original",
+      "languages": ["FRENCH"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Rose",
+    "cinema": "Verdi",
+    "labels": {
+      "key": "original_st",
+      "languages": ["GERMAN"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "La princesa Mononoke",
+    "cinema": "Phenomena",
+    "labels": {
+      "key": "original",
+      "languages": ["JAPANESE"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Palestina 36",
+    "cinema": "Girona",
+    "labels": {
+      "key": "original",
+      "languages": ["ARABIC"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Incendies",
+    "cinema": "Girona",
+    "labels": {
+      "key": "original",
+      "languages": ["ARABIC", "FRENCH"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Chungking Express",
+    "cinema": "Phenomena",
+    "labels": {
+      "key": "original",
+      "languages": ["CHINESE"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Johnny Mnemonic",
+    "cinema": "Phenomena",
+    "labels": {
+      "key": "original",
+      "languages": ["ENGLISH", "GERMAN", "JAPANESE"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "en"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Sospechosos habituales",
+    "cinema": "Phenomena",
+    "labels": {
+      "key": "original",
+      "languages": ["ENGLISH", "FRENCH", "HUNGARIAN", "SPANISH"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "en"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Tokyo Godfathers",
+    "cinema": "Phenomena",
+    "labels": {
+      "key": "original",
+      "languages": ["ENGLISH", "JAPANESE", "SPANISH"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    },
+    "failing": "Read as English because the film's languages include ENGLISH; it is a Japanese film."
+  },
+  {
+    "source": "sensacine",
+    "title": "Sacamantecas",
+    "cinema": "CinDiag",
+    "labels": {
+      "key": "original",
+      "languages": ["SPANISH"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "El mal padre",
+    "cinema": "Verdi",
+    "labels": {
+      "key": "original_st",
+      "languages": ["SPANISH"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Porco Rosso",
+    "cinema": "Verdi",
+    "labels": {
+      "key": "original_st",
+      "languages": ["JAPANESE"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Primavera",
+    "cinema": "Verdi",
+    "labels": {
+      "key": "original_st",
+      "languages": ["ITALIAN"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Iron Boy",
+    "cinema": "Verdi",
+    "labels": {
+      "key": "original_st",
+      "languages": ["FRENCH"],
+      "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Los Juegos del Hambre: Amanecer en la cosecha",
+    "cinema": "Glòries",
+    "labels": {
+      "key": "dubbed",
+      "languages": ["ENGLISH"],
+      "tags": ["Localization.Language.Spanish"]
+    },
+    "truth": {
+      "version": "dubbed",
+      "audio_lang": "other"
+    },
+    "note": "Mooby lists the same Glòries showing (18:45) as DOBLADA ESP."
+  },
+  {
+    "source": "sensacine",
+    "title": "Hechizo: Bienvenidos a Hexe",
+    "cinema": "Arenas",
+    "labels": {
+      "key": "dubbed",
+      "languages": ["ENGLISH"],
+      "tags": ["Localization.Language.Catalan"]
+    },
+    "truth": {
+      "version": "dubbed",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Los Juegos del Hambre: Amanecer en la cosecha",
+    "cinema": "CinDiag",
+    "labels": {
+      "key": "dubbed",
+      "languages": ["ENGLISH"],
+      "tags": []
+    },
+    "truth": {
+      "version": "dubbed",
+      "audio_lang": "other"
+    },
+    "note": "Cinesa lists its subtitled showings under 'original'."
+  },
+  {
+    "source": "sensacine",
+    "title": "Iron Boy",
+    "cinema": "Glòries",
+    "labels": {
+      "key": "dubbed",
+      "languages": ["FRENCH"],
+      "tags": ["Localization.Language.Spanish"]
+    },
+    "truth": {
+      "version": "dubbed",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Ratones al ataque: Operación Navidad",
+    "cinema": "Arenas",
+    "labels": {
+      "key": "dubbed",
+      "languages": ["NORWEGIAN"],
+      "tags": ["Localization.Language.Spanish"]
+    },
+    "truth": {
+      "version": "dubbed",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "El director",
+    "cinema": "CinDiag",
+    "labels": {
+      "key": "dubbed",
+      "languages": ["SPANISH"],
+      "tags": []
+    },
+    "film_lang": "es",
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    },
+    "note": "A Spanish film can't be dubbed into Spanish: the key is SensaCine's, the film is heard in its own language."
+  },
+  {
+    "source": "sensacine",
+    "title": "La Bola Negra",
+    "cinema": "CinDiag",
+    "labels": {
+      "key": "dubbed_st",
+      "languages": ["SPANISH"],
+      "tags": []
+    },
+    "film_lang": "es",
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "El director",
+    "cinema": "Glòries",
+    "labels": {
+      "key": "local",
+      "languages": ["SPANISH"],
+      "tags": ["Localization.Language.Spanish"]
+    },
+    "film_lang": "es",
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Hermanas",
+    "cinema": "Glòries",
+    "labels": {
+      "key": "local",
+      "languages": ["SPANISH"],
+      "tags": ["Localization.Language.Spanish", "Localization.Version.Original"]
+    },
+    "film_lang": "es",
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    }
+  },
+  {
+    "source": "sensacine",
+    "title": "Para vivir: El implacable tiempo de Pablo Milanés",
+    "cinema": "Girona",
+    "labels": {
+      "key": "dubbed",
+      "languages": ["ENGLISH", "PORTUGUESE", "SPANISH"],
+      "tags": []
+    },
+    "film_lang": "es",
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    },
+    "note": "A Cuban documentary about Pablo Milanés, heard in Spanish."
+  },
+  {
+    "source": "sensacine",
+    "title": "Los Juegos del Hambre: Amanecer en la cosecha",
+    "cinema": "Glòries",
+    "labels": {
+      "key": "local",
+      "languages": ["ENGLISH"],
+      "tags": ["Localization.Language.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "en"
+    },
+    "failing": "Read as dubbed: the Version.Original tag isn't read.",
+    "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE. (Glòries 20:20 and 21:10)."
+  },
+  {
+    "source": "sensacine",
+    "title": "Ahora los suegros son ellos",
+    "cinema": "Glòries",
+    "labels": {
+      "key": "local",
+      "languages": ["ENGLISH"],
+      "tags": ["Localization.Language.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "en"
+    },
+    "failing": "Read as dubbed: the Version.Original tag isn't read.",
+    "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE. (Glòries 20:00 and 22:10)."
+  },
+  {
+    "source": "sensacine",
+    "title": "Oro sin ley",
+    "cinema": "Balmes",
+    "labels": {
+      "key": "local",
+      "languages": ["ENGLISH", "FRENCH"],
+      "tags": ["Localization.Language.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "en"
+    },
+    "failing": "Read as dubbed: the Version.Original tag isn't read.",
+    "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE."
+  },
+  {
+    "source": "sensacine",
+    "title": "Hope",
+    "cinema": "Arenas",
+    "labels": {
+      "key": "local",
+      "languages": ["ENGLISH", "KOREAN"],
+      "tags": ["Localization.Language.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    },
+    "failing": "Read as dubbed: the Version.Original tag isn't read.",
+    "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE. A Korean film."
+  },
+  {
+    "source": "sensacine",
+    "title": "Sanguine (Spieces)",
+    "cinema": "Arenas",
+    "labels": {
+      "key": "local",
+      "languages": ["FRENCH"],
+      "tags": ["Localization.Language.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    },
+    "failing": "Read as dubbed: the Version.Original tag isn't read.",
+    "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE."
+  },
+  {
+    "source": "sensacine",
+    "title": "Rose",
+    "cinema": "Balmes",
+    "labels": {
+      "key": "local",
+      "languages": ["GERMAN"],
+      "tags": ["Localization.Language.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    },
+    "failing": "Read as dubbed: the Version.Original tag isn't read.",
+    "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE."
+  },
+  {
+    "source": "sensacine",
+    "title": "Ramayana: El nacimiento de una leyenda",
+    "cinema": "Arenas",
+    "labels": {
+      "key": "local",
+      "languages": ["HINDI"],
+      "tags": ["Localization.Language.Spanish", "Localization.Version.Original"]
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "other"
+    },
+    "failing": "Read as dubbed: the Version.Original tag isn't read.",
+    "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE."
+  },
+  {
+    "source": "sensacine",
+    "title": "La ciudad de las estrellas. La La Land",
+    "cinema": "Aribau",
+    "labels": {
+      "key": "dubbed",
+      "languages": ["ENGLISH"],
+      "tags": []
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "en"
+    },
+    "failing": "Read as dubbed: an untagged 'dubbed' key isn't always a dub.",
+    "note": "Mooby lists Aribau's La La Land as VOSE; the English feed lists it too."
+  },
+  {
+    "source": "sensacine",
+    "title": "Los Inmortales",
+    "cinema": "Aribau",
+    "labels": {
+      "key": "dubbed",
+      "languages": ["ENGLISH"],
+      "tags": []
+    },
+    "truth": {
+      "version": "original",
+      "audio_lang": "en"
+    },
+    "failing": "Read as dubbed: an untagged 'dubbed' key isn't always a dub.",
+    "note": "Highlander at Aribau: Mooby lists it as VOSE."
+  },
+  {
+    "source": "sensacine",
+    "title": "La oveja Shaun: Misión calabaza",
+    "cinema": "Verdi",
+    "labels": {
+      "key": "dubbed",
+      "languages": ["ENGLISH"],
+      "tags": []
+    },
+    "truth": {
+      "version": "original"
+    },
+    "failing": "Read as dubbed: an untagged 'dubbed' key isn't always a dub.",
+    "note": "Verdi's own page labels it SENSE DIÀLEGS: no dialogue."
+  }
+]
