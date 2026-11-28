@@ -212,7 +212,7 @@ const GAP_FILMS = [
     "Un fotògraf i una guia turística segueixen les petjades d'un artista desaparegut pels carrers del Born.",
   ],
   [
-    "Paper Moons",
+    "Les hores petites",
     "Every lie has a second act.",
     ["Grace Whitfield"],
     ["Leo Hartman", "Isla Donnelly"],
