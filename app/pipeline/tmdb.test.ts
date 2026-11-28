@@ -468,6 +468,14 @@ describe("enrich", () => {
         ],
         "/movie/3": [ok({ id: 3, runtime: 95, imdb_id: "tt0181353" })],
       };
+      const searchFindingIt = {
+        ...search,
+        "/search/movie?query=La invitación": [
+          ok({
+            results: [result(3, "La invitación", "1982-05-13"), result(950028, "The Invite", "")],
+          }),
+        ],
+      };
       const theInvite = {
         "/movie/950028": [
           ok({ id: 950028, title: "The Invite", runtime: 105, imdb_id: "tt14173636" }),
@@ -486,7 +494,7 @@ describe("enrich", () => {
         });
 
       it("is the match, with its details, in one more request", async () => {
-        const fetcher = fakeTmdb({ ...search, ...found(950028), ...theInvite });
+        const fetcher = fakeTmdb({ ...searchFindingIt, ...found(950028), ...theInvite });
         const { films, stats } = await enrich([invite], context(fetcher), { apiKey: "k" });
         expect(films[0]).toMatchObject({
           tmdb_id: 950028,
@@ -505,14 +513,49 @@ describe("enrich", () => {
         ]);
       });
 
-      it("is the match when the search finds nothing", async () => {
-        const fetcher = fakeTmdb({
-          "/search/movie?query=La invitación": [ok({ results: [] })],
-          ...found(950028),
-          ...theInvite,
+      it("is the match when the search finds nothing but it's titled as listed", async () => {
+        const amy: ScrapedFilm = {
+          ...listing("Amy (La chica de trás del nombre)"),
+          imdb_id: "tt2870648",
+        };
+        const { films } = await lookUp(amy, {
+          "/search/movie?query=Amy (La chica de trás del nombre)": [ok({ results: [] })],
+          "/find/tt2870648": [ok({ movie_results: [{ id: 331781 }] })],
+          "/movie/331781": [ok({ id: 331781, title: "Amy", runtime: 128, imdb_id: "tt2870648" })],
         });
-        const { films } = await enrich([invite], context(fetcher), { apiKey: "k" });
+        expect(films[0]?.tmdb_id).toBe(331781);
+      });
+
+      it("is the match by the source's year, whatever its title", async () => {
+        const { films } = await lookUp(
+          { ...invite, year: 2026 },
+          {
+            ...search,
+            ...found(950028),
+            "/movie/950028": [
+              ok({ id: 950028, runtime: 105, imdb_id: "tt14173636", release_date: "2026-06-25" }),
+            ],
+          },
+        );
         expect(films[0]?.tmdb_id).toBe(950028);
+      });
+
+      // Paris, Texas listed with a typo'd imdb id: another film's.
+      it("isn't the match when nothing ties it to the listing, nor is the title's film", async () => {
+        const { films } = await lookUp(
+          { ...listing("Paris, Texas"), imdb_id: "tt0087883" },
+          {
+            "/search/movie?query=Paris, Texas": [
+              ok({ results: [result(655, "Paris, Texas", "1984-05-19")] }),
+            ],
+            "/movie/655": [ok({ id: 655, runtime: 147, imdb_id: "tt0087884" })],
+            "/find/tt0087883": [ok({ movie_results: [{ id: 9 }] })],
+            "/movie/9": [
+              ok({ id: 9, title: "Babes in Toyland", runtime: 99, release_date: "1986-12-19" }),
+            ],
+          },
+        );
+        expect(films[0]?.tmdb_id).toBeUndefined();
       });
 
       it.each([

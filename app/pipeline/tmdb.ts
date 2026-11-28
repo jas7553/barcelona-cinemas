@@ -16,6 +16,8 @@ import {
   inSpanishFirstRun,
   isFeatureLength,
   MAX_DETAIL_PROBES,
+  mayBeTitled,
+  nearYear,
   rankCandidates,
 } from "./tmdb-rank.ts";
 import {
@@ -34,7 +36,7 @@ import type { PipelineContext, ScrapedFilm } from "./types.ts";
  * Bump when the matching rules change, so matches made under the old rules are looked up again on
  * the next refresh rather than at their TTL.
  */
-export const TMDB_MATCH_VERSION = 6;
+export const TMDB_MATCH_VERSION = 7;
 
 const DEFAULT_ENRICH_TTL_DAYS = 7;
 /** A film TMDb doesn't know yet may be added any day. */
@@ -198,6 +200,9 @@ interface LookupResult {
  * The TMDb match for a listed title, or `undefined`. When the search finds no film it trusts, the
  * source's imdb id names the film, if TMDb has exactly one with it.
  *
+ * The source's imdb id overrules a title pick, a Spanish first run aside, and only a film it names
+ * that answers to the listing is taken in its place: with none, there is no match.
+ *
  * `knownTitle` is the English title an earlier match gave this listing. It's searched only when
  * the listed title names no film exactly, in English or Spanish: searching it first would repeat
  * an earlier wrong guess forever.
@@ -213,16 +218,19 @@ async function findMatch(
 ): Promise<TmdbMetadata | undefined> {
   let title = film.title;
   let results = await client.search(title);
+  const searched = [results];
   if (exactMatches(title, results).length === 0) {
     // Probably a Spanish-titled listing. TMDb found these films by some translation of their title
     // but names them in English, so nothing says which one is meant. Named in Spanish, the film
     // whose title this is can be told from one that merely resembles it.
     const spanish = results.length > 0 ? await client.search(title, "es-ES") : [];
+    searched.push(spanish);
     if (exactMatches(title, spanish).length > 0) {
       results = spanish;
     } else if (knownTitle && normalizeTitle(knownTitle) !== normalizeTitle(title)) {
       title = knownTitle;
       results = await client.search(knownTitle);
+      searched.push(results);
     }
   }
 
@@ -263,10 +271,19 @@ async function findMatch(
       if (!overruled && (sameTitle || backsStandIn(pick, detail, today))) chosen = pick.id;
     }
   }
+  // A source's imdb id may be wrong, so the film it names must answer to the listing: by its title,
+  // by another a search for it found it under (a translation, say), or by year.
+  const answersToListing = (detail: Detail): boolean =>
+    [film.title, knownTitle].some((t) => t !== undefined && mayBeTitled(t, detail)) ||
+    searched.some((found) => found.some((result) => result.id === detail.id)) ||
+    nearYear(detail.release_date, film.year);
   if (chosen === undefined && film.imdb_id !== undefined) {
     const found = await client.findByImdb(film.imdb_id);
     const only = found.length === 1 ? found[0] : undefined;
-    if (only !== undefined && !contradictsSource(await detailOf(only), film.imdb_id)) chosen = only;
+    if (only !== undefined) {
+      const detail = await detailOf(only);
+      if (!contradictsSource(detail, film.imdb_id) && answersToListing(detail)) chosen = only;
+    }
   }
   if (chosen === undefined) return undefined;
 

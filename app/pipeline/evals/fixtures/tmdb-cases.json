@@ -645,6 +645,16 @@
     "tags": ["spanish-title", "new-release"]
   },
   {
+    "title": "La Bola Negra",
+    "imdb_id": "tt2870648",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1422041
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "Constructed: SensaCine's 'La Bola Negra' with Amy's tt2870648 as a wrong source id. Mooby lists it with tt35511966 = TMDb 1422041 (Los Javis, 2026), in its Spanish first run, so the title's film stands."
+  },
+  {
     "title": "La invitación",
     "imdb_id": "tt14173636",
     "now": "2026-11-28T20:24:32.559Z",
@@ -732,6 +742,16 @@
       "tmdb_id": 1564614
     },
     "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Lisboa story",
+    "imdb_id": "tt2870648",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 390
+    },
+    "tags": ["spanish-title", "repertory"],
+    "note": "Constructed: SensaCine's 'Lisboa story' (original title 'Lisbon Story', 1h 40min) with Amy's tt2870648 as a wrong source id. Verdi lists the same film with tt0110361 (Wenders, 1994) = TMDb 390. TMDb's /find gives 331781 'Amy', which nothing ties to the listing."
   },
   {
     "title": "Lisboa Story",

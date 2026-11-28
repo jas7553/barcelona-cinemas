@@ -52,6 +52,7 @@ const Genre = z.object({ name: Text }).transform((genre) => genre.name);
 export const Detail = z.object({
   id: lenient(z.int()),
   title: lenient(Text),
+  original_title: lenient(Text),
   overview: lenient(Text),
   tagline: lenient(Text),
   vote_average: lenient(z.number().min(0).max(10)),

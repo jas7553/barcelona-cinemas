@@ -7227,6 +7227,26 @@
       }
     ]
   },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=La+Bola+Negra": {
+    "results": [
+      {
+        "id": 1422041,
+        "title": "LA BOLA NEGRA",
+        "original_title": "La bola negra",
+        "original_language": "es",
+        "release_date": "2026-09-25",
+        "genre_ids": [18, 10752]
+      },
+      {
+        "id": 75808,
+        "title": "The Black Marble",
+        "original_title": "The Black Marble",
+        "original_language": "en",
+        "release_date": "1980-03-07",
+        "genre_ids": [35, 80, 10749]
+      }
+    ]
+  },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=La+La+Land": {
     "results": [
       {
@@ -7976,6 +7996,18 @@
     ]
   },
   "https://api.themoviedb.org/3/search/movie?language=en-US&query=Lisboa+Story": {
+    "results": [
+      {
+        "id": 390,
+        "title": "Lisbon Story",
+        "original_title": "Lisbon Story",
+        "original_language": "en",
+        "release_date": "1994-12-16",
+        "genre_ids": [18, 10402]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Lisboa+story": {
     "results": [
       {
         "id": 390,
@@ -12863,6 +12895,18 @@
     ]
   },
   "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Lisboa+Story": {
+    "results": [
+      {
+        "id": 390,
+        "title": "Historias de Lisboa",
+        "original_title": "Lisbon Story",
+        "original_language": "en",
+        "release_date": "1994-12-16",
+        "genre_ids": [18, 10402]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Lisboa+story": {
     "results": [
       {
         "id": 390,

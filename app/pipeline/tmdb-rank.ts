@@ -37,6 +37,12 @@ function films(results: readonly SearchResult[]): SearchResult[] {
   return results.filter((result) => !result.genre_ids.includes(TV_MOVIE_GENRE));
 }
 
+/** Released within a year of `year`; never when either is unknown. */
+export function nearYear(value: string | undefined, year: number | undefined): boolean {
+  const day = releaseDay(value);
+  return day !== undefined && year !== undefined && Math.abs(Number(day.slice(0, 4)) - year) <= 1;
+}
+
 /** `normalizeTitle`, with accents dropped too. */
 function foldAccents(title: string): string {
   return normalizeTitle(title).normalize("NFD").replace(/\p{M}/gu, "");
@@ -57,6 +63,26 @@ function mayName(title: string, result: SearchResult): boolean {
     (named.startsWith(key) && SUBTITLE.test(named.slice(key.length))) ||
     (result.original_title !== undefined && foldAccents(result.original_title) === key)
   );
+}
+
+/** A subtitle or a gloss in brackets after the main title: "Amy (La chica de trás del nombre)". */
+const ADDENDUM = /^\s*[:\-–—(]/;
+
+/**
+ * Whether a listing titled `title` may be the film `detail` by its title or original title, give
+ * or take accents, or with a subtitle or gloss after either.
+ */
+export function mayBeTitled(title: string, detail: Detail): boolean {
+  const key = foldAccents(title);
+  return [detail.title, detail.original_title].some((value) => {
+    if (value === undefined) return false;
+    const named = foldAccents(value);
+    const longer = key.length > named.length ? key : named;
+    const shorter = longer === key ? named : key;
+    return (
+      named === key || (longer.startsWith(shorter) && ADDENDUM.test(longer.slice(shorter.length)))
+    );
+  });
 }
 
 /** The films (TV movies never count) whose title is `title`, normalized. */
@@ -85,13 +111,10 @@ export function rankCandidates(
   const exact = exactMatches(title, results);
   if (exact.length === 0) return { firstRun: [], ordered: films(results).slice(0, 1) };
   if (year !== undefined) {
-    const nearYear = (result: SearchResult): boolean => {
-      const day = releaseDay(result.release_date);
-      return day !== undefined && Math.abs(Number(day.slice(0, 4)) - year) <= 1;
-    };
+    const near = (result: SearchResult): boolean => nearYear(result.release_date, year);
     return {
       firstRun: [],
-      ordered: [...exact.filter(nearYear), ...exact.filter((result) => !nearYear(result))],
+      ordered: [...exact.filter(near), ...exact.filter((result) => !near(result))],
     };
   }
   const isRecent = (result: SearchResult): boolean =>
