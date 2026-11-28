@@ -1,4 +1,5 @@
 import { type Cinema, Film, type Listings, type Showing } from "../shared/listings.ts";
+import { isEnglish } from "../shared/english.ts";
 import { addDays, cinemaDay, madridIso } from "../shared/madrid.ts";
 
 const MINUTE = 60_000;
@@ -44,7 +45,8 @@ const CINEMA_TABLE = [
   { id: "arenas", name: "Mooby Arenas", short_name: "Arenas", chain: "Mooby", code: "Ar", neighborhood: "Plaça d'Espanya", description: "Multiplex in the old bullring", position: [41.3763, 2.1493], website_url: "https://www.moobycinemas.com/arenas?setLang=en", coverage: "full", through: 20 },
   { id: "balmes", name: "Mooby Balmes", short_name: "Balmes", chain: "Mooby", code: "Ba", neighborhood: "Sant Gervasi", description: "Multiplex", position: [41.4072, 2.1386], website_url: "https://www.moobycinemas.com/balmes?setLang=en", coverage: "full", through: 20 },
   { id: "bosque", name: "Mooby Bosque", short_name: "Bosque", chain: "Mooby", code: "Bo", neighborhood: "Gràcia", description: "Multiplex", position: [41.4015, 2.1516], website_url: "https://www.moobycinemas.com/bosque?setLang=en", coverage: "full", through: 20 },
-  { id: "glories", name: "Mooby Glòries", short_name: "Glòries", chain: "Mooby", code: "Gl", neighborhood: "Poblenou", description: "Mall multiplex", position: [41.4054, 2.1929], website_url: "https://www.moobycinemas.com/glories?setLang=en", coverage: "full", through: 20 },
+  // Presales after a gap too (`PRESALES`), as Mooby lists them.
+  { id: "glories", name: "Mooby Glòries", short_name: "Glòries", chain: "Mooby", code: "Gl", neighborhood: "Poblenou", description: "Mall multiplex", position: [41.4054, 2.1929], website_url: "https://www.moobycinemas.com/glories?setLang=en", coverage: "full", through: 5 },
   // The cinema with no showings at all.
   { id: "sarria", name: "Mooby Sarrià", short_name: "Sarrià", chain: "Mooby", code: "Sa", neighborhood: "Sant Gervasi", description: "Multiplex", position: [41.3945, 2.1336], website_url: "https://www.moobycinemas.com/sarria?setLang=en", coverage: "full" },
   { id: "diagonal", name: "Cinesa Diagonal", short_name: "Diagonal", chain: "Cinesa", code: "Di", neighborhood: "Les Corts", description: "Multiplex", position: [41.3938, 2.1364], website_url: "https://www.cinesa.es/cines/diagonal/", coverage: "full", through: 20 },
@@ -69,6 +71,9 @@ const SPECS: readonly CinemaSpec[] = CINEMA_TABLE;
 
 type CinemaKey = (typeof CINEMA_TABLE)[number]["id"];
 
+/** Day offsets past a cinema's `through` and a gap, on which it lists presales. */
+const PRESALES: Partial<Record<CinemaKey, readonly number[]>> = { glories: [12, 17, 18, 19] };
+
 const MULTIPLEXES = [
   "aribau",
   "arenas",
@@ -85,7 +90,7 @@ const LISTING_CINEMAS = CINEMA_TABLE.filter((c) => "through" in c).map((c) => c.
 
 /**
  * Showings of one film at one cinema: every `time` on every day offset from today. Days past the
- * cinema's `through` are dropped, as its sources have not published them.
+ * cinema's `through` are dropped, as its sources have not published them, but for its presales.
  */
 interface Run {
   cinema: CinemaKey;
@@ -678,35 +683,30 @@ function films(year: number): FilmSpec[] {
   ];
 }
 
-function isEnglishOriginal(showing: Showing): boolean {
-  return showing.version === "original" && showing.audio === "en";
-}
-
 function showings(today: string, filmId: string, runs: readonly Run[]): Showing[] {
   return runs.flatMap((run) => {
-    const lastDay = CINEMA_TABLE.find((c) => c.id === run.cinema);
-    const published = lastDay !== undefined && "through" in lastDay ? lastDay.through : -1;
-    return run.days
-      .filter((offset) => offset <= published)
-      .flatMap((offset) =>
-        run.times
-          .map((time): Showing => {
-            const day = addDays(today, offset);
-            const date = time < "06:00" ? addDays(day, 1) : day;
-            const version = run.version ?? "original";
-            const showing: Showing = {
-              cinema_id: run.cinema,
-              starts_at: madridIso(date, time),
-              version,
-              audio: run.audio ?? (version === "dubbed" ? "other" : "en"),
-            };
-            if (run.booking === true) {
-              showing.booking_url = `https://www.moobycinemas.com/${run.cinema}/book/${filmId}/${date}/${time.replace(":", "")}`;
-            }
-            return showing;
-          })
-          .filter((s) => offset !== NO_ENGLISH_DAY || !isEnglishOriginal(s)),
-      );
+    const through = SPECS.find((c) => c.id === run.cinema)?.through ?? -1;
+    const listed = (offset: number) =>
+      offset <= through || PRESALES[run.cinema]?.includes(offset) === true;
+    return run.days.filter(listed).flatMap((offset) =>
+      run.times
+        .map((time): Showing => {
+          const day = addDays(today, offset);
+          const date = time < "06:00" ? addDays(day, 1) : day;
+          const version = run.version ?? "original";
+          const showing: Showing = {
+            cinema_id: run.cinema,
+            starts_at: madridIso(date, time),
+            version,
+            audio: run.audio ?? (version === "dubbed" ? "other" : "en"),
+          };
+          if (run.booking === true) {
+            showing.booking_url = `https://www.moobycinemas.com/${run.cinema}/book/${filmId}/${date}/${time.replace(":", "")}`;
+          }
+          return showing;
+        })
+        .filter((s) => offset !== NO_ENGLISH_DAY || !isEnglish(s)),
+    );
   });
 }
 

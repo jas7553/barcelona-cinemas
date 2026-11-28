@@ -110,11 +110,24 @@ describe("covers", () => {
       expect(doc.cinemas.filter((c) => !listing.has(c.id)).map((c) => c.id)).toEqual(["sarria"]);
     });
 
-    it("showings no later than each cinema's published_through", () => {
-      for (const s of all) {
-        const through = cinema(s.cinema_id)?.published_through ?? "";
-        expect(dayOf(s.starts_at) <= through).toBe(true);
-      }
+    it("showings no later than each cinema's published_through, but for one cinema's presales", () => {
+      const presales = all.filter(
+        (s) => dayOf(s.starts_at) > (cinema(s.cinema_id)?.published_through ?? ""),
+      );
+      expect(new Set(presales.map((s) => s.cinema_id))).toEqual(new Set(["glories"]));
+    });
+
+    it("a cinema with presales listed after a gap past its published_through", () => {
+      const through = cinema("glories")?.published_through ?? "";
+      const days = new Set(
+        all.filter((s) => s.cinema_id === "glories").map((s) => dayOf(s.starts_at)),
+      );
+      expect(through).toBe(addDays(today, 5));
+      expect(days.has(through)).toBe(true);
+      expect(days.has(addDays(through, 1)) || days.has(addDays(through, 2))).toBe(false);
+      expect([...days].filter((d) => d > through).sort()).toEqual(
+        [12, 17, 18, 19].map((d) => addDays(today, d)),
+      );
     });
 
     it("cinemas publishing different distances, so later days are partly published", () => {

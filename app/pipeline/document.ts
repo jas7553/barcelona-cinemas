@@ -332,31 +332,34 @@ function filmFields({ group, id }: Identified): Omit<Film, "showings" | "previou
   };
 }
 
-/** Each cinema with its sources' answer; `published_through` capped at the window's end. */
+/**
+ * Each cinema with its sources' answer: `published_through` is their full programme's last day,
+ * capped at the window's end. Presales after it stay listed; a cinema listing only those, its
+ * sources naming no such day, is published through yesterday.
+ */
 function listCinemas(
   cinemas: ReadonlyMap<string, CinemaFacts>,
   cinemaStatus: ReadonlyMap<string, CinemaStatus>,
   films: readonly Film[],
-  lastDay: string,
+  { today, lastDay }: { today: string; lastDay: string },
 ): Cinema[] {
-  const latestListed = new Map<string, string>();
-  for (const s of films.flatMap((f) => f.showings)) {
-    const day = cinemaDay(new Date(s.starts_at));
-    if (day > (latestListed.get(s.cinema_id) ?? "")) latestListed.set(s.cinema_id, day);
-  }
+  const listing = new Set(films.flatMap((f) => f.showings.map((s) => s.cinema_id)));
   return [...cinemas].map(([key, facts]): Cinema => {
     const status = cinemaStatus.get(key);
-    const listed = latestListed.get(facts.id);
+    const listed = listing.has(facts.id);
     if (status === undefined) {
-      if (listed !== undefined) throw new Error(`no source status for ${key}, which has showings`);
+      if (listed) throw new Error(`no source status for ${key}, which has showings`);
       return facts;
     }
     const reported = status.published_through;
-    const published = reported !== undefined && reported > lastDay ? lastDay : reported;
-    const through = [published, listed]
-      .filter((d) => d !== undefined)
-      .sort()
-      .at(-1);
+    const through =
+      reported === undefined
+        ? listed
+          ? addDays(today, -1)
+          : undefined
+        : reported > lastDay
+          ? lastDay
+          : reported;
     return {
       ...facts,
       ...(through !== undefined && { published_through: through }),
@@ -409,7 +412,7 @@ export function buildDocument(input: DocumentInput): BuiltDocument {
   const listings = Listings.parse({
     schema_version: 2,
     generated_at: now.toISOString(),
-    cinemas: listCinemas(cinemas, cinemaStatus, listedFilms, lastDay),
+    cinemas: listCinemas(cinemas, cinemaStatus, listedFilms, { today, lastDay }),
     films: listedFilms,
   });
   return { listings, state: { last_showing: lastShowing, listed_titles: listedTitles } };

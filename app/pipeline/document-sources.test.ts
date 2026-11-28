@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { madridIso } from "../shared/madrid.ts";
+import { addDays, cinemaDay, madridIso } from "../shared/madrid.ts";
 import { buildDocument, cinemaFacts, type CinemaStatus, type DocumentFilm } from "./document.ts";
+import { sourceCinemas } from "./providers/support.ts";
 import { loadRegistry } from "./registry.ts";
 
 const NOW = new Date("2026-11-27T10:00:00+01:00");
@@ -44,5 +45,32 @@ describe("buildDocument across sources", () => {
     expect(listings.films.flatMap(({ showings }) => showings)).toEqual([
       { cinema_id: "aribau", starts_at: START, version: "original", audio: "en" },
     ]);
+  });
+
+  // Mooby Balmes, 2026-11-28: the full programme through Thursday, then presales after a gap.
+  it("publishes a cinema through its full programme, its presales listed after it", () => {
+    const now = new Date("2026-11-28T10:00:00+01:00");
+    const full = Array.from({ length: 6 }, (_, i) => addDays("2026-11-28", i));
+    const presales = ["2026-12-10", "2026-12-15", "2026-12-16", "2026-12-17"];
+    const showings = [...full, ...presales].map((day) => ({
+      cinema: "Balmes",
+      starts_at: madridIso(day, "20:00"),
+      version: "original" as const,
+    }));
+    const reported = sourceCinemas(["Balmes"], [{ title: "Avatar", showings }], now);
+    const { listings } = buildDocument({
+      now,
+      cinemas,
+      cinemaStatus: new Map([
+        ...status,
+        ["Balmes", { checked_at: now.toISOString(), ...reported["Balmes"] }],
+      ]),
+      films: [{ title: "Avatar", tmdb_id: 19995, original_lang: "en", showings }],
+    });
+    expect(listings.cinemas.find((c) => c.id === "balmes")?.published_through).toBe("2026-12-03");
+    const days = listings.films.flatMap((f) =>
+      f.showings.map((s) => cinemaDay(new Date(s.starts_at))),
+    );
+    expect(days).toEqual([...full, ...presales]);
   });
 });

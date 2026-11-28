@@ -142,18 +142,19 @@ describe("buildDocument", () => {
     });
 
     it.each([
-      ["an earlier day", "2026-11-25"],
-      ["no day", undefined],
+      ["an earlier day", "2026-11-25", "2026-11-25"],
+      ["no day", undefined, "2026-11-23"],
     ])(
-      "never puts published_through before a listed showing's cinema day, given %s",
-      (_, publishedThrough) => {
+      "keeps a presale after published_through listed, given %s",
+      (_, publishedThrough, expected) => {
         const built = build(
           NOW,
           // 01:30 on the 28th is the 27th's last showing.
           [film("Alien", [showing("Verdi", "2026-11-28", "01:30")])],
           { status: answered(NOW, publishedThrough) },
         );
-        expect(cinemaOf(built, "verdi").published_through ?? "").toBe("2026-11-27");
+        expect(cinemaOf(built, "verdi").published_through).toBe(expected);
+        expect(allShowings(built)).toHaveLength(1);
       },
     );
 
@@ -624,8 +625,19 @@ describe("buildDocument, for any valid input", () => {
       const start = new Date(s.starts_at);
       expect(start.getTime()).toBeGreaterThan(now.getTime());
       expect(cinemaDay(start) >= today && cinemaDay(start) <= lastDay).toBe(true);
-      const publishedThrough = doc.cinemas.find((c) => c.id === s.cinema_id)?.published_through;
-      expect((publishedThrough ?? "") >= cinemaDay(start)).toBe(true);
+    }
+
+    // published_through is the sources' full programme, capped at the window's end: a showing
+    // after it is a presale, listed all the same (below).
+    for (const [key, facts] of CINEMAS) {
+      const reported = input.status.get(key)?.published_through;
+      const listing = doc.films.some((f) => f.showings.some((s) => s.cinema_id === facts.id));
+      const through = doc.cinemas.find((c) => c.id === facts.id)?.published_through;
+      if (reported !== undefined) {
+        expect(through).toBe(reported > lastDay ? lastDay : reported);
+      } else {
+        expect(through).toBe(listing ? addDays(today, -1) : undefined);
+      }
     }
 
     // Nothing listable goes missing: every labelled showing at a registry cinema in the window.
