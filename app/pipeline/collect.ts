@@ -1,6 +1,7 @@
 /**
  * Collection: every provider fetched in parallel, each retried once on a transient failure or an
- * empty result, and a provider that still has nothing standing in with its last good snapshot.
+ * empty result and cut off at a deadline, and a provider that still has nothing standing in with
+ * its last good snapshot.
  */
 import type { CinemaStatus } from "./document.ts";
 import { errorMessage, FetchError, HttpError, isRetryable, NotConfiguredError } from "./errors.ts";
@@ -41,6 +42,15 @@ export interface RetryPolicy {
  */
 const PROVIDER_RETRY: RetryPolicy = { delayMs: 30_000, startDeadlineMs: 55_000 };
 
+/**
+ * How long collection may take, from its start: a provider still running then is cut off and
+ * counts as failed, so the slowest host can't take the run's time limit with it.
+ */
+const COLLECTION_DEADLINE_MS = 150_000;
+
+/** Longer than any provider's page timeout: one that stops asking then has its last answer in time. */
+const WIND_DOWN_MS = 20_000;
+
 /** A monotonic clock in ms, and a wait on it. */
 export interface Timer {
   now(): number;
@@ -54,7 +64,7 @@ export const realTimer: Timer = {
 
 /** Why a provider's fetch gave no films: the last attempt's failure and why it wasn't retried. */
 interface Failure {
-  outcome: "not_configured" | "not_retryable" | "over_budget" | "retry_failed";
+  outcome: "not_configured" | "not_retryable" | "over_budget" | "retry_failed" | "deadline";
   exception_type: string;
   error: string;
   http_status?: number;
@@ -117,6 +127,8 @@ export interface CollectOptions {
   previousSnapshots?: ProviderSnapshots;
   retry?: RetryPolicy;
   timer?: Timer;
+  /** `COLLECTION_DEADLINE_MS` unless given; a provider's `windDown` aborts `WIND_DOWN_MS` before it. */
+  deadlineMs?: number;
 }
 
 function errorFields(error: unknown, { secretUrls = false }: Provider): Omit<Failure, "outcome"> {
@@ -160,17 +172,22 @@ type Fetched =
   | { ok: true; result: ProviderResult; attempts: number }
   | { ok: false; failure: Failure; attempts: number };
 
-/** `provider.fetch`, retried once on a transient error or zero films if the budget allows. */
+/**
+ * `provider.fetch`, retried once on a transient error or zero films if the budget allows;
+ * `attempts` counts the attempts started.
+ */
 async function fetchWithRetry(
   provider: Provider,
   ctx: ProviderContext,
   retry: RetryPolicy,
   timer: Timer,
+  attempts: { started: number },
 ): Promise<Fetched> {
   const firstStarted = timer.now();
   const retryFits = (): boolean =>
     timer.now() - firstStarted + retry.delayMs <= retry.startDeadlineMs;
   for (let attempt = 1; ; attempt++) {
+    attempts.started = attempt;
     const attemptStarted = timer.now();
     const attemptFields = (): LogFields => ({
       provider: provider.name,
@@ -289,14 +306,68 @@ function mergeStatus(outcomes: readonly ProviderOutcome[]): Map<string, CinemaSt
   return merged;
 }
 
+interface Deadline {
+  ms: number;
+  windDown: AbortSignal;
+  cutOff: AbortSignal;
+}
+
+/**
+ * `fetchWithRetry`, or a `deadline` failure if the deadline cuts it off first. A provider cut off
+ * may still be running; its requests from then on fail at once.
+ */
+async function fetchByDeadline(
+  provider: Provider,
+  ctx: ProviderContext,
+  { retry, timer, deadline }: { retry: RetryPolicy; timer: Timer; deadline: Deadline },
+): Promise<Fetched> {
+  const { cutOff, windDown } = deadline;
+  const attempts = { started: 0 };
+  const fetcher: ProviderContext["fetcher"] = {
+    get: (url, options) =>
+      cutOff.aborted
+        ? Promise.reject(new Error("the collection deadline has passed"))
+        : ctx.fetcher.get(url, options),
+  };
+  const started = timer.now();
+  let onCutOff = (): void => undefined;
+  const cut = new Promise<Fetched>((resolve) => {
+    onCutOff = () => {
+      const failure: Failure = {
+        outcome: "deadline",
+        exception_type: "Deadline",
+        error: `still running ${deadline.ms} ms after collection started`,
+      };
+      ctx.log.warn("collection_failure", {
+        provider: provider.name,
+        attempt: attempts.started,
+        total_elapsed_ms: Math.round(timer.now() - started),
+        ...failure,
+      });
+      resolve({ ok: false, failure, attempts: attempts.started });
+    };
+  });
+  if (cutOff.aborted) onCutOff();
+  else cutOff.addEventListener("abort", onCutOff, { once: true });
+  try {
+    return await Promise.race([
+      fetchWithRetry(provider, { ...ctx, fetcher, windDown }, retry, timer, attempts),
+      cut,
+    ]);
+  } finally {
+    cutOff.removeEventListener("abort", onCutOff);
+  }
+}
+
 async function collectOne(
   provider: Provider,
   ctx: ProviderContext,
   previous: ProviderSnapshot | undefined,
-  { retry, timer }: { retry: RetryPolicy; timer: Timer },
+  options: { retry: RetryPolicy; timer: Timer; deadline: Deadline },
 ): Promise<ProviderOutcome> {
+  const { timer } = options;
   const started = timer.now();
-  const fetched = await fetchWithRetry(provider, ctx, retry, timer);
+  const fetched = await fetchByDeadline(provider, ctx, options);
   const duration_ms = Math.round(timer.now() - started);
   const base = { provider: provider.name, attempts: fetched.attempts, duration_ms };
 
@@ -379,13 +450,34 @@ async function collectOne(
 export async function collect(
   providers: readonly Provider[],
   ctx: ProviderContext,
-  { previousSnapshots = {}, retry = PROVIDER_RETRY, timer = realTimer }: CollectOptions = {},
+  {
+    previousSnapshots = {},
+    retry = PROVIDER_RETRY,
+    timer = realTimer,
+    deadlineMs = COLLECTION_DEADLINE_MS,
+  }: CollectOptions = {},
 ): Promise<Collection> {
+  const windDown = new AbortController();
+  const cutOff = new AbortController();
+  const timeouts = [
+    setTimeout(
+      () => {
+        windDown.abort();
+      },
+      Math.max(0, deadlineMs - WIND_DOWN_MS),
+    ),
+    setTimeout(() => {
+      cutOff.abort();
+    }, deadlineMs),
+  ];
+  const deadline = { ms: deadlineMs, windDown: windDown.signal, cutOff: cutOff.signal };
   const outcomes = await Promise.all(
     providers.map((provider) =>
-      collectOne(provider, ctx, previousSnapshots[provider.name], { retry, timer }),
+      collectOne(provider, ctx, previousSnapshots[provider.name], { retry, timer, deadline }),
     ),
-  );
+  ).finally(() => {
+    timeouts.forEach(clearTimeout);
+  });
   const reports = outcomes.map(({ report }) => report);
   if (reports.every(({ failure }) => failure !== undefined)) {
     throw new CollectionError("All providers failed to return listings", reports);

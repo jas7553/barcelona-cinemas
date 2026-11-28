@@ -271,7 +271,7 @@ export function sensacineProvider({
 }: SensacineOptions = {}): Provider {
   return {
     name: SENSACINE,
-    async fetch({ fetcher, now, registry, log }) {
+    async fetch({ fetcher, now, registry, log, windDown }) {
       const dates = fetchDates(now, daysAhead);
       const missing = Object.keys(ids).filter((key) => !registry.has(key));
       if (missing.length > 0) {
@@ -304,10 +304,16 @@ export function sensacineProvider({
       let failed = 0;
       const answered = new Set<string>();
       const lostFrom = new Map<string, string>();
+      const unasked: string[] = [];
       const listed = await mapPool(theatres, CINEMA_WORKERS, async ([cinema, id]) => {
         const films: ListedFilm[] = [];
         let emptyDays = 0;
         for (const date of dates) {
+          if (windDown?.aborted === true) {
+            if (!lostFrom.has(cinema)) lostFrom.set(cinema, date);
+            unasked.push(cinema);
+            break;
+          }
           asked += 1;
           const page = await fetchPage(cinema, id, date);
           if (page === undefined) {
@@ -326,6 +332,9 @@ export function sensacineProvider({
       });
 
       reportPartialFailure(log, SENSACINE, "pages", { failed, total: asked });
+      if (unasked.length > 0) {
+        log.warn("sensacine_wound_down", { provider: SENSACINE, cinemas: unasked.sort() });
+      }
       const all = listed.flat();
       return {
         films: reconcile(filmsOnly(all, SENSACINE, log)),

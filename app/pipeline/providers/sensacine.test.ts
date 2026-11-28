@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Fetcher } from "../http.ts";
 import { loadRegistry } from "../registry.ts";
 import {
   ADMIT_ONE_THEATRES,
@@ -375,5 +376,35 @@ describe("sensacineProvider", () => {
     );
     expect(result.cinemas).toEqual({ Verdi: { published_through: "2026-03-28" } });
     expect(result.films.flatMap(({ showings }) => showings)).toHaveLength(3);
+  });
+
+  it("winding down, stops asking and reports a cinema only through the day before the first unread", async () => {
+    const at = (date: string) =>
+      JSON.stringify({
+        results: [entry("Film", ["ENGLISH"], { original: [showtime(`${date}T20:00:00`)] })],
+      });
+    const windDown = new AbortController();
+    const stub = stubFetcher({
+      [url("E1", "2026-03-28")]: at("2026-03-28"),
+      [url("E1", "2026-03-29")]: at("2026-03-29"),
+      [url("E1", "2026-03-30")]: at("2026-03-30"),
+    });
+    const fetcher: Fetcher = {
+      get: (target, options) => {
+        if (target.includes("d-2026-03-29")) windDown.abort();
+        return stub.fetcher.get(target, options);
+      },
+    };
+    const { log, events } = recordingLogger();
+    const result = await sensacineProvider({ ids: { Verdi: "E1" }, daysAhead: 3 }).fetch(
+      context(fetcher, { log, windDown: windDown.signal }),
+    );
+    expect(stub.requests).toHaveLength(2);
+    expect(result.films.flatMap(({ showings }) => showings)).toHaveLength(2);
+    expect(result.cinemas).toEqual({ Verdi: { published_through: "2026-03-29" } });
+    expect(events.find(({ event }) => event === "sensacine_wound_down")?.fields).toEqual({
+      provider: "sensacine",
+      cinemas: ["Verdi"],
+    });
   });
 });

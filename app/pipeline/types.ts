@@ -96,6 +96,11 @@ export interface PipelineContext {
 export interface ProviderContext extends PipelineContext {
   /** Every film the previous refresh's providers returned; empty on a cold start. */
   previousFilms: readonly ScrapedFilm[];
+  /**
+   * Aborts shortly before the collection deadline, past which a provider still running is cut off:
+   * one that can return part of its listings stops asking and returns what it read.
+   */
+  windDown?: AbortSignal;
 }
 
 export interface Provider {

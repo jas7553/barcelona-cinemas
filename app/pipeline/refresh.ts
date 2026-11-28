@@ -41,6 +41,8 @@ export interface RefreshInput {
   stopLookups?: () => boolean;
   retry?: RetryPolicy;
   timer?: Timer;
+  /** See `CollectOptions.deadlineMs`. */
+  collectionDeadlineMs?: number;
 }
 
 /**
@@ -84,6 +86,7 @@ export async function collectAndEnrich(
     stopLookups,
     retry,
     timer = realTimer,
+    collectionDeadlineMs,
   }: RefreshInput,
 ): Promise<Refreshed> {
   const started = timer.now();
@@ -91,7 +94,12 @@ export async function collectAndEnrich(
   const collection = await collect(
     providers,
     { ...ctx, previousFilms },
-    { previousSnapshots, timer, ...(retry && { retry }) },
+    {
+      previousSnapshots,
+      timer,
+      ...(retry && { retry }),
+      ...(collectionDeadlineMs !== undefined && { deadlineMs: collectionDeadlineMs }),
+    },
   );
   const collected = reconcile(collection.films, { stage: "collection", log: ctx.log });
   const reports = collection.providers;

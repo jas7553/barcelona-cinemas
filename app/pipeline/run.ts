@@ -30,6 +30,12 @@ import type { Provider } from "./types.ts";
  */
 export const LOOKUP_RESERVE_MS = 120_000;
 
+/**
+ * Collection ends with this left of the run's time limit, so a slow source leaves TMDb lookups time
+ * before `LOOKUP_RESERVE_MS`.
+ */
+export const COLLECTION_RESERVE_MS = 150_000;
+
 export interface RunInput {
   store: Store;
   log: Logger;
@@ -157,6 +163,7 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
       previousEnrichment: state?.enrichment ?? [],
       tmdbApiKey: config.tmdbApiKey,
       stopLookups: () => input.remainingMs() < LOOKUP_RESERVE_MS,
+      collectionDeadlineMs: Math.max(0, input.remainingMs() - COLLECTION_RESERVE_MS),
       timer,
       ...(input.retry && { retry: input.retry }),
     }).catch(async (error: unknown) => {

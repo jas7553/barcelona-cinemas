@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   collect,
   CollectionError,
@@ -680,5 +680,91 @@ describe("collect: what each cinema's sources said", () => {
       provider("two", [[film("B")]]),
     ]);
     expect(cinemaStatus).toEqual(new Map());
+  });
+});
+
+describe("collect: the deadline", () => {
+  const DEADLINE = 150_000;
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** A provider that answers `films` once `signal` aborts, asking for a page first. */
+  const waitsFor = (
+    name: string,
+    signal: (ctx: ProviderContext) => AbortSignal | undefined,
+    films: ScrapedFilm[] = [film("Slow")],
+  ): Provider & { requests: Promise<unknown>[] } => {
+    const requests: Promise<unknown>[] = [];
+    return {
+      name,
+      requests,
+      fetch: (ctx) =>
+        new Promise((resolve) => {
+          signal(ctx)?.addEventListener("abort", () => {
+            const request = ctx.fetcher.get("https://www.sensacine.com/x", { timeoutMs: 1 });
+            requests.push(request.catch((error: unknown) => error));
+            resolve({ films });
+          });
+        }),
+    };
+  };
+
+  async function runFor(providers: Provider[], ms: number, previous?: ProviderSnapshots) {
+    const { log, find } = captureLog();
+    const collecting = collect(providers, context(log), {
+      retry: RETRY,
+      timer: fakeTimer().timer,
+      deadlineMs: DEADLINE,
+      ...(previous && { previousSnapshots: previous }),
+    });
+    await vi.advanceTimersByTimeAsync(ms);
+    return { ...(await collecting), find };
+  }
+
+  it("cuts off a provider still running, which falls back to its snapshot, and goes on", async () => {
+    const cutOff = new AbortController();
+    const slow = waitsFor("sensacine", () => cutOff.signal);
+    const previous = snapshots({
+      sensacine: [new Date(NOW.getTime() - 6 * 3_600_000).toISOString(), [film("Snapshot")]],
+    });
+    const { films, providers, find } = await runFor([slow, healthy()], DEADLINE, previous);
+
+    expect(titles(films)).toEqual(["Dune: Part Two", "Snapshot"]);
+    expect(providers[0]).toMatchObject({
+      source: "fallback",
+      failure: { outcome: "deadline" },
+      fallback: { used: true },
+    });
+    expect(find("collection_failure")).toEqual([
+      expect.objectContaining({ provider: "sensacine", outcome: "deadline", attempt: 1 }),
+    ]);
+
+    // Still running, it gets no more answers.
+    cutOff.abort();
+    await expect(slow.requests[0]).resolves.toBeInstanceOf(Error);
+  });
+
+  it("winds a provider down ahead of the deadline, so what it read in time counts", async () => {
+    const partial = waitsFor("sensacine", (ctx) => ctx.windDown, [film("Partial")]);
+    const { films, providers, find } = await runFor([partial, healthy()], DEADLINE - 20_000);
+
+    expect(titles(films)).toEqual(["Dune: Part Two", "Partial"]);
+    expect(providers[0]).toMatchObject({ source: "fresh" });
+    expect(find("collection_failure")).toEqual([]);
+  });
+
+  it("fails the run when no provider answers in time", async () => {
+    const { log } = captureLog();
+    const never = new AbortController().signal;
+    const collecting = collect([waitsFor("one", () => never)], context(log), {
+      deadlineMs: DEADLINE,
+    });
+    const failed = expect(collecting).rejects.toBeInstanceOf(CollectionError);
+    await vi.advanceTimersByTimeAsync(DEADLINE);
+    await failed;
   });
 });

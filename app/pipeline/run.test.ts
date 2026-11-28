@@ -10,7 +10,12 @@ import { filmsOnly, sourceCinemas } from "./providers/support.ts";
 import { recordingLogger } from "./providers/testFetcher.ts";
 import { collectAndEnrich, type Refreshed } from "./refresh.ts";
 import { parseRegistry } from "./registry.ts";
-import { DocumentInvalidError, LOOKUP_RESERVE_MS, runRefresh } from "./run.ts";
+import {
+  COLLECTION_RESERVE_MS,
+  DocumentInvalidError,
+  LOOKUP_RESERVE_MS,
+  runRefresh,
+} from "./run.ts";
 import { readState } from "./state.ts";
 import { DOCUMENT_KEY, STATE_KEY, type Store } from "./store.ts";
 import { TMDB_MATCH_VERSION, type EnrichedFilm } from "./tmdb.ts";
@@ -273,6 +278,13 @@ describe("runRefresh", () => {
     await expect(h.run()).rejects.toThrow(DocumentInvalidError);
     expect(h.writes).toEqual([]);
     expect(h.metrics()).toEqual([expect.objectContaining({ RefreshFailure: 1 })]);
+  });
+
+  it("ends collection with the collection reserve left of the run's time", async () => {
+    const h = harness();
+    h.setRemainingMs(298_000);
+    await h.run();
+    expect(h.collect.mock.calls[0]?.[1].collectionDeadlineMs).toBe(298_000 - COLLECTION_RESERVE_MS);
   });
 
   it("stops starting TMDb lookups with less than the reserve left", async () => {

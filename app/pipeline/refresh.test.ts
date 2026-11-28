@@ -63,6 +63,23 @@ function match(title: string, tmdbId: number, imdbId: string): PreviousEnrichmen
 }
 
 describe("collectAndEnrich", () => {
+  it("cuts collection off at the deadline it's given", async () => {
+    vi.useFakeTimers();
+    try {
+      const stuck: Provider = { name: "stuck", fetch: () => new Promise(() => undefined) };
+      const refreshing = collectAndEnrich(context(), {
+        providers: [stuck, provider("one", [film("Project Hail Mary")])],
+        timer,
+        collectionDeadlineMs: 1_000,
+      });
+      await vi.advanceTimersByTimeAsync(1_000);
+      const { providers } = await refreshing;
+      expect(providers[0]?.failure?.outcome).toBe("deadline");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("reconciles on title before enrichment", async () => {
     const { films, stats } = await collectAndEnrich(context(), {
       providers: [
