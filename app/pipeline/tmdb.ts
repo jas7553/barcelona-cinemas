@@ -375,8 +375,8 @@ function namesakeClashes(films: readonly EnrichedFilm[]): Set<number> {
 
 /**
  * Each film with its TMDb metadata, in input order. An earlier result, match or miss, is reused
- * while fresh; a stale match is kept rather than lost when its lookup fails, finds nothing or is
- * over `maxLookups`. Logs `tmdb_enrichment_summary`.
+ * while fresh. A stale match is kept rather than lost when its lookup fails or is over
+ * `maxLookups`; a lookup that finds nothing replaces it with a miss. Logs `tmdb_enrichment_summary`.
  */
 export async function enrich(
   films: readonly ScrapedFilm[],
@@ -439,13 +439,13 @@ export async function enrich(
     }
     if (match) stats.tmdb_reenriched_count++;
     const result = await lookUpCounted(film, earlier?.english_title);
-    enriched.push(!result.enriched && match ? kept : result.film);
+    enriched.push(result.failed && match ? kept : result.film);
   }
 
   // A reused match can be stale (a classic matched before its remake was listed) or reached
   // through a provider's wrong imdb id. Either shows up as two films sharing an English title, so
   // those are looked up again by their listed title, as if nothing had been reused. Over the cap,
-  // such a film waits unmatched: a wrong match is worse than none.
+  // or when the lookup fails, such a film waits unmatched: a wrong match is worse than none.
   const clashes = namesakeClashes(enriched);
   for (const index of [...reused].filter((i) => clashes.has(i)).sort((a, b) => a - b)) {
     const film = films[index];
@@ -458,7 +458,7 @@ export async function enrich(
     }
     stats.tmdb_reenriched_count++;
     const result = await lookUpCounted(film);
-    if (result.enriched) enriched[index] = result.film;
+    enriched[index] = result.failed ? film : result.film;
   }
   stats.tmdb_cache_hit_count = reused.size;
 

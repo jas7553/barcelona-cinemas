@@ -486,6 +486,83 @@ describe("enrich", () => {
     });
   });
 
+  describe("a stale match looked up again", () => {
+    const stale: PreviousEnrichment = {
+      title: "Dune",
+      tmdb_id: 7,
+      english_title: "Dune",
+      enriched_at: "2026-01-01T00:00:00Z",
+      tmdb_match_version: TMDB_MATCH_VERSION - 1,
+    };
+    const nothing = { "/search/movie?query=Dune": [ok({ results: [] })] };
+
+    it("gives way to a miss when the lookup finds nothing, which the next run reuses", async () => {
+      const fetcher = fakeTmdb(nothing);
+      const first = await enrich([listing("Dune")], context(fetcher), {
+        apiKey: "k",
+        previous: [stale],
+      });
+      expect(first.films).toEqual([
+        {
+          ...listing("Dune"),
+          enriched_at: NOW.toISOString(),
+          tmdb_match_version: TMDB_MATCH_VERSION,
+        },
+      ]);
+
+      const requests = fetcher.urls.length;
+      const next = await enrich([listing("Dune")], context(fetcher), {
+        apiKey: "k",
+        previous: first.films,
+      });
+      expect(fetcher.urls).toHaveLength(requests);
+      expect(next.stats.tmdb_cache_hit_count).toBe(1);
+    });
+
+    it("is kept, as it was, when the lookup fails", async () => {
+      const down = fakeTmdb({ "/search/movie?query=Dune": [{ status: 500 }] });
+      const { films, stats } = await enrich([listing("Dune")], context(down), {
+        apiKey: "k",
+        previous: [stale],
+        retry: { delaysMs: [] },
+      });
+      expect(films).toEqual([{ ...stale, showings: [] }]);
+      expect(stats.tmdb_failure_count).toBe(1);
+    });
+
+    describe("because it clashes with another film's", () => {
+      const fresh: PreviousEnrichment = {
+        ...stale,
+        enriched_at: NOW.toISOString(),
+        tmdb_match_version: TMDB_MATCH_VERSION,
+      };
+      const remake = {
+        "/search/movie?query=Duna": [ok({ results: [{ id: 8, title: "Duna", genre_ids: [] }] })],
+        "/movie/8": [ok({ id: 8, title: "Dune", runtime: 155 })],
+      };
+      const run = (routes: Record<string, Route[]>) =>
+        enrich([listing("Dune"), listing("Duna")], context(fakeTmdb(routes)), {
+          apiKey: "k",
+          previous: [fresh],
+          retry: { delaysMs: [] },
+        });
+
+      it("gives way to a miss when the lookup finds nothing", async () => {
+        const { films } = await run({ ...remake, ...nothing });
+        expect(films[0]).toEqual({
+          ...listing("Dune"),
+          enriched_at: NOW.toISOString(),
+          tmdb_match_version: TMDB_MATCH_VERSION,
+        });
+      });
+
+      it("waits unmatched when the lookup fails", async () => {
+        const { films } = await run({ ...remake, "/search/movie?query=Dune": [{ status: 500 }] });
+        expect(films[0]).toEqual(listing("Dune"));
+      });
+    });
+  });
+
   describe("over maxLookups", () => {
     it("keeps a stale match rather than dropping it", async () => {
       const fetcher = fakeTmdb(DUNE_ROUTES);
