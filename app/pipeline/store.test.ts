@@ -6,7 +6,7 @@ import {
   type S3Client,
 } from "@aws-sdk/client-s3";
 import { describe, expect, it, vi } from "vitest";
-import { DOCUMENT_KEY, LEGACY_KEY, s3Store, STATE_KEY } from "./store.ts";
+import { DOCUMENT_KEY, s3Store, STATE_KEY } from "./store.ts";
 
 function fakeS3(respond: (command: unknown) => unknown) {
   const send = vi.fn((command: unknown) => Promise.resolve().then(() => respond(command)));
@@ -57,7 +57,7 @@ describe("s3Store", () => {
   it("refuses to write the Python pipeline's cache, or anything outside v2/", async () => {
     const { client, send } = fakeS3(() => ({}));
     const store = s3Store(client, "cache");
-    await expect(store.write(LEGACY_KEY, "{}")).rejects.toThrow(/refusing/);
+    await expect(store.write("listings.json", "{}")).rejects.toThrow(/refusing/);
     await expect(store.write("v2", "{}")).rejects.toThrow(/refusing/);
     expect(send).not.toHaveBeenCalled();
   });

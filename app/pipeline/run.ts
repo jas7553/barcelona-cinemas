@@ -20,9 +20,7 @@ import { collectAndEnrich, type RefreshInput } from "./refresh.ts";
 import type { CinemaRegistry } from "./registry.ts";
 import type { SourceConfig } from "./sources.ts";
 import { readDocument, readState, serializeState } from "./state.ts";
-import { DOCUMENT_KEY, LEGACY_KEY, STATE_KEY, type Store } from "./store.ts";
-import type { PreviousEnrichment } from "./tmdb.ts";
-import { seedFromPython } from "./tmdb-seed.ts";
+import { DOCUMENT_KEY, STATE_KEY, type Store } from "./store.ts";
 import type { Provider } from "./types.ts";
 
 /**
@@ -104,19 +102,6 @@ function observing(log: Logger, observed: Observed): Logger {
   };
 }
 
-/** The Python cache's TMDb matches; nothing when it's missing or unreadable. */
-async function seed(store: Store, log: Logger): Promise<PreviousEnrichment[]> {
-  let seeded: PreviousEnrichment[] = [];
-  try {
-    const text = await store.read(LEGACY_KEY);
-    if (text !== undefined) seeded = seedFromPython(JSON.parse(text));
-  } catch (error) {
-    log.warn("tmdb_seed_failed", { error: error instanceof Error ? error.name : String(error) });
-  }
-  log.info("tmdb_seeded", { match_count: seeded.length });
-  return seeded;
-}
-
 function issueList(error: unknown): string[] {
   if (!(error instanceof z.ZodError))
     return [error instanceof Error ? error.message : String(error)];
@@ -165,13 +150,11 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
         document_generated_at: previousDocument.generated_at,
       });
     }
-    const previousEnrichment = state?.enrichment.length ? state.enrichment : await seed(store, log);
-
     const ctx = { fetcher: input.fetcher, now, registry, log };
     const refreshed = await collect(ctx, {
       providers: input.providers(config),
       ...(state && { previousSnapshots: state.snapshots }),
-      previousEnrichment,
+      previousEnrichment: state?.enrichment ?? [],
       tmdbApiKey: config.tmdbApiKey,
       stopLookups: () => input.remainingMs() < LOOKUP_RESERVE_MS,
       timer,

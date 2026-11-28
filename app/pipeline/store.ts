@@ -3,8 +3,6 @@ import { GetObjectCommand, NoSuchKey, PutObjectCommand, type S3Client } from "@a
 
 export const DOCUMENT_KEY = "v2/listings.json";
 export const STATE_KEY = "v2/state.json";
-/** The Python pipeline's cache: read once to seed TMDb matches, never written. */
-export const LEGACY_KEY = "listings.json";
 
 const WRITABLE_PREFIX = "v2/";
 

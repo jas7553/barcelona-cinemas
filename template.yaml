@@ -325,8 +325,6 @@ Resources:
                 - s3:GetObject
               Resource:
                 - !Sub "${CacheBucket.Arn}/v2/*"
-                # The Python cache, read once to seed TMDb matches.
-                - !Sub "${CacheBucket.Arn}/listings.json"
             - Sid: WriteV2Cache
               Effect: Allow
               Action:

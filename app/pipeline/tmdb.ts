@@ -40,10 +40,15 @@ const MISS_TTL_DAYS = 1;
 
 /**
  * A lookup (about four requests) took about 0.4 s in production, so 100 take about 40 s, a small
- * part of a refresh's time limit and far under TMDb's rate limit. A cold cache of a few hundred
- * films converges in a few runs.
+ * part of a refresh's time limit and far under TMDb's rate limit.
  */
 const DEFAULT_MAX_LOOKUPS = 100;
+/**
+ * With no earlier results every film is looked up: a live run listed about 180 before
+ * reconciliation. 250 lookups, about 100 s, cover that in one run with room for a busier week, and
+ * `stopLookups` still ends them early.
+ */
+const COLD_START_MAX_LOOKUPS = 250;
 
 interface Enrichment extends TmdbMetadata {
   /** ISO-8601 instant of the lookup. */
@@ -94,7 +99,7 @@ export interface EnrichOptions {
   ttlDays?: number;
   /**
    * At most this many films are looked up on TMDb in one run; the rest wait for a later run. A
-   * details refresh counts as one.
+   * details refresh counts as one. More by default when there are no `previous` results.
    */
   maxLookups?: number;
   /** Checked before each lookup: once true, no more start, and the films left wait as over the cap. */
@@ -385,7 +390,7 @@ export async function enrich(
     apiKey,
     previous = [],
     ttlDays = DEFAULT_ENRICH_TTL_DAYS,
-    maxLookups = DEFAULT_MAX_LOOKUPS,
+    maxLookups = previous.length === 0 ? COLD_START_MAX_LOOKUPS : DEFAULT_MAX_LOOKUPS,
     stopLookups = () => false,
     retry = TMDB_RETRY,
   }: EnrichOptions,

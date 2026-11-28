@@ -12,7 +12,7 @@ import { collectAndEnrich, type Refreshed } from "./refresh.ts";
 import { parseRegistry } from "./registry.ts";
 import { DocumentInvalidError, LOOKUP_RESERVE_MS, runRefresh } from "./run.ts";
 import { readState } from "./state.ts";
-import { DOCUMENT_KEY, LEGACY_KEY, STATE_KEY, type Store } from "./store.ts";
+import { DOCUMENT_KEY, STATE_KEY, type Store } from "./store.ts";
 import { TMDB_MATCH_VERSION, type EnrichedFilm } from "./tmdb.ts";
 import type { Provider } from "./types.ts";
 
@@ -219,27 +219,19 @@ describe("runRefresh", () => {
     const state = readState(first, recordingLogger().log);
     expect(input?.previousSnapshots).toEqual(state?.snapshots);
     expect(input?.previousEnrichment).toEqual(state?.enrichment);
-    expect(h.reads).not.toContain(LEGACY_KEY);
     expect(h.build.mock.calls[1]?.[0].previous?.listings.generated_at).toBe(NOW.toISOString());
     expect(h.event("data_diff")).toMatchObject({ baseline: true, films_added: [] });
   });
 
-  it("on a cold start, seeds TMDb matches from the Python cache without writing it", async () => {
-    const python = {
-      movies: [{ title: "Alien", tmdb_id: 348, tmdb_match_version: TMDB_MATCH_VERSION }],
-    };
-    const h = harness({ files: { [LEGACY_KEY]: JSON.stringify(python) } });
+  it("on a cold start, enriches from an empty cache and reads nothing outside v2/", async () => {
+    const h = harness({ files: { "listings.json": "{}" } });
     await h.run();
 
     const [, input] = h.collect.mock.calls[0] ?? [];
     expect(input?.previousSnapshots).toBeUndefined();
-    expect(input?.previousEnrichment).toEqual([
-      { title: "Alien", tmdb_id: 348, tmdb_match_version: TMDB_MATCH_VERSION, details_due: true },
-    ]);
+    expect(input?.previousEnrichment).toEqual([]);
     expect(h.event("state_cold_start")).toEqual({ reason: "missing" });
-    expect(h.event("tmdb_seeded")).toEqual({ match_count: 1 });
-    expect(h.files.get(LEGACY_KEY)).toBe(JSON.stringify(python));
-    expect(h.writes).not.toContain(LEGACY_KEY);
+    expect([...h.reads].sort()).toEqual([DOCUMENT_KEY, STATE_KEY]);
   });
 
   it("reads an invalid state as a cold start, and still carries the previous document", async () => {
@@ -251,7 +243,6 @@ describe("runRefresh", () => {
     expect(h.event("state_cold_start")).toMatchObject({ reason: "invalid" });
     const [, input] = h.collect.mock.calls[1] ?? [];
     expect(input?.previousSnapshots).toBeUndefined();
-    expect(h.reads).toContain(LEGACY_KEY);
     expect(h.build.mock.calls[1]?.[0].previous).toMatchObject({
       state: { last_showing: {}, listed_titles: {} },
     });

@@ -102,7 +102,7 @@ function current(raw: unknown): unknown {
     : film;
 }
 
-/** Counts Python never had, zero without a cap or a seeded cache. */
+/** Counts Python never had, zero without a cap or a details refresh. */
 const TS_ONLY_STATS = { tmdb_deferred_count: 0, tmdb_details_refreshed_count: 0 };
 
 describe("TMDb enrichment parity with Python", () => {
@@ -560,6 +560,46 @@ describe("enrich", () => {
         const { films } = await run({ ...remake, "/search/movie?query=Dune": [{ status: 500 }] });
         expect(films[0]).toEqual(listing("Dune"));
       });
+    });
+  });
+
+  describe("the default cap", () => {
+    const knowsNothing = (): Fetcher & { searches: number } => {
+      const fetcher = {
+        searches: 0,
+        get(url: string) {
+          fetcher.searches++;
+          const text = JSON.stringify({ results: [] });
+          return Promise.resolve({ url, status: 200, contentType: "application/json", text });
+        },
+      };
+      return fetcher;
+    };
+    const films = Array.from({ length: 300 }, (_, i) => listing(`Film ${i + 1}`));
+    const other: PreviousEnrichment = {
+      title: "Another film",
+      enriched_at: NOW.toISOString(),
+      tmdb_match_version: TMDB_MATCH_VERSION,
+    };
+
+    it.each([
+      ["250 with no earlier results", [], 250],
+      ["100 with some", [other], 100],
+    ])("is %s", async (_, previous, lookups) => {
+      const fetcher = knowsNothing();
+      const { stats } = await enrich(films, context(fetcher), { apiKey: "k", previous });
+      expect(fetcher.searches).toBe(lookups);
+      expect(stats.tmdb_deferred_count).toBe(films.length - lookups);
+    });
+
+    it("still gives way to stopLookups on a cold start", async () => {
+      const fetcher = knowsNothing();
+      const { stats } = await enrich(films, context(fetcher), {
+        apiKey: "k",
+        stopLookups: () => fetcher.searches >= 120,
+      });
+      expect(fetcher.searches).toBe(120);
+      expect(stats.tmdb_deferred_count).toBe(180);
     });
   });
 
