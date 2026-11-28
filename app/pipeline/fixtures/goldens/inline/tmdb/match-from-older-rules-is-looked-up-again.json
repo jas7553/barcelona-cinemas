@@ -2,11 +2,24 @@
   "collected": null,
   "enriched": [
     {
-      "genres": null,
-      "imdb_id": "tt0114388",
-      "poster_url": null,
-      "rating": null,
-      "runtime_mins": null,
+      "backdrop_url": "https://image.tmdb.org/t/p/w1280/backdrop.jpg",
+      "cast": [
+        "Timothée Chalamet",
+        "Zendaya",
+        "Rebecca Ferguson"
+      ],
+      "director": "Denis Villeneuve",
+      "english_title": "Sense and Sensibility",
+      "enriched_at": "2026-10-20T08:00:00+00:00",
+      "genres": [
+        "Science Fiction",
+        "Adventure"
+      ],
+      "imdb_id": "tt15239678",
+      "original_lang": "en",
+      "poster_url": "https://image.tmdb.org/t/p/w342/poster.jpg",
+      "rating": 8.5,
+      "runtime_mins": 166,
       "showtimes": [
         {
           "address": "Carrer de Verdi, 32",
@@ -16,10 +29,14 @@
           "time": "18:00"
         }
       ],
-      "synopsis": null,
+      "synopsis": "A hero's journey continues.",
+      "tagline": "Long live the fighters.",
       "title": "Sense and Sensibility",
-      "tmdb_id": null,
-      "year": null
+      "tmdb_id": 42,
+      "tmdb_match_version": 4,
+      "trailer_url": null,
+      "vote_count": 12345,
+      "year": 1995
     }
   ],
   "events": [
@@ -27,7 +44,7 @@
       "event": "tmdb_enrichment_summary",
       "movie_count": 1,
       "tmdb_cache_hit_count": 0,
-      "tmdb_enriched_count": 0,
+      "tmdb_enriched_count": 1,
       "tmdb_failure_count": 0,
       "tmdb_reenriched_count": 1
     },
@@ -46,11 +63,24 @@
   ],
   "reconciled": [
     {
-      "genres": null,
-      "imdb_id": "tt0114388",
-      "poster_url": null,
-      "rating": null,
-      "runtime_mins": null,
+      "backdrop_url": "https://image.tmdb.org/t/p/w1280/backdrop.jpg",
+      "cast": [
+        "Timothée Chalamet",
+        "Zendaya",
+        "Rebecca Ferguson"
+      ],
+      "director": "Denis Villeneuve",
+      "english_title": "Sense and Sensibility",
+      "enriched_at": "2026-10-20T08:00:00+00:00",
+      "genres": [
+        "Science Fiction",
+        "Adventure"
+      ],
+      "imdb_id": "tt15239678",
+      "original_lang": "en",
+      "poster_url": "https://image.tmdb.org/t/p/w342/poster.jpg",
+      "rating": 8.5,
+      "runtime_mins": 166,
       "showtimes": [
         {
           "address": "Carrer de Verdi, 32",
@@ -60,20 +90,25 @@
           "time": "18:00"
         }
       ],
-      "synopsis": null,
+      "synopsis": "A hero's journey continues.",
+      "tagline": "Long live the fighters.",
       "title": "Sense and Sensibility",
-      "tmdb_id": null,
-      "year": null
+      "tmdb_id": 42,
+      "tmdb_match_version": 4,
+      "trailer_url": null,
+      "vote_count": 12345,
+      "year": 1995
     }
   ],
   "requests": [
     "https://api.themoviedb.org/3/search/movie?language=en-US&query=Sense+and+Sensibility",
     "https://api.themoviedb.org/3/movie/42?language=en-US&append_to_response=release_dates",
-    "https://api.themoviedb.org/3/find/tt0114388?language=en-US&external_source=imdb_id"
+    "https://api.themoviedb.org/3/movie/42/videos?language=en-US",
+    "https://api.themoviedb.org/3/movie/42/credits?language=en-US"
   ],
   "stats": {
     "tmdb_cache_hit_count": 0,
-    "tmdb_enriched_count": 0,
+    "tmdb_enriched_count": 1,
     "tmdb_failure_count": 0,
     "tmdb_reenriched_count": 1
   }

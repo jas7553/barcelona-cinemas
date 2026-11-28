@@ -105,16 +105,27 @@ function current(raw: unknown): unknown {
 /** Counts Python never had, zero without a cap or a details refresh. */
 const TS_ONLY_STATS = { tmdb_deferred_count: 0, tmdb_details_refreshed_count: 0 };
 
+/** Cases whose rule the port has since changed on purpose, and where the new rule is tested. */
+const SUPERSEDED: Readonly<Record<string, string>> = {
+  "match-from-older-rules-is-looked-up-again":
+    "the source's imdb id now overrules a lone title match (slice 3): 'against the source's imdb id'",
+};
+
 describe("TMDb enrichment parity with Python", () => {
-  const cases = readdirSync(new URL("recorded/inline/tmdb/", FIXTURES)).sort();
+  const recorded = readdirSync(new URL("recorded/inline/tmdb/", FIXTURES)).sort();
+  const cases = recorded.filter((name) => !(name in SUPERSEDED));
+
+  it("supersedes only recorded cases", () => {
+    for (const name of Object.keys(SUPERSEDED)) expect(recorded).toContain(name);
+  });
   const matches = readJson("goldens/inline/tmdb-matches.json") as Record<string, Match[]>;
 
   it("has a golden for every recorded case, and a case for every golden", () => {
     const goldens = readdirSync(new URL("goldens/inline/tmdb/", FIXTURES))
       .map((file) => file.replace(/\.json$/, ""))
       .sort();
-    expect(cases).toEqual(goldens);
-    expect(Object.keys(matches).sort()).toEqual(cases);
+    expect(recorded).toEqual(goldens);
+    expect(Object.keys(matches).sort()).toEqual(recorded);
     expect(cases.length).toBeGreaterThan(0);
   });
 
