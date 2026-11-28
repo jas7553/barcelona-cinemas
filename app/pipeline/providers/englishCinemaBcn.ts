@@ -8,7 +8,7 @@ import { addDays, isCalendarDay, madridWallClock } from "../../shared/madrid.ts"
 import { NotConfiguredError } from "../errors.ts";
 import { getOk } from "../http.ts";
 import { normalizePremiumFormat, scrapedFilm } from "../normalize.ts";
-import { buildCinemaAliasLookup, normalizeAlias } from "../registry.ts";
+import { buildCinemaAliasLookup, isDroppedCinema, normalizeAlias } from "../registry.ts";
 import type { Provider, ScrapedFilm, ScrapedShowing } from "../types.ts";
 import { buildShowing, ProviderParseError, sourceCinemas } from "./support.ts";
 
@@ -120,7 +120,9 @@ export function englishCinemaBcnProvider(options: EnglishCinemaBcnOptions): Prov
         if (showings.length > 0) films.push(scrapedFilm(title, undefined, showings));
       }
 
-      const unrecognized = [...seenNames].filter((name) => !aliasLookup.has(normalizeAlias(name)));
+      const unrecognized = [...seenNames].filter(
+        (name) => !aliasLookup.has(normalizeAlias(name)) && !isDroppedCinema(name),
+      );
       if (unrecognized.length > 0) {
         log.warn("unrecognized_cinema_names", {
           provider: ENGLISH_CINEMA_BCN,

@@ -79,3 +79,16 @@ export function buildCinemaAliasLookup(
   }
   return lookup;
 }
+
+/**
+ * Cinemas a source lists that the site deliberately doesn't cover (plan decision 12), by
+ * normalized name: skipped quietly, where an unknown name is warned about.
+ */
+const DROPPED_CINEMA_NAMES: ReadonlySet<string> = new Set(
+  ["Cines Filmax Gran Vía", "Cinemes Méliès", "Méliès"].map(normalizeAlias),
+);
+
+/** Whether `name` is a cinema the site dropped on purpose: Filmax (outside the city), Méliès (no source). */
+export function isDroppedCinema(name: string): boolean {
+  return DROPPED_CINEMA_NAMES.has(normalizeAlias(name));
+}

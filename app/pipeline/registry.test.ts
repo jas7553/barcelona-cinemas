@@ -1,6 +1,12 @@
 import { Cinema } from "../shared/listings.ts";
 import { describe, expect, it } from "vitest";
-import { buildCinemaAliasLookup, loadRegistry, normalizeAlias, parseRegistry } from "./registry.ts";
+import {
+  buildCinemaAliasLookup,
+  isDroppedCinema,
+  loadRegistry,
+  normalizeAlias,
+  parseRegistry,
+} from "./registry.ts";
 
 const cinema = (id: string, name: string, aliases?: Record<string, string[]>) => ({
   id,
@@ -132,5 +138,14 @@ describe("buildCinemaAliasLookup", () => {
   it("skips an alias that normalizes to nothing", () => {
     const blank = parseRegistry({ A: cinema("a", "First", { s: ["—"] }) });
     expect(buildCinemaAliasLookup(blank, "s").has("")).toBe(false);
+  });
+});
+
+describe("isDroppedCinema", () => {
+  it("knows the cinemas dropped on purpose, whatever the accents and case", () => {
+    expect(isDroppedCinema("Cines Filmax Gran Vía")).toBe(true);
+    expect(isDroppedCinema("cines filmax gran via")).toBe(true);
+    expect(isDroppedCinema("Cinemes Méliès")).toBe(true);
+    expect(isDroppedCinema("Nowhere")).toBe(false);
   });
 });

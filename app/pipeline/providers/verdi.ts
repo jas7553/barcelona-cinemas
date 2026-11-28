@@ -14,7 +14,15 @@ import { normalizeSubtitleLang, scrapedFilm } from "../normalize.ts";
 import { reportPartialFailure } from "../errors.ts";
 import { reconcile } from "../reconcile.ts";
 import type { Provider, ScrapedFilm, ScrapedShowing, VersionAudio } from "../types.ts";
-import { buildShowing, filmsOnly, mapPool, sourceCinemas, type LabelReading } from "./support.ts";
+import { isEvent } from "../events.ts";
+import {
+  buildShowing,
+  filmsOnly,
+  mapPool,
+  sourceCinemas,
+  type LabelReading,
+  type ListedFilm,
+} from "./support.ts";
 
 const VERDI = "verdi";
 
@@ -114,13 +122,29 @@ export function parseSessions(html: string): VerdiSession[] {
   );
 }
 
+/** A label uppercased with accents removed, so CATALÁN and CATALÀ read alike. */
+function foldLabel(label: string): string {
+  return label.trim().normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
+}
+
 /** Labels naming only the language heard: Verdi shows Spanish films in Spanish this way. */
-const SPOKEN: Readonly<Record<string, string>> = { CASTELLÀ: "es", CATALÀ: "ca" };
+const SPOKEN: Readonly<Record<string, string>> = {
+  CASTELLA: "es",
+  CASTELLANO: "es",
+  CATALA: "ca",
+  CATALAN: "ca",
+};
+
+/** Labels for a screening with no dialogue: original, with no language to match. */
+const NO_DIALOGUE = "SENSE DIALEGS";
+
+/** The label of an opera relay, which the site doesn't list (see `isEvent`). */
+const EVENT_LABEL = "OPERA";
 
 /** A session button's version and audio ("V.O. SUB. CASTELLÀ"); `undefined` for a label it can't read. */
 export function verdiVersion(label: string): VersionAudio | undefined {
-  const normalized = label.trim().toUpperCase();
-  if (normalized.startsWith("V.O")) return { version: "original" };
+  const normalized = foldLabel(label);
+  if (normalized.startsWith("V.O") || normalized === NO_DIALOGUE) return { version: "original" };
   return SPOKEN[normalized] === undefined
     ? undefined
     : { version: "original", audio_lang: "other" };
@@ -129,7 +153,7 @@ export function verdiVersion(label: string): VersionAudio | undefined {
 /** `verdiVersion`, naming the language heard where the version waits on the film's language. */
 function readLabel(label: string): LabelReading | undefined {
   const reading = verdiVersion(label);
-  const spoken = SPOKEN[label.trim().toUpperCase()];
+  const spoken = SPOKEN[foldLabel(label)];
   return reading && spoken !== undefined ? { ...reading, spoken } : reading;
 }
 
@@ -230,15 +254,21 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
         if (cinema !== undefined) for (const id of ids) salas.set(id, cinema);
       }
 
-      const out: ScrapedFilm[] = [];
+      const out: ListedFilm[] = [];
       let unresolved = 0;
       for (const film of films) {
         const showings: ScrapedShowing[] = [];
+        // A film with only opera sessions goes on as an event, so the exclusion is logged; with
+        // other sessions too, only the opera ones are left out.
+        const isOpera = (label: string) =>
+          isEvent({ title: film.title, kinds: [foldLabel(label)] });
+        const allEvents = film.sessions.length > 0 && film.sessions.every((s) => isOpera(s.label));
         for (const session of film.sessions) {
+          if (!allEvents && isOpera(session.label)) continue;
           const cinema = salas.get(session.id);
           if (cinema === undefined) unresolved += 1;
           else if (registry.has(cinema)) {
-            const reading = readLabel(session.label);
+            const reading = allEvents ? undefined : readLabel(session.label);
             const showing = buildShowing({
               cinema,
               date: session.date,
@@ -255,7 +285,12 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
             if (showing !== undefined) showings.push(showing);
           }
         }
-        if (showings.length > 0) out.push(scrapedFilm(film.title, film.imdbId, showings));
+        if (showings.length > 0) {
+          out.push({
+            film: scrapedFilm(film.title, film.imdbId, showings),
+            kinds: allEvents ? [EVENT_LABEL] : [],
+          });
+        }
       }
       reportPartialFailure(log, VERDI, "showtimes without a sala", {
         failed: unresolved,
@@ -263,15 +298,13 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
       });
       const answered = [...VERDI_CINEMA_KEYS].filter((key) => registry.has(key));
       return {
-        films: reconcile(
-          filmsOnly(
-            out.map((film) => ({ film, kinds: [] })),
-            VERDI,
-            log,
-          ),
-        ),
+        films: reconcile(filmsOnly(out, VERDI, log)),
         entry: cartellera,
-        cinemas: sourceCinemas(answered, out, now),
+        cinemas: sourceCinemas(
+          answered,
+          out.map(({ film }) => film),
+          now,
+        ),
       };
     },
   };

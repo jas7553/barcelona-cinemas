@@ -11,7 +11,7 @@ interface ListedItem {
 }
 
 /** Labels only events carry. */
-const EVENT_KINDS: ReadonlySet<string> = new Set(["opera y ballet"]);
+const EVENT_KINDS: ReadonlySet<string> = new Set(["opera y ballet", "opera"]);
 
 /** Labels events share with repertory screenings and premieres: the title decides. */
 const MIXED_KINDS: ReadonlySet<string> = new Set(["eventos"]);

@@ -182,6 +182,47 @@ describe("verdiProvider", () => {
     ]);
   });
 
+  it("reads the Spanish spelling and no-dialogue labels, and leaves opera out", async () => {
+    const { fetcher } = stubFetcher(
+      pages({
+        [`${FILM_BASE}/obsession`]:
+          ldJson() +
+          button(100001, 28, "16:00", "CATALÁN") +
+          button(100002, 28, "17:00", "Castellano") +
+          button(100003, 28, "18:00", "SENSE DIÀLEGS") +
+          button(100004, 28, "19:00", "OPERA"),
+        ...Object.fromEntries([1, 2, 3, 4].map((n) => [`${SEATS}/10000${n}/`, SEAT_VERDI])),
+      }),
+    );
+    const { log, events } = recordingLogger();
+    const { films } = await verdiProvider().fetch(context(fetcher, { log }));
+    expect(
+      films[0]?.showings.map(({ version, audio_lang, spoken }) => ({
+        version,
+        audio_lang,
+        spoken,
+      })),
+    ).toEqual([
+      { version: "original", audio_lang: "other", spoken: "ca" },
+      { version: "original", audio_lang: "other", spoken: "es" },
+      { version: "original", audio_lang: undefined, spoken: undefined },
+    ]);
+    expect(events.map(({ event }) => event)).not.toContain("version_unknown");
+  });
+
+  it("drops a film whose sessions are all opera, and says so", async () => {
+    const { fetcher } = stubFetcher(
+      pages({
+        [`${FILM_BASE}/obsession`]: ldJson() + button(100001, 28, "18:30", "OPERA"),
+        [`${SEATS}/100001/`]: SEAT_VERDI,
+      }),
+    );
+    const { log, events } = recordingLogger();
+    const { films } = await verdiProvider().fetch(context(fetcher, { log }));
+    expect(films).toEqual([]);
+    expect(events.map(({ event }) => event)).toContain("events_excluded");
+  });
+
   it("leaves out a session whose label it can't read, but counts it as listed", async () => {
     const { fetcher } = stubFetcher(
       pages({

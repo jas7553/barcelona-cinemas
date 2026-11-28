@@ -111,6 +111,23 @@ describe("englishCinemaBcnProvider", () => {
     ]);
   });
 
+  it("skips a deliberately dropped cinema quietly but still names an unknown one", async () => {
+    const { fetcher } = stubFetcher({
+      [FEED]: catalog('<a class="film-card" data-title="Alien" href="/m/alien"></a>'),
+      "https://listings.example.test/m/alien":
+        block("Cines Filmax Gran Vía", chip("Sun 29 Mar 18:00")) +
+        block("Nowhere", chip("Sun 29 Mar 18:00")),
+    });
+    const { log, events } = recordingLogger();
+    await englishCinemaBcnProvider({ feedUrl: FEED }).fetch(context(fetcher, { log }));
+    expect(events).toEqual([
+      {
+        event: "unrecognized_cinema_names",
+        fields: { provider: "english_cinema_bcn", names: ["Nowhere"] },
+      },
+    ]);
+  });
+
   it("asks for the configured feed, with the entry page kept for diagnostics", async () => {
     const { fetcher, requests } = stubFetcher({
       "https://example.com/films": catalog('<a class="film-card" data-title="A" href="/m/a"></a>'),
