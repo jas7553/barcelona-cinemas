@@ -87,7 +87,10 @@ export interface ProviderReport {
 }
 
 export interface Collection {
-  /** Every provider's films in provider order, not yet reconciled across providers. */
+  /**
+   * Every provider's films in provider order, not yet reconciled across providers, each showing's
+   * `sources` naming its provider.
+   */
   films: ScrapedFilm[];
   /** For the next refresh: fresh films at `now`, a fallback's snapshot unchanged. */
   snapshots: Record<string, ProviderSnapshot>;
@@ -255,6 +258,13 @@ interface ProviderOutcome {
   report: ProviderReport;
 }
 
+function listedBy(films: readonly ScrapedFilm[], provider: string): ScrapedFilm[] {
+  return films.map((film) => ({
+    ...film,
+    showings: film.showings.map((showing) => ({ ...showing, sources: [provider] })),
+  }));
+}
+
 /** Each cinema's latest `checked_at` and `published_through` across the outcomes. */
 function mergeStatus(outcomes: readonly ProviderOutcome[]): Map<string, CinemaStatus> {
   const merged = new Map<string, CinemaStatus>();
@@ -388,7 +398,7 @@ export async function collect(
     if (snapshot !== undefined) snapshots[report.provider] = snapshot;
   }
   return {
-    films: outcomes.flatMap(({ films }) => films),
+    films: outcomes.flatMap(({ films, report }) => listedBy(films, report.provider)),
     snapshots,
     providers: reports,
     cinemaStatus: mergeStatus(outcomes),

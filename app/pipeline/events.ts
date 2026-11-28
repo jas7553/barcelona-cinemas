@@ -5,13 +5,13 @@ interface ListedItem {
   title: string;
   /**
    * The source's own labels for what kind of item it is: Mooby's keywords ("Eventos", "Opera y
-   * Ballet"), SensaCine's movie type ("FEATURE_FILM"). Empty when it gives none.
+   * Ballet"), SensaCine's movie type ("FEATURE_FILM", "SPECIAL_EVENT"). Empty when it gives none.
    */
   kinds: readonly string[];
 }
 
 /** Labels only events carry. */
-const EVENT_KINDS: ReadonlySet<string> = new Set(["opera y ballet", "opera"]);
+const EVENT_KINDS: ReadonlySet<string> = new Set(["opera y ballet", "opera", "special_event"]);
 
 /** Labels events share with repertory screenings and premieres: the title decides. */
 const MIXED_KINDS: ReadonlySet<string> = new Set(["eventos"]);

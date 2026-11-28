@@ -491,6 +491,7 @@
       "languages": ["ENGLISH", "GERMAN", "JAPANESE"],
       "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
     },
+    "film_lang": "en",
     "truth": {
       "version": "original",
       "audio_lang": "en"
@@ -505,6 +506,7 @@
       "languages": ["ENGLISH", "FRENCH", "HUNGARIAN", "SPANISH"],
       "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
     },
+    "film_lang": "en",
     "truth": {
       "version": "original",
       "audio_lang": "en"
@@ -519,11 +521,11 @@
       "languages": ["ENGLISH", "JAPANESE", "SPANISH"],
       "tags": ["Localization.Subtitle.Spanish", "Localization.Version.Original"]
     },
+    "film_lang": "ja",
     "truth": {
       "version": "original",
       "audio_lang": "other"
-    },
-    "failing": "Read as English because the film's languages include ENGLISH; it is a Japanese film."
+    }
   },
   {
     "source": "sensacine",
@@ -757,7 +759,6 @@
       "version": "original",
       "audio_lang": "en"
     },
-    "failing": "Read as dubbed: the Version.Original tag isn't read.",
     "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE. (Glòries 20:20 and 21:10)."
   },
   {
@@ -773,7 +774,6 @@
       "version": "original",
       "audio_lang": "en"
     },
-    "failing": "Read as dubbed: the Version.Original tag isn't read.",
     "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE. (Glòries 20:00 and 22:10)."
   },
   {
@@ -785,11 +785,11 @@
       "languages": ["ENGLISH", "FRENCH"],
       "tags": ["Localization.Language.Spanish", "Localization.Version.Original"]
     },
+    "film_lang": "en",
     "truth": {
       "version": "original",
       "audio_lang": "en"
     },
-    "failing": "Read as dubbed: the Version.Original tag isn't read.",
     "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE."
   },
   {
@@ -801,11 +801,11 @@
       "languages": ["ENGLISH", "KOREAN"],
       "tags": ["Localization.Language.Spanish", "Localization.Version.Original"]
     },
+    "film_lang": "ko",
     "truth": {
       "version": "original",
       "audio_lang": "other"
     },
-    "failing": "Read as dubbed: the Version.Original tag isn't read.",
     "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE. A Korean film."
   },
   {
@@ -821,7 +821,6 @@
       "version": "original",
       "audio_lang": "other"
     },
-    "failing": "Read as dubbed: the Version.Original tag isn't read.",
     "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE."
   },
   {
@@ -837,7 +836,6 @@
       "version": "original",
       "audio_lang": "other"
     },
-    "failing": "Read as dubbed: the Version.Original tag isn't read.",
     "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE."
   },
   {
@@ -853,7 +851,6 @@
       "version": "original",
       "audio_lang": "other"
     },
-    "failing": "Read as dubbed: the Version.Original tag isn't read.",
     "note": "At the Balañá cinemas SensaCine files subtitled showings under 'local' with Version.Original: Mooby lists the same showings as VOSE."
   },
   {
@@ -865,11 +862,19 @@
       "languages": ["ENGLISH"],
       "tags": []
     },
+    "own": {
+      "source": "mooby",
+      "shop": "ARIBAU",
+      "labels": {
+        "version": "",
+        "language": "Anglès",
+        "subtitles": "Español"
+      }
+    },
     "truth": {
       "version": "original",
       "audio_lang": "en"
     },
-    "failing": "Read as dubbed: an untagged 'dubbed' key isn't always a dub.",
     "note": "Mooby lists Aribau's La La Land as VOSE; the English feed lists it too."
   },
   {
@@ -881,11 +886,19 @@
       "languages": ["ENGLISH"],
       "tags": []
     },
+    "own": {
+      "source": "mooby",
+      "shop": "ARIBAU",
+      "labels": {
+        "version": "",
+        "language": "Anglès",
+        "subtitles": "Español"
+      }
+    },
     "truth": {
       "version": "original",
       "audio_lang": "en"
     },
-    "failing": "Read as dubbed: an untagged 'dubbed' key isn't always a dub.",
     "note": "Highlander at Aribau: Mooby lists it as VOSE."
   },
   {
@@ -897,10 +910,15 @@
       "languages": ["ENGLISH"],
       "tags": []
     },
+    "own": {
+      "source": "verdi",
+      "labels": {
+        "label": "SENSE DIÀLEGS"
+      }
+    },
     "truth": {
       "version": "original"
     },
-    "failing": "Read as dubbed: an untagged 'dubbed' key isn't always a dub.",
     "note": "Verdi's own page labels it SENSE DIÀLEGS: no dialogue."
   }
 ]

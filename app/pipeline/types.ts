@@ -47,6 +47,8 @@ export interface ScrapedShowing {
   premium_format?: PremiumFormat;
   booking_url?: string;
   labels?: SourceLabels;
+  /** The providers that listed it, by name; set by `collect`. */
+  sources?: readonly string[];
 }
 
 export interface ScrapedFilm {

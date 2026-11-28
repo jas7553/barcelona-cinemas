@@ -1,7 +1,9 @@
 /**
  * Reconciliation: one film per identity. Runs on the providers' films before enrichment and on the
- * enriched films after it, when TMDb's imdb ids join copies listed under different titles.
+ * enriched films after it, when TMDb's imdb ids join copies listed under different titles. Where
+ * sources disagree on a film's showing, `preferOwnSource` picks between them.
  */
+import type { Cinema } from "../shared/listings.ts";
 import type { Logger } from "./log.ts";
 import type { ScrapedFilm, ScrapedShowing } from "./types.ts";
 
@@ -138,13 +140,16 @@ function mergeShowingInfo(base: ScrapedShowing, other: ScrapedShowing): ScrapedS
     if (value && !merged[field]) merged = { ...merged, [field]: value };
   }
   if (other.labels) merged = { ...merged, labels: { ...other.labels, ...merged.labels } };
+  if (other.sources) {
+    merged = { ...merged, sources: [...new Set([...(merged.sources ?? []), ...other.sources])] };
+  }
   return merged;
 }
 
 /**
  * Collapses showings with the same `key`, in first-seen order. The first copy supplies everything
  * but the info fields it lacks, which any later copy fills, so no booking link or format is lost
- * to provider order.
+ * to provider order; `sources` names every copy's.
  */
 export function dedupShowings(
   showings: readonly ScrapedShowing[],
@@ -157,4 +162,31 @@ export function dedupShowings(
     deduped.set(k, existing ? mergeShowingInfo(existing, showing) : showing);
   }
   return [...deduped.values()];
+}
+
+/** The provider listing a chain's cinemas from the chain's own programme. */
+const OWN_SOURCE: Partial<Record<Cinema["chain"], string>> = { Mooby: "secondary", Verdi: "verdi" };
+const SENSACINE = "sensacine";
+
+/**
+ * One film's showings, those only SensaCine listed dropped at a cinema and start the cinema's own
+ * source lists the film at: the two can disagree on the version (SensaCine files some of Mooby's
+ * VOSE showings under `dubbed`), and the cinema's own word wins. Where the own source lists nothing
+ * at that time, or has no showings this run, SensaCine's stand.
+ */
+export function preferOwnSource<S extends Pick<ScrapedShowing, "cinema" | "starts_at" | "sources">>(
+  showings: readonly S[],
+  cinemas: ReadonlyMap<string, Pick<Cinema, "chain">>,
+): S[] {
+  const at = (showing: S) => `${showing.cinema} ${showing.starts_at}`;
+  const ownListed = new Set(
+    showings.flatMap((showing) => {
+      const chain = cinemas.get(showing.cinema)?.chain;
+      const own = chain === undefined ? undefined : OWN_SOURCE[chain];
+      return own !== undefined && showing.sources?.includes(own) === true ? [at(showing)] : [];
+    }),
+  );
+  const sensacineOnly = ({ sources = [] }: S) =>
+    sources.length > 0 && sources.every((source) => source === SENSACINE);
+  return showings.filter((showing) => !(sensacineOnly(showing) && ownListed.has(at(showing))));
 }

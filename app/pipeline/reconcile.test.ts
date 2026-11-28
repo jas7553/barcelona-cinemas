@@ -1,9 +1,14 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import type { Logger, LogFields } from "./log.ts";
+import { secondaryProvider } from "./providers/secondary.ts";
+import { sensacineProvider } from "./providers/sensacine.ts";
+import { verdiProvider } from "./providers/verdi.ts";
+import { loadRegistry } from "./registry.ts";
 import {
   dedupShowings,
   normalizeTitle,
+  preferOwnSource,
   reconcile,
   sameFilm,
   type ReconcileStage,
@@ -156,5 +161,75 @@ describe("dedupShowings", () => {
     const a = showing();
     const b = showing({ cinema: "Malda", starts_at: "2026-06-14T20:00+02:00" });
     expect(dedupShowings([a, b], key)).toEqual([a, b]);
+  });
+
+  it("names every copy's sources, once each", () => {
+    const merged = dedupShowings(
+      [
+        showing({ sources: ["secondary"] }),
+        showing({ sources: ["sensacine"] }),
+        showing({ sources: ["secondary", "english_cinema_bcn"] }),
+      ],
+      key,
+    );
+    expect(merged.map(({ sources }) => sources)).toEqual([
+      ["secondary", "sensacine", "english_cinema_bcn"],
+    ]);
+  });
+});
+
+describe("preferOwnSource", () => {
+  const registry = loadRegistry();
+  const MOOBY = secondaryProvider({ listingsUrl: undefined }).name;
+  const SENSACINE = sensacineProvider().name;
+  const VERDI = verdiProvider().name;
+  const at = (
+    cinema: string,
+    time: string,
+    sources: string[],
+    fields: Partial<ScrapedShowing> = {},
+  ) => showing({ cinema, starts_at: `2026-11-27T${time}+01:00`, sources, ...fields });
+  const dub = { version: "dubbed", audio_lang: "other" } as const;
+
+  // La La Land at Aribau: SensaCine files it under `dubbed`, Mooby lists it as VOSE.
+  it("drops SensaCine's showing where a Mooby or Verdi cinema's own source lists the film then", () => {
+    const own = [at("Aribau", "21:00", [MOOBY]), at("Verdi", "18:00", [VERDI])];
+    const sensacine = [
+      at("Aribau", "21:00", [SENSACINE], dub),
+      at("Verdi", "18:00", [SENSACINE], dub),
+    ];
+    expect(preferOwnSource([...sensacine, ...own], registry)).toEqual(own);
+  });
+
+  it("keeps SensaCine's showings at a time the own source lists nothing", () => {
+    const listed = [at("Aribau", "21:00", [MOOBY]), at("Aribau", "18:00", [SENSACINE], dub)];
+    expect(preferOwnSource(listed, registry)).toEqual(listed);
+  });
+
+  it("keeps SensaCine's showings at a cinema without an own source", () => {
+    const listed = [
+      at("CinDiag", "21:00", [SENSACINE], dub),
+      at("CinDiag", "21:00", ["english_cinema_bcn"]),
+    ];
+    expect(preferOwnSource(listed, registry)).toEqual(listed);
+  });
+
+  it("keeps a showing another source listed too, and the own source's every version", () => {
+    const listed = [
+      at("Glòries", "20:00", [MOOBY]),
+      at("Glòries", "20:00", [MOOBY], dub),
+      at("Glòries", "20:00", [SENSACINE, "english_cinema_bcn"]),
+    ];
+    expect(preferOwnSource(listed, registry)).toEqual(listed);
+  });
+
+  it("takes no other chain's source as a cinema's own", () => {
+    const listed = [at("Aribau", "21:00", [VERDI]), at("Aribau", "21:00", [SENSACINE], dub)];
+    expect(preferOwnSource(listed, registry)).toEqual(listed);
+  });
+
+  it("keeps every showing whose sources aren't named", () => {
+    const listed = [at("Aribau", "21:00", [MOOBY]), at("Aribau", "21:00", [], dub), showing()];
+    expect(preferOwnSource(listed, registry)).toEqual(listed);
   });
 });

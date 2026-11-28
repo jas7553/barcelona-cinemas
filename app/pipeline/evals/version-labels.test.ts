@@ -2,7 +2,9 @@
  * The version and audio label eval (plan §7.3): each distinct raw label a source gave, with the
  * version and audio the showing really had. Mooby and SensaCine cases go through their parsers in
  * a one-showing wrapper; Verdi's through `verdiVersion`, the language heard stated in the case.
- * Each then resolves against the film's language (`film_lang`, `null` for an unmatched film).
+ * A SensaCine case at a Mooby or Verdi cinema may carry `own`, that source's labels for the same
+ * showing. Each then resolves against the film's language (`film_lang`, `null` for an unmatched
+ * film) and goes through the document stage, which publishes the version and audio.
  * Gate: every case reads right, except the `failing` ones, known bugs that must still read wrong.
  */
 import { readFileSync } from "node:fs";
@@ -16,6 +18,7 @@ import { verdiVersion } from "../providers/verdi.ts";
 import { loadRegistry } from "../registry.ts";
 import type { ScrapedShowing } from "../types.ts";
 import { resolveVersions } from "../versions.ts";
+import { buildDocument, cinemaFacts } from "../document.ts";
 
 const common = {
   title: z.string().min(1),
@@ -33,28 +36,35 @@ const common = {
   note: z.string().min(1).exactOptional(),
 };
 
+/** One source's labels for a showing. */
+const MoobyLabels = z.strictObject({
+  source: z.literal("mooby"),
+  shop: z.string(),
+  labels: z.strictObject({ version: z.string(), language: z.string(), subtitles: z.string() }),
+});
+const SensacineLabels = z.strictObject({
+  source: z.literal("sensacine"),
+  cinema: z.string(),
+  labels: z.strictObject({
+    key: z.string(),
+    languages: z.array(z.string()),
+    tags: z.array(z.string()),
+  }),
+});
+const VerdiLabels = z.strictObject({
+  source: z.literal("verdi"),
+  labels: z.strictObject({ label: z.string(), spoken: z.string().exactOptional() }),
+});
+type Listing = z.infer<typeof MoobyLabels | typeof SensacineLabels | typeof VerdiLabels>;
+
 const VersionCase = z.discriminatedUnion("source", [
-  z.strictObject({
-    source: z.literal("mooby"),
-    shop: z.string(),
-    labels: z.strictObject({ version: z.string(), language: z.string(), subtitles: z.string() }),
+  MoobyLabels.extend(common),
+  SensacineLabels.extend({
+    /** The cinema's own source's labels for the same showing. */
+    own: z.discriminatedUnion("source", [MoobyLabels, VerdiLabels]).exactOptional(),
     ...common,
   }),
-  z.strictObject({
-    source: z.literal("sensacine"),
-    cinema: z.string(),
-    labels: z.strictObject({
-      key: z.string(),
-      languages: z.array(z.string()),
-      tags: z.array(z.string()),
-    }),
-    ...common,
-  }),
-  z.strictObject({
-    source: z.literal("verdi"),
-    labels: z.strictObject({ label: z.string(), spoken: z.string().exactOptional() }),
-    ...common,
-  }),
+  VerdiLabels.extend(common),
 ]);
 type VersionCase = z.infer<typeof VersionCase>;
 
@@ -64,15 +74,32 @@ const cases = z
 
 const silent: Logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 const registry = loadRegistry();
+const cinemas = cinemaFacts(registry);
 const DATE = "2026-11-28";
 const TIME = "20:00";
+const NOW = new Date(`${DATE}T10:00:00+01:00`);
+const cinemaStatus = new Map(
+  [...cinemas.keys()].map((key) => [key, { checked_at: NOW.toISOString() }]),
+);
+const PROVIDERS = { mooby: "secondary", sensacine: "sensacine", verdi: "verdi" } as const;
 
+/** The showings `c`'s labels give, each naming its provider as `collect` does. */
 function scraped(c: VersionCase): ScrapedShowing[] {
+  const listings: Listing[] = c.source === "sensacine" && c.own ? [c, c.own] : [c];
+  return listings.flatMap((listing) =>
+    parsed(listing, c.title).map((showing) => ({
+      ...showing,
+      sources: [PROVIDERS[listing.source]],
+    })),
+  );
+}
+
+function parsed(c: Listing, title: string): ScrapedShowing[] {
   switch (c.source) {
     case "mooby": {
       const { version, language, subtitles } = c.labels;
       const event = {
-        name: c.title,
+        name: title,
         version,
         language,
         subtitles_lang: subtitles,
@@ -86,7 +113,7 @@ function scraped(c: VersionCase): ScrapedShowing[] {
     case "sensacine": {
       const { key, languages, tags } = c.labels;
       const entry = {
-        movie: { title: c.title, type: "FEATURE_FILM", languages },
+        movie: { title, type: "FEATURE_FILM", languages },
         showtimes: { [key]: [{ startsAt: `${DATE}T${TIME}:00`, tags }] },
       };
       return (parsePage({ results: [entry] }, c.cinema) ?? []).flatMap(({ film }) => film.showings);
@@ -105,8 +132,11 @@ function scraped(c: VersionCase): ScrapedShowing[] {
   }
 }
 
-/** What the site gets from the labels: the resolved version and audio, or nothing. */
-function read(c: VersionCase): VersionCase["truth"] {
+/**
+ * What the site publishes from the labels: the version and audio of its one showing, "dropped" for
+ * none, every showing when there are more.
+ */
+function read(c: VersionCase): unknown {
   const showings = scraped(c);
   const film =
     c.film_lang === null
@@ -117,12 +147,16 @@ function read(c: VersionCase): VersionCase["truth"] {
           tmdb_id: 1,
           ...(c.film_lang !== undefined && { original_lang: c.film_lang }),
         };
-  const showing = resolveVersions([film], silent)[0]?.showings[0];
-  if (showing?.version === undefined) return "dropped";
-  return {
-    version: showing.version,
-    ...(showing.audio_lang !== undefined && { audio_lang: showing.audio_lang }),
-  };
+  const { listings } = buildDocument({
+    now: NOW,
+    cinemas,
+    cinemaStatus,
+    films: resolveVersions([film], silent),
+  });
+  const published = listings.films
+    .flatMap((f) => f.showings)
+    .map(({ version, audio }) => ({ version, ...(audio !== "unknown" && { audio_lang: audio }) }));
+  return published.length === 0 ? "dropped" : published.length === 1 ? published[0] : published;
 }
 
 const label = (c: VersionCase): string => `${c.source} ${JSON.stringify(c.labels)} (${c.title})`;

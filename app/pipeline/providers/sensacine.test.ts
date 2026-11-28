@@ -84,11 +84,52 @@ describe("parsePage", () => {
       showingsOf({
         results: [entry("F", languages, { original: [showtime("2026-06-29T16:00:00")] })],
       })?.[0]?.audio_lang;
-    expect([audio(["ENGLISH", "FRENCH"]), audio(["SPANISH"]), audio([])]).toEqual([
-      "en",
-      "other",
-      undefined,
-    ]);
+    expect([
+      audio(["ENGLISH"]),
+      audio(["SPANISH"]),
+      audio(["ARABIC", "FRENCH"]),
+      audio([]),
+    ]).toEqual(["en", "other", "other", undefined]);
+  });
+
+  // "Tokyo Godfathers" is listed in ENGLISH, JAPANESE and SPANISH: TMDb says it's Japanese.
+  it.each([[["ENGLISH", "JAPANESE", "SPANISH"]], [["ENGLISH", "FRENCH"]]])(
+    "leaves the audio of an original listed in %j to the film's language",
+    (languages) => {
+      const showings = showingsOf({
+        results: [entry("F", languages, { original: [showtime("2026-06-29T16:00:00")] })],
+      });
+      expect(showings?.[0]).toMatchObject({ version: "original" });
+      expect(showings?.[0]?.audio_lang).toBeUndefined();
+    },
+  );
+
+  // At the Mooby cinemas: Mooby's own feed lists the same showings as VOSE.
+  it.each<[string[], string | undefined]>([
+    [["ENGLISH"], "en"],
+    [["HINDI"], "other"],
+    [["ENGLISH", "KOREAN"], undefined],
+  ])(
+    "reads a local showtime tagged as the original for a film in %j as the original",
+    (languages, audio) => {
+      const tags = ["Localization.Language.Spanish", "Localization.Version.Original"];
+      const showings = parsePage(
+        { results: [entry("F", languages, { local: [showtime("2026-06-29T20:20:00", tags)] })] },
+        "Glòries",
+      )?.flatMap(({ film }) => film.showings);
+      expect(
+        showings?.map(({ version, audio_lang, spoken }) => ({ version, audio_lang, spoken })),
+      ).toEqual([{ version: "original", audio_lang: audio, spoken: undefined }]);
+    },
+  );
+
+  it("reads a Spanish film's local showtime tagged as the original as the original, no language left to settle", () => {
+    const tags = ["Localization.Language.Spanish", "Localization.Version.Original"];
+    const showings = showingsOf({
+      results: [entry("Hermanas", ["SPANISH"], { local: [showtime("2026-06-29T20:00:00", tags)] })],
+    });
+    expect(showings?.[0]).toMatchObject({ version: "original", audio_lang: "other" });
+    expect(showings?.[0]?.spoken).toBeUndefined();
   });
 
   it("reads each version key, keeping an unreadable one unversioned", () => {
@@ -131,6 +172,27 @@ describe("parsePage", () => {
       ],
     });
     expect(showings?.map(({ spoken }) => spoken)).toEqual([undefined, undefined]);
+  });
+
+  it("leaves out a special event, keeping the feature films", async () => {
+    const page = {
+      results: [
+        entry(
+          "Royal Ballet: El cascanueces",
+          [],
+          { original: [showtime("2026-03-28T19:15:00")] },
+          "SPECIAL_EVENT",
+        ),
+        entry("Dune", ["ENGLISH"], { original: [showtime("2026-03-28T20:00:00")] }),
+      ],
+    };
+    const { fetcher } = stubFetcher({
+      "https://www.sensacine.com/_/showtimes/theater-E0608/d-2026-03-28/": JSON.stringify(page),
+    });
+    const { films } = await sensacineProvider({ ids: { Verdi: "E0608" }, daysAhead: 1 }).fetch(
+      context(fetcher),
+    );
+    expect(films.map(({ title }) => title)).toEqual(["Dune"]);
   });
 
   it("keeps the movie type as the item's kind", () => {

@@ -97,6 +97,12 @@ const snapshots = (entries: Readonly<Record<string, [string, ScrapedFilm[]]>>): 
     Object.entries(entries).map(([name, [fetched_at, films]]) => [name, { fetched_at, films }]),
   );
 
+/** `film` as `collect` hands it on, each showing naming `provider`. */
+const listedBy = (provider: string, { showings, ...rest }: ScrapedFilm): ScrapedFilm => ({
+  ...rest,
+  showings: showings.map((showing) => ({ ...showing, sources: [provider] })),
+});
+
 const titles = (films: readonly ScrapedFilm[]): string[] => films.map(({ title }) => title).sort();
 
 async function run(
@@ -278,6 +284,20 @@ describe("collect: snapshot fallback", () => {
     const { snapshots: out } = await run([provider("verdi", [[movie]])]);
 
     expect(out).toEqual({ verdi: { fetched_at: NOW.toISOString(), films: [movie] } });
+  });
+
+  it("names each showing's provider, a fallback's too, but stores films as they came", async () => {
+    const snapshotFilm = film("Aftersun");
+    const previous = snapshots({ verdi: [NOW.toISOString(), [snapshotFilm]] });
+    const fresh = film("Dune: Part Two");
+
+    const { films, snapshots: out } = await run(
+      [provider("verdi", [timeout()]), provider("other", [[fresh]])],
+      { previous },
+    );
+
+    expect(films).toEqual([listedBy("verdi", snapshotFilm), listedBy("other", fresh)]);
+    expect(out["other"]?.films).toEqual([fresh]);
   });
 
   it("needs no fallback after a successful retry", async () => {
@@ -534,11 +554,11 @@ describe("collect: the run as a whole", () => {
         },
       ],
     };
-    const want = { title: "Hamnet", showings: [film("Hamnet").showings[0]] };
+    const want = film("Hamnet");
 
     const { films, snapshots: stored, find } = await run([provider("sensacine", [[bad]])]);
 
-    expect(films).toEqual([want]);
+    expect(films).toEqual([listedBy("sensacine", want)]);
     expect(stored["sensacine"]?.films).toEqual([want]);
     expect(find("provider_output_discarded")).toEqual([
       expect.objectContaining({

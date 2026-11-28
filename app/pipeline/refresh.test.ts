@@ -85,6 +85,15 @@ describe("collectAndEnrich", () => {
     expect(films[0]?.showings).toHaveLength(2);
   });
 
+  it("names every provider that listed a showing in the copy it keeps", async () => {
+    const { films } = await collectAndEnrich(context(), {
+      providers: [provider("one", [film("Aftersun")]), provider("two", [film("Aftersun")])],
+      timer,
+    });
+
+    expect(films[0]?.showings.map(({ sources }) => sources)).toEqual([["one", "two"]]);
+  });
+
   it("keeps same-title films with different imdb ids apart", async () => {
     const { films, stats } = await collectAndEnrich(context(), {
       providers: [
@@ -181,7 +190,9 @@ describe("collectAndEnrich", () => {
       timer,
     });
 
-    expect(films).toEqual([{ ...film("Aftersun"), ...miss }]);
+    const listed = film("Aftersun");
+    const showings = listed.showings.map((showing) => ({ ...showing, sources: ["one"] }));
+    expect(films).toEqual([{ ...listed, ...miss, showings }]);
     expect(enriched).toEqual([{ ...miss, showings: [] }]);
   });
 

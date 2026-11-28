@@ -6,6 +6,7 @@ import type { z } from "zod";
 import { Film, Listings, type Cinema, type Showing } from "../shared/listings.ts";
 import { addDays, cinemaDay } from "../shared/madrid.ts";
 import { filmId, shortHash } from "./film-id.ts";
+import { preferOwnSource } from "./reconcile.ts";
 import type { CinemaRegistry } from "./registry.ts";
 import type { EnrichedFilm } from "./tmdb.ts";
 import type { ScrapedShowing } from "./types.ts";
@@ -54,7 +55,7 @@ export interface CinemaStatus {
 
 type DocumentShowing = Pick<
   ScrapedShowing,
-  "cinema" | "starts_at" | "version" | "audio_lang" | "spoken" | "booking_url"
+  "cinema" | "starts_at" | "version" | "audio_lang" | "spoken" | "booking_url" | "sources"
 >;
 
 /** A reconciled, enriched film, events already left out. */
@@ -97,6 +98,9 @@ interface Group {
   showings: Showing[];
 }
 
+/** A film's showing, and the film's language. */
+type ListedShowing = DocumentShowing & { film_lang?: string };
+
 interface Window {
   now: Date;
   lastDay: string;
@@ -116,8 +120,7 @@ function heard(language: string | undefined): Showing["audio"] {
 }
 
 function toShowing(
-  s: DocumentShowing,
-  originalLang: string | undefined,
+  { film_lang: originalLang, ...s }: ListedShowing,
   { now, lastDay, cinemas }: Window,
 ): Showing | undefined {
   const cinema = cinemas.get(s.cinema);
@@ -157,9 +160,12 @@ function dedupe(showings: readonly Showing[]): Showing[] {
   );
 }
 
-/** The films with a showing in the window, one per TMDb match or unmatched title. */
+/**
+ * The films with a showing in the window, one per TMDb match or unmatched title, each preferring
+ * its cinemas' own sources (`preferOwnSource`).
+ */
 function groupFilms(films: readonly DocumentFilm[], window: Window): Group[] {
-  const groups = new Map<string, Group>();
+  const groups = new Map<string, Omit<Group, "showings"> & { listed: ListedShowing[] }>();
   for (const film of films) {
     const title = film.title.trim();
     const key = film.tmdb_id === undefined ? `title ${title}` : `tmdb ${film.tmdb_id}`;
@@ -167,19 +173,20 @@ function groupFilms(films: readonly DocumentFilm[], window: Window): Group[] {
       ...(film.tmdb_id !== undefined && { tmdb_id: film.tmdb_id }),
       titles: [],
       films: [],
-      showings: [],
+      listed: [],
     };
     if (!group.titles.includes(title)) group.titles.push(title);
     group.films.push(film);
-    group.showings.push(
-      ...film.showings.flatMap((s) => toShowing(s, film.original_lang, window) ?? []),
-    );
+    const lang = film.original_lang;
+    group.listed.push(...film.showings.map((s) => ({ ...s, ...(lang && { film_lang: lang }) })));
     groups.set(key, group);
   }
   return [...groups.entries()]
     .sort(([a], [b]) => byString(a, b))
-    .flatMap(([, group]) => {
-      const showings = dedupe(group.showings);
+    .flatMap(([, { listed, ...group }]) => {
+      const showings = dedupe(
+        preferOwnSource(listed, window.cinemas).flatMap((s) => toShowing(s, window) ?? []),
+      );
       return showings.length > 0
         ? [{ ...group, titles: group.titles.sort(byString), showings }]
         : [];

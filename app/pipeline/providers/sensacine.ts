@@ -195,32 +195,46 @@ export function parsePage(body: unknown, cinema: string): ListedFilm[] | undefin
 
 const VERSION_KEY = /^(original|local|dubbed)(?:_st)?$/;
 
+/** Marks an original-version showtime, which the Mooby cinemas and Renoir file under `local`. */
+const ORIGINAL_TAG = "Localization.Version.Original";
+
 /** The languages a showing in the local language may be heard in, and their codes. */
 const LOCAL_LANGUAGES: Readonly<Record<string, string>> = { SPANISH: "es", CATALAN: "ca" };
 
-/** A local-language key for a film whose own language may be the one heard. */
-function sameLanguage(key: string, languages: readonly string[]): boolean {
+/** The key's version, `local` tagged as the original read as `original`. */
+function baseVersion(key: string, tags: readonly string[]): string | undefined {
   const base = VERSION_KEY.exec(key)?.[1];
-  return base !== undefined && base !== "original" && languages.some((l) => l in LOCAL_LANGUAGES);
+  return base === "local" && tags.includes(ORIGINAL_TAG) ? "original" : base;
+}
+
+/** A local-language key for a film whose own language may be the one heard. */
+function sameLanguage(base: string, languages: readonly string[]): boolean {
+  return base !== "original" && languages.some((l) => l in LOCAL_LANGUAGES);
 }
 
 /**
- * A showtime's version and audio from its version key (`original`, `local`, `dubbed`, ...) and the
- * film's `languages` (`["ENGLISH"]`); `undefined` for a key it can't read.
+ * A showtime's version and audio from its version key (`original`, `local`, `dubbed`, ...), the
+ * film's `languages` (`["ENGLISH"]`) and its `tags`; `undefined` for a key it can't read. An
+ * original listed in English and other languages leaves the audio to the film's TMDb language.
  */
 export function sensacineVersion(
   key: string,
   languages: readonly string[],
+  tags: readonly string[] = [],
 ): VersionAudio | undefined {
-  const base = VERSION_KEY.exec(key)?.[1];
+  const base = baseVersion(key, tags);
   if (base === undefined) return undefined;
   if (base === "original") {
-    if (languages.includes("ENGLISH")) return { version: "original", audio_lang: "en" };
-    return languages.length > 0
-      ? { version: "original", audio_lang: "other" }
+    if (!languages.includes("ENGLISH")) {
+      return languages.length > 0
+        ? { version: "original", audio_lang: "other" }
+        : { version: "original" };
+    }
+    return languages.length === 1
+      ? { version: "original", audio_lang: "en" }
       : { version: "original" };
   }
-  if (sameLanguage(key, languages)) {
+  if (sameLanguage(base, languages)) {
     return { version: base === "local" ? "original" : "dubbed", audio_lang: "other" };
   }
   // `local` with no film language can't tell a dub from the original.
@@ -235,8 +249,11 @@ function readShowtime(
   languages: readonly string[],
   tags: readonly string[],
 ): LabelReading | undefined {
-  const reading = sensacineVersion(key, languages);
-  if (reading === undefined || !sameLanguage(key, languages)) return reading;
+  const reading = sensacineVersion(key, languages, tags);
+  const base = baseVersion(key, tags);
+  if (reading === undefined || base === undefined || !sameLanguage(base, languages)) {
+    return reading;
+  }
   const spoken = tags.includes("Localization.Language.Catalan") ? "ca" : "es";
   return { ...reading, spoken };
 }
