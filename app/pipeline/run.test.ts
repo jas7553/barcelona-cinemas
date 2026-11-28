@@ -13,7 +13,7 @@ import { parseRegistry } from "./registry.ts";
 import { DocumentInvalidError, LOOKUP_RESERVE_MS, runRefresh } from "./run.ts";
 import { readState } from "./state.ts";
 import { DOCUMENT_KEY, LEGACY_KEY, STATE_KEY, type Store } from "./store.ts";
-import type { EnrichedFilm } from "./tmdb.ts";
+import { TMDB_MATCH_VERSION, type EnrichedFilm } from "./tmdb.ts";
 import type { Provider } from "./types.ts";
 
 const NOW = new Date("2026-11-24T05:00:00Z");
@@ -47,7 +47,7 @@ const alien = (cinemas = ["Verdi"]): EnrichedFilm => ({
   english_title: "Alien",
   original_lang: "en",
   enriched_at: NOW.toISOString(),
-  tmdb_match_version: 4,
+  tmdb_match_version: TMDB_MATCH_VERSION,
   showings: cinemas.map((cinema) => ({
     cinema,
     starts_at: "2026-11-25T20:00+01:00",
@@ -87,7 +87,7 @@ function refreshed(now: Date, films: EnrichedFilm[]): Refreshed {
       title,
       ...(tmdb_id !== undefined && { tmdb_id }),
       ...(enriched_at !== undefined && { enriched_at }),
-      tmdb_match_version: 4,
+      tmdb_match_version: TMDB_MATCH_VERSION,
     })),
   };
 }
@@ -225,14 +225,16 @@ describe("runRefresh", () => {
   });
 
   it("on a cold start, seeds TMDb matches from the Python cache without writing it", async () => {
-    const python = { movies: [{ title: "Alien", tmdb_id: 348, tmdb_match_version: 4 }] };
+    const python = {
+      movies: [{ title: "Alien", tmdb_id: 348, tmdb_match_version: TMDB_MATCH_VERSION }],
+    };
     const h = harness({ files: { [LEGACY_KEY]: JSON.stringify(python) } });
     await h.run();
 
     const [, input] = h.collect.mock.calls[0] ?? [];
     expect(input?.previousSnapshots).toBeUndefined();
     expect(input?.previousEnrichment).toEqual([
-      { title: "Alien", tmdb_id: 348, tmdb_match_version: 4, details_due: true },
+      { title: "Alien", tmdb_id: 348, tmdb_match_version: TMDB_MATCH_VERSION, details_due: true },
     ]);
     expect(h.event("state_cold_start")).toEqual({ reason: "missing" });
     expect(h.event("tmdb_seeded")).toEqual({ match_count: 1 });

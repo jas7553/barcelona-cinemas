@@ -37,6 +37,28 @@ function films(results: readonly SearchResult[]): SearchResult[] {
   return results.filter((result) => !result.genre_ids.includes(TV_MOVIE_GENRE));
 }
 
+/** `normalizeTitle`, with accents dropped too. */
+function foldAccents(title: string): string {
+  return normalizeTitle(title).normalize("NFD").replace(/\p{M}/gu, "");
+}
+
+/** A subtitle after the main title: "Ramayana: Rise of a Legend". */
+const SUBTITLE = /^\s*[:\-–—]/;
+
+/**
+ * Whether a listing titled `title` may be `result` by another form of its title: without accents,
+ * without its subtitle, or its original title.
+ */
+function mayName(title: string, result: SearchResult): boolean {
+  const key = foldAccents(title);
+  const named = foldAccents(result.title);
+  return (
+    named === key ||
+    (named.startsWith(key) && SUBTITLE.test(named.slice(key.length))) ||
+    (result.original_title !== undefined && foldAccents(result.original_title) === key)
+  );
+}
+
 /** The films (TV movies never count) whose title is `title`, normalized. */
 export function exactMatches(title: string, results: readonly SearchResult[]): SearchResult[] {
   const key = normalizeTitle(title);
@@ -51,7 +73,9 @@ export function exactMatches(title: string, results: readonly SearchResult[]): S
  * listing finds its film. Among same-title films, those released within a year of `year` come
  * first when the source gives one. Otherwise a new release is the usual reason for a title clash,
  * so recent ones are tried first; failing that TMDb's popularity order stands, which keeps a
- * repertory classic ahead of its obscure namesakes.
+ * repertory classic ahead of its obscure namesakes. Only above a recent film the title may name in
+ * another form (see `mayName`), though: below one, a same-title film may be that new release's
+ * namesake.
  */
 export function rankCandidates(
   title: string,
@@ -70,10 +94,16 @@ export function rankCandidates(
       ordered: [...exact.filter(nearYear), ...exact.filter((result) => !nearYear(result))],
     };
   }
-  const recent = exact.filter((result) =>
-    releasedWithin(result.release_date, today, RECENT_RELEASE_DAYS_BEFORE),
+  const isRecent = (result: SearchResult): boolean =>
+    releasedWithin(result.release_date, today, RECENT_RELEASE_DAYS_BEFORE);
+  const ranked = films(results);
+  const rival = ranked.findIndex(
+    (result) => !exact.includes(result) && isRecent(result) && mayName(title, result),
   );
-  return { firstRun: recent.slice(0, MAX_FIRST_RUN_PROBES), ordered: exact };
+  return {
+    firstRun: exact.filter(isRecent).slice(0, MAX_FIRST_RUN_PROBES),
+    ordered: rival === -1 ? exact : exact.filter((result) => ranked.indexOf(result) < rival),
+  };
 }
 
 /** A Spanish cinema release within the last year, or due soon. */
@@ -88,6 +118,23 @@ export function inSpanishFirstRun(detail: Detail, today: string): boolean {
           releasedWithin(release.release_date, today, FIRST_RUN_DAYS_BEFORE),
       ),
   );
+}
+
+/**
+ * Whether TMDb's top film may stand in for a title no film has exactly: a feature, and when it's a
+ * recent release, one in its Spanish first run.
+ */
+export function backsStandIn(candidate: SearchResult, detail: Detail, today: string): boolean {
+  if (!isFeatureLength(detail)) return false;
+  return (
+    !releasedWithin(candidate.release_date, today, RECENT_RELEASE_DAYS_BEFORE) ||
+    inSpanishFirstRun(detail, today)
+  );
+}
+
+/** TMDb and the source both give an imdb id, and they differ. */
+export function contradictsSource(detail: Detail, imdbId: string | undefined): boolean {
+  return imdbId !== undefined && detail.imdb_id !== undefined && detail.imdb_id !== imdbId;
 }
 
 /** Not a short. TMDb gives 0 for an unknown runtime, common before release. */

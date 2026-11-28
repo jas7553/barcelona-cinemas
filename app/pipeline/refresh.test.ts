@@ -182,7 +182,11 @@ describe("collectAndEnrich", () => {
   });
 
   it("hands a miss on to the next refresh, as it does a match", async () => {
-    const miss = { title: "Aftersun", enriched_at: NOW.toISOString(), tmdb_match_version: 4 };
+    const miss = {
+      title: "Aftersun",
+      enriched_at: NOW.toISOString(),
+      tmdb_match_version: TMDB_MATCH_VERSION,
+    };
     const { films, enriched } = await collectAndEnrich(context(), {
       providers: [provider("one", [film("Aftersun")])],
       previousEnrichment: [miss],

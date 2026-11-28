@@ -24,6 +24,7 @@ const Text = z.string().trim().min(1);
 const SearchResult = z.object({
   id: z.int(),
   title: z.string().catch(""),
+  original_title: lenient(z.string()),
   release_date: lenient(z.string()),
   genre_ids: z.array(z.int()).catch([]),
 });

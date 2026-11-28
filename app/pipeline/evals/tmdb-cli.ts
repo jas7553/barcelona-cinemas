@@ -2,7 +2,8 @@
  * Maintains the TMDb matching eval's fixture and baseline.
  *
  *   npm run evals:tmdb -- add --title <listed title> --truth <tmdb id | imdb id | none>
- *     --recording <dir> [--recording <dir>] [--year <year>] [--tag <tag>]... [--note <evidence>]
+ *     --recording <dir> [--recording <dir>] [--year <year>] [--imdb <the source's imdb id>]
+ *     [--tag <tag>]... [--note <evidence>]
  *   npm run evals:tmdb -- baseline
  *
  * `add` looks the title up against the recordings (the first one's `case.json` gives the instant),
@@ -42,6 +43,7 @@ async function add(args: string[]): Promise<void> {
       truth: { type: "string" },
       recording: { type: "string", multiple: true },
       year: { type: "string" },
+      imdb: { type: "string" },
       tag: { type: "string", multiple: true },
       note: { type: "string" },
     },
@@ -53,6 +55,7 @@ async function add(args: string[]): Promise<void> {
   const tmdbCase = TmdbCase.parse({
     title: values.title,
     ...(values.year !== undefined && { year: Number(values.year) }),
+    ...(values.imdb !== undefined && { imdb_id: values.imdb }),
     now: readReplayCase(first).now.toISOString(),
     truth: parseTruth(values.truth),
     tags: values.tag ?? [],

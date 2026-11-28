@@ -9,6 +9,8 @@ import { FetchError, HttpError } from "./errors.ts";
 import type { Fetcher } from "./http.ts";
 import { foldTitle, normalizeTitle } from "./reconcile.ts";
 import {
+  backsStandIn,
+  contradictsSource,
   exactMatches,
   inSpanishFirstRun,
   isFeatureLength,
@@ -30,7 +32,7 @@ import type { PipelineContext, ScrapedFilm } from "./types.ts";
  * Bump when the matching rules change, so matches made under the old rules are looked up again on
  * the next refresh rather than at their TTL.
  */
-export const TMDB_MATCH_VERSION = 4;
+export const TMDB_MATCH_VERSION = 5;
 
 const DEFAULT_ENRICH_TTL_DAYS = 7;
 /** A film TMDb doesn't know yet may be added any day. */
@@ -226,12 +228,22 @@ async function findMatch(
     }
   }
   if (chosen === undefined) {
+    let pick: SearchResult | undefined;
     for (const candidate of ordered.slice(0, MAX_DETAIL_PROBES)) {
-      chosen ??= candidate;
+      pick ??= candidate;
       if (isFeatureLength(await detailOf(candidate))) {
-        chosen = candidate;
+        pick = candidate;
         break;
       }
+    }
+    if (pick !== undefined) {
+      const detail = await detailOf(pick);
+      const sameTitle = exactMatches(title, results).length;
+      // The source's imdb id overrules a pick the title doesn't settle: a stand-in, or one of
+      // several films of that title. Not a first run: a provider has tagged a remake's preview
+      // with the original's id.
+      const overruled = sameTitle !== 1 && contradictsSource(detail, film.imdb_id);
+      if (!overruled && (sameTitle > 0 || backsStandIn(pick, detail, today))) chosen = pick;
     }
   }
   if (chosen === undefined) return undefined;

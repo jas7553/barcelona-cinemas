@@ -88,6 +88,20 @@ function withoutTsOnly(film: EnrichedFilm): EnrichedFilm {
   return legacy;
 }
 
+/** The match version Python stamps. */
+const PYTHON_MATCH_VERSION = 4;
+
+/**
+ * A Python film with its match version read as the current one: the goldens hold rules the current
+ * version kept, so a match Python made under its rules is current.
+ */
+function current(raw: unknown): unknown {
+  const film = raw as Record<string, unknown>;
+  return film["tmdb_match_version"] === PYTHON_MATCH_VERSION
+    ? { ...film, tmdb_match_version: TMDB_MATCH_VERSION }
+    : film;
+}
+
 /** Counts Python never had, zero without a cap or a seeded cache. */
 const TS_ONLY_STATS = { tmdb_deferred_count: 0, tmdb_details_refreshed_count: 0 };
 
@@ -122,7 +136,7 @@ describe("TMDb enrichment parity with Python", () => {
     }
     const result = await enrich(films, ctx, {
       apiKey: "parity-test-key",
-      previous: (input.cached ?? []).map(previousFromPython),
+      previous: (input.cached ?? []).map((raw) => previousFromPython(current(raw))),
       // The goldens were made with Python's HTTP session replaced under its retry adapter.
       retry: { delaysMs: [] },
     });
@@ -130,8 +144,9 @@ describe("TMDb enrichment parity with Python", () => {
 
     expect(requests).toEqual(golden.requests);
     const legacy = (films: EnrichedFilm[]) => films.map(withoutTsOnly).map(toCanonicalPython);
-    expect(legacy(result.films)).toEqual(golden.enriched.map(canonicalPython));
-    expect(legacy(reconciled)).toEqual(golden.reconciled.map(canonicalPython));
+    const expected = (films: unknown[]) => films.map((raw) => canonicalPython(current(raw)));
+    expect(legacy(result.films)).toEqual(expected(golden.enriched));
+    expect(legacy(reconciled)).toEqual(expected(golden.reconciled));
     expect(result.stats).toEqual({ ...(golden.stats as object), ...TS_ONLY_STATS });
     expect(events).toEqual(
       golden.events.map((fields) =>
@@ -326,6 +341,102 @@ describe("enrich", () => {
     });
   });
 
+  describe("a pick the title doesn't settle", () => {
+    const result = (id: number, title: string, release_date: string) => ({
+      id,
+      title,
+      release_date,
+      genre_ids: [],
+    });
+    const inSpanishCinemas = {
+      release_dates: {
+        results: [{ iso_3166_1: "ES", release_dates: [{ type: 3, release_date: "2026-10-09" }] }],
+      },
+    };
+    const lookUp = (film: ScrapedFilm, routes: Record<string, Route[]>) =>
+      enrich([film], context(fakeTmdb(routes)), { apiKey: "k" });
+
+    it.each([
+      ["a short", "1913-10-25", { runtime: 39 }],
+      ["a new release with no Spanish one", "2026-09-30", { runtime: 85 }],
+    ])("isn't stood in for a title no film has by %s", async (_, release_date, detail) => {
+      const { films } = await lookUp(listing("La pelota negra"), {
+        "/search/movie?query=La pelota negra": [
+          ok({ results: [result(7, "The Black Ball", release_date)] }),
+        ],
+        "/movie/7": [ok({ id: 7, ...detail })],
+      });
+      expect(films[0]?.tmdb_id).toBeUndefined();
+    });
+
+    it("is stood in by a new release in its Spanish first run", async () => {
+      const { films } = await lookUp(listing("La pelota negra"), {
+        "/search/movie?query=La pelota negra": [
+          ok({ results: [result(7, "The Black Ball", "2026-09-30")] }),
+        ],
+        "/movie/7": [ok({ id: 7, runtime: 159, ...inSpanishCinemas })],
+      });
+      expect(films[0]?.tmdb_id).toBe(7);
+    });
+
+    describe("against the source's imdb id", () => {
+      const dune = (imdb_id: string): ScrapedFilm => ({ ...listing("Dune"), imdb_id });
+      const namesakes = {
+        "/search/movie?query=Dune": [
+          ok({ results: [result(1, "Dune", "2021-09-15"), result(2, "Dune", "1984-12-14")] }),
+        ],
+        "/movie/1": [ok({ id: 1, runtime: 155, imdb_id: "tt1160419" })],
+      };
+
+      it("loses: the most popular of several films of the title isn't the source's", async () => {
+        const { films } = await lookUp(dune("tt0087182"), namesakes);
+        expect(films[0]).toMatchObject({ imdb_id: "tt0087182" });
+        expect(films[0]?.tmdb_id).toBeUndefined();
+      });
+
+      it("stands when they agree", async () => {
+        const { films } = await lookUp(dune("tt1160419"), namesakes);
+        expect(films[0]?.tmdb_id).toBe(1);
+      });
+
+      it("loses as a stand-in for a title no film has", async () => {
+        const { films } = await lookUp(
+          { ...listing("Ebenezer: A Christmas Carol"), imdb_id: "tt38773219" },
+          {
+            "/search/movie?query=Ebenezer: A Christmas Carol": [
+              ok({ results: [result(7, "Scrooge", "1951-10-31")] }),
+            ],
+            "/movie/7": [ok({ id: 7, runtime: 86, imdb_id: "tt0044008" })],
+          },
+        );
+        expect(films[0]?.tmdb_id).toBeUndefined();
+      });
+
+      it("stands as the only film of the title, or one in its Spanish first run", async () => {
+        const preview = { ...listing("Sense and Sensibility"), imdb_id: "tt0114388" };
+        const remake = { id: 1, runtime: 166, imdb_id: "tt13609648" };
+        const only = await lookUp(preview, {
+          "/search/movie?query=Sense and Sensibility": [
+            ok({ results: [result(1, "Sense and Sensibility", "2026-09-20")] }),
+          ],
+          "/movie/1": [ok(remake)],
+        });
+        const firstRun = await lookUp(preview, {
+          "/search/movie?query=Sense and Sensibility": [
+            ok({
+              results: [
+                result(2, "Sense and Sensibility", "1995-12-13"),
+                result(1, "Sense and Sensibility", "2026-09-20"),
+              ],
+            }),
+          ],
+          "/movie/1": [ok({ ...remake, ...inSpanishCinemas })],
+        });
+        expect([only.films[0]?.tmdb_id, firstRun.films[0]?.tmdb_id]).toEqual([1, 1]);
+      });
+    });
+  });
+
   describe("a miss", () => {
     const routes = { "/search/movie?query=Mirall trencat": [ok({ results: [] })] };
     const at = (hours: number) => new Date(NOW.getTime() + hours * 3_600_000);
@@ -356,7 +467,11 @@ describe("enrich", () => {
     });
 
     it("gives way to a match under the same title", async () => {
-      const miss = { title: "Dune", enriched_at: NOW.toISOString(), tmdb_match_version: 4 };
+      const miss = {
+        title: "Dune",
+        enriched_at: NOW.toISOString(),
+        tmdb_match_version: TMDB_MATCH_VERSION,
+      };
       const match = { ...miss, tmdb_id: 7 };
       for (const previous of [
         [miss, match],

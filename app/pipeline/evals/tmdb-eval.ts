@@ -48,6 +48,11 @@ export const TmdbCase = z.strictObject({
   /** As a source lists it: what enrichment searches for. */
   title: z.string().min(1),
   year: z.int().exactOptional(),
+  /** The source's imdb id, when it gives one. */
+  imdb_id: z
+    .string()
+    .regex(/^tt\d+$/)
+    .exactOptional(),
   /** When the responses were recorded: the matcher's release windows count from it. */
   now: z.iso.datetime(),
   truth: Truth,
@@ -155,9 +160,16 @@ export async function lookUpCase(
   tmdbCase: TmdbCase,
   fetcher: Fetcher,
 ): Promise<{ tmdb_id?: number; imdb_id?: string }> {
-  const { title, year } = tmdbCase;
+  const { title, year, imdb_id } = tmdbCase;
   const { films } = await enrich(
-    [{ title, ...(year !== undefined && { year }), showings: [] }],
+    [
+      {
+        title,
+        ...(year !== undefined && { year }),
+        ...(imdb_id !== undefined && { imdb_id }),
+        showings: [],
+      },
+    ],
     { fetcher, now: new Date(tmdbCase.now), registry: loadRegistry(), log: silent },
     { apiKey: "eval", retry: { delaysMs: [] } },
   );

@@ -1,5 +1,5 @@
 {
-  "precision": 0.9245283018867925,
+  "precision": 0.98989898989899,
   "recall": 0.9158878504672897,
   "outcomes": {
     "A Mouse Hunt for Christmas": {
@@ -79,8 +79,8 @@
       "tmdb_id": 1585239
     },
     "Cómo robar un banco": {
-      "verdict": "wrong",
-      "tmdb_id": 1291143
+      "verdict": "missed",
+      "tmdb_id": null
     },
     "Con la muerte en los talones": {
       "verdict": "correct",
@@ -107,8 +107,8 @@
       "tmdb_id": 6114
     },
     "Dune": {
-      "verdict": "wrong",
-      "tmdb_id": 438631
+      "verdict": "missed",
+      "tmdb_id": null
     },
     "Dune: Part Three": {
       "verdict": "correct",
@@ -123,8 +123,8 @@
       "tmdb_id": 1567605
     },
     "Ebenezer: A Christmas Carol": {
-      "verdict": "wrong",
-      "tmdb_id": 1749825
+      "verdict": "missed",
+      "tmdb_id": null
     },
     "El Aviador": {
       "verdict": "correct",
@@ -267,8 +267,8 @@
       "tmdb_id": 1765072
     },
     "Ramayana": {
-      "verdict": "wrong",
-      "tmdb_id": 1252019
+      "verdict": "missed",
+      "tmdb_id": null
     },
     "Resident Evil": {
       "verdict": "correct",
@@ -287,8 +287,8 @@
       "tmdb_id": 1371661
     },
     "Sanguine": {
-      "verdict": "wrong",
-      "tmdb_id": 1195853
+      "verdict": "missed",
+      "tmdb_id": null
     },
     "Scrooge y los fantasmas de la Navidad": {
       "verdict": "correct",
@@ -307,8 +307,8 @@
       "tmdb_id": 1477104
     },
     "Sisters": {
-      "verdict": "wrong",
-      "tmdb_id": 266294
+      "verdict": "missed",
+      "tmdb_id": null
     },
     "Snowpiercer": {
       "verdict": "correct",
@@ -343,8 +343,8 @@
       "tmdb_id": 2567
     },
     "The Black Ball": {
-      "verdict": "wrong",
-      "tmdb_id": 191923
+      "verdict": "missed",
+      "tmdb_id": null
     },
     "The Bridge on the River Kwai": {
       "verdict": "correct",

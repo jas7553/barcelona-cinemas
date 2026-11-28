@@ -2,15 +2,38 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Fetcher } from "./http.ts";
 import { parseRegistry } from "./registry.ts";
-import { enrich } from "./tmdb.ts";
+import { enrich, TMDB_MATCH_VERSION } from "./tmdb.ts";
 import { seedFromPython } from "./tmdb-seed.ts";
 
-const pythonCache: unknown = JSON.parse(
+type PythonCache = Record<string, unknown>;
+
+const pythonCache = JSON.parse(
   readFileSync(new URL("./fixtures/python-cache.json", import.meta.url), "utf8"),
+) as PythonCache;
+
+/** The match version Python stamps. */
+const PYTHON_MATCH_VERSION = 4;
+
+/** `pythonCache` as if Python's rules were the current ones. */
+const currentCache: PythonCache = Object.fromEntries(
+  Object.entries(pythonCache).map(([key, value]) => [
+    key,
+    Array.isArray(value)
+      ? value.map((film: Record<string, unknown>) =>
+          film["tmdb_match_version"] === PYTHON_MATCH_VERSION
+            ? { ...film, tmdb_match_version: TMDB_MATCH_VERSION }
+            : film,
+        )
+      : value,
+  ]),
 );
 
 describe("seedFromPython", () => {
-  const seeded = seedFromPython(pythonCache);
+  const seeded = seedFromPython(currentCache);
+
+  it("keeps nothing once the matching rules have moved past Python's", () => {
+    expect(seedFromPython(pythonCache)).toEqual([]);
+  });
 
   it("keeps the current match version's matches: ended, listed, then enriched", () => {
     expect(seeded.map((film) => film.title)).toEqual([
@@ -41,7 +64,7 @@ describe("seedFromPython", () => {
       director: "Denis Villeneuve",
       cast: ["Timothée Chalamet", "Zendaya"],
       enriched_at: "2026-11-23T04:00:33.123456+00:00",
-      tmdb_match_version: 4,
+      tmdb_match_version: TMDB_MATCH_VERSION,
       details_due: true,
     });
   });
@@ -54,7 +77,7 @@ describe("seedFromPython", () => {
       english_title: "Conclave",
       original_lang: "en",
       enriched_at: "2026-11-20T16:00:34.000000+00:00",
-      tmdb_match_version: 4,
+      tmdb_match_version: TMDB_MATCH_VERSION,
       details_due: true,
     });
   });
@@ -84,7 +107,7 @@ describe("a seeded cache", () => {
 
     const { films, stats } = await enrich([{ title: "Dune: Parte Dos", showings: [] }], ctx, {
       apiKey: "k",
-      previous: seedFromPython(pythonCache),
+      previous: seedFromPython(currentCache),
     });
 
     expect(requested).toEqual(["/3/movie/693134"]);
