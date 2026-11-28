@@ -242,6 +242,7 @@ export function secondaryProvider(options: SecondaryOptions): Provider {
   return {
     name: SECONDARY,
     secretUrls: true,
+    fullProgramme: true,
     async fetch({ fetcher, now, registry, log }) {
       if (options.listingsUrl === undefined) {
         throw new NotConfiguredError("SECONDARY_LISTINGS_URL is not set");

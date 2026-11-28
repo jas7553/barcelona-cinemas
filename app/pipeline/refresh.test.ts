@@ -170,6 +170,7 @@ describe("collectAndEnrich", () => {
       providers: [
         {
           name: "one",
+          fullProgramme: true,
           fetch: () =>
             Promise.resolve({
               films: [heard("El mal padre"), heard("Unmatched")],

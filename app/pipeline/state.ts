@@ -29,7 +29,13 @@ const Snapshot = z.object({
   fetched_at: z.string(),
   films: z.array(z.unknown()),
   cinemas: z
-    .record(z.string(), z.object({ published_through: z.iso.date().exactOptional() }))
+    .record(
+      z.string(),
+      z.object({
+        published_through: z.iso.date().exactOptional(),
+        lost_from: z.iso.date().exactOptional(),
+      }),
+    )
     .exactOptional(),
 });
 

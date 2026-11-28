@@ -81,6 +81,8 @@ export interface SourceCinema {
    * absent when it lists none there.
    */
   published_through?: string;
+  /** The first day it couldn't read there, which may hold showings. */
+  lost_from?: string;
 }
 
 export interface ProviderResult {
@@ -113,5 +115,7 @@ export interface Provider {
   readonly name: string;
   /** Its URLs are secrets: logs name neither them nor their host. */
   readonly secretUrls?: boolean;
+  /** It lists every showing at the cinemas it answers for, not just some of them. */
+  readonly fullProgramme?: boolean;
   fetch(ctx: ProviderContext): Promise<ProviderResult>;
 }

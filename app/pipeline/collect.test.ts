@@ -8,8 +8,9 @@ import {
 } from "./collect.ts";
 import { FetchError, HttpError, NotConfiguredError, PartialFetchError } from "./errors.ts";
 import type { Logger, LogFields } from "./log.ts";
-import { parseRegistry } from "./registry.ts";
+import { type CinemaRegistry, parseRegistry } from "./registry.ts";
 import { ProviderParseError } from "./providers/support.ts";
+import { testRegistry } from "./providers/testFetcher.ts";
 import type { Provider, ProviderContext, ProviderResult, ScrapedFilm } from "./types.ts";
 
 // 10:00 in Madrid.
@@ -82,11 +83,15 @@ function captureLog(): { log: Logger; find: (event: string) => LogFields[] } {
   };
 }
 
-function context(log: Logger, previousFilms: ScrapedFilm[] = []): ProviderContext {
+function context(
+  log: Logger,
+  registry: CinemaRegistry = parseRegistry({}),
+  previousFilms: ScrapedFilm[] = [],
+): ProviderContext {
   return {
     fetcher: { get: () => Promise.reject(new Error("no network in tests")) },
     now: NOW,
-    registry: parseRegistry({}),
+    registry,
     log,
     previousFilms,
   };
@@ -110,10 +115,15 @@ async function run(
   {
     previous,
     clock = fakeTimer(),
-  }: { previous?: ProviderSnapshots; clock?: ReturnType<typeof fakeTimer> } = {},
+    registry,
+  }: {
+    previous?: ProviderSnapshots;
+    clock?: ReturnType<typeof fakeTimer>;
+    registry?: CinemaRegistry;
+  } = {},
 ) {
   const { log, find } = captureLog();
-  const collection = await collect(providers, context(log), {
+  const collection = await collect(providers, context(log, registry), {
     retry: RETRY,
     timer: clock.timer,
     ...(previous && { previousSnapshots: previous }),
@@ -628,24 +638,37 @@ describe("collect: what each cinema's sources said", () => {
     films,
     ...(cinemas && { cinemas }),
   });
+  const full = (name: string, outcomes: readonly Outcome[]): Provider => ({
+    ...provider(name, outcomes),
+    fullProgramme: true,
+  });
+  const balmes = testRegistry.get("Balmes");
+  if (balmes === undefined) throw new Error("no Balmes in the test registry");
+  const registry: CinemaRegistry = new Map([
+    ...testRegistry,
+    ["Malda", { ...balmes, id: "malda", coverage: "english_only" as const }],
+  ]);
 
   it("checks a fresh answer at now, keeping each cinema's latest published_through", async () => {
-    const { cinemaStatus, snapshots: stored } = await run([
-      provider("one", [answered([film("A")], { Verdi: { published_through: "2026-04-10" } })]),
-      provider("two", [
-        answered([film("B")], { Verdi: { published_through: "2026-04-02" }, Malda: {} }),
-      ]),
-    ]);
+    const { cinemaStatus, snapshots: stored } = await run(
+      [
+        full("one", [answered([film("A")], { Verdi: { published_through: "2026-04-10" } })]),
+        full("two", [
+          answered([film("B")], { Verdi: { published_through: "2026-04-02" }, VP: {} }),
+        ]),
+      ],
+      { registry },
+    );
 
     expect(cinemaStatus).toEqual(
       new Map([
         ["Verdi", { checked_at: NOW.toISOString(), published_through: "2026-04-10" }],
-        ["Malda", { checked_at: NOW.toISOString() }],
+        ["VP", { checked_at: NOW.toISOString() }],
       ]),
     );
     expect(stored["two"]?.cinemas).toEqual({
       Verdi: { published_through: "2026-04-02" },
-      Malda: {},
+      VP: {},
     });
   });
 
@@ -660,16 +683,72 @@ describe("collect: what each cinema's sources said", () => {
     };
     const { cinemaStatus } = await run(
       [
-        provider("verdi", [new Error("down")]),
-        provider("one", [answered([film("B")], { VP: { published_through: "2026-04-01" } })]),
+        full("verdi", [new Error("down")]),
+        full("one", [answered([film("B")], { VP: { published_through: "2026-04-01" } })]),
       ],
-      { previous },
+      { previous, registry },
     );
 
     expect(cinemaStatus).toEqual(
       new Map([
         ["Verdi", { checked_at: earlier, published_through: "2026-04-20" }],
         ["VP", { checked_at: NOW.toISOString(), published_through: "2026-04-01" }],
+      ]),
+    );
+  });
+
+  it("publishes a full cinema only as far as its full-programme sources do", async () => {
+    const english = provider("english", [
+      answered([film("B")], {
+        Verdi: { published_through: "2026-04-10" },
+        VP: { published_through: "2026-04-10" },
+        Malda: { published_through: "2026-04-05" },
+      }),
+    ]);
+    const { cinemaStatus } = await run(
+      [
+        full("sensacine", [
+          answered([film("A")], {
+            Verdi: { published_through: "2026-03-30", lost_from: "2026-03-31" },
+          }),
+        ]),
+        english,
+      ],
+      { registry },
+    );
+
+    expect(cinemaStatus).toEqual(
+      new Map([
+        ["Verdi", { checked_at: NOW.toISOString(), published_through: "2026-03-30" }],
+        ["VP", { checked_at: NOW.toISOString() }],
+        ["Malda", { checked_at: NOW.toISOString(), published_through: "2026-04-05" }],
+      ]),
+    );
+  });
+
+  it("caps a full cinema at the day before the first day any full source lost", async () => {
+    const { cinemaStatus } = await run(
+      [
+        full("one", [
+          answered([film("A")], {
+            Verdi: { published_through: "2026-04-10" },
+            VP: { published_through: "2026-04-10" },
+          }),
+        ]),
+        full("two", [
+          answered([film("B")], {
+            Verdi: { published_through: "2026-03-29", lost_from: "2026-03-31" },
+            VP: { lost_from: "2026-03-28" },
+          }),
+        ]),
+      ],
+      { registry },
+    );
+
+    expect(cinemaStatus).toEqual(
+      new Map([
+        ["Verdi", { checked_at: NOW.toISOString(), published_through: "2026-03-30" }],
+        ["VP", { checked_at: NOW.toISOString(), published_through: "2026-03-27" }],
       ]),
     );
   });

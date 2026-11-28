@@ -391,7 +391,9 @@ describe("sensacineProvider", () => {
     const result = await sensacineProvider({ ids: { Verdi: "E1" }, daysAhead: 4 }).fetch(
       context(fetcher),
     );
-    expect(result.cinemas).toEqual({ Verdi: { published_through: "2026-03-28" } });
+    expect(result.cinemas).toEqual({
+      Verdi: { published_through: "2026-03-28", lost_from: "2026-03-29" },
+    });
     expect(result.films.flatMap(({ showings }) => showings)).toHaveLength(3);
   });
 
@@ -418,7 +420,9 @@ describe("sensacineProvider", () => {
     );
     expect(stub.requests).toHaveLength(2);
     expect(result.films.flatMap(({ showings }) => showings)).toHaveLength(2);
-    expect(result.cinemas).toEqual({ Verdi: { published_through: "2026-03-29" } });
+    expect(result.cinemas).toEqual({
+      Verdi: { published_through: "2026-03-29", lost_from: "2026-03-30" },
+    });
     expect(events.find(({ event }) => event === "sensacine_wound_down")?.fields).toEqual({
       provider: "sensacine",
       cinemas: ["Verdi"],

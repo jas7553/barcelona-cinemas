@@ -120,7 +120,8 @@ export function lastDayBeforeGap(days: ReadonlySet<string>, today: string): stri
  * films run out doesn't publish the days before it. Films with unreadable labels do.
  *
  * `lostFrom` maps a cinema to the first day the source couldn't read for it (a failed page, or one
- * never asked for): that day may hold showings, so the last day counted is the one before it.
+ * never asked for): that day may hold showings, so the last day counted is the one before it, and
+ * the cinema reports it.
  */
 export function sourceCinemas(
   answered: Iterable<string>,
@@ -145,7 +146,14 @@ export function sourceCinemas(
     [...answered].map((cinema): [string, SourceCinema] => {
       const days = filmDays.get(cinema);
       const day = days === undefined ? undefined : lastDayBeforeGap(days, today);
-      return [cinema, day === undefined ? {} : { published_through: day }];
+      const lost = lostFrom.get(cinema);
+      return [
+        cinema,
+        {
+          ...(day !== undefined && { published_through: day }),
+          ...(lost !== undefined && { lost_from: lost }),
+        },
+      ];
     }),
   );
 }

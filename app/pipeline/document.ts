@@ -47,8 +47,8 @@ export interface CinemaStatus {
   /** When any of its sources last answered. */
   checked_at: string;
   /**
-   * The latest of its sources' `SourceCinema.published_through`, counting showings left out of the
-   * document.
+   * As its sources' `SourceCinema.published_through` give it (see `collect`), counting showings
+   * left out of the document.
    */
   published_through?: string;
 }

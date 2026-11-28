@@ -194,6 +194,7 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
 
   return {
     name: VERDI,
+    fullProgramme: true,
     async fetch({ fetcher, now, registry, log, previousFilms }) {
       for (const [id, cinema] of salaMapFromFilms(previousFilms)) salas.set(id, cinema);
 

@@ -60,8 +60,8 @@ export const Cinema = z
      */
     coverage: z.enum(["full", "english_only"]),
     /**
-     * The last day of its full programme: its sources' last listed day before a gap of 2+ empty
-     * days. Presales listed after the gap come later; days after it count as partly published.
+     * The last day of its full programme, as its sources list films: presales after a gap and
+     * events don't extend it. Days after it count as partly published.
      */
     published_through: IsoDate.exactOptional(),
     /** When any of its sources last answered. */

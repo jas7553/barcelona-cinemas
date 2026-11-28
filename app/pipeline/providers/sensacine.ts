@@ -282,6 +282,7 @@ export function sensacineProvider({
 }: SensacineOptions = {}): Provider {
   return {
     name: SENSACINE,
+    fullProgramme: true,
     async fetch({ fetcher, now, registry, log, windDown }) {
       const dates = fetchDates(now, daysAhead);
       const missing = Object.keys(ids).filter((key) => !registry.has(key));

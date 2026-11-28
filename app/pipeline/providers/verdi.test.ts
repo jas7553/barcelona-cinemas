@@ -358,15 +358,18 @@ describe("verdiProvider", () => {
       const { fetcher } = stubFetcher(films({ status: 500 }));
       const result = await verdiProvider().fetch(context(fetcher, { now }));
       expect(result.films[0]?.showings).toHaveLength(3);
-      expect(result.cinemas).toEqual({ Verdi: {}, VP: {} });
+      expect(result.cinemas).toEqual({
+        Verdi: { lost_from: "2026-06-28" },
+        VP: { lost_from: "2026-06-28" },
+      });
     });
 
     it("stops both cinemas the day before a session yet to start whose sala is unknown", async () => {
       const { fetcher } = stubFetcher(films(ldJson(undefined, "Other") + button(9, 30, "16:00")));
       const result = await verdiProvider().fetch(context(fetcher, { now }));
       expect(result.cinemas).toEqual({
-        Verdi: { published_through: "2026-06-29" },
-        VP: {},
+        Verdi: { published_through: "2026-06-29", lost_from: "2026-06-30" },
+        VP: { lost_from: "2026-06-30" },
       });
     });
 

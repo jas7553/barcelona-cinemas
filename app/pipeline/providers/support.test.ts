@@ -68,8 +68,8 @@ describe("sourceCinemas", () => {
       ["Aribau", "2026-11-24"],
     ]);
     expect(sourceCinemas(["Verdi", "Aribau"], films, NOW, lost)).toEqual({
-      Verdi: { published_through: "2026-11-24" },
-      Aribau: {},
+      Verdi: { published_through: "2026-11-24", lost_from: "2026-11-25" },
+      Aribau: { lost_from: "2026-11-24" },
     });
   });
 

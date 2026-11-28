@@ -3,10 +3,12 @@
  * empty result and cut off at a deadline, and a provider that still has nothing standing in with
  * its last good snapshot.
  */
+import { addDays } from "../shared/madrid.ts";
 import type { CinemaStatus } from "./document.ts";
 import { errorMessage, FetchError, HttpError, isRetryable, NotConfiguredError } from "./errors.ts";
 import type { LogFields } from "./log.ts";
 import { countShowings } from "./reconcile.ts";
+import type { CinemaRegistry } from "./registry.ts";
 import type {
   Provider,
   ProviderContext,
@@ -282,28 +284,46 @@ function listedBy(films: readonly ScrapedFilm[], provider: string): ScrapedFilm[
   }));
 }
 
-/** Each cinema's latest `checked_at` and `published_through` across the outcomes. */
-function mergeStatus(outcomes: readonly ProviderOutcome[]): Map<string, CinemaStatus> {
-  const merged = new Map<string, CinemaStatus>();
-  for (const { snapshot } of outcomes) {
+/**
+ * Each cinema's latest `checked_at` across its sources, and its `published_through`: at an
+ * `english_only` cinema the latest any source reports; at a full one only its full-programme
+ * sources count, their latest capped at the day before the first day any of them lost.
+ */
+function mergeStatus(
+  outcomes: readonly (ProviderOutcome & { fullProgramme: boolean })[],
+  registry: CinemaRegistry,
+): Map<string, CinemaStatus> {
+  const checked = new Map<string, string>();
+  const through = new Map<string, string>();
+  const lost = new Map<string, string>();
+  const earliest = (a: string | undefined, b: string) => (a !== undefined && a < b ? a : b);
+  for (const { snapshot, fullProgramme } of outcomes) {
     if (snapshot === undefined) continue;
-    for (const [cinema, { published_through }] of Object.entries(snapshot.cinemas ?? {})) {
-      const known = merged.get(cinema);
-      const checked_at =
-        known !== undefined && Date.parse(known.checked_at) > Date.parse(snapshot.fetched_at)
-          ? known.checked_at
-          : snapshot.fetched_at;
-      const latest = [known?.published_through, published_through]
-        .filter((day) => day !== undefined)
-        .sort()
-        .at(-1);
-      merged.set(
-        cinema,
-        latest === undefined ? { checked_at } : { checked_at, published_through: latest },
-      );
+    for (const [cinema, reported] of Object.entries(snapshot.cinemas ?? {})) {
+      const known = checked.get(cinema);
+      if (known === undefined || !(Date.parse(known) > Date.parse(snapshot.fetched_at))) {
+        checked.set(cinema, snapshot.fetched_at);
+      }
+      if (!fullProgramme && registry.get(cinema)?.coverage !== "english_only") continue;
+      const { published_through, lost_from } = reported;
+      const latest = through.get(cinema);
+      if (published_through !== undefined && (latest === undefined || published_through > latest)) {
+        through.set(cinema, published_through);
+      }
+      if (lost_from !== undefined) lost.set(cinema, earliest(lost.get(cinema), lost_from));
     }
   }
-  return merged;
+  return new Map(
+    [...checked].map(([cinema, checked_at]): [string, CinemaStatus] => {
+      const latest = through.get(cinema);
+      const lostFrom = lost.get(cinema);
+      const day =
+        latest === undefined || lostFrom === undefined || latest < lostFrom
+          ? latest
+          : addDays(lostFrom, -1);
+      return [cinema, day === undefined ? { checked_at } : { checked_at, published_through: day }];
+    }),
+  );
 }
 
 interface Deadline {
@@ -493,6 +513,12 @@ export async function collect(
     films: outcomes.flatMap(({ films, report }) => listedBy(films, report.provider)),
     snapshots,
     providers: reports,
-    cinemaStatus: mergeStatus(outcomes),
+    cinemaStatus: mergeStatus(
+      outcomes.map((outcome, i) => ({
+        ...outcome,
+        fullProgramme: providers[i]?.fullProgramme === true,
+      })),
+      ctx.registry,
+    ),
   };
 }
