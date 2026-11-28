@@ -738,13 +738,20 @@ Resources:
       OKActions:
         - !Ref AlertTopic
 
-  # Films with showings. A replay of 7 days in every language listed 76; the
-  # 21-day window only adds to that. 45 is ~60% of it: below seasonal dips and
-  # one provider standing in with a snapshot, above a collapse.
+  # Films with showings. Most cinemas publish only through Thursday, so the
+  # count is lowest midweek: a Friday replay (2026-11-27) listed 87, of which
+  # 59 still showed from the next Wednesday morning (57 from Thursday's).
+  # 30 is about half of that: below the weekly low, above a collapse.
+  #
+  # No showings floor: by Wednesday the same replay's showings fell from 2,185
+  # to 722 (1,009 from Tuesday), so a floor that stays quiet midweek is too
+  # low to catch a provider halving on other days. A provider lost outright
+  # trips RefreshProviderDegradedAlarm, a cinema emptied by parser drift
+  # RefreshCinemaEmptiedAlarm.
   RefreshFilmsFloorAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
-      AlarmDescription: The v2 document lists fewer than 45 films showing; coverage may have collapsed
+      AlarmDescription: The v2 document lists fewer than 30 films showing; coverage may have collapsed
       Namespace: BarcelonaThisWeek
       MetricName: FilmsPublished
       Dimensions:
@@ -753,30 +760,7 @@ Resources:
       Statistic: Minimum
       Period: 3600
       EvaluationPeriods: 1
-      Threshold: 45
-      ComparisonOperator: LessThanThreshold
-      TreatMissingData: notBreaching
-      AlarmActions:
-        - !Ref AlertTopic
-      OKActions:
-        - !Ref AlertTopic
-
-  # The same replay had ~2200 showings in 7 days. Showings swing more than
-  # films (weekdays, holidays), so the floor is half: it catches a provider's
-  # output halving while the films it shares with others keep the film count up.
-  RefreshShowingsFloorAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmDescription: The v2 document lists fewer than 1100 showings; a provider may have lost most of its output
-      Namespace: BarcelonaThisWeek
-      MetricName: ShowingsPublished
-      Dimensions:
-        - Name: Trigger
-          Value: schedule
-      Statistic: Minimum
-      Period: 3600
-      EvaluationPeriods: 1
-      Threshold: 1100
+      Threshold: 30
       ComparisonOperator: LessThanThreshold
       TreatMissingData: notBreaching
       AlarmActions:
