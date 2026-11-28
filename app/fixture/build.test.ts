@@ -224,7 +224,7 @@ describe("covers", () => {
     });
 
     it("a film missing exactly one field for each of the 15, booking_url included", () => {
-      const gaps = doc.films.filter((f) => f.title.startsWith("Gap Test"));
+      const gaps = doc.films.filter((f) => /^(9100\d\d|gap-test-)/.test(f.id));
       expect(gaps).toHaveLength(15);
       const keys = new Set(gaps.flatMap((f) => Object.keys(f)));
       for (const f of gaps) {

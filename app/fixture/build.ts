@@ -153,14 +153,124 @@ const OPTIONAL_FIELDS = [
   "booking_url",
 ] as const;
 
+/** Made-up films for the missing-field cards; none is a real title. */
+const GAP_FILMS = [
+  [
+    "La casa de les set veus",
+    "Cada habitació guarda un secret.",
+    ["Marta Puig"],
+    ["Joan Ribas", "Clara Mas"],
+    "Una mestra de música hereta una casa on cada habitació sembla recordar una veu diferent.",
+  ],
+  [
+    "The Quiet Harbour",
+    "Some tides never leave.",
+    ["Helen Marsh"],
+    ["Tom Alder", "Ruth Calloway"],
+    "When a ferry stops running, a harbour master and a stranded cellist uncover why the town stopped talking about 1987.",
+  ],
+  [
+    "Noche sin relojes",
+    "La ciudad nunca duerme del todo.",
+    ["Lucía Ortega"],
+    ["Andrés Molina", "Irene Cabrera"],
+    "Una taxista y un relojero recorren Madrid en una noche en la que todos los relojes se detienen a las tres.",
+  ],
+  [
+    "Fil de cendra",
+    "Allò que crema, ensenya.",
+    ["Pere Camps"],
+    ["Anna Vilar", "Oriol Serra"],
+    "Dues germanes tornen al poble del Pirineu per vendre el forn familiar i hi troben una carta sense remitent.",
+  ],
+  [
+    "Salt",
+    "Un estiu. Una decisió.",
+    ["Nuria Fabra"],
+    ["Quim Roca", "Laia Bosch"],
+    "Durant un estiu a la costa, una nedadora jove s'enfronta a l'últim salt de la seva carrera.",
+  ],
+  [
+    "The Last Lantern",
+    "Follow the light home.",
+    ["David Keane"],
+    ["Maya Quinn", "Peter Holloway"],
+    "A lighthouse keeper's daughter must guard the coast alone after a storm cuts the island off.",
+  ],
+  [
+    "El jardín de Mateo",
+    "Lo que se planta, vuelve.",
+    ["Carmen Iglesias"],
+    ["Pablo Serrano", "Elena Barros"],
+    "Un anciano jardinero y su nieta intentan salvar un huerto urbano antes de que lleguen las excavadoras.",
+  ],
+  [
+    "Les ales del Born",
+    "Una ciutat, mil mirades.",
+    ["Jordi Casals"],
+    ["Sílvia Pons", "Max Torres"],
+    "Un fotògraf i una guia turística segueixen les petjades d'un artista desaparegut pels carrers del Born.",
+  ],
+  [
+    "Paper Moons",
+    "Every lie has a second act.",
+    ["Grace Whitfield"],
+    ["Leo Hartman", "Isla Donnelly"],
+    "A failing puppet theatre takes on one last tour, and its owner hides a debt from the whole company.",
+  ],
+  [
+    "Tres días de lluvia",
+    "Nadie sale igual.",
+    ["Rafael Núñez"],
+    ["Marina Ibáñez", "Gonzalo Ruiz"],
+    "Tres desconocidos quedan atrapados en una estación de Galicia durante un temporal que no cesa.",
+  ],
+  [
+    "El darrer tramvia",
+    "Hi ha trens que no tornen.",
+    ["Teresa Vives"],
+    ["Eduard Gil", "Mireia Solà"],
+    "La nit abans que es tanqui la línia, un conductor veterà recorre la ciutat amb els seus passatgers més fidels.",
+  ],
+  [
+    "Blue Hour",
+    "Between dusk and the truth.",
+    ["Simon Ashby"],
+    ["Nadia Frost", "Callum Reid"],
+    "A translator is hired to interpret a private conversation she was never meant to understand.",
+  ],
+  [
+    "La mar de dins",
+    "Fins on arriba la memòria?",
+    ["Eulàlia Ferré"],
+    ["Pau Ventura", "Neus Armengol"],
+    "Un pescador jubilat de Cadaqués torna a embarcar-se per trobar la barca que va perdre fa quaranta anys.",
+  ],
+  [
+    "Un verano en Cádiz",
+    "El sur también guarda silencios.",
+    ["Inés Valverde"],
+    ["Sergio Lara", "Paula Cordero"],
+    "Una traductora vuelve a la casa de su infancia y descubre que su familia lleva años ocultando una venta.",
+  ],
+  [
+    "Orchard Lane",
+    "Home is the part you leave.",
+    ["Fiona Briggs"],
+    ["Owen Tate", "Hannah Pryce"],
+    "Three siblings gather to sell their late mother's orchard and find a map of the village hidden in her recipes.",
+  ],
+] as const;
+
 /** A film with every field present, then one removed per film: a card with a single gap. */
 function filmsMissingOneField(year: number): FilmSpec[] {
   return OPTIONAL_FIELDS.map((field, i) => {
     const n = String(i + 1).padStart(2, "0");
+    const [title, tagline, directors, cast, synopsis] = GAP_FILMS[i] ?? GAP_FILMS[0];
     const complete = {
       id: `9100${n}`,
       previous_ids: [`gap-test-${n}`],
-      title: `Gap Test ${n}: ${field}`,
+      title,
       tmdb_id: Number(`9100${n}`),
       imdb_id: `tt91000${n}`,
       year,
@@ -168,10 +278,10 @@ function filmsMissingOneField(year: number): FilmSpec[] {
       genres: ["Drama", "Mystery"],
       rating: { average: 6.5, votes: 120 },
       popularity: 20.5,
-      tagline: "Everything is here but one thing.",
-      directors: ["Alba Ferrer"],
-      cast: ["Marc Soler", "Nora Vidal"],
-      synopsis: "A film with every field filled in, bar one.",
+      tagline,
+      directors: [...directors],
+      cast: [...cast],
+      synopsis,
       poster_path: `/fixtureGapTest${n}.jpg`,
       trailer_youtube_key: `fxGapTest${n}`,
     };
