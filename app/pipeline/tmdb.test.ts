@@ -853,6 +853,19 @@ describe("liveSources.enrich", () => {
     expect(warnings).toEqual([{ event: "tmdb_enrichment_skipped", reason: "no TMDB_API_KEY" }]);
   });
 
+  it("passes the lookup cap on", async () => {
+    const fetcher = fakeTmdb(DUNE_ROUTES);
+    await liveSources.enrich?.(
+      [listing("Dune")],
+      context(fetcher),
+      { tmdbApiKey: "k" },
+      {
+        maxLookups: 0,
+      },
+    );
+    expect(fetcher.urls).toEqual([]);
+  });
+
   it("enriches with the configured key", async () => {
     const fetcher = fakeTmdb(DUNE_ROUTES);
     await liveSources.enrich?.([listing("Dune")], context(fetcher), { tmdbApiKey: "k" });
