@@ -30,9 +30,31 @@ function pairs(value: string | string[] | undefined): Record<string, string> {
   );
 }
 
+/** The BuildProperties keys samOptions maps; any other would make this bundle differ from SAM's. */
+const MAPPED = new Set([
+  "EntryPoints",
+  "Format",
+  "Target",
+  "Minify",
+  "Sourcemap",
+  "OutExtension",
+  "External",
+  "Banner",
+]);
+
+function flag(value: string | string[] | undefined, fallback: boolean): boolean {
+  if (value === undefined) return fallback;
+  if (value !== "true" && value !== "false")
+    throw new Error(`expected true or false, got ${String(value)}`);
+  return value === "true";
+}
+
 /** SAM's esbuild call for the function: its fixed flags, its defaults, then the template's settings. */
 function samOptions(): BuildOptions {
   const props = buildProperties("RenderFunction");
+  const unmapped = Object.keys(props).filter((key) => !MAPPED.has(key));
+  if (unmapped.length > 0)
+    throw new Error(`BuildProperties this test doesn't map: ${unmapped.join(", ")}`);
   const format = props["Format"];
   const target = props["Target"];
   if (format !== "esm" || typeof target !== "string")
@@ -40,11 +62,11 @@ function samOptions(): BuildOptions {
   return {
     bundle: true,
     platform: "node",
-    minify: true,
+    minify: flag(props["Minify"], true),
     entryPoints: list(props["EntryPoints"]).map((entry) => path.join(ROOT, entry)),
     format,
     target,
-    sourcemap: props["Sourcemap"] === "true",
+    sourcemap: flag(props["Sourcemap"], false),
     outExtension: pairs(props["OutExtension"]),
     external: list(props["External"]),
     banner: pairs(props["Banner"]),
@@ -60,7 +82,8 @@ describe("the Lambda bundle", () => {
   let handle: ReturnType<typeof Handler.createHandler>;
 
   beforeAll(async () => {
-    // Under node_modules, so the bundle resolves the SDK it leaves external, as the runtime does.
+    // Under node_modules, so the external @aws-sdk/* resolves, here from the repo's node_modules;
+    // in production it is the runtime's SDK.
     const cache = path.join(ROOT, "node_modules/.cache");
     await mkdir(cache, { recursive: true });
     dir = await mkdtemp(path.join(cache, "render-bundle-"));
