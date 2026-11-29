@@ -222,6 +222,12 @@ main h1 {
   padding-inline-start: var(--space-5);
 }
 
+/* Browsers set list numbers in tabular figures, which in Schibsted Grotesk space the period off
+   ("1 ."). */
+.prose li::marker {
+  font-variant-numeric: normal;
+}
+
 .prose li + li {
   margin-block-start: var(--space-2);
 }
