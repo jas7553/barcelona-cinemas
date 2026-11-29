@@ -8,7 +8,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 |---|---|---|---|
 | 1 TypeScript foundation + guardrails | — | done | #186 |
 | 2 Port the pipeline | data | done | #187 |
-| 3 Extend the data | data | in progress | |
+| 3 Extend the data | data | done | #192 |
 | 4 Renderer and infrastructure | UI | not started | |
 | 5 Visual foundation | UI | not started | |
 | 6 Home | — | not started | |
@@ -81,6 +81,7 @@ Branch `slice/3-data`.
 - Round 2a done (e0342ec, 3efc792, a47d429, 5375749, b1bf6fa, 649f3e7); parity repair cb1a8f9 (Python's golden for `match-from-older-rules-is-looked-up-again` restored, case skipped on the TS side as superseded). Round 2a also changed T0's "keeps a presale after published_through listed" case, which encoded the old max rule; accepted, since the user's presale decision changes that rule.
 - **Re-review (round 2):** 9 of 12 fixed at the root. Still open, so the user approved a **targeted round 3** (2026-11-28; beyond the skill's two rounds): (1) excluded events and a single empty day stretch published-through (Bosque reads 12-05 from a concert); (2) `mergeStatus` takes the latest day across sources, so the English feed overrides a full-coverage cinema's lost-page cut-off; (3) an unmatched film missing one run returns as `slug-<hash>`; (4) a wrong source IMDb id plus `/find` replaces a correct title match. Minor items parked in BACKLOG: lingering requests after the cut-off, silent films outside Verdi, wound-down SensaCine counted fresh, the TMDb eval scoring unrecorded `/find` as a miss.
 - Round 3 done (80c7b7b, 36a090e, 373c4b5, a4f5f01). Re-review: events/single-day and English-feed override fixed; still open: the one-day bridge before a two-day presale, `/find` evidence too loose (self-vouching `knownTitle`, prefix titles), id pass order regression, a lost Verdi page capping SensaCine's read. **User (2026-11-29): merge now, park them**; parked in BACKLOG as "Fix before slice 6", with the stricter-rules proposal.
+- **Merged 2026-11-29 (#192, squash).** CI green after a 30 s timeout on the fixture's property block (CI's runner is slower). English OV diff against live S3 `listings.json` (29 Nov–4 Dec): 29 films in both, counts within 4; differences explained (Filmax removed, La invitación via IMDb id, The Way West new, Entre fronteras now right per source IMDb id). Parked for before slice 6: BACKLOG "Fix before slice 6".
 - Live re-record from this session (2026-11-25 00:00, `full-2026-11-25-0000`) got the English feed, Verdi and SensaCine only (52.7 s): `.env` here lacks the Mooby URL and TMDb key. A full re-record is asked of the user.
 - T1 done (`slice/3-registry`, d9cdf98 + 26c2a81, to merge). Place IDs and pins from Google Maps (looked up via the user's browser agent, matched by address); Filmoteca's old pin was ~250 m off. Espai Texas has two Maps listings at one address ("Espai Texas" chosen over "Cine Texas"). Mooby Sarrià → Les Tres Torres (Ajuntament barri boundaries). † checks: Verdi 1987 kept (Time Out, Cinema Treasures); Espai Texas theater confirmed (Time Out, Ajuntament); Cinesa Diagonal Les Corts kept (barcelona.cat), near the Sant Gervasi border; Mooby Sarrià left as Sant Gervasi (no clear source); Arenas "Plaça d'Espanya" kept. `address`/`maps_url` stay registry-only for legacy Python; goldens regenerated for the neighborhood renames only.
 
