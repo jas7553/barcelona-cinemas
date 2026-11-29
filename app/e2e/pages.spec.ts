@@ -9,6 +9,7 @@ import { checkNoOverflow } from "./checks/overflow.ts";
 import { checkNoSeparators } from "./checks/separators.ts";
 import { checkTapTargets } from "./checks/tap-targets.ts";
 import { checkTimes } from "./checks/times.ts";
+import { checkSurfaces, checkTypeFamilies } from "./checks/visual.ts";
 import { expect, test } from "./fixtures.ts";
 import { PAGES } from "./pages.ts";
 import { softCheck } from "./soft.ts";
@@ -40,6 +41,10 @@ for (const entry of PAGES) {
         await softCheck("external links end in ↗", () => checkExternalLinks(page));
         await softCheck("no · or • separators", () => checkNoSeparators(page));
         await softCheck("times are HH:MM", () => checkTimes(page));
+        await softCheck("Page behind, Surface for header and footer", () => checkSurfaces(page));
+        await softCheck("Schibsted Grotesk and Newsreader where the brief says", () =>
+          checkTypeFamilies(page, entry.serifTitle),
+        );
         await softCheck("same-origin and TMDb requests only", () => {
           network.check();
         });

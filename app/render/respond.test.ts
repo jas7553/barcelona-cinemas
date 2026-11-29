@@ -164,3 +164,34 @@ describe("with no document loaded", () => {
     expect(response.body).toBe("");
   });
 });
+
+// Safari asks for these on every visit, whatever the page's <head> links.
+describe("icons", () => {
+  const ICONS = ["/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"];
+
+  /** An image here, or a redirect to one among the built assets. */
+  function expectIcon(response: RenderResponse) {
+    if (response.status >= 300 && response.status < 400) {
+      expect(header(response, "location")).toMatch(/^\/assets\/[\w.-]+\.(?:ico|png)$/);
+      return;
+    }
+    expect(response.status).toBe(200);
+    expect(header(response, "content-type")).toMatch(/^image\//);
+  }
+
+  it.each(ICONS)("GET %s is an image, not the 404 page", (url) => {
+    const response = get(url);
+    expectIcon(response);
+    if (response.status === 200) expect(response.body.length).toBeGreaterThan(0);
+  });
+
+  it.each(ICONS)("HEAD %s answers as GET does, with an empty body", (url) => {
+    const response = send("HEAD", url, DOC);
+    expectIcon(response);
+    expect(response.body).toBe("");
+  });
+
+  it.each(ICONS)("%s is served before any document has loaded", (url) => {
+    expectIcon(send("GET", url, undefined));
+  });
+});

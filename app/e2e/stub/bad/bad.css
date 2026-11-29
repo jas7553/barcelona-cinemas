@@ -28,3 +28,24 @@
 .faint {
   color: #ccc;
 }
+
+/* Tokens set, then not used: a white page, a grey header, an Accent focus ring, Georgia. */
+.off-token {
+  --ink: #1c2126;
+  --page: #f4f3ef;
+  --surface: #fff;
+
+  font-family: Georgia, serif;
+}
+
+.off-token body {
+  background: #fff;
+}
+
+.off-token header {
+  background: #eee;
+}
+
+.off-token a:focus-visible {
+  outline: 3px solid #b03c27;
+}
