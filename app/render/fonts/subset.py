@@ -24,6 +24,9 @@ UNICODES = (
     + list(range(0xA0, 0x100))
     + [0x13F, 0x140, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2026, 0x20AC]
 )
+# Catalan and Spanish letters and punctuation, and typographic quotes and dashes: each output's
+# cmap must have them.
+REQUIRED = "ñçĿŀ·¿¡‘’“”–—…"
 FEATURES = ["kern", "liga", "tnum", "ccmp", "locl", "mark", "mkmk"]
 
 # opsz is pinned: the 16 optical size reads well from body copy up to titles.
@@ -84,6 +87,9 @@ def main(work: Path) -> None:
         subsetter = subset.Subsetter(options)
         subsetter.populate(unicodes=UNICODES)
         subsetter.subset(font)
+        missing = [c for c in REQUIRED if ord(c) not in font.getBestCmap()]
+        if missing:
+            sys.exit(f"{out}: no glyph for {' '.join(missing)}")
         font.flavor = "woff2"
         font.save(OUT / out)
         print(out, (OUT / out).stat().st_size)
