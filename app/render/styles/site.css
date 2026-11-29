@@ -100,22 +100,26 @@ body > footer {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  column-gap: var(--space-4);
+  gap: var(--space-2) var(--space-4);
 }
+
+/* Every gap around a header or footer link is wider than its focus ring's reach (outline plus
+   offset), so the ring never touches a neighbour or the page's edge. */
 
 .links {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--space-2);
   padding: 0;
   list-style: none;
 }
 
 .links a {
-  padding-inline: var(--space-2);
+  padding-inline: var(--space-1);
 }
 
 .links li:first-child a {
-  margin-inline-start: calc(-1 * var(--space-2));
+  margin-inline-start: calc(-1 * var(--space-1));
 }
 
 .links [aria-current] {
@@ -139,8 +143,12 @@ body > footer {
   color: var(--accent);
 }
 
+body > header .bar {
+  padding-block: var(--space-2);
+}
+
 body > header .links {
-  margin-inline-end: calc(-1 * var(--space-2));
+  margin-inline-end: calc(-1 * var(--space-1));
 }
 
 body > footer .bar {

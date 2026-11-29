@@ -46,6 +46,12 @@ const pageChecks: [string, (page: Page) => Promise<void>, ...RegExp[]][] = [
   ["clock-text", checkTimes, /"9:30"/, /data-film-text around a showing/],
   ["no-focus-ring", checkFocus, /no visible outline on focus: <a class="button no-ring"/],
   ["tab-order", checkFocus, /a positive tabindex/, /Tab went back up the page/],
+  [
+    "clipped-ring",
+    checkFocus,
+    /focus ring past the page's top or left edge: <a href="\/">/,
+    /focus ring over <a href="\/cinemas\/">Cinemas/,
+  ],
   ["off-token", checkFocus, /focus ring isn't Ink \(rgb\(28, 33, 38\)\) but rgb\(176, 60, 39\)/],
   ["off-token", checkSurfaces, /page background is rgb\(255, 255, 255\)/, /header background/],
   ["axe", checkAxe, /color-contrast/],

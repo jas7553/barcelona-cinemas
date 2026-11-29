@@ -49,3 +49,9 @@
 .off-token a:focus-visible {
   outline: 3px solid #b03c27;
 }
+
+/* Links at the page's top-left corner, touching each other. */
+.flush {
+  display: flex;
+  margin: 0;
+}

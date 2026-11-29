@@ -7,6 +7,8 @@ interface Stop {
   readonly html: string;
   readonly ring: boolean;
   readonly color: string;
+  /** Why the ring isn't whole: cut off by the page's edge, or over another control. */
+  readonly clipped: readonly string[];
 }
 
 /**
@@ -16,7 +18,10 @@ interface Stop {
  * - Tab reaches every visible, enabled focusable element, in DOM order;
  * - each, focused by Tab, shows an outline at least 2px wide in Ink (brief,
  *   Controls: "a clearly visible Ink outline"). Only an outline counts, since
- *   it survives forced colors.
+ *   it survives forced colors;
+ * - the whole ring lies on the page, not past its edge, and off the text and
+ *   graphics of any focusable element beside it. A ring may reach into the
+ *   leading of a line above or below.
  */
 export async function checkFocus(page: Page): Promise<void> {
   const ink = await tokenColor(page, "--ink");
@@ -50,14 +55,49 @@ export async function checkFocus(page: Page): Promise<void> {
     await page.keyboard.press(tab);
     const stop = await page.evaluate((): Stop => {
       const el = document.activeElement;
-      if (!el || el === document.body) return { order: -1, html: "", ring: false, color: "" };
+      if (!el || el === document.body) {
+        return { order: -1, html: "", ring: false, color: "", clipped: [] };
+      }
       const style = getComputedStyle(el);
       const transparent = /^transparent$|[,/]\s*0(?:\.0*)?\)$/.test(style.outlineColor);
+      // The ring's outer edge, in page coordinates.
+      const reach = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+      const box = el.getBoundingClientRect();
+      const ring = {
+        top: box.top + scrollY - reach,
+        left: box.left + scrollX - reach,
+        bottom: box.bottom + scrollY + reach,
+        right: box.right + scrollX + reach,
+      };
+      const page = document.documentElement;
+      const clipped: string[] = [];
+      if (ring.top < 0 || ring.left < 0) clipped.push("past the page's top or left edge");
+      if (ring.right > page.clientWidth || ring.bottom > page.scrollHeight) {
+        clipped.push("past the page's right or bottom edge");
+      }
+      const others = document.querySelectorAll(
+        "a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]",
+      );
+      for (const other of others) {
+        if (other === el || other.contains(el) || el.contains(other)) continue;
+        if (!other.checkVisibility({ visibilityProperty: true })) continue;
+        const beside = other.getBoundingClientRect();
+        if (beside.bottom <= box.top || beside.top >= box.bottom) continue;
+        const contents = document.createRange();
+        contents.selectNodeContents(other);
+        const over = [...contents.getClientRects()].some(
+          (b) =>
+            Math.min(ring.right, b.right + scrollX) - Math.max(ring.left, b.left + scrollX) > 0.5 &&
+            Math.min(ring.bottom, b.bottom + scrollY) - Math.max(ring.top, b.top + scrollY) > 0.5,
+        );
+        if (over) clipped.push(`over ${other.outerHTML.slice(0, 80)}`);
+      }
       return {
         order: [...document.querySelectorAll("*")].indexOf(el),
         html: el.outerHTML.slice(0, 80),
         ring: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2 && !transparent,
         color: style.outlineColor,
+        clipped,
       };
     });
     if (stop.order === -1 || stops.some((s) => s.order === stop.order)) break;
@@ -75,6 +115,7 @@ export async function checkFocus(page: Page): Promise<void> {
     else if (ink !== undefined && stop.color !== ink) {
       problems.push(`focus ring isn't Ink (${ink}) but ${stop.color}: ${stop.html}`);
     }
+    for (const why of stop.clipped) problems.push(`focus ring ${why}: ${stop.html}`);
   }
   const reached = new Set(stops.map((s) => s.order));
   for (const el of focusable) {
