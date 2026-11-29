@@ -51,6 +51,10 @@ Branch `slice/5-visual`.
 **Decisions (no escalation needed)**
 - The footer's "Updated today/yesterday" uses the Madrid calendar day, not the 06:00 cinema day: it states a clock time, and the brief's own example is "Updated today, 05:00".
 - Per the brief, only About carries the TMDb credit (the mocks' footer credit is dropped).
+- T0 (6424ec9), T1 (9d7a545, merged 0ee8246), T2 (7e85f70) done. The font subsetting and metrics scripts are Python dev tooling (fonttools has no TS equivalent); slice 9's Python deletion keeps them.
+- The brief's chain hexes don't all reach its stated OKLCH chroma 0.12 (Mooby 0.084, Yelmo 0.106: sRGB can't): the hexes win; the test checks them with a looser chroma band.
+- T2 disputed slice 4's "About/Privacy render the same with no document" test: the footer's Updated line now depends on the document. Orchestrator fixed the test to compare against the page without the line.
+- Real Safari at 390 px (About, Privacy): reload and Back land at the same position, unmoved 2 s later; the forget button clears `btw-seen` and announces it.
 
 ### Slice 4: Renderer and infrastructure
 
