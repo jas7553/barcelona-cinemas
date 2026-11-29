@@ -29,5 +29,11 @@ export const DEFAULT_QUERY: Readonly<HomeQuery> = {
  * `lang`, `date`, `genre`, `sort`, `seen` (`/?lang=all&date=2026-11-28&genre=Drama&sort=popular&seen=hide`).
  */
 export function homeHref(query: HomeQuery): string {
-  throw new Error("not implemented", { cause: query });
+  const params = (["lang", "date", "genre", "sort", "seen"] as const).flatMap((name) => {
+    const value = query[name];
+    return value === undefined || value === DEFAULT_QUERY[name]
+      ? []
+      : [`${name}=${encodeURIComponent(value)}`];
+  });
+  return params.length === 0 ? "/" : `/?${params.join("&")}`;
 }

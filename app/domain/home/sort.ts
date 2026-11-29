@@ -8,12 +8,30 @@ export interface Rankable {
   showings: readonly unknown[];
 }
 
+/** The score a film's rating is pulled toward, and what a film with no rating is given. */
+export const TYPICAL_RATING = 7;
+/** The votes at which a film's own average and the typical score count equally. */
+const PRIOR_VOTES = 300;
+/**
+ * Points of rating one tenfold step in popularity is worth. Tuned with `npm run ranking`: more lets
+ * a poorly rated big release pass well-rated ones, less lets a re-released classic pass the big
+ * release of the week.
+ */
+const POPULARITY_WEIGHT = 1;
+
 /** The rating's average, pulled toward `typical` the fewer votes it has. */
 export function weightedRating(
   rating: { average: number; votes: number },
   typical: number,
 ): number {
-  throw new Error("not implemented", { cause: [rating, typical] });
+  return (rating.votes * rating.average + PRIOR_VOTES * typical) / (rating.votes + PRIOR_VOTES);
+}
+
+/** Most relevant's score: the weighted rating plus popularity's order of magnitude. */
+export function relevance(film: Pick<Film, "rating" | "popularity">): number {
+  const rating =
+    film.rating === undefined ? TYPICAL_RATING : weightedRating(film.rating, TYPICAL_RATING);
+  return rating + POPULARITY_WEIGHT * Math.log10(1 + (film.popularity ?? 0));
 }
 
 /**
@@ -22,5 +40,18 @@ export function weightedRating(
  * - `popular`: popularity.
  */
 export function sortCards<T extends Rankable>(cards: readonly T[], sort: Sort): T[] {
-  throw new Error("not implemented", { cause: [cards, sort] });
+  const key = sort === "relevant" ? relevance : (film: Rankable["film"]) => film.popularity ?? 0;
+  const keyed = cards.map((card) => ({ card, key: key(card.film) }));
+  keyed.sort(
+    (a, b) =>
+      b.key - a.key ||
+      b.card.showings.length - a.card.showings.length ||
+      compare(a.card.film.title, b.card.film.title) ||
+      compare(a.card.film.id, b.card.film.id),
+  );
+  return keyed.map(({ card }) => card);
+}
+
+function compare(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
 }

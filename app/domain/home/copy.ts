@@ -1,5 +1,6 @@
 /** Every word Home says, in one place. */
-import type { SectionId } from "./sections.ts";
+import { addDays } from "../../shared/madrid.ts";
+import type { SectionId } from "./section-id.ts";
 import type { HomeQuery, Lang, SeenChoice, Sort } from "./query.ts";
 
 export const SECTION_HEADINGS: Readonly<Record<SectionId, string>> = {
@@ -40,19 +41,28 @@ export const FIX_LABELS = {
   tomorrow: "Show tomorrow?",
 } as const;
 
+/** Calendar dates are formatted at UTC midnight, so the host's zone can't move them. */
+const weekday = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" });
+const shortWeekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
+const utcMidnight = (day: string) => new Date(`${day}T00:00:00Z`);
+
 /** "12 films showing in English", "1 film showing", for a count above zero. */
 export function leadLine(count: number, lang: Lang): string {
-  throw new Error("not implemented", { cause: [count, lang] });
+  const films = `${count} ${count === 1 ? "film" : "films"} showing`;
+  return lang === "en" ? `${films} ${LANG_LABELS.en}` : films;
 }
 
 /** A date picker choice: "today", "tomorrow", else "on Friday 28". */
 export function dateLabel(day: string, today: string): string {
-  throw new Error("not implemented", { cause: [day, today] });
+  if (day === today) return "today";
+  if (day === addDays(today, 1)) return "tomorrow";
+  const date = utcMidnight(day);
+  return `on ${weekday.format(date)} ${date.getUTCDate()}`;
 }
 
 /** "in Drama". */
 export function genreLabel(genre: string): string {
-  throw new Error("not implemented", { cause: genre });
+  return `in ${genre}`;
 }
 
 /**
@@ -60,7 +70,12 @@ export function genreLabel(genre: string): string {
  * "Nothing today in Horror.", "Nothing in English."; "Nothing showing." when nothing narrows it.
  */
 export function nothingMessage(query: HomeQuery, today: string): string {
-  throw new Error("not implemented", { cause: [query, today] });
+  const parts = [
+    query.lang === "en" ? LANG_LABELS.en : undefined,
+    query.date === undefined ? undefined : dateLabel(query.date, today),
+    query.genre === undefined ? undefined : genreLabel(query.genre),
+  ].filter((part) => part !== undefined);
+  return parts.length === 0 ? "Nothing showing." : `Nothing ${parts.join(" ")}.`;
 }
 
 /** A Last chance note for its one showing left: "Today 15:15 at Phenomena". */
@@ -69,15 +84,19 @@ export function oneShowingNote(
   time: string,
   cinemaShortName: string,
 ): string {
-  throw new Error("not implemented", { cause: [when, time, cinemaShortName] });
+  return `${when === "today" ? "Today" : "Tomorrow"} ${time} at ${cinemaShortName}`;
 }
 
 /** A Last chance note for several: "3 showings", or "3 showings, all at Maldà" at one cinema. */
 export function showingsNote(count: number, onlyCinemaShortName: string | undefined): string {
-  throw new Error("not implemented", { cause: [count, onlyCinemaShortName] });
+  const showings = `${count} showings`;
+  return onlyCinemaShortName === undefined
+    ? showings
+    : `${showings}, all at ${onlyCinemaShortName}`;
 }
 
 /** A Starting soon note: "From Fri 20". */
 export function fromNote(day: string): string {
-  throw new Error("not implemented", { cause: day });
+  const date = utcMidnight(day);
+  return `From ${shortWeekday.format(date)} ${date.getUTCDate()}`;
 }

@@ -30,6 +30,7 @@
     "fixture": "tsx app/fixture/write.ts",
     "record": "tsx --env-file-if-exists=.env app/pipeline/record.ts",
     "refresh:local": "tsx --env-file-if-exists=.env app/pipeline/refresh-local.ts",
+    "ranking": "tsx --tsconfig app/render/tsconfig.json app/render/ranking.ts",
     "e2e": "playwright test -c app/e2e/playwright.config.ts",
     "shots": "playwright test -c app/e2e/tools.config.ts --project=shots",
     "budgets": "playwright test -c app/e2e/tools.config.ts --project=budgets"

@@ -1,7 +1,25 @@
 /** Home as data: the document, the time and the query in; everything the page draws out. */
 import type { Film, Listings, Showing } from "../../shared/listings.ts";
-import type { HomeQuery } from "./query.ts";
-import type { SectionId } from "./sections.ts";
+import { addDays, cinemaDay, madridWallClock } from "../../shared/madrid.ts";
+import {
+  ALL_GENRES,
+  ALL_STALE,
+  ANY_DATE,
+  FIX_LABELS,
+  LANG_LABELS,
+  NOTHING_LEFT_TODAY,
+  SECTION_HEADINGS,
+  SEEN_LABELS,
+  SORT_LABELS,
+  dateLabel,
+  genreLabel,
+  leadLine,
+  nothingMessage,
+} from "./copy.ts";
+import { DEFAULT_QUERY, type HomeQuery, homeHref } from "./query.ts";
+import { SECTION_ORDER, type SectionId, cardNote, sectionOf } from "./sections.ts";
+import { currentShowings, isStale, listedShowings, showingDay } from "./showings.ts";
+import { sortCards } from "./sort.ts";
 
 export interface Card {
   film: Film;
@@ -67,12 +85,18 @@ export interface HomeView {
  * tomorrow.
  */
 export function listedDays(doc: Listings, now: Date): string[] {
-  throw new Error("not implemented", { cause: [doc, now] });
+  const days = doc.films.flatMap((film) =>
+    listedShowings(film, doc.cinemas, now, { lang: "all" }).map(showingDay),
+  );
+  return [...new Set(days)].sort();
 }
 
 /** The genres, sorted, of films with a showing listed under `listedDays`' terms. */
 export function listedGenres(doc: Listings, now: Date): string[] {
-  throw new Error("not implemented", { cause: [doc, now] });
+  const genres = doc.films
+    .filter((film) => listedShowings(film, doc.cinemas, now, { lang: "all" }).length > 0)
+    .flatMap((film) => film.genres ?? []);
+  return [...new Set(genres)].sort();
 }
 
 /**
@@ -81,5 +105,124 @@ export function listedGenres(doc: Listings, now: Date): string[] {
  * films. Every section is in `query.sort` order.
  */
 export function homeView(doc: Listings, now: Date, query: HomeQuery): HomeView {
-  throw new Error("not implemented", { cause: [doc, now, query] });
+  const today = cinemaDay(now);
+  const tomorrow = addDays(today, 1);
+  const days = [today, tomorrow, ...listedDays(doc, now).filter((d) => d > tomorrow)];
+  const genres = listedGenres(doc, now);
+  const applied: HomeQuery = {
+    ...query,
+    date: query.date !== undefined && days.includes(query.date) ? query.date : undefined,
+    genre: query.genre !== undefined && genres.includes(query.genre) ? query.genre : undefined,
+  };
+
+  const sections = drawSections(doc, now, applied);
+  const count = sections.reduce((n, s) => n + s.cards.length, 0);
+  const view: HomeView = {
+    query: applied,
+    href: homeHref(applied),
+    count,
+    pickers: pickers(applied, days, genres, today),
+    sections,
+  };
+  if (count > 0) return { ...view, lead: leadLine(count, applied.lang) };
+  return { ...view, empty: emptyState(doc, now, applied) };
+}
+
+function drawSections(doc: Listings, now: Date, query: HomeQuery): Section[] {
+  const thisYear = Number(madridWallClock(now).date.slice(0, 4));
+  const placed = doc.films.flatMap((film) => {
+    const current = currentShowings(film, doc.cinemas, now, query.lang);
+    const section = sectionOf(current, doc.cinemas, now);
+    if (section === undefined) return [];
+    if (query.genre !== undefined && !film.genres?.includes(query.genre)) return [];
+    const showings = listedShowings(film, doc.cinemas, now, query);
+    if (showings.length === 0) return [];
+    const note = cardNote(section, current, doc.cinemas, now);
+    const card: Card = {
+      film,
+      showings,
+      ...(note === undefined ? {} : { note }),
+      ...(film.year === undefined || film.year === thisYear ? {} : { year: film.year }),
+    };
+    return [{ section, card }];
+  });
+  return SECTION_ORDER.flatMap((id) => {
+    const cards = placed.filter((p) => p.section === id).map((p) => p.card);
+    return cards.length === 0
+      ? []
+      : [{ id, heading: SECTION_HEADINGS[id], cards: sortCards(cards, query.sort) }];
+  });
+}
+
+function emptyState(doc: Listings, now: Date, query: HomeQuery): EmptyState {
+  const listing = new Set(doc.films.flatMap((f) => f.showings.map((s) => s.cinema_id)));
+  const listers = doc.cinemas.filter((c) => listing.has(c.id));
+  if (listers.length > 0 && listers.every((c) => isStale(c, now))) {
+    return { kind: "stale", message: ALL_STALE };
+  }
+
+  const today = cinemaDay(now);
+  const shows = (q: HomeQuery) => drawSections(doc, now, q).length > 0;
+  const fix = (label: string, q: HomeQuery): Fix => ({ label, query: q, href: homeHref(q) });
+
+  if (query.date === today && !listedDays(doc, now).includes(today)) {
+    const tomorrow = { ...query, date: addDays(today, 1) };
+    if (shows(tomorrow)) {
+      return {
+        kind: "nothing",
+        message: NOTHING_LEFT_TODAY,
+        fix: fix(FIX_LABELS.tomorrow, tomorrow),
+      };
+    }
+  }
+  const message = nothingMessage(query, today);
+  const relaxations: Fix[] = [];
+  if (query.date !== undefined)
+    relaxations.push(fix(FIX_LABELS.date, { ...query, date: undefined }));
+  if (query.genre !== undefined)
+    relaxations.push(fix(FIX_LABELS.genre, { ...query, genre: undefined }));
+  if (query.lang !== "all") relaxations.push(fix(FIX_LABELS.lang, { ...query, lang: "all" }));
+  const found = relaxations.find((f) => shows(f.query));
+  return found === undefined
+    ? { kind: "nothing", message }
+    : { kind: "nothing", message, fix: found };
+}
+
+function pickers(query: HomeQuery, days: string[], genres: string[], today: string): Picker[] {
+  const picker = (
+    name: Picker["name"],
+    current: string | undefined,
+    choices: [string, string][],
+  ): Picker => ({
+    name,
+    options: choices.map(([value, label]) => ({
+      value,
+      label,
+      selected: value === (current ?? ""),
+    })),
+  });
+  const value = (name: "lang" | "sort" | "seen") =>
+    query[name] === DEFAULT_QUERY[name] ? "" : query[name];
+  return [
+    picker("lang", value("lang"), [
+      ["", LANG_LABELS.en],
+      ["all", LANG_LABELS.all],
+    ]),
+    picker("date", query.date, [
+      ["", ANY_DATE],
+      ...days.map((d): [string, string] => [d, dateLabel(d, today)]),
+    ]),
+    picker("genre", query.genre, [
+      ["", ALL_GENRES],
+      ...genres.map((g): [string, string] => [g, genreLabel(g)]),
+    ]),
+    picker("sort", value("sort"), [
+      ["", SORT_LABELS.relevant],
+      ["popular", SORT_LABELS.popular],
+    ]),
+    picker("seen", value("seen"), [
+      ["", SEEN_LABELS.show],
+      ["hide", SEEN_LABELS.hide],
+    ]),
+  ];
 }

@@ -1,34 +1,51 @@
 /** Which showings a visitor may see. */
+import { isEnglish } from "../../shared/english.ts";
 import type { Cinema, Film, Showing } from "../../shared/listings.ts";
+import { cinemaDay } from "../../shared/madrid.ts";
 import type { Lang } from "./query.ts";
 
 /** Hours since any of a cinema's sources answered after which its showings are hidden. */
 export const STALE_HOURS = 36;
+const HOUR = 3_600_000;
 
 /** No source has answered for STALE_HOURS or more, or none ever has. */
 export function isStale(cinema: Pick<Cinema, "checked_at">, now: Date): boolean {
-  throw new Error("not implemented", { cause: [cinema, now] });
+  return (
+    cinema.checked_at === undefined ||
+    now.getTime() - Date.parse(cinema.checked_at) >= STALE_HOURS * HOUR
+  );
 }
 
 /** The showing starts at or before `now`. */
 export function hasStarted(showing: Pick<Showing, "starts_at">, now: Date): boolean {
-  throw new Error("not implemented", { cause: [showing, now] });
+  return Date.parse(showing.starts_at) <= now.getTime();
 }
 
 /** The cinema day the showing belongs to: one before 06:00 is the previous day's. */
 export function showingDay(showing: Pick<Showing, "starts_at">): string {
-  throw new Error("not implemented", { cause: showing });
+  return cinemaDay(new Date(showing.starts_at));
 }
 
 /** Whether the showing is in `lang`: `en` is the English test, `all` takes every showing. */
 export function inLanguage(showing: Pick<Showing, "version" | "audio">, lang: Lang): boolean {
-  throw new Error("not implemented", { cause: [showing, lang] });
+  return lang === "all" || isEnglish(showing);
 }
 
 export interface ShowingFilter {
   lang: Lang;
   /** A cinema day; undefined for any. */
   date?: string | undefined;
+}
+
+/** The film's showings from a known cinema that isn't stale, in `lang`; started ones included. */
+export function currentShowings(
+  film: Pick<Film, "showings">,
+  cinemas: readonly Cinema[],
+  now: Date,
+  lang: Lang,
+): Showing[] {
+  const fresh = new Set(cinemas.filter((c) => !isStale(c, now)).map((c) => c.id));
+  return film.showings.filter((s) => fresh.has(s.cinema_id) && inLanguage(s, lang));
 }
 
 /**
@@ -41,5 +58,9 @@ export function listedShowings(
   now: Date,
   filter: ShowingFilter,
 ): Showing[] {
-  throw new Error("not implemented", { cause: [film, cinemas, now, filter] });
+  return currentShowings(film, cinemas, now, filter.lang)
+    .filter(
+      (s) => !hasStarted(s, now) && (filter.date === undefined || showingDay(s) === filter.date),
+    )
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
 }
