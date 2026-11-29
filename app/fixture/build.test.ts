@@ -56,7 +56,8 @@ describe("validates", () => {
       ),
       { numRuns: 300 },
     );
-  });
+    // 300 builds of the 19-cinema fixture outrun the 5 s default on CI's runner.
+  }, 30_000);
 });
 
 it("is deterministic", () => {
