@@ -338,7 +338,7 @@ test.describe("a picker change", () => {
     await expect(page).toHaveURL(/\/\?sort=popular$/);
     await expect(card(page, STARFALL)).toBeVisible();
 
-    await page.goBack();
+    await page.goBack({ waitUntil: "commit" });
     await expect(page).toHaveURL(/\/about\/$/);
   });
 
@@ -391,7 +391,7 @@ test.describe("filter choices survive", () => {
     await picker(page, "genre").selectOption("Drama");
     await expect(page).toHaveURL(/\/\?genre=Drama$/);
     await page.goto(`/film/${LIGHTHOUSE}/`);
-    await page.goBack();
+    await page.goBack({ waitUntil: "commit" });
     await expect(page).toHaveURL(/\/\?genre=Drama$/);
     await expect(picker(page, "genre")).toHaveValue("Drama");
     await expect(card(page, STARFALL)).toHaveCount(0);
@@ -508,7 +508,7 @@ test.describe("seen", () => {
       },
       [SEEN_KEY, PAPER_MOONS] as const,
     );
-    await page.goBack();
+    await page.goBack({ waitUntil: "commit" });
     await expect(card(page, PAPER_MOONS).getByRole("button")).toHaveAttribute(
       "aria-pressed",
       "true",

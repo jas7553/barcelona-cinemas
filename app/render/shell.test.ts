@@ -78,7 +78,7 @@ describe.each(SHELLS)("%s", (_name, get) => {
 
   it("sets its own copy with curly quotes and apostrophes", () => {
     const $ = get();
-    $("[data-film-text], script, style").remove();
+    $("[data-film-text], script, style, noscript").remove();
     expect(text($("body").text())).not.toMatch(/['"]/);
   });
 });

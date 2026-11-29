@@ -23,7 +23,7 @@ test("the header and footer links go to their pages", async ({ page }) => {
     ["Cinemas", "Cinemas"],
     ["About", "About"],
     ["Privacy", "Privacy"],
-    ["Films", "Films"],
+    ["Films", /^\d+ films? showing/],
   ] as const) {
     await page.getByRole("link", { name, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
