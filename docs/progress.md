@@ -18,7 +18,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 
 ## Open questions
 
-(none)
+- **About and Privacy copy, and older "Updated" dates (slice 5, non-blocking).** The brief lists what About and Privacy must say but not the words, and gives only "Updated today, 05:00". The mocks' About copy predates the brief (it says "in English" and "highest rated first"; the site now lists every language, most relevant first). Recommendation: the builder drafts copy from the brief's outlines in the mocks' voice, the PR quotes it in full for your edit, and older updates read "Updated yesterday, 22:00", then "Updated Wednesday 25, 22:00" within a week, then "Updated November 18, 22:00".
 
 ## Decided
 
