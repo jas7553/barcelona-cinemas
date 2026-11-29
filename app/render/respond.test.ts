@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildFixture } from "../fixture/build.ts";
 import type { Listings } from "../shared/listings.ts";
+import assets from "./assets.json" with { type: "json" };
+import { errorPage } from "./pages.tsx";
 import { respond, type RenderResponse } from "./respond.ts";
 
 const NOW = new Date("2026-11-23T18:00:00+01:00");
@@ -127,18 +129,38 @@ describe("methods", () => {
 });
 
 describe("with no document loaded", () => {
-  it.each([["/"], ["/cinemas/"], ["/about/"], ["/privacy/"]])(
-    "%s still renders a 200 page, as if there were no films",
+  it.each([["/"], ["/cinemas/"], ["/film/900008/"], ["/film/paper-moons/"], ["/film/900008"]])(
+    "%s is a 503 with the error page, not stored",
     (url) => {
       const response = send("GET", url, undefined);
-      expect(response.status).toBe(200);
+      expect(response.status).toBe(503);
       expect(header(response, "content-type")).toBe(HTML);
+      expect(header(response, "cache-control")).toBe("no-store");
+      expect(response.body).toBe(errorPage(assets));
     },
   );
 
-  it("a film address is a 302 home", () => {
-    const response = send("GET", "/film/900008/", undefined);
-    expect(response.status).toBe(302);
-    expect(header(response, "location")).toBe("/");
+  it.each([["/about/"], ["/privacy/"]])("%s still renders its 200 page", (url) => {
+    const response = send("GET", url, undefined);
+    expect(response.status).toBe(200);
+    expect(response.body).toBe(get(url).body);
+  });
+
+  it.each([["/day/2026-11-30/"], ["/cinema/verdi/"], ["/about"]])(
+    "%s still redirects as it does with one",
+    (url) => {
+      expect(send("GET", url, undefined)).toEqual(get(url));
+    },
+  );
+
+  it("an unknown address is still a 404, and POST a 405", () => {
+    expect(send("GET", "/nope/", undefined).status).toBe(404);
+    expect(send("POST", "/", undefined).status).toBe(405);
+  });
+
+  it("HEAD / is a 503 with an empty body", () => {
+    const response = send("HEAD", "/", undefined);
+    expect(response.status).toBe(503);
+    expect(response.body).toBe("");
   });
 });

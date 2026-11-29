@@ -60,9 +60,10 @@ describe("encode", () => {
     expect(encode(redirect, "br")).toEqual({ ...redirect, body: Buffer.from(""), encoded: false });
   });
 
-  it("gives HEAD, with its empty body, GET's headers", () => {
+  it("leaves HEAD's empty body uncompressed, with no Content-Encoding, still varying", () => {
     const head = encode({ ...PAGE, body: "" }, "br");
-    expect(head.headers).toEqual(encode(PAGE, "br").headers);
+    expect(head.encoded).toBe(false);
+    expect(head.headers).toEqual({ ...PAGE.headers, vary: "accept-encoding" });
     expect(head.body).toHaveLength(0);
   });
 });

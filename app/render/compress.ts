@@ -27,7 +27,7 @@ export function negotiate(acceptEncoding: string | undefined): Encoding | undefi
   return undefined;
 }
 
-/** Compresses a response with a body type; redirects, which have none, go as they are. */
+/** Compresses a response with a body type and a body; redirects, which have none, go as they are. */
 export function encode(
   response: RenderResponse,
   acceptEncoding: string | undefined,
@@ -38,19 +38,18 @@ export function encode(
   }
   const headers = { ...response.headers, vary: "accept-encoding" };
   const encoding = negotiate(acceptEncoding);
-  if (encoding === undefined)
+  // An empty body (HEAD) has nothing to compress, and no encoding to name.
+  if (encoding === undefined || text.length === 0)
     return { status: response.status, headers, body: text, encoded: false };
   const body =
-    text.length === 0
-      ? text
-      : encoding === "br"
-        ? brotliCompressSync(text, {
-            params: {
-              [constants.BROTLI_PARAM_QUALITY]: 5,
-              [constants.BROTLI_PARAM_SIZE_HINT]: text.length,
-            },
-          })
-        : gzipSync(text);
+    encoding === "br"
+      ? brotliCompressSync(text, {
+          params: {
+            [constants.BROTLI_PARAM_QUALITY]: 5,
+            [constants.BROTLI_PARAM_SIZE_HINT]: text.length,
+          },
+        })
+      : gzipSync(text);
   return {
     status: response.status,
     headers: { ...headers, "content-encoding": encoding },

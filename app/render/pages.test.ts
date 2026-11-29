@@ -73,7 +73,7 @@ describe("pages", () => {
 
   it("the 404 says so in a sentence and links home", () => {
     expect(body("/nope/")).toContain(
-      `<h1>This film isn't on any screen we know of.</h1><p><a href="/">Back to what's showing</a></p>`,
+      `<h1>Nothing's showing at this address.</h1><p><a href="/">Back to what's showing</a></p>`,
     );
   });
 });

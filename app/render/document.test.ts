@@ -119,6 +119,57 @@ describe("no good document yet", () => {
     advance(60_001);
     await expect(loader.get()).resolves.toEqual(SECOND);
   });
+
+  it("tries again after 5 s, not on every request", async () => {
+    const { loader, read, advance } = setup(undefined, undefined, SECOND_TEXT);
+    await loader.get();
+    advance(4_999);
+    await loader.get();
+    expect(read).toHaveBeenCalledTimes(1);
+    advance(2);
+    await loader.get();
+    expect(read).toHaveBeenCalledTimes(2);
+    advance(5_001);
+    await expect(loader.get()).resolves.toEqual(SECOND);
+  });
+
+  it("once one has loaded, waits 60 s again", async () => {
+    const { loader, read, advance } = setup(undefined, JSON.stringify(FIRST), SECOND_TEXT);
+    await loader.get();
+    advance(5_001);
+    await loader.get();
+    advance(59_999);
+    await expect(loader.get()).resolves.toEqual(FIRST);
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("a read that doesn't answer", () => {
+  it("counts as failed after the timeout, keeping the last good document", async () => {
+    vi.useFakeTimers();
+    try {
+      let elapsed = 0;
+      const read = vi
+        .fn<Read>()
+        .mockResolvedValueOnce(JSON.stringify(FIRST))
+        .mockImplementationOnce(() => new Promise(() => undefined));
+      const log = vi.fn<(message: string) => void>();
+      const loader = createDocumentLoader({
+        read,
+        now: () => new Date(START + elapsed),
+        log,
+        readTimeoutMs: 4_000,
+      });
+      await loader.get();
+      elapsed = 60_001;
+      const stalled = loader.get();
+      await vi.advanceTimersByTimeAsync(4_000);
+      await expect(stalled).resolves.toEqual(FIRST);
+      expect(log).toHaveBeenCalledWith(expect.stringMatching(/no answer in 4000 ms/));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("concurrent requests share one read", () => {

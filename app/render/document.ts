@@ -1,4 +1,7 @@
-/** The data document, loaded on the first request and re-read once it is over 60 s old. */
+/**
+ * The data document, loaded on the first request and re-read once it is over 60 s old; while none
+ * has ever loaded, every 5 s.
+ */
 import { Listings } from "../shared/listings.ts";
 
 export interface DocumentLoader {
@@ -11,9 +14,14 @@ export interface DocumentLoaderOptions {
   read: () => Promise<string | undefined>;
   now: () => Date;
   log?: (message: string) => void;
+  /** A read still unanswered after this long counts as failed. */
+  readTimeoutMs?: number;
 }
 
 const MAX_AGE_MS = 60_000;
+const RETRY_WITHOUT_DOCUMENT_MS = 5_000;
+/** Well inside a request's time limit, so a stalled read can't time the request out. */
+const READ_TIMEOUT_MS = 4_000;
 
 export function createDocumentLoader(options: DocumentLoaderOptions): DocumentLoader {
   const {
@@ -22,15 +30,22 @@ export function createDocumentLoader(options: DocumentLoaderOptions): DocumentLo
     log = (message) => {
       console.error(message);
     },
+    readTimeoutMs = READ_TIMEOUT_MS,
   } = options;
   let good: Listings | undefined;
-  /** When the last read started, successful or not: failures wait the same 60 s. */
+  /** When the last read started, successful or not: a failure waits as long as a success. */
   let readAt: number | undefined;
   let pending: Promise<Listings | undefined> | undefined;
 
   async function reload(): Promise<Listings | undefined> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error(`no answer in ${readTimeoutMs} ms`));
+      }, readTimeoutMs);
+    });
     try {
-      const text = await read();
+      const text = await Promise.race([read(), timeout]);
       if (text === undefined) {
         log("document: missing, keeping the last good one");
         return good;
@@ -43,6 +58,8 @@ export function createDocumentLoader(options: DocumentLoaderOptions): DocumentLo
       good = parsed.data;
     } catch (error) {
       log(`document: read failed, keeping the last good one: ${String(error)}`);
+    } finally {
+      clearTimeout(timer);
     }
     return good;
   }
@@ -51,7 +68,8 @@ export function createDocumentLoader(options: DocumentLoaderOptions): DocumentLo
     get() {
       if (pending) return pending;
       const at = now().getTime();
-      if (readAt !== undefined && at - readAt <= MAX_AGE_MS) return Promise.resolve(good);
+      const maxAge = good === undefined ? RETRY_WITHOUT_DOCUMENT_MS : MAX_AGE_MS;
+      if (readAt !== undefined && at - readAt <= maxAge) return Promise.resolve(good);
       readAt = at;
       pending = reload().finally(() => {
         pending = undefined;

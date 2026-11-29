@@ -6,8 +6,7 @@ import { type Assets, renderDocument } from "./layout.tsx";
 export interface PageContext {
   now: Date;
   query: URLSearchParams;
-  /** Undefined when no good document has loaded yet: the site then has no films. */
-  doc: Listings | undefined;
+  doc: Listings;
 }
 
 const HOME_LINK = "Back to what's showing";
@@ -19,7 +18,7 @@ export function homePage({ doc }: PageContext, assets: Assets): string {
     <>
       <h1>Films</h1>
       <ul>
-        {doc?.films.map((film) => (
+        {doc.films.map((film) => (
           <li key={film.id}>
             <h2 data-film-text="">
               <a href={`/film/${film.id}/`}>{film.title}</a>
@@ -42,7 +41,7 @@ export function cinemasPage({ doc }: PageContext, assets: Assets): string {
     <>
       <h1>Cinemas</h1>
       <ul>
-        {doc?.cinemas.map((cinema) => (
+        {doc.cinemas.map((cinema) => (
           <li key={cinema.id} id={cinema.id}>
             {cinema.name}
           </li>
@@ -79,7 +78,7 @@ export function notFoundPage(assets: Assets): string {
     { title: "Page not found" },
     assets,
     <>
-      <h1>This film isn't on any screen we know of.</h1>
+      <h1>Nothing's showing at this address.</h1>
       <p>
         <a href="/">{HOME_LINK}</a>
       </p>

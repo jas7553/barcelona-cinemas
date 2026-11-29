@@ -72,9 +72,9 @@ describe("requests", () => {
     ).toBe("/film/900008/?lang=all");
   });
 
-  it("renders with no document loaded", async () => {
+  it("with no document loaded, a listing page is a 503 rather than an error", async () => {
     const handle = createHandler({ loader: fakeLoader(undefined), now: () => NOW });
-    await expect(handle(event("GET", "/"))).resolves.toMatchObject({ statusCode: 200 });
+    await expect(handle(event("GET", "/"))).resolves.toMatchObject({ statusCode: 503 });
   });
 });
 
@@ -102,8 +102,8 @@ describe("keep-warm ping", () => {
     expect(respond).not.toHaveBeenCalled();
   });
 
-  it("succeeds with no document loaded", async () => {
+  it("throws while no good document has ever loaded, so Lambda counts an error", async () => {
     const handle = createHandler({ loader: fakeLoader(undefined), now: () => NOW });
-    await expect(handle({ source: "warm" })).resolves.toBeUndefined();
+    await expect(handle({ source: "warm" })).rejects.toThrow(/no good document/);
   });
 });

@@ -1,5 +1,5 @@
 /** The render Lambda: Function URL requests (payload v2) and keep-warm pings. */
-import { GetObjectCommand, NoSuchKey, S3Client, S3ServiceException } from "@aws-sdk/client-s3";
+import { GetObjectCommand, NoSuchKey, S3Client, type S3ClientConfig } from "@aws-sdk/client-s3";
 import { encode } from "./compress.ts";
 import { createDocumentLoader, type DocumentLoader } from "./document.ts";
 import { respond as renderCore } from "./respond.ts";
@@ -29,14 +29,17 @@ interface HandlerDeps {
   respond?: typeof renderCore;
 }
 
-/** A ping resolves to undefined. */
+/**
+ * A ping resolves to undefined, and throws while no good document has ever loaded, so Lambda counts
+ * it as an error.
+ */
 export function createHandler(
   deps: HandlerDeps,
 ): (event: FunctionUrlEvent | WarmEvent) => Promise<FunctionUrlResult | undefined> {
   const { loader, now, respond = renderCore } = deps;
   return async (event) => {
     if ("source" in event) {
-      await loader.get();
+      if ((await loader.get()) === undefined) throw new Error("no good document has loaded");
       return undefined;
     }
     const doc = await loader.get();
@@ -61,8 +64,8 @@ export function createHandler(
 const DOCUMENT_KEY = "v2/listings.json";
 
 /**
- * The document's text from S3, or undefined when there is none. The role may only GetObject, so S3
- * answers a missing key with AccessDenied (403) rather than NoSuchKey.
+ * The document's text from S3, or undefined when there is none. The role may list the key, so S3
+ * answers a missing one with NoSuchKey; anything else, AccessDenied included, is a fault and throws.
  */
 export function s3DocumentReader(
   client: Pick<S3Client, "send">,
@@ -74,21 +77,24 @@ export function s3DocumentReader(
       const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: DOCUMENT_KEY }));
       return await object.Body?.transformToString("utf-8");
     } catch (error) {
-      const missing =
-        error instanceof NoSuchKey ||
-        (error instanceof S3ServiceException && error.$metadata.httpStatusCode === 403);
-      if (missing) return undefined;
+      if (error instanceof NoSuchKey) return undefined;
       throw error;
     }
   };
 }
+
+/** Short limits: a stalled read fails while the request can still use the last good document. */
+export const S3_CLIENT_CONFIG = {
+  maxAttempts: 2,
+  requestHandler: { connectionTimeout: 1_000, requestTimeout: 2_000 },
+} satisfies S3ClientConfig;
 
 const clock = () => new Date();
 
 /** Reads `v2/listings.json` from the `CACHE_BUCKET` bucket. Module scope, so warm calls reuse it. */
 export const handler = createHandler({
   loader: createDocumentLoader({
-    read: s3DocumentReader(new S3Client({}), process.env["CACHE_BUCKET"]),
+    read: s3DocumentReader(new S3Client(S3_CLIENT_CONFIG), process.env["CACHE_BUCKET"]),
     now: clock,
   }),
   now: clock,

@@ -1,6 +1,6 @@
-import { NoSuchKey, type S3Client, S3ServiceException } from "@aws-sdk/client-s3";
+import { NoSuchKey, S3Client, S3ServiceException } from "@aws-sdk/client-s3";
 import { describe, expect, it, vi } from "vitest";
-import { s3DocumentReader } from "./handler.ts";
+import { S3_CLIENT_CONFIG, s3DocumentReader } from "./handler.ts";
 
 function client(reply: () => Promise<unknown>) {
   const send = vi.fn(reply);
@@ -21,19 +21,17 @@ describe("reading the document from S3", () => {
     });
   });
 
-  it.each([
-    ["NoSuchKey", new NoSuchKey({ message: "missing", $metadata: { httpStatusCode: 404 } })],
-    [
-      "AccessDenied, which a GetObject-only role gets for a missing key",
-      s3Error("AccessDenied", 403),
-    ],
-  ])("%s reads as no document", async (_, error) => {
+  it("NoSuchKey reads as no document", async () => {
+    const error = new NoSuchKey({ message: "missing", $metadata: { httpStatusCode: 404 } });
     const { s3 } = client(() => Promise.reject(error));
     await expect(s3DocumentReader(s3, "the-bucket")()).resolves.toBeUndefined();
   });
 
-  it("any other failure throws, for the loader to log", async () => {
-    const error = s3Error("SlowDown", 503);
+  it.each([
+    ["AccessDenied: the role may list the key, so this is a permissions fault", 403],
+    ["SlowDown", 503],
+  ])("%s throws, for the loader to log", async (name, status) => {
+    const error = s3Error(name.split(":")[0] ?? name, status);
     const { s3 } = client(() => Promise.reject(error));
     await expect(s3DocumentReader(s3, "the-bucket")()).rejects.toBe(error);
   });
@@ -42,5 +40,16 @@ describe("reading the document from S3", () => {
     const { s3, send } = client(() => Promise.resolve({}));
     await expect(s3DocumentReader(s3, undefined)()).rejects.toThrow(/CACHE_BUCKET/);
     expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe("the S3 client", () => {
+  it("connects within 1 s, waits 2 s for an answer and tries twice", async () => {
+    expect(S3_CLIENT_CONFIG).toEqual({
+      maxAttempts: 2,
+      requestHandler: { connectionTimeout: 1_000, requestTimeout: 2_000 },
+    });
+    const s3 = new S3Client({ ...S3_CLIENT_CONFIG, region: "eu-west-1" });
+    await expect(s3.config.maxAttempts()).resolves.toBe(2);
   });
 });

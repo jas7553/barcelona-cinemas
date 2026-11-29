@@ -87,7 +87,7 @@ describe("film ids", () => {
     ["a retired film", "123456"],
     ["a legacy slug", "the-lighthouse-keepers-daughter-2026"],
     ["a typo", "90008"],
-  ])("an id no film has (%s) is a 302 home, provisionally pending the user", (_, id) => {
+  ])("an id no film has (%s) is a 302 home", (_, id) => {
     expect(routeOf(`/film/${id}/`)).toEqual(redirect(302, "/"));
   });
 
@@ -95,8 +95,14 @@ describe("film ids", () => {
     expect(routeOf("/film/no-such-film/?lang=all")).toEqual(redirect(302, "/?lang=all"));
   });
 
-  it("with no document loaded, every film id is unknown: a 302 home", () => {
-    expect(routeWithoutDocument(`/film/${CURRENT}/`)).toEqual(redirect(302, "/"));
+  it.each([
+    [`/film/${CURRENT}/`],
+    [`/film/${PREVIOUS}/`],
+    [`/film/${CURRENT}`],
+    [`/film/${CURRENT}/2026-11-20/`],
+    ["/film/no-such-film/"],
+  ])("with no document loaded, %s is unavailable: no film can be looked up", (url) => {
+    expect(routeWithoutDocument(url)).toEqual({ kind: "unavailable" });
   });
 });
 
@@ -222,6 +228,15 @@ describe("not found", () => {
   ])("%s is not found", (url) => {
     expect(routeOf(url)).toEqual({ kind: "notFound" });
   });
+});
+
+describe("addresses that look like another origin", () => {
+  it.each([["//evil.com/"], ["//evil.com"], ["/\\evil.com/"], ["/%2F%2Fevil.com/"]])(
+    "%s is not found, not a redirect off the site",
+    (url) => {
+      expect(routeOf(url)).toEqual({ kind: "notFound" });
+    },
+  );
 });
 
 describe("with no document loaded", () => {

@@ -1,9 +1,11 @@
 /** The renderer's core: a request, the time and the document in, a response out. */
 import type { Listings } from "../shared/listings.ts";
 import assets from "./assets.json" with { type: "json" };
+import type { Assets } from "./layout.tsx";
 import {
   aboutPage,
   cinemasPage,
+  errorPage,
   filmPage,
   homePage,
   notFoundPage,
@@ -46,11 +48,19 @@ export function respond(
     };
   }
   const query = new URLSearchParams(request.rawQuery);
-  const response = responseFor(route(request.path, query, doc), { now, query, doc });
+  const response = responseFor(route(request.path, query, doc), now, query, doc);
   return request.method === "HEAD" ? { ...response, body: "" } : response;
 }
 
-function responseFor(target: Route, context: PageContext): RenderResponse {
+function responseFor(
+  target: Route,
+  now: Date,
+  query: URLSearchParams,
+  doc: Listings | undefined,
+): RenderResponse {
+  /** Pages that list films say nothing rather than that nothing is showing. */
+  const listing = (render: (context: PageContext, assets: Assets) => string) =>
+    doc === undefined ? unavailable() : page(200, render({ now, query, doc }, assets));
   switch (target.kind) {
     case "redirect":
       return {
@@ -64,12 +74,14 @@ function responseFor(target: Route, context: PageContext): RenderResponse {
       };
     case "notFound":
       return page(404, notFoundPage(assets));
+    case "unavailable":
+      return unavailable();
     case "home":
-      return page(200, homePage(context, assets));
+      return listing(homePage);
     case "film":
       return page(200, filmPage(target.film, assets));
     case "cinemas":
-      return page(200, cinemasPage(context, assets));
+      return listing(cinemasPage);
     case "about":
       return page(200, aboutPage(assets));
     case "privacy":
@@ -79,4 +91,13 @@ function responseFor(target: Route, context: PageContext): RenderResponse {
 
 function page(status: number, body: string): RenderResponse {
   return { status, headers: { "content-type": HTML, "cache-control": NOT_CACHED }, body };
+}
+
+/** No good document has loaded yet. A browser mustn't keep the error page as the page. */
+function unavailable(): RenderResponse {
+  return {
+    status: 503,
+    headers: { "content-type": HTML, "cache-control": "no-store" },
+    body: errorPage(assets),
+  };
 }

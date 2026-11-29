@@ -9,13 +9,15 @@ export type Route =
   | { kind: "about" }
   | { kind: "privacy" }
   | { kind: "redirect"; status: 301 | 302; location: string }
-  | { kind: "notFound" };
+  | { kind: "notFound" }
+  /** A film address, while there is no document to look its film up in. */
+  | { kind: "unavailable" };
 
 const PAGES = ["cinemas", "about", "privacy"] as const;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const NOT_FOUND = { kind: "notFound" } as const;
 
-/** `doc` is undefined when no good document has loaded yet: the site then has no films. */
+/** `doc` is undefined when no good document has loaded yet. */
 export function route(path: string, query: URLSearchParams, doc: Listings | undefined): Route {
   if (path === "/") return { kind: "home" };
   if (!path.startsWith("/")) return NOT_FOUND;
@@ -34,9 +36,10 @@ export function route(path: string, query: URLSearchParams, doc: Listings | unde
   }
 
   if (first === "film") {
-    const film = doc?.films.find((f) => f.id === id);
+    if (doc === undefined) return { kind: "unavailable" };
+    const film = doc.films.find((f) => f.id === id);
     if (film && slash && date === undefined) return { kind: "film", film };
-    const current = film ?? doc?.films.find((f) => f.previous_ids?.includes(id));
+    const current = film ?? doc.films.find((f) => f.previous_ids?.includes(id));
     return current ? redirect(301, `/film/${current.id}/${search}`) : redirect(302, `/${search}`);
   }
 
