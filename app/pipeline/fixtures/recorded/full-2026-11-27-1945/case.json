@@ -1,7 +1,0 @@
-{
-  "now": "2026-11-27T18:45:19.562Z",
-  "config": {
-    "listingsFeedUrl": "https://listings-feed.example.test/feed",
-    "secondaryListingsUrl": "https://secondary-listings.example.test/listings"
-  }
-}
