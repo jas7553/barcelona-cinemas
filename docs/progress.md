@@ -10,7 +10,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 | 2 Port the pipeline | data | done | #187 |
 | 3 Extend the data | data | done | #192 |
 | 4 Renderer and infrastructure | UI | done | #193 |
-| 5 Visual foundation | UI | in progress | |
+| 5 Visual foundation | UI | done | #194 |
 | 6 Home | — | not started | |
 | 7 Film page | — | not started | |
 | 8 Cinemas page | — | not started | |
@@ -18,10 +18,10 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 
 ## Open questions
 
-- **About and Privacy copy, and older "Updated" dates (slice 5, non-blocking).** The brief lists what About and Privacy must say but not the words, and gives only "Updated today, 05:00". The mocks' About copy predates the brief (it says "in English" and "highest rated first"; the site now lists every language, most relevant first). Recommendation: the builder drafts copy from the brief's outlines in the mocks' voice, the PR quotes it in full for your edit, and older updates read "Updated yesterday, 22:00", then "Updated Wednesday 25, 22:00" within a week, then "Updated November 18, 22:00".
 
 ## Decided
 
+- **About/Privacy copy and Updated wording (2026-11-29, user; slice 5).** Merged as drafted (copy in PR #194); "Updated today/yesterday, HH:MM", then "Updated Wednesday 25, HH:MM" within a week, then "Updated November 18, HH:MM".
 - **Site's own pages are sans (2026-11-29, user; slice 5).** About, Privacy, 404 and error (titles and prose) are set in Schibsted Grotesk. Newsreader is only for the films' own words: titles, taglines, synopses. The mocks' serif About predates the brief.
 - **Unknown film addresses (2026-11-29, user; slice 4; amends the ended-films decision).** Any `/film/<id>/` matching no current film or `previous_ids` (retired after 30 days, a legacy slug, a typo) gets a **302** home, not a 301: nothing keeps retired IDs, and a browser keeps a 301 for good, so a film returning under the same TMDb ID would stay unreachable from that bookmark.
 - **404 and error wording (2026-11-29, user; slice 4).** 404: "Nothing's showing at this address." + "Back to what's showing". Error page: "Something went wrong on our end. Try again in a minute."
@@ -56,6 +56,10 @@ Branch `slice/5-visual`.
 - The brief's chain hexes don't all reach its stated OKLCH chroma 0.12 (Mooby 0.084, Yelmo 0.106: sRGB can't): the hexes win; the test checks them with a looser chroma band.
 - T2 disputed slice 4's "About/Privacy render the same with no document" test: the footer's Updated line now depends on the document. Orchestrator fixed the test to compare against the page without the line.
 - Real Safari at 390 px (About, Privacy): reload and Back land at the same position, unmoved 2 s later; the forget button clears `btw-seen` and announces it.
+- **Review round 1** (code + visual reviewers): fixed serif on the site's own pages (user decision), About copy naming sources and hedging times (guard test widened), duplicate Updated builder, empty seen list counted as data, an untestable jsdom focus test, font cmap coverage, `100dvh` → `100svh`, ungated hover, Films current on film pages (`aria-current="true"`), logo chamfer and phone size, Verdi vs Mooby silhouettes, split error headline, Privacy spacing, cinema codes title case (Vp, Dm, So), curly apostrophes, focus shots. CI found Linux WebKit's fallback faces never matched (it resolves `local()` by family name only): fixed with family-name fallbacks, verified in the CI container.
+- **Review round 2:** focus rings clipped in the header (header gets block padding; focus check now fails rings past the page edge or over a neighbour); list markers in tabular figures. **Rejected:** fitting the 390 px nav on one row (logo text would leave the type scale); flagging rings that reach the next text line (revisit in slice 6's grid). **Backlog:** cinema codes ~8 px in a 20 px icon (slice 7).
+- A round-1 builder committed the untracked live recordings (3,034 files); untracked again in a later commit, kept out of `redesign` by the squash, and excluded locally in `.git/info/exclude`. Builder briefs should say: commit only the files you changed, never `git add -A`.
+- **Merged 2026-11-29 (#194, squash).** CI green. Real Safari at 390 px on the final build: reload and Back land at the same position, unmoved 2 s later.
 
 ### Slice 4: Renderer and infrastructure
 
