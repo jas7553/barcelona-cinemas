@@ -10,7 +10,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 | 2 Port the pipeline | data | done | #187 |
 | 3 Extend the data | data | done | #192 |
 | 4 Renderer and infrastructure | UI | done | #193 |
-| 5 Visual foundation | UI | not started | |
+| 5 Visual foundation | UI | in progress | |
 | 6 Home | — | not started | |
 | 7 Film page | — | not started | |
 | 8 Cinemas page | — | not started | |
@@ -32,6 +32,25 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 ## Slice log
 
 (Each slice adds its task breakdown, decisions made without escalation, rejected review findings, and plan changes here.)
+
+### Slice 5: Visual foundation
+
+Branch `slice/5-visual`.
+
+**Approach.** Tokens in `app/render/styles/tokens.css` (the only file with raw values; names `--ink --secondary --muted --outline --rule --placeholder --page --surface --accent`, `--chain-mooby --chain-cinesa --chain-yelmo --chain-verdi --chain-renoir --chain-independent`, type steps `--step--1 … --step-5`). Self-hosted Newsreader (roman + italic) and Schibsted Grotesk, subset to English/Spanish/Catalan, with metric-matched local fallbacks. Shared shell (header, footer with "Updated …" from the latest `checked_at`), SVG octagon, cinema and line icons as server components, buttons and focus. About and Privacy written in full (Privacy's forget button is the first client JS). Favicons and touch icons served from the new logo. Pages other than About, Privacy, 404 and error stay bare (slices 6–8).
+
+**Tasks**
+
+| # | Task | Role | Runs |
+|---|---|---|---|
+| T0 | Tests from the brief/plan only: contrast and OKLCH unit test reading `tokens.css` against the brief's tables; the "Updated" footer formatter (boundaries); focus check compares with `--ink`; font swap causes no shift (CLS with fonts delayed, Linux); favicon/touch-icon paths served; header/footer structure (logo home link, `aria-current`); Privacy forget button clears `btw-seen`. Accept: compile, fail for the right reason. | Test writer | parallel with T1 |
+| T1 | Fonts: fetch OFL Newsreader (roman, italic) and Schibsted Grotesk variable sources, subset to Latin + the ES/CA glyphs (ñ ç l·l ŀ, curly quotes, dashes), woff2, licenses committed, fallback `@font-face` metrics (size-adjust, ascent/descent/line-gap overrides) computed by a committed script. Accept: files ≤ budget, coverage test, metrics reproducible. | Mechanical builder | parallel with T0 |
+| T2 | Visual foundation: tokens, type scale (phone drops the three largest roles a step), layout column, header, footer, octagon, chain icons, line icons, buttons, links, focus, label class, About, Privacy (+ forget button), favicons, icon sheet in `shots`. Accept: T0 green; `check`, `test`, `e2e`, `budgets`, `shots`. | Subtle builder | after T0, T1 |
+| T3 | Verify, code + visual review, `slice-done`, PR. | Orchestrator | last |
+
+**Decisions (no escalation needed)**
+- The footer's "Updated today/yesterday" uses the Madrid calendar day, not the 06:00 cinema day: it states a clock time, and the brief's own example is "Updated today, 05:00".
+- Per the brief, only About carries the TMDb credit (the mocks' footer credit is dropped).
 
 ### Slice 4: Renderer and infrastructure
 
