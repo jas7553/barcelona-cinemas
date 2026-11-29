@@ -1,5 +1,5 @@
-// Drift guard for FACT A: the CSP sha256 allowances. template.yaml now carries
-// the new site's CSP; e2e/serve.mjs builds the old site's from cspScriptHashes().
+// Drift guard for FACT A: the CSP sha256 allowances. e2e/serve.mjs builds the
+// legacy site's CSP from cspScriptHashes().
 
 import { describe, it, expect } from "vitest";
 import {

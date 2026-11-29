@@ -107,7 +107,6 @@ describe("FACT C — the prune prefixes", () => {
 describe("FACT D — clean URLs", () => {
   const NOW = Date.parse("2026-10-12T22:30:00Z");
 
-  // The keys the retired CloudFront Function (UrlRewriteFunction) mapped these to.
   it.each([
     ["/", "/index.html"],
     ["/privacy/", "/privacy.html"],

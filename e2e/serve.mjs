@@ -30,9 +30,8 @@ const TYPES = {
   ".webmanifest": "application/manifest+json",
 };
 
-// The CSP this site last deployed with (template.yaml now carries the new
-// site's), less upgrade-insecure-requests, which would push http://localhost
-// asset loads to https.
+// The legacy site's CSP, less upgrade-insecure-requests, which would push
+// http://localhost asset loads to https.
 const CSP = [
   "default-src 'self'",
   "base-uri 'self'",
