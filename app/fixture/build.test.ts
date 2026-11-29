@@ -7,7 +7,8 @@ import { buildFixture, LATE_NIGHT_NOW, NO_ENGLISH_DAY, STALE_HOURS } from "./bui
 const NOW = new Date("2026-11-23T18:00:00+01:00");
 const DAY_MS = 86_400_000;
 
-describe("validates", () => {
+// Hundreds of builds of the 19-cinema fixture outrun the 5 s default on CI's runner.
+describe("validates", { timeout: 30_000 }, () => {
   it.each([
     ["the day before clocks go forward", "2026-03-28T12:00:00+01:00"],
     ["clocks going forward", "2026-03-29T01:59:00+01:00"],
@@ -56,8 +57,7 @@ describe("validates", () => {
       ),
       { numRuns: 300 },
     );
-    // 300 builds of the 19-cinema fixture outrun the 5 s default on CI's runner.
-  }, 30_000);
+  });
 });
 
 it("is deterministic", () => {
