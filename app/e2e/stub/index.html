@@ -20,19 +20,17 @@
     </header>
     <main>
       <h1>This week</h1>
-      <noscript>
-        <search class="filters">
-          <form action="/" method="get">
-            <label for="day">Day</label>
-            <select id="day" name="day">
-              <option value="">Any day</option>
-              <option value="2026-11-28">Friday 28</option>
-              <option value="2026-11-29">Saturday 29</option>
-            </select>
-            <button type="submit">Show films</button>
-          </form>
-        </search>
-      </noscript>
+      <search class="filters">
+        <form action="/" method="get">
+          <label for="day">Day</label>
+          <select id="day" name="day">
+            <option value="">Any day</option>
+            <option value="2026-11-28">Friday 28</option>
+            <option value="2026-11-29">Saturday 29</option>
+          </select>
+          <noscript><button type="submit">Show films</button></noscript>
+        </form>
+      </search>
       <ul class="films" role="list">
         <li class="film">
           <h2 data-film-text><a class="title-link" href="/film/the-stub-film">The Stub Film</a></h2>

@@ -7,7 +7,9 @@ import { MADRID_TZ } from "../shared/madrid.ts";
  * The port in `name`, or a free one. Workers load this file again, so the pick
  * goes back into the environment they inherit.
  */
-function port(name: "E2E_PORT" | "E2E_STUB_PORT"): number {
+function port(
+  name: "E2E_PORT" | "E2E_STUB_PORT" | "E2E_LATE_NIGHT_PORT" | "E2E_ALL_STALE_PORT",
+): number {
   const fromEnv = process.env[name];
   const chosen =
     fromEnv ??
@@ -26,6 +28,10 @@ function port(name: "E2E_PORT" | "E2E_STUB_PORT"): number {
 const PORT = port("E2E_PORT");
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const STUB_PORT = port("E2E_STUB_PORT");
+const LATE_NIGHT_PORT = port("E2E_LATE_NIGHT_PORT");
+const ALL_STALE_PORT = port("E2E_ALL_STALE_PORT");
+/** The same site with its clock stopped, or its data stale (pages.ts: `server`). */
+const SERVE = "npx tsx --tsconfig app/render/tsconfig.json app/e2e/serve.ts";
 const CI = Boolean(process.env["CI"]);
 
 /** iPhone geometry on full Chromium: the headless shell never restores from bfcache. */
@@ -80,6 +86,23 @@ export default defineConfig({
       cwd: path.join(import.meta.dirname, "../.."),
       url: BASE_URL,
       env: { E2E_PORT: String(PORT) },
+      reuseExistingServer: false,
+      stdout: "ignore",
+    },
+    {
+      // Assets are read per request, so these need no build of their own.
+      command: `${SERVE} --now late-night`,
+      cwd: path.join(import.meta.dirname, "../.."),
+      url: `http://127.0.0.1:${LATE_NIGHT_PORT}`,
+      env: { E2E_PORT: String(LATE_NIGHT_PORT) },
+      reuseExistingServer: false,
+      stdout: "ignore",
+    },
+    {
+      command: `${SERVE} --state all-stale`,
+      cwd: path.join(import.meta.dirname, "../.."),
+      url: `http://127.0.0.1:${ALL_STALE_PORT}`,
+      env: { E2E_PORT: String(ALL_STALE_PORT) },
       reuseExistingServer: false,
       stdout: "ignore",
     },

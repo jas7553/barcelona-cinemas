@@ -1,7 +1,25 @@
 /**
  * Every page × state the checks run on. A new entry gets every check, every
- * width, a shot and a budget line; nothing else needs registering.
+ * width, a shot and a budget line; nothing else needs registering. A spec
+ * opens an entry with `test.use(serverFor(entry))` and `prepare(page, entry)`.
  */
+import type { Page } from "@playwright/test";
+import { SEEN_KEY } from "../client/seen.ts";
+import { LATE_NIGHT_NOW, NO_ENGLISH_DAY, buildFixture } from "../fixture/build.ts";
+import { addDays, cinemaDay } from "../shared/madrid.ts";
+
+/**
+ * The server an entry is on, besides the default one (the fixture at the
+ * current time): `late-night` stops the clock at the fixture's
+ * LATE_NIGHT_NOW; `all-stale` has every cinema stale.
+ */
+type Server = "late-night" | "all-stale";
+
+const SERVER_PORTS: Readonly<Record<Server, string>> = {
+  "late-night": "E2E_LATE_NIGHT_PORT",
+  "all-stale": "E2E_ALL_STALE_PORT",
+};
+
 export interface PageEntry {
   /** Names the test and the shot: `shots/<page>-<state>-<width>.png`. */
   readonly page: string;
@@ -13,12 +31,90 @@ export interface PageEntry {
   readonly noJs: { readonly listings: boolean; readonly filterForm: boolean };
   /** Its h1 is the film's title, in Newsreader; every other page title is in Schibsted Grotesk. */
   readonly serifTitle: boolean;
+  readonly server?: Server;
+  /** Every film is marked seen on the device before the page loads. */
+  readonly seenAll?: boolean;
 }
 
 const BARE = { listings: false, filterForm: false } as const;
+/** Home lists films, not showings, and has the filter form. */
+const HOME = { listings: false, filterForm: true } as const;
+
+/** The default server's today, as the fixture and the pages have it. */
+export const TODAY = cinemaDay(new Date());
+export const LATE_NIGHT_TODAY = cinemaDay(LATE_NIGHT_NOW);
 
 export const PAGES: readonly PageEntry[] = [
-  { page: "home", state: "default", path: "/", status: 200, noJs: BARE, serifTitle: false },
+  { page: "home", state: "default", path: "/", status: 200, noJs: HOME, serifTitle: false },
+  {
+    page: "home",
+    state: "lang-all",
+    path: "/?lang=all",
+    status: 200,
+    noJs: HOME,
+    serifTitle: false,
+  },
+  {
+    page: "home",
+    state: "date",
+    path: `/?date=${addDays(TODAY, 2)}`,
+    status: 200,
+    noJs: HOME,
+    serifTitle: false,
+  },
+  {
+    page: "home",
+    state: "genre",
+    path: "/?genre=Drama",
+    status: 200,
+    noJs: HOME,
+    serifTitle: false,
+  },
+  {
+    page: "home",
+    state: "popular",
+    path: "/?sort=popular",
+    status: 200,
+    noJs: HOME,
+    serifTitle: false,
+  },
+  // Its one day with no English showing: "Nothing in English on …".
+  {
+    page: "home",
+    state: "nothing-matches",
+    path: `/?date=${addDays(TODAY, NO_ENGLISH_DAY)}`,
+    status: 200,
+    noJs: HOME,
+    serifTitle: false,
+  },
+  // Today, with nothing left today: "Nothing left today. Show tomorrow?"
+  {
+    page: "home",
+    state: "late-night",
+    path: `/?date=${LATE_NIGHT_TODAY}`,
+    status: 200,
+    noJs: HOME,
+    serifTitle: false,
+    server: "late-night",
+  },
+  {
+    page: "home",
+    state: "all-stale",
+    path: "/",
+    status: 200,
+    noJs: BARE,
+    serifTitle: false,
+    server: "all-stale",
+  },
+  {
+    page: "home",
+    state: "everything-seen",
+    path: "/?seen=hide",
+    status: 200,
+    noJs: HOME,
+    serifTitle: false,
+    seenAll: true,
+  },
   // Every field the document has.
   {
     page: "film",
@@ -80,9 +176,33 @@ export const PAGES: readonly PageEntry[] = [
   },
 ];
 
+/** `test.use` options for the entry's server; none for the default one. */
+export function serverFor(entry: PageEntry): { baseURL?: string } {
+  if (entry.server === undefined) return {};
+  const port = process.env[SERVER_PORTS[entry.server]];
+  if (port === undefined) throw new Error(`no port for the ${entry.server} server`);
+  return { baseURL: `http://127.0.0.1:${port}` };
+}
+
+/** The id of every film in the fixture. */
+export const FIXTURE_FILM_IDS = buildFixture(new Date()).films.map((f) => f.id);
+
+/** Sets up the device as the entry needs, for every load from now on. Call before the first `goto`. */
+export async function prepare(page: Page, entry: PageEntry): Promise<void> {
+  if (entry.seenAll === true) {
+    await page.addInitScript(
+      ([key, ids]) => {
+        localStorage.setItem(key, JSON.stringify(ids));
+      },
+      [SEEN_KEY, FIXTURE_FILM_IDS] as const,
+    );
+  }
+}
+
 /** Where the Back flows go before coming back: another registered page. */
 export function awayFrom(entry: PageEntry): string {
-  const other = PAGES.find((p) => p.path !== entry.path);
+  const pathOf = (p: PageEntry) => p.path.split("?")[0];
+  const other = PAGES.find((p) => pathOf(p) !== pathOf(entry));
   if (!other) throw new Error("the Back flows need two registered pages with different paths");
   return other.path;
 }

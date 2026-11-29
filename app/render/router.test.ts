@@ -166,6 +166,8 @@ describe("/day/<date>/", () => {
 
   it("is not found when <date> isn't a date", () => {
     expect(routeOf("/day/tomorrow/")).toEqual({ kind: "notFound" });
+    expect(routeOf("/day/2026-13-01/")).toEqual({ kind: "notFound" });
+    expect(routeOf("/film/900001/2026-13-01/")).toEqual({ kind: "notFound" });
   });
 });
 

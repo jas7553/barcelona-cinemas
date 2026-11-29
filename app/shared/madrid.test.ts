@@ -40,6 +40,10 @@ it("isCalendarDay takes real YYYY-MM-DD days only", () => {
   expect(isCalendarDay("2026-04-31")).toBe(false);
   expect(isCalendarDay("2026-4-01")).toBe(false);
   expect(isCalendarDay("2026-04-01T00:00")).toBe(false);
+  // Out of range: the Date is invalid, so this must answer, not throw.
+  expect(isCalendarDay("2026-13-01")).toBe(false);
+  expect(isCalendarDay("2026-00-10")).toBe(false);
+  expect(isCalendarDay("2026-12-32")).toBe(false);
 });
 
 it("addDays crosses months, years and DST changes", () => {

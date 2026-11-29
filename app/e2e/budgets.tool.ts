@@ -4,7 +4,7 @@
 import { gzipSync } from "node:zlib";
 import type { Response } from "@playwright/test";
 import { expect, test } from "./fixtures.ts";
-import { PAGES } from "./pages.ts";
+import { PAGES, serverFor } from "./pages.ts";
 
 const KB = 1024;
 const BUDGET = { html: 60 * KB, css: 15 * KB, js: 20 * KB } as const;
@@ -17,10 +17,10 @@ const KINDS: Readonly<Record<string, Kind>> = {
 };
 
 test("pages stay within their gzip budgets", async ({ page, baseURL }) => {
-  const origin = new URL(baseURL ?? "").origin;
   const rows: { name: string; sizes: Record<Kind, number> }[] = [];
 
   for (const entry of PAGES) {
+    const origin = new URL(serverFor(entry).baseURL ?? baseURL ?? "").origin;
     const sizes: Record<Kind, number> = { html: 0, css: 0, js: 0 };
     const pending: Promise<void>[] = [];
     const onResponse = (response: Response) => {
@@ -33,7 +33,7 @@ test("pages stay within their gzip budgets", async ({ page, baseURL }) => {
       );
     };
     page.on("response", onResponse);
-    await page.goto(entry.path);
+    await page.goto(new URL(entry.path, origin).href);
     await page.waitForLoadState("networkidle");
     page.off("response", onResponse);
     await Promise.all(pending);
