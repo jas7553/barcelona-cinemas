@@ -1,19 +1,6 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from "./csp.ts";
-
-const TEMPLATE = readFileSync(new URL("../../template.yaml", import.meta.url), "utf8");
-
-/** Each top-level resource of the given type, by logical id, as its raw YAML block. */
-function resourcesOfType(type: string): Map<string, string> {
-  const blocks = TEMPLATE.split(/^(?= {2}\w+:\n)/m);
-  return new Map(
-    blocks.flatMap((block) => {
-      const head = /^ {2}(\w+):\n {4}Type: (\S+)/.exec(block);
-      return head?.[2] === type && head[1] ? [[head[1], block] as const] : [];
-    }),
-  );
-}
+import { resourcesOfType } from "./testing/template.ts";
 
 function capture(block: string, pattern: RegExp): string | undefined {
   return pattern.exec(block)?.[1];
