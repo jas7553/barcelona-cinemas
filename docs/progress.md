@@ -57,6 +57,7 @@ Branch `slice/6-home`.
 
 **Decisions (no escalation needed)**
 - T0 done (291663a): stubs in `app/domain/home/` (query, showings, sections, sort, copy, view) and `app/render/home-query.ts` (zod parse; domain can't import zod); 194 failing vitest tests (stubs) incl. fast-check properties; 9 Home states in `pages.ts`, late-night and all-stale e2e servers, `home.spec.ts`. Found a real bug: `isCalendarDay` throws on `2026-13-01` (so `/day/2026-13-01/` errors, not 404); fix in T1. Refinements accepted: a film that has already shown today isn't Starting soon; date and genre options don't depend on language.
+- T1 done (e711fc8): `relevance = weightedRating + 1·log10(1 + popularity)`, `weightedRating = (votes·avg + 300·7.0)/(votes + 300)`, unrated → 7.0, ties by showings, title, id. Weight 1.5 let Hexed (6.0) pass Wild Horse Nine (7.9); 0.75 let the Alien re-release pass Resident Evil. `npm run ranking -- <doc> [--now]` (`app/render/ranking.ts`: pipeline can't import domain, domain can't do I/O); the replay needs `TMDB_API_KEY=<any>` to keep ratings. `isCalendarDay` fixed.
 - Order: T1 then T2 (T2 renders T1's output), not parallel.
 - BACKLOG "Fix before slice 6" (published-through bridge, `/find` evidence, id pass order): user kept it parked (2026-11-29).
 
