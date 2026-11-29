@@ -308,15 +308,13 @@ Resources:
               Action:
                 - s3:GetObject
               Resource: !Sub "${CacheBucket.Arn}/v2/listings.json"
-            # So a missing document answers NoSuchKey, and a 403 is a real fault.
+            # So a missing document answers NoSuchKey, and a 403 is a real fault. No
+            # s3:prefix condition: S3's missing-key check may not carry that context.
             - Sid: ListListings
               Effect: Allow
               Action:
                 - s3:ListBucket
               Resource: !GetAtt CacheBucket.Arn
-              Condition:
-                StringEquals:
-                  s3:prefix: v2/listings.json
       Events:
         KeepWarm:
           Type: ScheduleV2
