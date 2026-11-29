@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildFixture } from "../fixture/build.ts";
 import type { Listings } from "../shared/listings.ts";
 import assets from "./assets.json" with { type: "json" };
-import { errorPage } from "./pages.tsx";
+import { aboutPage, errorPage, privacyPage } from "./pages.tsx";
 import { respond, type RenderResponse } from "./respond.ts";
 
 const NOW = new Date("2026-11-23T18:00:00+01:00");
@@ -140,10 +140,13 @@ describe("with no document loaded", () => {
     },
   );
 
-  it.each([["/about/"], ["/privacy/"]])("%s still renders its 200 page", (url) => {
+  it.each([
+    ["/about/", aboutPage],
+    ["/privacy/", privacyPage],
+  ])("%s still renders its 200 page, without the Updated line", (url, page) => {
     const response = send("GET", url, undefined);
     expect(response.status).toBe(200);
-    expect(response.body).toBe(get(url).body);
+    expect(response.body).toBe(page(assets, undefined));
   });
 
   it.each([["/day/2026-11-30/"], ["/cinema/verdi/"], ["/about"]])(
