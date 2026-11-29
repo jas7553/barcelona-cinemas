@@ -30,8 +30,8 @@ interface HandlerDeps {
 }
 
 /**
- * A ping resolves to undefined, and throws while no good document has ever loaded, so Lambda counts
- * it as an error.
+ * A ping resolves to undefined, and throws when its read failed, so Lambda counts an error even
+ * while requests are still served the last good document.
  */
 export function createHandler(
   deps: HandlerDeps,
@@ -40,6 +40,8 @@ export function createHandler(
   return async (event) => {
     if ("source" in event) {
       if ((await loader.get()) === undefined) throw new Error("no good document has loaded");
+      if (loader.lastReadFailed())
+        throw new Error("the last document read failed; requests get the last good document");
       return undefined;
     }
     const doc = await loader.get();

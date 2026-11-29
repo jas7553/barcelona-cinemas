@@ -86,6 +86,19 @@ describe("a failed re-read keeps the last good document, and logs", () => {
     advance(60_001);
     await expect(loader.get()).resolves.toEqual(FIRST);
     expect(log).toHaveBeenCalled();
+    expect(loader.lastReadFailed()).toBe(true);
+  });
+
+  it("and the next good read clears the failure", async () => {
+    const { loader, advance } = setup(JSON.stringify(FIRST), undefined, SECOND_TEXT);
+    await loader.get();
+    expect(loader.lastReadFailed()).toBe(false);
+    advance(60_001);
+    await loader.get();
+    expect(loader.lastReadFailed()).toBe(true);
+    advance(60_001);
+    await expect(loader.get()).resolves.toEqual(SECOND);
+    expect(loader.lastReadFailed()).toBe(false);
   });
 
   it("and tries again 60 s later, not on every request", async () => {
@@ -111,6 +124,7 @@ describe("no good document yet", () => {
     const { loader, log } = setup(failure);
     await expect(loader.get()).resolves.toBeUndefined();
     expect(log).toHaveBeenCalled();
+    expect(loader.lastReadFailed()).toBe(true);
   });
 
   it("the first good read 60 s later is served", async () => {
@@ -166,6 +180,42 @@ describe("a read that doesn't answer", () => {
       await vi.advanceTimersByTimeAsync(4_000);
       await expect(stalled).resolves.toEqual(FIRST);
       expect(log).toHaveBeenCalledWith(expect.stringMatching(/no answer in 4000 ms/));
+      expect(loader.lastReadFailed()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("answering after the timeout changes nothing until the next read", async () => {
+    vi.useFakeTimers();
+    try {
+      let elapsed = 0;
+      const late = deferred();
+      const read = vi
+        .fn<Read>()
+        .mockResolvedValueOnce(JSON.stringify(FIRST))
+        .mockImplementationOnce(() => late.promise)
+        .mockResolvedValueOnce(SECOND_TEXT);
+      const loader = createDocumentLoader({
+        read,
+        now: () => new Date(START + elapsed),
+        log: vi.fn(),
+        readTimeoutMs: 4_000,
+      });
+      await loader.get();
+      elapsed = 60_001;
+      const stalled = loader.get();
+      await vi.advanceTimersByTimeAsync(4_000);
+      await stalled;
+      late.resolve(SECOND_TEXT);
+      await vi.advanceTimersByTimeAsync(0);
+      elapsed += 1_000;
+      await expect(loader.get()).resolves.toEqual(FIRST);
+      expect(loader.lastReadFailed()).toBe(true);
+      expect(read).toHaveBeenCalledTimes(2);
+      elapsed += 60_000;
+      await expect(loader.get()).resolves.toEqual(SECOND);
+      expect(read).toHaveBeenCalledTimes(3);
     } finally {
       vi.useRealTimers();
     }

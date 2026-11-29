@@ -727,12 +727,13 @@ Resources:
 
   # ── Alarms: renderer ─────────────────────────────────────────────────────
 
-  # Uncaught errors, timeouts and init crashes. Failing keep-warm pings count
-  # too, so a broken deploy alarms without a visitor.
+  # Uncaught errors, timeouts and init crashes. A keep-warm ping fails when its
+  # document read fails, so a broken deploy or a document the renderer can no
+  # longer read alarms without a visitor.
   RenderErrorAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
-      AlarmDescription: The renderer failed; visitors see the error page
+      AlarmDescription: The renderer failed, or can't read the listings document and serves its last good one
       AlarmActions:
         - !Ref AlertTopic
       OKActions:

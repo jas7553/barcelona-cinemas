@@ -69,7 +69,7 @@ describe("encode", () => {
 });
 
 describe("the Lambda adapter", () => {
-  const loader: DocumentLoader = { get: () => Promise.resolve(DOC) };
+  const loader: DocumentLoader = { get: () => Promise.resolve(DOC), lastReadFailed: () => false };
   const handle = createHandler({ loader, now: () => NOW });
   const event = (acceptEncoding?: string): FunctionUrlEvent => ({
     rawPath: "/",

@@ -69,7 +69,10 @@ describe("the Lambda bundle", () => {
       pathToFileURL(path.join(dir, "handler.mjs")).href
     )) as typeof Handler;
     expect(typeof bundle.handler).toBe("function");
-    handle = bundle.createHandler({ loader: { get: () => Promise.resolve(DOC) }, now: () => NOW });
+    handle = bundle.createHandler({
+      loader: { get: () => Promise.resolve(DOC), lastReadFailed: () => false },
+      now: () => NOW,
+    });
   }, 30_000);
 
   afterAll(async () => {

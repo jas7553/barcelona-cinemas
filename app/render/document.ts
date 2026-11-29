@@ -7,6 +7,8 @@ import { Listings } from "../shared/listings.ts";
 export interface DocumentLoader {
   /** The last good document, or undefined if none has loaded yet. Never rejects. */
   get(): Promise<Listings | undefined>;
+  /** Whether the most recent read found no valid document: missing, an error, a timeout or the schema. */
+  lastReadFailed(): boolean;
 }
 
 export interface DocumentLoaderOptions {
@@ -36,6 +38,7 @@ export function createDocumentLoader(options: DocumentLoaderOptions): DocumentLo
   /** When the last read started, successful or not: a failure waits as long as a success. */
   let readAt: number | undefined;
   let pending: Promise<Listings | undefined> | undefined;
+  let failed = false;
 
   async function reload(): Promise<Listings | undefined> {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -44,6 +47,7 @@ export function createDocumentLoader(options: DocumentLoaderOptions): DocumentLo
         reject(new Error(`no answer in ${readTimeoutMs} ms`));
       }, readTimeoutMs);
     });
+    failed = true;
     try {
       const text = await Promise.race([read(), timeout]);
       if (text === undefined) {
@@ -56,6 +60,7 @@ export function createDocumentLoader(options: DocumentLoaderOptions): DocumentLo
         return good;
       }
       good = parsed.data;
+      failed = false;
     } catch (error) {
       log(`document: read failed, keeping the last good one: ${String(error)}`);
     } finally {
@@ -76,5 +81,6 @@ export function createDocumentLoader(options: DocumentLoaderOptions): DocumentLo
       });
       return pending;
     },
+    lastReadFailed: () => failed,
   };
 }

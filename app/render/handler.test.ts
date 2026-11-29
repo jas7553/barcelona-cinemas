@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildFixture } from "../fixture/build.ts";
 import type { Listings } from "../shared/listings.ts";
-import type { DocumentLoader } from "./document.ts";
+import { createDocumentLoader, type DocumentLoader } from "./document.ts";
 import { createHandler, type FunctionUrlEvent } from "./handler.ts";
 import type { RenderRequest, RenderResponse } from "./respond.ts";
 
@@ -12,8 +12,11 @@ function event(method: string, rawPath: string, rawQueryString = ""): FunctionUr
   return { rawPath, rawQueryString, requestContext: { http: { method } } };
 }
 
-function fakeLoader(doc: Listings | undefined) {
-  return { get: vi.fn<DocumentLoader["get"]>(() => Promise.resolve(doc)) };
+function fakeLoader(doc: Listings | undefined, lastReadFailed = doc === undefined) {
+  return {
+    get: vi.fn<DocumentLoader["get"]>(() => Promise.resolve(doc)),
+    lastReadFailed: () => lastReadFailed,
+  };
 }
 
 type Respond = (request: RenderRequest, now: Date, doc: Listings | undefined) => RenderResponse;
@@ -105,5 +108,50 @@ describe("keep-warm ping", () => {
   it("throws while no good document has ever loaded, so Lambda counts an error", async () => {
     const handle = createHandler({ loader: fakeLoader(undefined), now: () => NOW });
     await expect(handle({ source: "warm" })).rejects.toThrow(/no good document/);
+  });
+
+  describe("after a good load, with the real loader", () => {
+    function setup(...reads: (string | undefined | Error)[]) {
+      let elapsed = 0;
+      const loader = createDocumentLoader({
+        read: () => {
+          const next = reads.shift();
+          return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
+        },
+        now: () => new Date(NOW.getTime() + elapsed),
+        log: () => undefined,
+      });
+      const handle = createHandler({ loader, now: () => NOW, respond: () => OK });
+      return {
+        handle,
+        advance: (ms: number) => {
+          elapsed += ms;
+        },
+      };
+    }
+
+    it.each([
+      ["the document is missing", undefined],
+      ["the read throws", new Error("AccessDenied")],
+      ["the JSON fails the schema", JSON.stringify({ ...DOC, schema_version: 3 })],
+    ])(
+      "throws when the re-read fails (%s), while requests still get the last good document",
+      async (_, failure) => {
+        const { handle, advance } = setup(JSON.stringify(DOC), failure);
+        await handle({ source: "warm" });
+        advance(300_000);
+        await expect(handle({ source: "warm" })).rejects.toThrow(/last document read failed/);
+        await expect(handle(event("GET", "/"))).resolves.toMatchObject({ statusCode: 200 });
+      },
+    );
+
+    it("succeeds when the re-read succeeds", async () => {
+      const { handle, advance } = setup(JSON.stringify(DOC), undefined, JSON.stringify(DOC));
+      await handle({ source: "warm" });
+      advance(300_000);
+      await expect(handle({ source: "warm" })).rejects.toThrow();
+      advance(300_000);
+      await expect(handle({ source: "warm" })).resolves.toBeUndefined();
+    });
   });
 });
