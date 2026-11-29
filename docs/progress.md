@@ -9,7 +9,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 | 1 TypeScript foundation + guardrails | — | done | #186 |
 | 2 Port the pipeline | data | done | #187 |
 | 3 Extend the data | data | done | #192 |
-| 4 Renderer and infrastructure | UI | in progress | |
+| 4 Renderer and infrastructure | UI | done | #193 |
 | 5 Visual foundation | UI | not started | |
 | 6 Home | — | not started | |
 | 7 Film page | — | not started | |
@@ -57,6 +57,10 @@ Interface between T1 and T2: handler `app/render/handler.ts` exporting `handler`
 - Asset manifest `app/render/assets.json` is committed and pinned by a test, so CI needs no build; changing client JS or CSS means re-running `npm run build`.
 - Old hashed assets are never deleted from S3 (an open page may still fetch them).
 - `deploy.sh` forces only the TypeScript refresh; nothing on the new site reads the Python one's output.
+- **Review round 1** (independent reviewer). Fixed: cutover before `v2/listings.json` existed (`deploy.sh` seeds it from a local run before the renderer goes live; plan §5 updated); hung S3 reads (client + 4 s loader timeouts); broken reads never alarming (`s3:ListBucket` without a prefix condition, a 403 is a fault, the warm ping throws); immutable `Cache-Control` stamped on S3 error responses; the Lambda bundle untested in CI (`bundle.test.ts`); an empty 200 site with no document (now 503 + error page, retry every 5 s; plan §3 updated; T0's "no document" cases changed by orchestrator decision). **Rejected:** 429 → error page (CloudFront can't map 429; one user; BACKLOG), favicon requests hitting the 404 (slice 5; BACKLOG), the Python `ApiFunction` still scraping (rollback source until slice 9).
+- **Review round 2:** fixed a failed re-read after the first good load not alarming (the ping throws on `lastReadFailed()`) and the bundle test drifting from `sam build`. **Rejected:** a stale seed on a retried deploy (the forced refresh replaces it within minutes).
+- `/security-review` (user-requested, 2026-11-29): no findings.
+- **Merged 2026-11-29 (#193, squash).** CI green. Real Safari at 390 px: reload and Back land at the same position, still 2 s later. Safari setup needed `sudo safaridriver --enable` plus an MCP reconnect (the Settings toggle alone wasn't enough). Only verifiable on deploy: OAC + permissions end to end, the seed against live sources, S3 timeouts under real stalls.
 - Template CSP becomes the new site's (`img-src 'self' https://image.tmdb.org`, legacy script hashes dropped): `redesign` can't deploy the old site once `SsgFunction` is gone.
 
 ### Slice 3: Extend the data
