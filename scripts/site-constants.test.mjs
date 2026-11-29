@@ -2,10 +2,9 @@
 //
 // Both facts have one owner in scripts/site-constants.mjs, and every sink that
 // CAN import it does. These tests cover the sinks that CANNOT: package.json's
-// build script, template.yaml's SsgFunction env and IAM policy, and the
-// MADRID_TZ literal in src/domain/time.ts. Each of those is a plain string
-// in a file no bundler touches, so nothing but a test can notice when one of
-// them stops agreeing.
+// build script and the MADRID_TZ literal in src/domain/time.ts. Each of those
+// is a plain string in a file no bundler touches, so nothing but a test can
+// notice when one of them stops agreeing.
 //
 // Every failure mode guarded here is invisible until production:
 //   - wrong TZ  → showtimes bucket into the wrong day, baked HTML disagrees
@@ -33,7 +32,6 @@ import {
 const read = (relPath) => readFileSync(resolve(process.cwd(), relPath), "utf8");
 
 const PACKAGE_JSON = read("package.json");
-const TEMPLATE_YAML = read("template.yaml");
 const TIME_TS = read("src/domain/time.ts");
 
 describe("FACT B — the render timezone", () => {
@@ -46,12 +44,6 @@ describe("FACT B — the render timezone", () => {
     for (const command of timed) {
       expect(command, `build command is not pinned to ${SITE_TIMEZONE}: ${command}`).toContain(`TZ=${SITE_TIMEZONE}`);
     }
-  });
-
-  it("matches the SsgFunction environment in template.yaml", () => {
-    const match = TEMPLATE_YAML.match(/^\s*TZ:\s*(\S+)\s*$/m);
-    expect(match, "no TZ found in template.yaml — SsgFunction would render in UTC").not.toBeNull();
-    expect(match[1]).toBe(SITE_TIMEZONE);
   });
 
   it("matches the client's MADRID_TZ literal in src/domain/time.ts", () => {
@@ -104,16 +96,6 @@ describe("FACT C — the prune prefixes", () => {
     }
   });
 
-  it("matches the s3:DeleteObject scope in template.yaml", () => {
-    // Widening this widens a delete permission, so assert both directions:
-    // every glob we expect is present, and no glob we did not expect is.
-    const statement = TEMPLATE_YAML.match(/Sid: PruneStaleFilmObjects[\s\S]*?Resource:\n([\s\S]*?)\n\s*- Sid:/);
-    expect(statement, "no PruneStaleFilmObjects statement found in template.yaml").not.toBeNull();
-
-    const granted = [...statement[1].matchAll(/FrontendBucket\.Arn\}\/([^"]+)"/g)].map((m) => m[1]);
-    expect(granted.sort()).toEqual(prunePrefixesIamGlobs().sort());
-  });
-
   it("grants delete on nothing outside the prune prefixes", () => {
     for (const glob of prunePrefixesIamGlobs()) {
       expect(glob.endsWith("/*")).toBe(true);
@@ -125,32 +107,20 @@ describe("FACT C — the prune prefixes", () => {
 describe("FACT D — clean URLs", () => {
   const NOW = Date.parse("2026-10-12T22:30:00Z");
 
-  /** template.yaml's UrlRewriteFunction, run as CloudFront would run it at `now`. */
-  function deployed(uri, now = NOW) {
-    const block = TEMPLATE_YAML.match(/UrlRewriteFunction:[\s\S]*?FunctionCode: \|\n([\s\S]*?)\n\n/);
-    if (!block) throw new Error("no UrlRewriteFunction code found in template.yaml");
-    const FixedDate = class extends Date {
-      static now() {
-        return now;
-      }
-    };
-    const handler = new Function("Date", `${block[1]}; return handler;`)(FixedDate);
-    return handler({ request: { uri } });
-  }
-
+  // The keys the retired CloudFront Function (UrlRewriteFunction) mapped these to.
   it.each([
-    "/",
-    "/privacy/",
-    "/film/1248832/",
-    "/film/1248832/2026-10-13/",
-    "/day/2026-10-13/",
-    "/cinema/verdi-park/",
-    "/cinemas/",
-    "/assets/client-abc123.js",
-    "/data/listings.json",
-    "/404.html",
-  ])("objectKeyFor(%j) resolves like the deployed function", (uri) => {
-    expect(`/${objectKeyFor(uri)}`).toBe(deployed(uri).uri);
+    ["/", "/index.html"],
+    ["/privacy/", "/privacy.html"],
+    ["/film/1248832/", "/film/1248832.html"],
+    ["/film/1248832/2026-10-13/", "/film/1248832/2026-10-13.html"],
+    ["/day/2026-10-13/", "/day/2026-10-13.html"],
+    ["/cinema/verdi-park/", "/cinema/verdi-park.html"],
+    ["/cinemas/", "/cinemas.html"],
+    ["/assets/client-abc123.js", "/assets/client-abc123.js"],
+    ["/data/listings.json", "/data/listings.json"],
+    ["/404.html", "/404.html"],
+  ])("objectKeyFor(%j) is %j", (uri, key) => {
+    expect(`/${objectKeyFor(uri)}`).toBe(key);
   });
 
   it.each([
@@ -167,9 +137,7 @@ describe("FACT D — clean URLs", () => {
     ["/", null],
     ["/sitemap.xml", null],
     ["/assets/client-abc123.js", null],
-  ])("redirectFor(%j) is %j, like the deployed function", (uri, location) => {
+  ])("redirectFor(%j) is %j", (uri, location) => {
     expect(redirectFor(uri, NOW)).toBe(location);
-    const res = deployed(uri);
-    expect(res.statusCode === 301 ? res.headers.location.value : null).toBe(location);
   });
 });
