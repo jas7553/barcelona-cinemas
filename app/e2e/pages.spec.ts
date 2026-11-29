@@ -20,7 +20,7 @@ for (const entry of PAGES) {
   test(`${name}: served HTML is valid`, async ({ request, browserName }) => {
     test.skip(browserName !== "chromium", "the served HTML is the same for every browser");
     const response = await request.get(entry.path);
-    expect(response.ok()).toBe(true);
+    expect(response.status()).toBe(entry.status);
     await checkHtml(await response.text());
   });
 

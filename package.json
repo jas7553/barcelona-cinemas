@@ -8,7 +8,9 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && TZ=Europe/Madrid vite build && TZ=Europe/Madrid vite build --ssr src/entry-server.tsx --outDir dist-ssr --emptyOutDir && TZ=Europe/Madrid node scripts/render.mjs",
+    "legacy:build": "tsc -b && TZ=Europe/Madrid vite build && TZ=Europe/Madrid vite build --ssr src/entry-server.tsx --outDir dist-ssr --emptyOutDir && TZ=Europe/Madrid node scripts/render.mjs",
+    "build": "tsx --tsconfig app/render/tsconfig.json app/render/build.ts",
+    "serve": "npm run build && tsx --tsconfig app/render/tsconfig.json app/e2e/serve.ts",
     "export-data": "python3 scripts/export_listings.py",
     "favicons": "node scripts/generate-favicons.mjs",
     "refresh-cache": "python3 scripts/refresh_cache.py",

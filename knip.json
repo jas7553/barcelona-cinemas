@@ -3,7 +3,7 @@
   "entry": [
     "app/client/main.ts",
     "app/pipeline/handler.ts",
-    "app/render/render.tsx",
+    "app/render/handler.ts",
     "app/lint/stylelint.config.ts",
     "app/**/*.test.{ts,tsx}",
     "app/e2e/*.config.ts",

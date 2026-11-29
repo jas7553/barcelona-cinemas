@@ -1,0 +1,29 @@
+/**
+ * The site's security headers. CloudFront's response headers policies in `template.yaml` send them
+ * in production, and the local server sends them too; `csp.test.ts` fails if the template drifts.
+ */
+
+/** Only same-origin requests and TMDb's images. */
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "connect-src 'self'",
+  "font-src 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "img-src 'self' https://image.tmdb.org",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "upgrade-insecure-requests",
+].join("; ");
+
+/** Every security header CloudFront adds, keyed by lowercase header name. */
+export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
+  "content-security-policy": CONTENT_SECURITY_POLICY,
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+};

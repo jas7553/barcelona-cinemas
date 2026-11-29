@@ -57,7 +57,7 @@ export default defineConfig({
   // way CloudFront does (e2e/serve.mjs: clean URLs, 404 page, production CSP).
   webServer: {
     command:
-      "npm run build && python3 scripts/export_listings.py && node scripts/render.mjs && " +
+      "npm run legacy:build && python3 scripts/export_listings.py && node scripts/render.mjs && " +
       `node e2e/serve.mjs ${WEB_PORT}`,
     url: BASE,
     env: { CACHE_DIR: cacheDir, TZ: SITE_TIMEZONE },

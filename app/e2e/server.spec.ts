@@ -1,0 +1,54 @@
+// The local server (serve.ts) sends what production does: the security
+// headers, compression, and long-cached hashed assets.
+import assets from "../render/assets.json" with { type: "json" };
+import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from "../render/csp.ts";
+import { expect, test } from "./fixtures.ts";
+
+test.beforeEach(({ browserName }) => {
+  test.skip(browserName !== "chromium", "the server answers every browser alike");
+});
+
+test("pages carry the production security headers, less the https upgrade", async ({ request }) => {
+  const headers = (await request.get("/")).headers();
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    if (name !== "content-security-policy") expect(headers[name], name).toBe(value);
+  }
+  expect(headers["content-security-policy"]).toBe(
+    CONTENT_SECURITY_POLICY.replace(/; upgrade-insecure-requests/, ""),
+  );
+});
+
+for (const [acceptEncoding, encoding] of [
+  ["gzip, deflate, br", "br"],
+  ["gzip", "gzip"],
+] as const) {
+  test(`a page goes ${encoding} to Accept-Encoding: ${acceptEncoding}`, async ({ request }) => {
+    const response = await request.get("/", { headers: { "accept-encoding": acceptEncoding } });
+    expect(response.headers()["content-encoding"]).toBe(encoding);
+    expect(response.headers()["vary"]).toBe("accept-encoding");
+    expect(await response.text()).toMatch(/^<!doctype html>/);
+  });
+}
+
+for (const [kind, url, type] of [
+  ["script", assets.script, "text/javascript; charset=utf-8"],
+  ["stylesheet", assets.stylesheet, "text/css; charset=utf-8"],
+] as const) {
+  test(`the hashed ${kind} is served for a year, immutable`, async ({ request }) => {
+    const response = await request.get(url);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toBe(type);
+    expect(response.headers()["cache-control"]).toBe("public, max-age=31536000, immutable");
+  });
+}
+
+test("the error page is built and served", async ({ request }) => {
+  const response = await request.get("/errors/5xx.html");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toBe("text/html; charset=utf-8");
+  expect(await response.text()).toContain("Something went wrong on our end.");
+});
+
+test("an asset that isn't built is a 404", async ({ request }) => {
+  expect((await request.get("/assets/main.NOPE.js")).status()).toBe(404);
+});

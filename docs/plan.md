@@ -97,7 +97,7 @@ The result goes to the cache (versioned S3), then `transform.py` publishes `data
 There's no publish or render step. Enrichment is capped per run, with a larger one-off cap when its cache is empty, so a cold start converges in about one run without reading the Python cache.
 
 **Render (TypeScript Lambda behind CloudFront).**
-- Loads the document at start and re-reads it after 60 s.
+- Loads the document at start and re-reads it after 60 s. Until one has loaded it retries every 5 s, and Home, Cinemas and film pages answer 503 rather than an empty listing.
 - Routes `/`, `/film/<id>/`, `/cinemas/`, `/about/`, `/privacy/`, and redirects, then renders JSX to HTML with the real `now` (Madrid time) and the query string.
 - CloudFront doesn't cache HTML: every page is rendered fresh, and a renderer error shows a plain error page rather than an old copy (an old page would show started showings and the wrong day). With one user, an edge cache would rarely be hit anyway. Static assets (CSS, fonts, icons, the client script) come from S3 with year-long immutable caching.
 - A scheduled ping keeps the renderer warm. CSP comes from the existing headers policy.
@@ -152,7 +152,7 @@ Each slice is a PR into `redesign`, merged when CI is green. Screenshots come fr
 2. Locally: run a full refresh against real sources, run the renderer, and walk every page in Safari at phone, iPad and desktop widths.
 3. Tag `main` as `pre-redesign`.
 4. Merge the `redesign` PR into `main` with a **merge commit** (each slice stays its own commit; rollback is `git revert -m 1`).
-5. **You run `./deploy.sh`.** The stack updates in place, and the forced refresh writes `v2/listings.json`.
+5. **You run `./deploy.sh`.** The TypeScript refresh has never run in production, so there is no `v2/listings.json` yet, and the deploy makes the renderer the site's origin before its forced refresh can write one: the renderer would answer 503 on every listing page until then. So before `sam deploy`, the script finds the document missing, runs the pipeline locally against the live sources (with the production secrets from SSM), and uploads `v2/listings.json` and `v2/state.json`; it stops without deploying if that fails. The stack then updates in place, the renderer is warmed, and the forced refresh writes the next document.
 6. Verify with read-only checks:
    - stack status
    - `/`, a film, `/cinemas/`, `/about/`, `/privacy/`, 404, and each legacy redirect

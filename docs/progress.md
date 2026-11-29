@@ -9,7 +9,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 | 1 TypeScript foundation + guardrails | — | done | #186 |
 | 2 Port the pipeline | data | done | #187 |
 | 3 Extend the data | data | done | #192 |
-| 4 Renderer and infrastructure | UI | not started | |
+| 4 Renderer and infrastructure | UI | in progress | |
 | 5 Visual foundation | UI | not started | |
 | 6 Home | — | not started | |
 | 7 Film page | — | not started | |
@@ -22,14 +22,42 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 
 ## Decided
 
+- **Unknown film addresses (2026-11-29, user; slice 4; amends the ended-films decision).** Any `/film/<id>/` matching no current film or `previous_ids` (retired after 30 days, a legacy slug, a typo) gets a **302** home, not a 301: nothing keeps retired IDs, and a browser keeps a 301 for good, so a film returning under the same TMDb ID would stay unreachable from that bookmark.
+- **404 and error wording (2026-11-29, user; slice 4).** 404: "Nothing's showing at this address." + "Back to what's showing". Error page: "Something went wrong on our end. Try again in a minute."
 - **Published-through vs presales (2026-11-28, user; slice 3; changes the slice-1 schema).** `published_through` is the last day of a cinema's full programme and may come before isolated presale showings listed after a gap; days after it count as partly published. Option rejected: dropping the presales (premieres would vanish).
-- **Ended films (2026-11-24; slices 3 and 7).** Kept in the document for 30 days after their last showing. The film page shows the film's details and "No longer showing in Barcelona." with a link home. After 30 days the address 301s home.
+- **Ended films (2026-11-24; slices 3 and 7).** Kept in the document for 30 days after their last showing. The film page shows the film's details and "No longer showing in Barcelona." with a link home. After 30 days the address redirects home (302, per the 2026-11-29 decision).
 - **Film title (2026-11-24; slice 3).** TMDb's English title, falling back to the listed title for unmatched films. No `original_title` field.
 - **Real recordings (2026-11-24; slice 3).** `app/pipeline/fixtures/recorded/full-2026-11-24-2303/` holds a full live run: all four sources and TMDb, 101 films, 659 responses, 22 MB. It's untracked so far: slice 3 decides what to commit (likely trimmed, or kept outside git) when it builds the eval sets from it.
 
 ## Slice log
 
 (Each slice adds its task breakdown, decisions made without escalation, rejected review findings, and plan changes here.)
+
+### Slice 4: Renderer and infrastructure
+
+Branch `slice/4-renderer`.
+
+**Approach.** A TypeScript render Lambda (esbuild via SAM) behind a Lambda Function URL with OAC; CloudFront's default behavior goes to it uncached (CachingDisabled, AllViewerExceptHostHeader), `/assets/*` (hashed, immutable) and a no-store error-page path stay on S3. The handler is a pure `(request, now, document) → response` core plus thin adapters: the Lambda URL event and a local Node server (fixture document, production headers) that e2e now runs against. Data: `v2/listings.json` read at start and re-read once older than 60 s. Redirects move from the CloudFront Function into the router; the CloudFront Function, `SsgFunction`, its alarm, IAM and the 404 custom error responses go. A renderer exception propagates (Lambda `Errors` alarm, free) and CloudFront shows the static error page for 5xx with error caching TTL 0; no new custom metrics (the free 10 are used). CSP stays in the response headers policy, one TS constant is the source, and a test pins `template.yaml` to it; the e2e server sends the same headers. Keep-warm: an EventBridge schedule every 5 min. Pages bare (slices 5–8 fill them).
+
+**Tasks**
+
+| # | Task | Role | Runs |
+|---|---|---|---|
+| T0 | Router and handler tests from the plan only: the URL table (routes, `/day/<date>/` → `/?date=`, `/film/<id>/<date>/` → `/film/<current>/` in one hop, `/cinema/<id>/…` → `/cinemas/#<id>`, `previous_ids` → current, unknown film → 302 home, trailing-slash 301, unknown path 404), methods (GET/HEAD; else 405), status and `Cache-Control` per response class, query strings kept, document re-read after 60 s, missing document. Typed stubs. Accept: compile, fail for the right reason. | Test writer | first |
+| T1 | Renderer: core, router, data loader, Lambda adapter, bare pages (`/`, film, `/cinemas/` with `#<id>` anchors, About, Privacy, 404, error), client/asset build with content hashes and a manifest, local server, e2e pointed at it (`pages.ts` gets every page), CSP constant. Legacy `build` → `legacy:build`. Accept: T0 green; `npm run check`, `npm test`, `npm run e2e`, `budgets`, `shots`. | Subtle builder | after T0 |
+| T2 | Infra: `RenderFunction` + URL + OAC + permissions, distribution behaviors, error page path, keep-warm, `RenderErrorAlarm`, SSG/UrlRewrite removal, ApiFunction's SSG wiring removed (pytest green), CSP policy = the constant (with test), `deploy.sh` rewritten (build assets, sam build/deploy, assets sync, forced TS refresh, no invalidations). Accept: cfn-lint, `sam validate --lint`, `sam build` packages the handler, pytest. | Subtle builder | parallel with T0/T1 (interface fixed below) |
+| T3 | Verify, code review + `/security-review` flagged to user, `slice-done`, PR. | Orchestrator | last |
+
+Interface between T1 and T2: handler `app/render/handler.ts` exporting `handler` (Function URL payload v2, plus `{"source":"warm"}` pings); `npm run build` writes `dist/site/assets/*` (served at `/assets/*`) and `dist/site/errors/5xx.html` (served at `/errors/5xx.html`); env `CACHE_BUCKET`, key `v2/listings.json`.
+
+**Decisions (no escalation needed)**
+- HTML gets `Cache-Control: no-cache` (not `no-store`, which can block bfcache) and CloudFront's CachingDisabled policy.
+- T0 (f8dd37d), T2 (9fff0da, merged 455efec), T1 (9fe9b13) done. Every redirect keeps the query and lands in one hop; 301s cache 1 h, 302s `no-cache`; `/cinema/<slug>/…` redirects even for unknown cinemas.
+- The renderer compresses (br, else gzip) itself: CachingDisabled stops CloudFront compressing, and with it the viewer's `Accept-Encoding` is forwarded unchanged (CloudFront docs).
+- Asset manifest `app/render/assets.json` is committed and pinned by a test, so CI needs no build; changing client JS or CSS means re-running `npm run build`.
+- Old hashed assets are never deleted from S3 (an open page may still fetch them).
+- `deploy.sh` forces only the TypeScript refresh; nothing on the new site reads the Python one's output.
+- Template CSP becomes the new site's (`img-src 'self' https://image.tmdb.org`, legacy script hashes dropped): `redesign` can't deploy the old site once `SsgFunction` is gone.
 
 ### Slice 3: Extend the data
 

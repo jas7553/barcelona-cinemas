@@ -1,24 +1,8 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: Barcelona Movie Database — headless refresh Lambda + Node SSG renderer + static MPA on CloudFront
+Description: Barcelona This Week — refresh Lambdas, and a render Lambda behind CloudFront
 
 Parameters:
-
-  CloudFrontDistributionId:
-    Type: String
-    Default: ""
-    Description: >
-      CloudFront distribution ID injected into Lambda for post-refresh invalidation.
-      Automatically populated by deploy.sh from stack Outputs on re-deploys.
-      Leave blank on first deploy.
-
-  CloudFrontDomainName:
-    Type: String
-    Default: ""
-    Description: >
-      CloudFront domain name (e.g. d1234abcdef.cloudfront.net) injected into Lambda
-      for post-refresh pre-warming. Automatically populated by deploy.sh from stack
-      Outputs on re-deploys. Leave blank on first deploy.
 
   NotificationEmail:
     Type: String
@@ -26,9 +10,6 @@ Parameters:
       Email address subscribed to pipeline failure alerts. No default on
       purpose — set it in samconfig.toml parameter_overrides (gitignored)
       so the address is never committed.
-
-Conditions:
-  HasCloudFrontDistributionId: !Not [!Equals [!Ref CloudFrontDistributionId, ""]]
 
 Globals:
   Function:
@@ -120,7 +101,7 @@ Resources:
       LoggingConfig:
         LogGroup: !Ref ApiFunctionLogGroup
       CodeUri: ./
-      Description: Barcelona Movie Database — headless EventBridge refresh + SSG trigger
+      Description: Barcelona Movie Database — legacy Python refresh (its own cache key only)
       Timeout: 180    # Slowest provider plus one retry, then enrichment and publish
       ReservedConcurrentExecutions: 5    # Guards against runaway invocations / bill spikes
       Environment:
@@ -131,10 +112,6 @@ Resources:
           CACHE_BACKEND: s3
           S3_BUCKET: !Ref CacheBucket
           S3_KEY: listings.json    # Explicit: must match the /listings.json key in IAM policy
-          # After a refresh, publish the public listings JSON here and invoke the
-          # Node SSG renderer to regenerate the static site.
-          FRONTEND_BUCKET: !Ref FrontendBucket
-          SSG_FUNCTION_NAME: !Ref SsgFunction
       Policies:
         - Statement:
             - Sid: CacheBucketReadWrite
@@ -144,16 +121,6 @@ Resources:
                 - s3:PutObject
               Resource: !Sub "${CacheBucket.Arn}/listings.json"
               # Least-privilege: DeleteObject and ListBucket are not needed
-            - Sid: PublishPublicListings
-              Effect: Allow
-              Action:
-                - s3:PutObject
-              Resource: !Sub "${FrontendBucket.Arn}/data/listings.json"
-            - Sid: InvokeSsgRenderer
-              Effect: Allow
-              Action:
-                - lambda:InvokeFunction
-              Resource: !GetAtt SsgFunction.Arn
             - Sid: SsmTmdbApiKey
               Effect: Allow
               Action:
@@ -186,80 +153,6 @@ Resources:
             Description: "Refresh listings and regenerate the static site"
             Input: '{"source": "aws.events"}'
             State: ENABLED
-
-  # ── Node SSG renderer Lambda ──────────────────────────────────────────────
-
-  SsgFunctionLogGroup:
-    Type: AWS::Logs::LogGroup
-    Properties:
-      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-ssg"
-      RetentionInDays: 30
-
-  # Headless Node renderer. Invoked (async) by ApiFunction after each refresh:
-  # reads data/listings.json from the frontend bucket, re-renders every page +
-  # per-film JSON back into the bucket, then invalidates CloudFront. Built files
-  # (entry-server.js, render-core.mjs, template.mjs, manifest.json) are copied
-  # into ssg-lambda/ by deploy.sh after `npm run build` — see its Makefile.
-  SsgFunction:
-    Type: AWS::Serverless::Function
-    Metadata:
-      BuildMethod: makefile
-    Properties:
-      Runtime: nodejs22.x
-      Handler: index.handler
-      CodeUri: ssg-lambda/
-      Description: Barcelona Movie Database — Node SSG renderer (regenerates static pages)
-      LoggingConfig:
-        LogGroup: !Ref SsgFunctionLogGroup
-      Timeout: 120    # Render all pages + S3 puts + CloudFront invalidation
-      MemorySize: 512    # Max observed: ~200 MB; 512 has headroom without waste
-      ReservedConcurrentExecutions: 2
-      Environment:
-        Variables:
-          # Must equal SITE_TIMEZONE in scripts/site-constants.mjs — the handler
-          # asserts it at run time and scripts/site-constants.test.mjs asserts
-          # this literal. ApiFunction is deliberately left on UTC (see the
-          # Python side, which assumes UTC internally).
-          TZ: Europe/Madrid
-          FRONTEND_BUCKET: !Ref FrontendBucket
-          CLOUDFRONT_DISTRIBUTION_ID: !Ref CloudFrontDistributionId
-          SITE_URL: !Sub "https://${CloudFrontDomainName}"
-      Policies:
-        - Statement:
-            - Sid: ReadWriteFrontendBucket
-              Effect: Allow
-              Action:
-                - s3:GetObject
-                - s3:PutObject
-              Resource: !Sub "${FrontendBucket.Arn}/*"
-            # Prune stale output: list film/, day/ and cinema/ to
-            # find pages whose movie left the listings or whose day has passed,
-            # then delete them. Delete is scoped to those prefixes only — the renderer must
-            # stay unable to remove data/listings.json, the hashed assets, or
-            # the root documents, so do not widen this to the whole bucket.
-            # The globs below must match PRUNE_PREFIXES in
-            # scripts/site-constants.mjs; site-constants.test.mjs asserts it.
-            - Sid: ListFrontendBucket
-              Effect: Allow
-              Action:
-                - s3:ListBucket
-              Resource: !GetAtt FrontendBucket.Arn
-            - Sid: PruneStaleFilmObjects
-              Effect: Allow
-              Action:
-                - s3:DeleteObject
-              Resource:
-                - !Sub "${FrontendBucket.Arn}/film/*"
-                - !Sub "${FrontendBucket.Arn}/day/*"
-                - !Sub "${FrontendBucket.Arn}/cinema/*"
-            - Sid: CloudFrontInvalidate
-              Effect: Allow
-              Action:
-                - cloudfront:CreateInvalidation
-              Resource: !If
-                - HasCloudFrontDistributionId
-                - !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistributionId}"
-                - !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
 
   # ── TypeScript refresh Lambda (v2 document) ───────────────────────────────
 
@@ -365,51 +258,91 @@ Resources:
               MaximumRetryAttempts: 0
             State: ENABLED
 
-  # ── CloudFront Function: clean URLs (free tier, not Lambda@Edge) ───────────
+  # ── TypeScript render Lambda (every HTML page) ────────────────────────────
 
-  UrlRewriteFunction:
-    Type: AWS::CloudFront::Function
+  RenderFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
     Properties:
-      Name: !Sub "${AWS::StackName}-url-rewrite"
-      AutoPublish: true
-      FunctionConfig:
-        Comment: "301 expired dated and slashless URLs; map clean URLs to .html keys (/film/<id>/ -> /film/<id>.html)"
-        Runtime: cloudfront-js-2.0
-      FunctionCode: |
-        function handler(event) {
-          var request = event.request;
-          var uri = request.uri;
-          var location = redirectFor(uri, Date.now());
-          if (location) {
-            return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: location } } };
-          }
-          if (uri === '/' || uri === '') {
-            request.uri = '/index.html';
-            return request;
-          }
-          // Map any extensionless clean URL to its static .html key:
-          // /privacy -> /privacy.html, /film/<id> -> /film/<id>.html. Requests
-          // that already name a file (.html/.js/.css/.json/.xml/.png/.woff2/…)
-          // pass through untouched, as does the SPA-style 404 fallthrough.
-          var clean = uri.replace(/\/$/, '');
-          var lastSegment = clean.substring(clean.lastIndexOf('/') + 1);
-          if (lastSegment.indexOf('.') === -1) {
-            request.uri = clean + '.html';
-          }
-          return request;
-        }
-        // One canonical form per page. A dated page from before yesterday (UTC,
-        // so never ahead of Madrid) has been pruned: send it to its undated
-        // page rather than a 404. An extensionless path gets its trailing slash.
-        function redirectFor(uri, now) {
-          var dated = uri.match(/^\/(day|film\/[^\/]+|cinema\/[^\/]+)\/(\d{4}-\d{2}-\d{2})\/?$/);
-          if (dated && dated[2] < new Date(now - 86400000).toISOString().slice(0, 10)) {
-            return dated[1] === 'day' ? '/' : '/' + dated[1] + '/';
-          }
-          if (uri === '/' || uri === '' || uri.charAt(uri.length - 1) === '/') return null;
-          if (uri.substring(uri.lastIndexOf('/') + 1).indexOf('.') !== -1) return null;
-          return uri + '/';
-        }
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-render"
+      RetentionInDays: 30
+
+  RenderFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - app/render/handler.ts
+        Format: esm
+        OutExtension:
+          - .js=.mjs
+        Target: node22
+        Sourcemap: true
+        External:
+          - "@aws-sdk/*"
+        Banner:
+          - js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
+    Properties:
+      Runtime: nodejs22.x
+      Handler: handler.handler
+      CodeUri: ./
+      Description: Barcelona This Week — renders the site's pages
+      LoggingConfig:
+        LogGroup: !Ref RenderFunctionLogGroup
+      MemorySize: 1024
+      # A page needs one S3 read at most: near 10 s it is stuck.
+      Timeout: 10
+      # Caps runaway concurrency (and the bill) far above one user's needs.
+      ReservedConcurrentExecutions: 10
+      FunctionUrlConfig:
+        # Only CloudFront, signing through RenderOAC, may call the URL.
+        AuthType: AWS_IAM
+      Environment:
+        Variables:
+          NODE_OPTIONS: --enable-source-maps
+          CACHE_BUCKET: !Ref CacheBucket
+      Policies:
+        - Statement:
+            - Sid: ReadListings
+              Effect: Allow
+              Action:
+                - s3:GetObject
+              Resource: !Sub "${CacheBucket.Arn}/v2/listings.json"
+            # So a missing document answers NoSuchKey, and a 403 is a real fault. No
+            # s3:prefix condition: S3's missing-key check may not carry that context.
+            - Sid: ListListings
+              Effect: Allow
+              Action:
+                - s3:ListBucket
+              Resource: !GetAtt CacheBucket.Arn
+      Events:
+        KeepWarm:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: "rate(5 minutes)"
+            Description: "Keep the renderer warm"
+            Input: '{"source": "warm"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 0
+            State: ENABLED
+
+  # Function URLs created since October 2025 need both actions granted. The
+  # SourceArn ties both to this distribution.
+  RenderFunctionUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunctionUrl
+      FunctionName: !Ref RenderFunction
+      Principal: cloudfront.amazonaws.com
+      SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}"
+
+  RenderFunctionInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref RenderFunction
+      Principal: cloudfront.amazonaws.com
+      SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}"
 
   # ── Alerting: SNS topic + email subscription ──────────────────────────────
 
@@ -438,26 +371,6 @@ Resources:
       Dimensions:
         - Name: FunctionName
           Value: !Ref ApiFunction
-      Statistic: Sum
-      Period: 300
-      EvaluationPeriods: 1
-      Threshold: 1
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
-
-  SsgErrorAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmDescription: Node SSG renderer errors detected — static site may be stale
-      AlarmActions:
-        - !Ref AlertTopic
-      OKActions:
-        - !Ref AlertTopic
-      Namespace: AWS/Lambda
-      MetricName: Errors
-      Dimensions:
-        - Name: FunctionName
-          Value: !Ref SsgFunction
       Statistic: Sum
       Period: 300
       EvaluationPeriods: 1
@@ -812,27 +725,44 @@ Resources:
       OKActions:
         - !Ref AlertTopic
 
-  # ── CloudFront response headers: browser hardening for the static MPA ─────
+  # ── Alarms: renderer ─────────────────────────────────────────────────────
+
+  # Uncaught errors, timeouts and init crashes. A keep-warm ping fails when its
+  # document read fails, so a broken deploy or a document the renderer can no
+  # longer read alarms without a visitor.
+  RenderErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The renderer failed, or can't read the listings document and serves its last good one
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref RenderFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  # ── CloudFront response headers: browser hardening ───────────────────────
+  #
+  # Every policy carries the security headers in app/render/csp.ts;
+  # csp.test.ts fails when one drifts from it.
 
   SecurityHeadersPolicy:
     Type: AWS::CloudFront::ResponseHeadersPolicy
     Properties:
       ResponseHeadersPolicyConfig:
         Name: !Sub "${AWS::StackName}-security-headers"
-        Comment: "Security headers for the static MPA (CSP: same-origin only)."
+        Comment: "Security headers for the rendered pages."
         SecurityHeadersConfig:
           ContentSecurityPolicy:
-            # script-src allows: bundled JS ('self'); the inline pre-paint prefs
-            # script; the 404 page's expired-page redirect; the speculation
-            # rules. The hydration payload and any ld+json are inert data
-            # blocks, so they need no allowance.
-            #
-            # Every sha256 value below is DERIVED from the script bodies in
-            # scripts/template.mjs (INLINE_SCRIPTS) — that module is the single
-            # owner. Change a body and scripts/template.test.mjs fails with the
-            # replacement hashes to paste here. Do not hand-edit these without
-            # running that test:
-            # a stale hash is invisible in dev (no CSP) and only breaks in prod.
             ContentSecurityPolicy: >-
               default-src 'self';
               base-uri 'self';
@@ -840,10 +770,10 @@ Resources:
               font-src 'self';
               form-action 'self';
               frame-ancestors 'none';
-              img-src 'self' data: https:;
+              img-src 'self' https://image.tmdb.org;
               manifest-src 'self';
               object-src 'none';
-              script-src 'self' 'sha256-DdMgnjPa6F4EKcirirlMQPQ076QyJzopJLJwA/gY+/4=' 'sha256-jvbycYf2cg443+kgB11LriLmCdsg3n7gQZPkkBv5fCI=' 'sha256-fvF722QusUuBYf8/nVfTwurnDWm/YHrPO+nPGqoQ55g=' 'sha256-D2wJX2Hfm7kD6Lt91Ykdhkw2v3Gl/UAG9kw+zYZ5lLA=' 'sha256-lZ7161Ab82oMDpO1XhiIYgwIn5XpsgioViGs2XdX30I=';
+              script-src 'self';
               style-src 'self';
               upgrade-insecure-requests
             Override: true
@@ -861,17 +791,14 @@ Resources:
             Preload: true
             Override: true
 
-  # Same security headers as above, plus an immutable Cache-Control for the
-  # content-hashed bundles (/assets/*) and frozen font files (/fonts/*).
-  # Override: true so CloudFront stamps the header even though S3 objects may
-  # predate the deploy.sh metadata change. The shared *securityHeaders anchor
-  # keeps the hardening block from drifting between the two policies.
+  # Content-hashed assets carry their immutable Cache-Control from deploy.sh's
+  # upload, so a 403 or 404 for a missing asset isn't stamped immutable.
   StaticAssetsHeadersPolicy:
     Type: AWS::CloudFront::ResponseHeadersPolicy
     Properties:
       ResponseHeadersPolicyConfig:
         Name: !Sub "${AWS::StackName}-static-assets-headers"
-        Comment: "Security headers + immutable Cache-Control for content-hashed assets."
+        Comment: "Security headers for content-hashed assets."
         SecurityHeadersConfig:
           ContentSecurityPolicy:
             ContentSecurityPolicy: >-
@@ -881,10 +808,48 @@ Resources:
               font-src 'self';
               form-action 'self';
               frame-ancestors 'none';
-              img-src 'self' data: https:;
+              img-src 'self' https://image.tmdb.org;
               manifest-src 'self';
               object-src 'none';
-              script-src 'self' 'sha256-DdMgnjPa6F4EKcirirlMQPQ076QyJzopJLJwA/gY+/4=' 'sha256-jvbycYf2cg443+kgB11LriLmCdsg3n7gQZPkkBv5fCI=' 'sha256-fvF722QusUuBYf8/nVfTwurnDWm/YHrPO+nPGqoQ55g=' 'sha256-D2wJX2Hfm7kD6Lt91Ykdhkw2v3Gl/UAG9kw+zYZ5lLA=' 'sha256-lZ7161Ab82oMDpO1XhiIYgwIn5XpsgioViGs2XdX30I=';
+              script-src 'self';
+              style-src 'self';
+              upgrade-insecure-requests
+            Override: true
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: strict-origin-when-cross-origin
+            Override: true
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 31536000
+            IncludeSubdomains: true
+            Preload: true
+            Override: true
+
+  # The 5xx page stands in for whichever page failed: the browser mustn't
+  # keep it as that page.
+  ErrorPageHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub "${AWS::StackName}-error-page-headers"
+        Comment: "Security headers + no-store for the static error page."
+        SecurityHeadersConfig:
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: >-
+              default-src 'self';
+              base-uri 'self';
+              connect-src 'self';
+              font-src 'self';
+              form-action 'self';
+              frame-ancestors 'none';
+              img-src 'self' https://image.tmdb.org;
+              manifest-src 'self';
+              object-src 'none';
+              script-src 'self';
               style-src 'self';
               upgrade-insecure-requests
             Override: true
@@ -904,7 +869,7 @@ Resources:
         CustomHeadersConfig:
           Items:
             - Header: Cache-Control
-              Value: "public, max-age=31536000, immutable"
+              Value: no-store
               Override: true
 
   # ── CloudFront OAC ────────────────────────────────────────────────────────
@@ -918,6 +883,15 @@ Resources:
         SigningBehavior: always
         SigningProtocol: sigv4
 
+  RenderOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-render-oac"
+        OriginAccessControlOriginType: lambda
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
   # ── CloudFront distribution ───────────────────────────────────────────────
 
   CloudFrontDistribution:
@@ -925,8 +899,7 @@ Resources:
     Properties:
       DistributionConfig:
         Enabled: true
-        Comment: !Sub "${AWS::StackName} — static MPA"
-        DefaultRootObject: index.html
+        Comment: !Sub "${AWS::StackName} — rendered pages, static assets"
         HttpVersion: http2and3
         PriceClass: PriceClass_100    # US/EU/CA only — appropriate for Barcelona audience
 
@@ -936,57 +909,69 @@ Resources:
             S3OriginConfig:
               OriginAccessIdentity: ""    # Required by CFN schema even when using OAC
             OriginAccessControlId: !GetAtt CloudFrontOAC.Id
+          - Id: RenderLambda
+            # The URL's host: https://<id>.lambda-url.<region>.on.aws/
+            DomainName: !Select [2, !Split ["/", !GetAtt RenderFunctionUrl.FunctionUrl]]
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols:
+                - TLSv1.2
+            OriginAccessControlId: !GetAtt RenderOAC.Id
 
-        # Default: serve the static pages from S3. The CloudFront Function rewrites
-        # clean URLs (/ → /index.html, any extensionless path → <path>.html) at the edge.
+        # Every page, rendered fresh: an edge copy would show started showings
+        # or the wrong day.
         DefaultCacheBehavior:
-          TargetOriginId: FrontendS3
+          TargetOriginId: RenderLambda
           ViewerProtocolPolicy: redirect-to-https
-          Compress: true
-          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6    # AWS managed: CachingOptimized
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad    # AWS managed: CachingDisabled
+          # A function URL rejects a forwarded viewer Host.
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac    # AWS managed: AllViewerExceptHostHeader
           ResponseHeadersPolicyId: !Ref SecurityHeadersPolicy
-          FunctionAssociations:
-            - EventType: viewer-request
-              FunctionARN: !GetAtt UrlRewriteFunction.FunctionMetadata.FunctionARN
           AllowedMethods:
             - GET
             - HEAD
 
         CacheBehaviors:
-          # Content-hashed bundles and frozen fonts — immutable, cache for a year
-          # in the browser and at the edge. Filenames change when content changes
-          # (assets); fonts must be renamed if ever swapped (see deploy.sh).
           - PathPattern: /assets/*
             TargetOriginId: FrontendS3
             ViewerProtocolPolicy: redirect-to-https
             Compress: true
-            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6    # CachingOptimized
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6    # AWS managed: CachingOptimized
             ResponseHeadersPolicyId: !Ref StaticAssetsHeadersPolicy
             AllowedMethods:
               - GET
               - HEAD
 
-          - PathPattern: /fonts/*
+          - PathPattern: /errors/*
             TargetOriginId: FrontendS3
             ViewerProtocolPolicy: redirect-to-https
             Compress: true
-            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6    # CachingOptimized
-            ResponseHeadersPolicyId: !Ref StaticAssetsHeadersPolicy
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6    # AWS managed: CachingOptimized
+            ResponseHeadersPolicyId: !Ref ErrorPageHeadersPolicy
             AllowedMethods:
               - GET
               - HEAD
 
-        # S3 returns 403 (not 404) for missing objects behind OAC. Map both to
-        # /404.html with a 404 response so users get a useful error page.
+        # Renderer failures (502 for an uncaught error or a timeout). TTL 0 so
+        # the next request tries the renderer again. No 4xx mappings: they
+        # would replace the renderer's own 404 page.
         CustomErrorResponses:
-          - ErrorCode: 403
-            ResponseCode: 404
-            ResponsePagePath: /404.html
-            ErrorCachingMinTTL: 300
-          - ErrorCode: 404
-            ResponseCode: 404
-            ResponsePagePath: /404.html
-            ErrorCachingMinTTL: 300
+          - ErrorCode: 500
+            ResponseCode: 500
+            ResponsePagePath: /errors/5xx.html
+            ErrorCachingMinTTL: 0
+          - ErrorCode: 502
+            ResponseCode: 502
+            ResponsePagePath: /errors/5xx.html
+            ErrorCachingMinTTL: 0
+          - ErrorCode: 503
+            ResponseCode: 503
+            ResponsePagePath: /errors/5xx.html
+            ErrorCachingMinTTL: 0
+          - ErrorCode: 504
+            ResponseCode: 504
+            ResponsePagePath: /errors/5xx.html
+            ErrorCachingMinTTL: 0
 
 Outputs:
   AppUrl:
@@ -994,13 +979,13 @@ Outputs:
     Value: !Sub "https://${CloudFrontDistribution.DomainName}"
 
   DistributionId:
-    Description: CloudFront distribution ID (for cache invalidations)
+    Description: CloudFront distribution ID
     Value: !Ref CloudFrontDistribution
 
   FrontendBucketName:
-    Description: S3 bucket for Vite build output (use with aws s3 sync)
+    Description: S3 bucket for the hashed assets and the error page
     Value: !Ref FrontendBucket
 
   CacheBucketName:
-    Description: S3 bucket for listings.json
+    Description: S3 bucket for the listings documents
     Value: !Ref CacheBucket

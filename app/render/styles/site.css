@@ -1,0 +1,20 @@
+/* Only what the page checks require. */
+
+body {
+  overflow-wrap: break-word;
+}
+
+/* Every target is at least 44×44 (Apple HIG); long titles wrap rather than widen the page. */
+a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  overflow-wrap: anywhere;
+}
+
+/* At least 2px, which the browsers' default focus rings aren't. */
+:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 2px;
+}
