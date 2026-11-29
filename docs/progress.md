@@ -18,6 +18,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 
 ## Open questions
 
+(none)
 
 ## Decided
 
