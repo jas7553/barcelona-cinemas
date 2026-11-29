@@ -18,13 +18,14 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 
 ## Open questions
 
-- **Unknown film addresses (slice 4; touches the 2026-11-24 ended-films decision).** Nothing remembers a film's ID once it leaves the document (30 days after its last showing), so the renderer can't tell a retired film from a typo, and legacy film slugs (the old site's URLs) won't match any new ID at cutover. Options: (a) any unknown `/film/<id>/` redirects home with a **302**, not 301; (b) the pipeline keeps retired IDs for longer and the renderer reads them (a schema change, or the renderer reading pipeline state); (c) unknown IDs 404. **Recommend (a):** it covers retired films and legacy bookmarks with no new storage, and 302 because browsers cache a 301 for good, and a repertory film that comes back under the same TMDb ID would stay unreachable from that bookmark. Building (a) provisionally, in one place in the router.
-- **404 and error page wording (slice 4; the brief doesn't settle it).** Built provisionally: 404 "This film isn't on any screen we know of." + "Back to what's showing" (home link). But the 404 only appears for non-film paths (unknown film IDs redirect home), so "This film" misfires; **recommend instead "Nothing's showing at this address."**; error page: "Something went wrong on our end. Try again in a minute." Provisional until you say otherwise.
+(none)
 
 ## Decided
 
+- **Unknown film addresses (2026-11-29, user; slice 4; amends the ended-films decision).** Any `/film/<id>/` matching no current film or `previous_ids` (retired after 30 days, a legacy slug, a typo) gets a **302** home, not a 301: nothing keeps retired IDs, and a browser keeps a 301 for good, so a film returning under the same TMDb ID would stay unreachable from that bookmark.
+- **404 and error wording (2026-11-29, user; slice 4).** 404: "Nothing's showing at this address." + "Back to what's showing". Error page: "Something went wrong on our end. Try again in a minute."
 - **Published-through vs presales (2026-11-28, user; slice 3; changes the slice-1 schema).** `published_through` is the last day of a cinema's full programme and may come before isolated presale showings listed after a gap; days after it count as partly published. Option rejected: dropping the presales (premieres would vanish).
-- **Ended films (2026-11-24; slices 3 and 7).** Kept in the document for 30 days after their last showing. The film page shows the film's details and "No longer showing in Barcelona." with a link home. After 30 days the address 301s home.
+- **Ended films (2026-11-24; slices 3 and 7).** Kept in the document for 30 days after their last showing. The film page shows the film's details and "No longer showing in Barcelona." with a link home. After 30 days the address redirects home (302, per the 2026-11-29 decision).
 - **Film title (2026-11-24; slice 3).** TMDb's English title, falling back to the listed title for unmatched films. No `original_title` field.
 - **Real recordings (2026-11-24; slice 3).** `app/pipeline/fixtures/recorded/full-2026-11-24-2303/` holds a full live run: all four sources and TMDb, 101 films, 659 responses, 22 MB. It's untracked so far: slice 3 decides what to commit (likely trimmed, or kept outside git) when it builds the eval sets from it.
 
