@@ -773,7 +773,7 @@ Resources:
               img-src 'self' https://image.tmdb.org;
               manifest-src 'self';
               object-src 'none';
-              script-src 'self';
+              script-src 'self' 'sha256-huVmi+qRJORu+YD1SaC0VW/VSzxUYXLBDKLQt84k+9Q=';
               style-src 'self';
               upgrade-insecure-requests
             Override: true
@@ -811,7 +811,7 @@ Resources:
               img-src 'self' https://image.tmdb.org;
               manifest-src 'self';
               object-src 'none';
-              script-src 'self';
+              script-src 'self' 'sha256-huVmi+qRJORu+YD1SaC0VW/VSzxUYXLBDKLQt84k+9Q=';
               style-src 'self';
               upgrade-insecure-requests
             Override: true
@@ -849,7 +849,7 @@ Resources:
               img-src 'self' https://image.tmdb.org;
               manifest-src 'self';
               object-src 'none';
-              script-src 'self';
+              script-src 'self' 'sha256-huVmi+qRJORu+YD1SaC0VW/VSzxUYXLBDKLQt84k+9Q=';
               style-src 'self';
               upgrade-insecure-requests
             Override: true
