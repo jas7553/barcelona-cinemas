@@ -1,4 +1,5 @@
 /** The renderer's core: a request, the time and the document in, a response out. */
+import { type Updated, describeUpdated, latestCheckedAt } from "../domain/updated.ts";
 import type { Listings } from "../shared/listings.ts";
 import assets from "./assets.json" with { type: "json" };
 import type { Assets } from "./layout.tsx";
@@ -48,8 +49,21 @@ export function respond(
     };
   }
   const query = new URLSearchParams(request.rawQuery);
-  const response = responseFor(route(request.path, query, doc), now, query, doc);
+  const icon = ICONS.get(request.path);
+  const target = icon ? redirectTo(icon) : route(request.path, query, doc);
+  const response = responseFor(target, now, query, doc);
   return request.method === "HEAD" ? { ...response, body: "" } : response;
+}
+
+/** What browsers ask for whatever the page's head links: Safari on every visit. */
+const ICONS: ReadonlyMap<string, string> = new Map([
+  ["/favicon.ico", assets.favicon],
+  ["/apple-touch-icon.png", assets.touchIcon],
+  ["/apple-touch-icon-precomposed.png", assets.touchIcon],
+]);
+
+function redirectTo(location: string): Route {
+  return { kind: "redirect", status: 301, location };
 }
 
 function responseFor(
@@ -58,9 +72,12 @@ function responseFor(
   query: URLSearchParams,
   doc: Listings | undefined,
 ): RenderResponse {
+  const updated = doc && describeUpdated(latestCheckedAt(doc.cinemas), now);
   /** Pages that list films say nothing rather than that nothing is showing. */
-  const listing = (render: (context: PageContext, assets: Assets) => string) =>
-    doc === undefined ? unavailable() : page(200, render({ now, query, doc }, assets));
+  const listing = (
+    render: (context: PageContext, assets: Assets, updated: Updated | undefined) => string,
+  ) =>
+    doc === undefined ? unavailable() : page(200, render({ now, query, doc }, assets, updated));
   switch (target.kind) {
     case "redirect":
       return {
@@ -73,19 +90,19 @@ function responseFor(
         body: "",
       };
     case "notFound":
-      return page(404, notFoundPage(assets));
+      return page(404, notFoundPage(assets, updated));
     case "unavailable":
       return unavailable();
     case "home":
       return listing(homePage);
     case "film":
-      return page(200, filmPage(target.film, assets));
+      return page(200, filmPage(target.film, assets, updated));
     case "cinemas":
       return listing(cinemasPage);
     case "about":
-      return page(200, aboutPage(assets));
+      return page(200, aboutPage(assets, updated));
     case "privacy":
-      return page(200, privacyPage(assets));
+      return page(200, privacyPage(assets, updated));
   }
 }
 

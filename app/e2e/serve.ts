@@ -47,7 +47,13 @@ const TYPES: Readonly<Record<string, string>> = {
   ".html": HTML,
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
 };
+/** Sent as they are: compressing them gains nothing, and they aren't text. */
+const BINARY = new Set([".png", ".ico", ".woff2"]);
 
 const loader = createDocumentLoader({
   read: () =>
@@ -58,12 +64,16 @@ const loader = createDocumentLoader({
 });
 
 /** A file under dist/site/assets/ or dist/site/errors/, or undefined for any other path. */
-async function staticFile(urlPath: string): Promise<RenderResponse | undefined> {
+async function staticFile(urlPath: string): Promise<EncodedResponse | RenderResponse | undefined> {
   const match = /^\/(assets|errors)\/([\w.-]+)$/.exec(urlPath);
   const type = match && TYPES[path.extname(urlPath)];
   if (!match || !type) return undefined;
   const body = await readFile(path.join(SITE_DIR, urlPath)).catch(() => undefined);
   const cacheControl = match[1] === "assets" ? IMMUTABLE : NOT_STORED;
+  if (body !== undefined && BINARY.has(path.extname(urlPath))) {
+    const headers = { "content-type": type, "cache-control": cacheControl };
+    return { status: 200, headers, body, encoded: false };
+  }
   return body === undefined
     ? { status: 404, headers: { "content-type": "text/plain; charset=utf-8" }, body: "Not found\n" }
     : {
@@ -87,7 +97,7 @@ createServer((req, res) => {
       const file = await staticFile(urlPath);
       const response =
         file ?? respond({ method, path: urlPath, rawQuery }, new Date(), await loader.get());
-      send(res, method, encode(response, acceptEncoding));
+      send(res, method, "encoded" in response ? response : encode(response, acceptEncoding));
     } catch (error) {
       // CloudFront shows the static error page when the renderer fails.
       console.error(error);

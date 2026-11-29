@@ -14,6 +14,7 @@ import { checkNoOverflow } from "./checks/overflow.ts";
 import { checkNoSeparators } from "./checks/separators.ts";
 import { checkTapTargets } from "./checks/tap-targets.ts";
 import { checkTimes } from "./checks/times.ts";
+import { checkSurfaces, checkTypeFamilies } from "./checks/visual.ts";
 import { STUB_URL, expect, test } from "./fixtures.ts";
 import { PAGES, type PageEntry } from "./pages.ts";
 import { VIEWPORTS, contextFor } from "./viewports.ts";
@@ -45,6 +46,14 @@ const pageChecks: [string, (page: Page) => Promise<void>, ...RegExp[]][] = [
   ["clock-text", checkTimes, /"9:30"/, /data-film-text around a showing/],
   ["no-focus-ring", checkFocus, /no visible outline on focus: <a class="button no-ring"/],
   ["tab-order", checkFocus, /a positive tabindex/, /Tab went back up the page/],
+  [
+    "clipped-ring",
+    checkFocus,
+    /focus ring past the page's top or left edge: <a href="\/">/,
+    /focus ring over <a href="\/cinemas\/">Cinemas/,
+  ],
+  ["off-token", checkFocus, /focus ring isn't Ink \(rgb\(28, 33, 38\)\) but rgb\(176, 60, 39\)/],
+  ["off-token", checkSurfaces, /page background is rgb\(255, 255, 255\)/, /header background/],
   ["axe", checkAxe, /color-contrast/],
 ];
 
@@ -62,6 +71,19 @@ for (const [bad, check, ...failures] of pageChecks) {
     for (const expected of failures) expect(failure).toMatch(expected);
   });
 }
+
+test("checkTypeFamilies fails on bad/off-token", async ({ page }) => {
+  await page.goto("/bad/off-token");
+  const failure = await failureOf(checkTypeFamilies(page, true));
+  expect(failure).toMatch(/the body is in Georgia, not Schibsted Grotesk/);
+  expect(failure).toMatch(/the page title is in Georgia, not Newsreader/);
+});
+
+test("checkTypeFamilies fails on a site page title that isn't sans", async ({ page }) => {
+  await page.goto("/bad/off-token");
+  const failure = await failureOf(checkTypeFamilies(page, false));
+  expect(failure).toMatch(/the page title is in Georgia, not Schibsted Grotesk/);
+});
 
 test("the separator check passes the Catalan punt volat", async ({ page }) => {
   await page.goto("/bad/separator");
@@ -133,6 +155,7 @@ test.describe("with JavaScript on", () => {
       path: "/",
       status: 200,
       noJs: { listings: true, filterForm: true },
+      serifTitle: false,
     };
     await expect(checkNoJs(page, entry)).rejects.toThrow(/<noscript> form/);
   });
@@ -147,6 +170,7 @@ test.describe("with JavaScript off", () => {
     path: `/bad/${bad}`,
     status: 200,
     noJs: { listings: true, filterForm: false },
+    serifTitle: false,
   });
 
   test("the no-JS check fails on bad/showing-without-time", async ({ page }) => {

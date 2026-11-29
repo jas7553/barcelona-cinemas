@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildFixture } from "../fixture/build.ts";
 import type { Listings } from "../shared/listings.ts";
 import assets from "./assets.json" with { type: "json" };
-import { errorPage } from "./pages.tsx";
+import { aboutPage, errorPage, privacyPage } from "./pages.tsx";
 import { respond, type RenderResponse } from "./respond.ts";
 
 const NOW = new Date("2026-11-23T18:00:00+01:00");
@@ -140,10 +140,13 @@ describe("with no document loaded", () => {
     },
   );
 
-  it.each([["/about/"], ["/privacy/"]])("%s still renders its 200 page", (url) => {
+  it.each([
+    ["/about/", aboutPage],
+    ["/privacy/", privacyPage],
+  ])("%s still renders its 200 page, without the Updated line", (url, page) => {
     const response = send("GET", url, undefined);
     expect(response.status).toBe(200);
-    expect(response.body).toBe(get(url).body);
+    expect(response.body).toBe(page(assets, undefined));
   });
 
   it.each([["/day/2026-11-30/"], ["/cinema/verdi/"], ["/about"]])(
@@ -162,5 +165,36 @@ describe("with no document loaded", () => {
     const response = send("HEAD", "/", undefined);
     expect(response.status).toBe(503);
     expect(response.body).toBe("");
+  });
+});
+
+// Safari asks for these on every visit, whatever the page's <head> links.
+describe("icons", () => {
+  const ICONS = ["/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"];
+
+  /** An image here, or a redirect to one among the built assets. */
+  function expectIcon(response: RenderResponse) {
+    if (response.status >= 300 && response.status < 400) {
+      expect(header(response, "location")).toMatch(/^\/assets\/[\w.-]+\.(?:ico|png)$/);
+      return;
+    }
+    expect(response.status).toBe(200);
+    expect(header(response, "content-type")).toMatch(/^image\//);
+  }
+
+  it.each(ICONS)("GET %s is an image, not the 404 page", (url) => {
+    const response = get(url);
+    expectIcon(response);
+    if (response.status === 200) expect(response.body.length).toBeGreaterThan(0);
+  });
+
+  it.each(ICONS)("HEAD %s answers as GET does, with an empty body", (url) => {
+    const response = send("HEAD", url, DOC);
+    expectIcon(response);
+    expect(response.body).toBe("");
+  });
+
+  it.each(ICONS)("%s is served before any document has loaded", (url) => {
+    expectIcon(send("GET", url, undefined));
   });
 });

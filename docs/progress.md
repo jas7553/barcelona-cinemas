@@ -10,7 +10,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 | 2 Port the pipeline | data | done | #187 |
 | 3 Extend the data | data | done | #192 |
 | 4 Renderer and infrastructure | UI | done | #193 |
-| 5 Visual foundation | UI | not started | |
+| 5 Visual foundation | UI | in progress | |
 | 6 Home | — | not started | |
 | 7 Film page | — | not started | |
 | 8 Cinemas page | — | not started | |
@@ -18,10 +18,11 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 
 ## Open questions
 
-(none)
+- **About and Privacy copy, and older "Updated" dates (slice 5, non-blocking).** The brief lists what About and Privacy must say but not the words, and gives only "Updated today, 05:00". The mocks' About copy predates the brief (it says "in English" and "highest rated first"; the site now lists every language, most relevant first). Recommendation: the builder drafts copy from the brief's outlines in the mocks' voice, the PR quotes it in full for your edit, and older updates read "Updated yesterday, 22:00", then "Updated Wednesday 25, 22:00" within a week, then "Updated November 18, 22:00".
 
 ## Decided
 
+- **Site's own pages are sans (2026-11-29, user; slice 5).** About, Privacy, 404 and error (titles and prose) are set in Schibsted Grotesk. Newsreader is only for the films' own words: titles, taglines, synopses. The mocks' serif About predates the brief.
 - **Unknown film addresses (2026-11-29, user; slice 4; amends the ended-films decision).** Any `/film/<id>/` matching no current film or `previous_ids` (retired after 30 days, a legacy slug, a typo) gets a **302** home, not a 301: nothing keeps retired IDs, and a browser keeps a 301 for good, so a film returning under the same TMDb ID would stay unreachable from that bookmark.
 - **404 and error wording (2026-11-29, user; slice 4).** 404: "Nothing's showing at this address." + "Back to what's showing". Error page: "Something went wrong on our end. Try again in a minute."
 - **Published-through vs presales (2026-11-28, user; slice 3; changes the slice-1 schema).** `published_through` is the last day of a cinema's full programme and may come before isolated presale showings listed after a gap; days after it count as partly published. Option rejected: dropping the presales (premieres would vanish).
@@ -32,6 +33,29 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 ## Slice log
 
 (Each slice adds its task breakdown, decisions made without escalation, rejected review findings, and plan changes here.)
+
+### Slice 5: Visual foundation
+
+Branch `slice/5-visual`.
+
+**Approach.** Tokens in `app/render/styles/tokens.css` (the only file with raw values; names `--ink --secondary --muted --outline --rule --placeholder --page --surface --accent`, `--chain-mooby --chain-cinesa --chain-yelmo --chain-verdi --chain-renoir --chain-independent`, type steps `--step--1 … --step-5`). Self-hosted Newsreader (roman + italic) and Schibsted Grotesk, subset to English/Spanish/Catalan, with metric-matched local fallbacks. Shared shell (header, footer with "Updated …" from the latest `checked_at`), SVG octagon, cinema and line icons as server components, buttons and focus. About and Privacy written in full (Privacy's forget button is the first client JS). Favicons and touch icons served from the new logo. Pages other than About, Privacy, 404 and error stay bare (slices 6–8).
+
+**Tasks**
+
+| # | Task | Role | Runs |
+|---|---|---|---|
+| T0 | Tests from the brief/plan only: contrast and OKLCH unit test reading `tokens.css` against the brief's tables; the "Updated" footer formatter (boundaries); focus check compares with `--ink`; font swap causes no shift (CLS with fonts delayed, Linux); favicon/touch-icon paths served; header/footer structure (logo home link, `aria-current`); Privacy forget button clears `btw-seen`. Accept: compile, fail for the right reason. | Test writer | parallel with T1 |
+| T1 | Fonts: fetch OFL Newsreader (roman, italic) and Schibsted Grotesk variable sources, subset to Latin + the ES/CA glyphs (ñ ç l·l ŀ, curly quotes, dashes), woff2, licenses committed, fallback `@font-face` metrics (size-adjust, ascent/descent/line-gap overrides) computed by a committed script. Accept: files ≤ budget, coverage test, metrics reproducible. | Mechanical builder | parallel with T0 |
+| T2 | Visual foundation: tokens, type scale (phone drops the three largest roles a step), layout column, header, footer, octagon, chain icons, line icons, buttons, links, focus, label class, About, Privacy (+ forget button), favicons, icon sheet in `shots`. Accept: T0 green; `check`, `test`, `e2e`, `budgets`, `shots`. | Subtle builder | after T0, T1 |
+| T3 | Verify, code + visual review, `slice-done`, PR. | Orchestrator | last |
+
+**Decisions (no escalation needed)**
+- The footer's "Updated today/yesterday" uses the Madrid calendar day, not the 06:00 cinema day: it states a clock time, and the brief's own example is "Updated today, 05:00".
+- Per the brief, only About carries the TMDb credit (the mocks' footer credit is dropped).
+- T0 (6424ec9), T1 (9d7a545, merged 0ee8246), T2 (7e85f70) done. The font subsetting and metrics scripts are Python dev tooling (fonttools has no TS equivalent); slice 9's Python deletion keeps them.
+- The brief's chain hexes don't all reach its stated OKLCH chroma 0.12 (Mooby 0.084, Yelmo 0.106: sRGB can't): the hexes win; the test checks them with a looser chroma band.
+- T2 disputed slice 4's "About/Privacy render the same with no document" test: the footer's Updated line now depends on the document. Orchestrator fixed the test to compare against the page without the line.
+- Real Safari at 390 px (About, Privacy): reload and Back land at the same position, unmoved 2 s later; the forget button clears `btw-seen` and announces it.
 
 ### Slice 4: Renderer and infrastructure
 
