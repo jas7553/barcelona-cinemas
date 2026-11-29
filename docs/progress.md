@@ -18,7 +18,12 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 
 ## Open questions
 
-(none)
+- **Home wording the brief doesn't settle (slice 6, non-blocking).** Built as below, all in `app/domain/home/copy.ts`, so changing it is one edit. Recommend accepting as is:
+  - Filter choices: "in English" / "in any language"; "on any date" / "today" / "tomorrow" / "on Friday 28"; "in all genres" / "in Drama"; "most relevant first" / "most popular first"; "including films I’ve seen" / "hiding films I’ve seen".
+  - Lead line: "12 films showing in English", "12 films showing" (any language), "1 film showing".
+  - Nothing matches: "Nothing in English on Tuesday 1." + the first single fix that yields films, in order date → genre → language ("Show any date?", "Show all genres?", "Show any language?").
+  - Late night: "Nothing left today. Show tomorrow?"
+  - Everything seen: "You’ve seen everything showing." + "Show films I’ve seen".
 
 ## Decided
 
@@ -51,6 +56,8 @@ Branch `slice/6-home`.
 | T3 | Verify, code + visual review, `slice-done`, PR. | Orchestrator | last |
 
 **Decisions (no escalation needed)**
+- T0 done (291663a): stubs in `app/domain/home/` (query, showings, sections, sort, copy, view) and `app/render/home-query.ts` (zod parse; domain can't import zod); 194 failing vitest tests (stubs) incl. fast-check properties; 9 Home states in `pages.ts`, late-night and all-stale e2e servers, `home.spec.ts`. Found a real bug: `isCalendarDay` throws on `2026-13-01` (so `/day/2026-13-01/` errors, not 404); fix in T1. Refinements accepted: a film that has already shown today isn't Starting soon; date and genre options don't depend on language.
+- Order: T1 then T2 (T2 renders T1's output), not parallel.
 - BACKLOG "Fix before slice 6" (published-through bridge, `/find` evidence, id pass order): user kept it parked (2026-11-29).
 
 ### Slice 5: Visual foundation
