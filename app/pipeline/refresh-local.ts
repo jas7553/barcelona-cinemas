@@ -1,16 +1,17 @@
 /**
  * Runs collection, enrichment and the document stage from a cold start, live or from a recording,
- * and prints what each provider gave and what the document lists. Nothing is stored; `--out` writes
- * the v2 document to a file. The sources' config and the TMDb key come from the environment
- * (see `sourceConfigFromEnv`); a recording's `case.json`, when it has one, supplies the instant and
- * the narrowing it was recorded with. Log events go to stderr, the summary to stdout.
+ * and prints what each provider gave and what the document lists. Nothing is stored; once the
+ * document passes the schema, `--out` writes it to a file and `--state-out` the state a refresh
+ * would store beside it. The sources' config and the TMDb key come from the environment (see
+ * `sourceConfigFromEnv`); a recording's `case.json`, when it has one, supplies the instant and the
+ * narrowing it was recorded with. Log events go to stderr, the summary to stdout.
  *
- *   npm run refresh:local [-- --replay <recording-dir>] [--out <file>]
+ *   npm run refresh:local [-- --replay <recording-dir>] [--out <file>] [--state-out <file>]
  */
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import type { Listings } from "../shared/listings.ts";
+import { Listings } from "../shared/listings.ts";
 import { CollectionError, realTimer, type ProviderReport, type Timer } from "./collect.ts";
 import { buildDocument, cinemaFacts } from "./document.ts";
 import { liveFetcher } from "./http.ts";
@@ -20,9 +21,10 @@ import { replayFetcher } from "./recordings.ts";
 import { collectAndEnrich, type Refreshed } from "./refresh.ts";
 import { loadRegistry } from "./registry.ts";
 import { liveSources, readReplayCase, sourceConfigFromEnv } from "./sources.ts";
+import { serializeState } from "./state.ts";
 
 const { values } = parseArgs({
-  options: { replay: { type: "string" }, out: { type: "string" } },
+  options: { replay: { type: "string" }, out: { type: "string" }, "state-out": { type: "string" } },
 });
 const startedAt = performance.now();
 
@@ -144,16 +146,36 @@ try {
       `${countShowings(films)} showings`,
   );
   console.log(tmdbLine(refreshed));
-  const { listings } = buildDocument({
+  const built = buildDocument({
     now,
     cinemas: cinemaFacts(registry),
     cinemaStatus: refreshed.cinemaStatus,
     films,
   });
+  const { listings } = built;
   console.log(documentLines(listings).join("\n"));
-  if (values.out !== undefined) {
-    writeFileSync(values.out, `${JSON.stringify(listings, null, 2)}\n`);
-    console.log(`written to ${values.out}`);
+  const parsed = Listings.safeParse(listings);
+  if (!parsed.success) {
+    console.log(`the document fails the schema, nothing written: ${parsed.error.message}`);
+    process.exitCode = 1;
+  } else {
+    if (values.out !== undefined) {
+      writeFileSync(values.out, `${JSON.stringify(parsed.data, null, 2)}\n`);
+      console.log(`written to ${values.out}`);
+    }
+    const stateOut = values["state-out"];
+    if (stateOut !== undefined) {
+      writeFileSync(
+        stateOut,
+        serializeState({
+          generated_at: parsed.data.generated_at,
+          snapshots: refreshed.snapshots,
+          enrichment: refreshed.enriched,
+          document: built.state,
+        }),
+      );
+      console.log(`state written to ${stateOut}`);
+    }
   }
 } catch (error) {
   if (!(error instanceof CollectionError)) throw error;

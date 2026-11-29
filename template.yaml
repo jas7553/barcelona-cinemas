@@ -792,14 +792,14 @@ Resources:
             Preload: true
             Override: true
 
-  # Content-hashed assets: a new file gets a new name, so a year is safe.
-  # Override: true stamps the header even on objects uploaded without it.
+  # Content-hashed assets carry their immutable Cache-Control from deploy.sh's
+  # upload, so a 403 or 404 for a missing asset isn't stamped immutable.
   StaticAssetsHeadersPolicy:
     Type: AWS::CloudFront::ResponseHeadersPolicy
     Properties:
       ResponseHeadersPolicyConfig:
         Name: !Sub "${AWS::StackName}-static-assets-headers"
-        Comment: "Security headers + immutable Cache-Control for content-hashed assets."
+        Comment: "Security headers for content-hashed assets."
         SecurityHeadersConfig:
           ContentSecurityPolicy:
             ContentSecurityPolicy: >-
@@ -829,11 +829,6 @@ Resources:
             IncludeSubdomains: true
             Preload: true
             Override: true
-        CustomHeadersConfig:
-          Items:
-            - Header: Cache-Control
-              Value: "public, max-age=31536000, immutable"
-              Override: true
 
   # The 5xx page stands in for whichever page failed: the browser mustn't
   # keep it as that page.
