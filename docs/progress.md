@@ -11,7 +11,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 | 3 Extend the data | data | done | #192 |
 | 4 Renderer and infrastructure | UI | done | #193 |
 | 5 Visual foundation | UI | done | #194 |
-| 6 Home | — | not started | |
+| 6 Home | — | in progress | |
 | 7 Film page | — | not started | |
 | 8 Cinemas page | — | not started | |
 | 9 Checking the build + cleanup | — | not started | |
@@ -34,6 +34,24 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 ## Slice log
 
 (Each slice adds its task breakdown, decisions made without escalation, rejected review findings, and plan changes here.)
+
+### Slice 6: Home
+
+Branch `slice/6-home`.
+
+**Approach.** Pure domain functions in `app/domain/` turn `(document, now, query)` into a Home view: stale cinemas dropped (36 h since `checked_at`), started showings dropped, language/date/genre filters on showings then films, three sections (Last chance, Starting soon, Now showing) with card notes, sorts (relevance blend of a vote-weighted rating and popularity, ties by showing count; most popular), lead line count, filter sentence, empty/late-night/all-stale states with the single fixing change. The query is parsed with zod at the boundary; defaults are omitted from URLs. The page renders server-side; the client swaps `<main>`'s results in place on a picker change (fetch + `replaceState`, focus kept), the seen toggle writes `btw-seen`, and one CSP-hashed pre-paint inline script fades seen films and, with `seen=hide`, hides them and fixes the count and the "everything seen" line before first paint (plan §3 Browser). `<noscript>` submit button for the form.
+
+**Tasks**
+
+| # | Task | Role | Runs |
+|---|---|---|---|
+| T0 | Tests from the brief and plan only. Domain table tests per rule at their boundaries (stale 36 h edge, started showings, English default, date list and filter, genre, Last chance exact and lower-bound published-through, card notes, Starting soon note, sections, sorts, lead line, sentence, nothing-matches fix, late night, all stale, query parsing and canonical URLs); fast-check properties (no started/stale/unknown-version showing in the default view, Last chance never granted early, filters only remove, sort total and stable). E2E: home page × states in `pages.ts`, aria snapshots (sentence, section headings), filters survive Back/reload/shared link, picker focus kept after swap, no-JS form, seen toggle/fade/hide, everything-seen line, no shift with seen hidden. Typed stubs. Accept: compile, fail for the right reason. | Test writer | first |
+| T1 | Domain: implement the stubs; relevance blend tuned against a real document (a committed script prints the ranking). Accept: T0 domain tests green; ranking printout. | Subtle builder | after T0, parallel with T2 |
+| T2 | Home UI: page, filter sentence (native selects, noscript submit), grid and cards, sections and notes, states, client filter swap, seen toggle, pre-paint script + CSP hash (constant and `template.yaml`), styles; fixture's "Gap Test" titles made realistic. Accept: T0 e2e green; `check`, `test`, `e2e`, `budgets`, `shots`. | Subtle builder | after T0; merges T1 |
+| T3 | Verify, code + visual review, `slice-done`, PR. | Orchestrator | last |
+
+**Decisions (no escalation needed)**
+- BACKLOG "Fix before slice 6" (published-through bridge, `/find` evidence, id pass order): user kept it parked (2026-11-29).
 
 ### Slice 5: Visual foundation
 
