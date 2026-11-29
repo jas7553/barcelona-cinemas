@@ -59,8 +59,12 @@ ssm_parameter() {
 # it the site's origin before the forced refresh can write one. So when the
 # cache bucket has none, a local run against the live sources writes it, and
 # the state the next refresh continues from, before the renderer goes live.
+# On a first deploy it runs after the stack exists, and $2 is "deployed".
 ensure_document() {
-  local bucket=$1
+  local bucket=$1 consequence="the renderer would have no document, so nothing was deployed"
+  if [ "${2:-}" = "deployed" ]; then
+    consequence="the stack is deployed, and the renderer answers 503 until a refresh writes a document"
+  fi
   if aws s3api head-object --bucket "$bucket" --key v2/listings.json >/dev/null 2>"$AWS_ERROR"; then
     echo "    v2/listings.json is in place"
     return 0
@@ -69,7 +73,7 @@ ensure_document() {
     || { echo "ERROR: could not check for v2/listings.json: $(cat "$AWS_ERROR")"; exit 1; }
   echo "    no v2/listings.json yet: seeding it from a local refresh (about 2 min)"
   seed_document "$bucket" \
-    || { echo "ERROR: seeding v2/listings.json failed; the renderer would have no document, so nothing was deployed"; exit 1; }
+    || { echo "ERROR: seeding v2/listings.json failed; $consequence"; exit 1; }
 }
 
 # Runs in a condition, so set -e is off: each step checks its own status.
@@ -111,7 +115,7 @@ sam validate
 
 echo "==> 1/7 Build assets and the error page (npm run build → dist/site/)"
 npm run build
-git diff --quiet -- app/render/assets.json \
+git diff --quiet HEAD -- app/render/assets.json \
   || { echo "ERROR: the build changed app/render/assets.json; commit it, then deploy again"; exit 1; }
 
 [ -f dist/site/errors/5xx.html ] || { echo "ERROR: dist/site/errors/5xx.html not found — build may have failed"; exit 1; }
@@ -185,7 +189,7 @@ fi
 if [ -z "$CACHE_BUCKET" ]; then
   CACHE_BUCKET=$(stack_output CacheBucketName)
   [ -n "$CACHE_BUCKET" ] || { echo "ERROR: CacheBucketName not found in stack outputs"; exit 1; }
-  ensure_document "$CACHE_BUCKET"
+  ensure_document "$CACHE_BUCKET" deployed
 fi
 
 # Before the refresh: it's quicker, and a bundle that can't load or a document
