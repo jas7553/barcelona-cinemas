@@ -1,10 +1,6 @@
-// Drift guard for FACT A: the CSP sha256 allowances.
-//
-// A stale hash fails silently in prod only: the browser blocks the script.
-// These derive the hashes from scripts/template.mjs and compare template.yaml's.
+// Drift guard for FACT A: the CSP sha256 allowances. template.yaml now carries
+// the new site's CSP; e2e/serve.mjs builds the old site's from cspScriptHashes().
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
 import {
   EXPIRED_REDIRECT_SCRIPT,
@@ -17,22 +13,6 @@ import {
   renderDocument,
 } from "./template.mjs";
 import { PREF_KEYS } from "../src/domain/prefs.ts";
-
-// Resolved from the vitest root, not import.meta.url: vitest transforms these
-// modules, so import.meta.url is not guaranteed to be a file: URL.
-const TEMPLATE_YAML = readFileSync(resolve(process.cwd(), "template.yaml"), "utf8");
-
-/** The `script-src …;` directive out of the CSP block scalar in template.yaml. */
-function scriptSrcDirective() {
-  // Skip YAML comments — the CSP block is preceded by prose that also says
-  // "script-src", and matching that instead silently passes an empty hash set.
-  const directive = TEMPLATE_YAML.split("\n")
-    .filter((line) => !line.trimStart().startsWith("#"))
-    .join("\n")
-    .match(/script-src\s+([^;]*);/);
-  if (!directive) throw new Error("no script-src directive found in template.yaml");
-  return directive[1].trim();
-}
 
 function samplePage({ notFound = false } = {}) {
   return renderDocument({
@@ -56,31 +36,6 @@ function inlineScripts(html) {
 }
 
 describe("CSP inline-script hashes", () => {
-  it("has a hash in template.yaml for every inline script body", () => {
-    const directive = scriptSrcDirective();
-    const hashes = cspScriptHashes();
-    for (const [name, hash] of Object.entries(hashes)) {
-      expect(
-        directive,
-        `template.yaml script-src is missing the sha256 for ${name}.\n` +
-          `Replace the stale allowance with: ${hash}\n` +
-          `Current script-src: ${directive}\n` +
-          `All current hashes:\n` +
-          Object.entries(hashes)
-            .map(([n, h]) => `  ${n}: ${h}`)
-            .join("\n"),
-      ).toContain(hash);
-    }
-  });
-
-  it("carries no sha256 allowance that no longer matches a script we ship", () => {
-    // The other direction: a leftover hash means an inline script was removed or
-    // edited and the CSP was never tightened back up.
-    const present = new Set(scriptSrcDirective().match(/'sha256-[^']+'/g) ?? []);
-    const expected = new Set(Object.values(cspScriptHashes()));
-    expect([...present].sort()).toEqual([...expected].sort());
-  });
-
   it("covers exactly the inline scripts the rendered documents actually contain", () => {
     // Guards the case where someone adds an inline <script> to the template
     // but not to INLINE_SCRIPTS — the hash set above would still be "complete".
