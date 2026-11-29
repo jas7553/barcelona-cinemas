@@ -36,6 +36,8 @@
   --size-title: var(--step-5);
   --size-lead: var(--step-3);
   --size-logo: var(--step-2);
+  /* The logo's octagon, a little taller than its words' capitals. */
+  --size-logo-mark: 1.75rem;
 
   --hairline: 1px;
   --space-1: 0.25rem;
@@ -55,7 +57,7 @@
   /* The content column: five posters of about 200px and their gaps. */
   --column: 70rem;
 
-  /* Prose: about 65 characters of Newsreader at step 1. */
+  /* Prose: about 65 characters of Schibsted Grotesk at step 1. */
   --measure: 38rem;
 }
 
@@ -64,6 +66,7 @@
     --size-title: var(--step-4);
     --size-lead: var(--step-2);
     --size-logo: var(--step-1);
+    --size-logo-mark: 1.5rem;
     --gutter: var(--space-4);
   }
 }

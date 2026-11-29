@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formatUpdated, latestCheckedAt } from "./updated.ts";
+import { describeUpdated, latestCheckedAt } from "./updated.ts";
+
+/** The footer line as it reads: the lead, then the time. */
+function line(checked: string | undefined, now: Date): string | undefined {
+  const updated = describeUpdated(checked, now);
+  return updated && updated.lead + updated.time;
+}
 
 // Madrid wall clocks: +01:00 in winter, +02:00 in summer.
-describe("formatUpdated", () => {
+describe("describeUpdated", () => {
   it.each([
     // The brief's example: before 06:00 is still the calendar day, not the cinema day.
     ["2026-11-29T05:00+01:00", "2026-11-29T12:00+01:00", "Updated today, 05:00"],
@@ -23,16 +29,16 @@ describe("formatUpdated", () => {
     ["2026-12-31T22:00+01:00", "2027-01-02T12:00+01:00", "Updated Thursday 31, 22:00"],
     ["2026-12-20T08:00+01:00", "2027-01-02T12:00+01:00", "Updated December 20, 08:00"],
   ])("checked %s, now %s: %s", (checked, now, expected) => {
-    expect(formatUpdated(checked, new Date(now))).toBe(expected);
+    expect(line(checked, new Date(now))).toBe(expected);
   });
 
   it("reads an instant in any offset as Madrid's wall clock", () => {
     // 04:00Z is 05:00 in Madrid.
-    expect(formatUpdated("2026-11-29T04:00:00.000Z", new Date("2026-11-29T12:00+01:00"))).toBe(
+    expect(line("2026-11-29T04:00:00.000Z", new Date("2026-11-29T12:00+01:00"))).toBe(
       "Updated today, 05:00",
     );
     // 23:30Z on the 28th is already the 29th in Madrid.
-    expect(formatUpdated("2026-11-28T23:30:00Z", new Date("2026-11-29T12:00+01:00"))).toBe(
+    expect(line("2026-11-28T23:30:00Z", new Date("2026-11-29T12:00+01:00"))).toBe(
       "Updated today, 00:30",
     );
   });
@@ -51,12 +57,20 @@ describe("formatUpdated", () => {
       // Seven calendar days back, though fewer than 7 × 24 hours.
       ["2026-03-28T23:00+01:00", "2026-04-04T00:30+02:00", "Updated March 28, 23:00"],
     ])("checked %s, now %s: %s", (checked, now, expected) => {
-      expect(formatUpdated(checked, new Date(now))).toBe(expected);
+      expect(line(checked, new Date(now))).toBe(expected);
+    });
+  });
+
+  it("gives the time Madrid's wall clock as its datetime", () => {
+    expect(describeUpdated("2026-11-28T23:30:00Z", new Date("2026-11-29T12:00+01:00"))).toEqual({
+      lead: "Updated today, ",
+      time: "00:30",
+      datetime: "2026-11-29T00:30",
     });
   });
 
   it("is undefined when nothing has been checked, so no line is drawn", () => {
-    expect(formatUpdated(undefined, new Date("2026-11-29T12:00+01:00"))).toBeUndefined();
+    expect(line(undefined, new Date("2026-11-29T12:00+01:00"))).toBeUndefined();
   });
 });
 

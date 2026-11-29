@@ -1,0 +1,4618 @@
+[
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/feed",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0001-listings-feed.example.test.html",
+    "finalUrl": "https://listings-feed.example.test/films"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/canaletto-the-art-of-venice/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0002-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/wild-horse-nine/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0003-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/wicker/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0004-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/the-hunger-games-sunrise-on-the-reaping/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0005-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/ebenezer/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0006-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/the-cat-in-the-hat/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0007-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/the-invite/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0008-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/young-washington/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0009-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/sense-and-sensibility-2026/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0010-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/wildwood/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0011-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/the-social-reckoning/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0012-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/the-further-mis-adventures-of-cliff-booth/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0013-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/teenage-sex-and-death-at-camp-miasma/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0014-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/resident-evil-2026/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0015-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/heart-of-the-beast/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0016-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/you-can-see-everything/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0017-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/north-by-northwest/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0018-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/bram-stokers-dracula/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0019-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/dune-1984/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0020-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/the-odyssey/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0021-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/johnny-mnemonic/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0022-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/focker-in-law/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0023-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/the-devils/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0024-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/celia/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0025-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/la-la-land/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0026-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/the-weight/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0027-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/the-aviator/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0028-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/the-rocky-horror-picture-show/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0029-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/t2-trainspotting/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0030-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://listings-feed.example.test/m/snowpiercer/in-english-in-barcelona",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "0031-listings-feed.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://secondary-listings.example.test/listings",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0032-secondary-listings.example.test.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/cartellera",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0033-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/por-que-no-escribo-nada",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0034-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/fatherland",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0035-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/f-espectador-cartas-de-estado",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0036-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/canaletto-y-el-arte-de-venecia",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0037-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/adolescencia-sexo-y-muerte-en-campamento-miasma",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0038-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/diarios-de-ozu",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0039-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/el-director",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0040-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/el-mal-padre",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0041-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/iron-boy",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0042-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/los-juegos-del-hambre-amanecer-en-la-cosecha",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0043-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/rose",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0044-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/la-oveja-shaun-mision-calabaza",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0045-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/scrooge-y-los-fantasmas-de-la-navidad",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0046-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/washington-el-origen-de-un-lider",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0047-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/wild-horse-nine",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0048-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/ruega-por-nosotras",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0049-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/hope",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0050-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/tiempos-de-ilusion",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0051-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/arriba-tutto",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0052-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/sentido-y-sensibilidad",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0053-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/la-invitacion",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0054-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/naza",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0055-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/digger",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0056-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/la-bola-negra",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0057-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/el-ser-querido",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0058-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/ahora-los-suegros-son-ellos",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0059-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/hechizo-bienvenidos-a-hexe",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0060-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/kotodama-el-camino-del-espejo",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0061-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/un-hombre-en-un-puente",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0062-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/inside-the-uffizi",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0063-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/luciano-pavarotti-live-from-central-park",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0064-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/el-dulce-porvenir",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0065-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/lisbon-story",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0066-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/andrea-chenier-festival-bregenz",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0067-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/amy",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0068-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/dune-parte-tres",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0069-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/talento-para-matar",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0070-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/puedes-verlo-todo",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0071-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/porco-rosso",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0072-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/con-la-muerte-en-los-talones",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0073-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/entre-fronteras",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0074-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/hora-y-veinte",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0075-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/carmen-st-margarethen-open-air-opera",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "file": "0076-barcelona.cines-verdi.com.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222843/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0077-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222808/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0078-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222811/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0079-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222829/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0080-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222812/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0081-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222803/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0082-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222794/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0083-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222798/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0084-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222773/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0085-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222797/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0086-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222748/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0087-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222796/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0088-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222799/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0089-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222792/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0090-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222795/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0091-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222793/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0092-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222747/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0093-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222832/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0094-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222764/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0095-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222765/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0096-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222763/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0097-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222805/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0098-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222806/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0099-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222790/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0100-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222736/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0101-verdibcn.admit-one.eu.html",
+    "finalUrl": "https://verdibcn.admit-one.eu/details/?err=Sessi%C3%B3%20no%20seleccionada%20o%20expirada."
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/221675/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0102-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222551/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0103-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/220047/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0104-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222272/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0105-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222273/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0106-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/220008/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0107-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222833/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0108-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222271/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0109-verdibcn.admit-one.eu.html",
+    "finalUrl": "https://verdibcn.admit-one.eu/tickets/?perfCode=222271"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/221985/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0110-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/222274/",
+    "status": 200,
+    "contentType": "text/html; charset=ISO-8859-1",
+    "file": "0111-verdibcn.admit-one.eu.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0381/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0112-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0381/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0113-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0381/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0114-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0381/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0115-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0382/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0116-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0381/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0117-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0381/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0118-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0381/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0119-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0382/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0120-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0382/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0121-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0382/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0122-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0382/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0123-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0382/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0124-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0382/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0125-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0388/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0126-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0388/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0127-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0388/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0128-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0388/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0129-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0388/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0130-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0388/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0131-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0682/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0132-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0682/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0133-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0388/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0134-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0682/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0135-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0682/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0136-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0682/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0137-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0682/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0138-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0682/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0139-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0608/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0140-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0608/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0141-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0608/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0142-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0608/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0143-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0608/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0144-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0608/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0145-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0608/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0146-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0610/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0147-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0610/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0148-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0610/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0149-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0610/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0150-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0610/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0151-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0610/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0152-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0610/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0153-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0442/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0154-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0442/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0155-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0442/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0156-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0442/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0157-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0442/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0158-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0442/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0159-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0442/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0160-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0091/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0161-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0091/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0162-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0091/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0163-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0091/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0164-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0091/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0165-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0091/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0166-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0091/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0167-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0764/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0168-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0764/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0169-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0764/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0170-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0764/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0171-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0764/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0172-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0764/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0173-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0764/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0174-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0808/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0175-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0808/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0176-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0808/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0177-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0808/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0178-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0808/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0179-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0808/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0180-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0808/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0181-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0136/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0182-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0136/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0183-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0136/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0184-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0136/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0185-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0136/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0186-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0136/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0187-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0136/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0188-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0447/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0189-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0447/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0190-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0447/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0191-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0447/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0192-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0447/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0193-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0447/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0194-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0447/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0195-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0747/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0196-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0747/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0197-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0747/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0198-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0747/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0199-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0747/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0200-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0747/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0201-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0747/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0202-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0581/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0203-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0581/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0204-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0581/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0205-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0581/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0206-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0581/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0207-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0581/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0208-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0581/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0209-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0873/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0210-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0873/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0211-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0873/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0212-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0873/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0213-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0873/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0214-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0873/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0215-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0873/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0216-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0850/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0217-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0850/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0218-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0850/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0219-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0850/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0220-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0850/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0221-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0850/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0222-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0850/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0223-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0544/d-2026-11-24/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0224-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0544/d-2026-11-25/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0225-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0544/d-2026-11-26/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0226-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0544/d-2026-11-27/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0227-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0544/d-2026-11-28/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0228-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0544/d-2026-11-29/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0229-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.sensacine.com/_/showtimes/theater-E0544/d-2026-11-30/",
+    "status": 200,
+    "contentType": "application/json",
+    "file": "0230-www.sensacine.com.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Canaletto+%26+the+Art+of+Venice",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0231-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/470671?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0232-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/470671/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0233-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/470671/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0234-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Wild+Horse+Nine",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0235-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/891621?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0236-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/891621/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0237-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/891621/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0238-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Wicker",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0239-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1195803?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0240-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1195803/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0241-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1195803/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0242-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Hunger+Games%3A+Sunrise+on+the+Reaping",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0243-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1300968?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0244-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1300968/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0245-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1300968/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0246-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Ebenezer",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0247-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1567605?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0248-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1567605/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0249-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1567605/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0250-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Cat+in+the+Hat",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0251-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1117898?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0252-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1117898/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0253-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1117898/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0254-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Invite",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0255-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/950028?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0256-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/950028/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0257-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/950028/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0258-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Young+Washington",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0259-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1308767?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0260-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1308767/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0261-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1308767/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0262-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Sense+and+Sensibility",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0263-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1503762?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0264-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1503762/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0265-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1503762/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0266-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Wildwood",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0267-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/791523?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0268-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/791523/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0269-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/791523/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0270-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Social+Reckoning",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0271-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1281331?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0272-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1281331/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0273-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1281331/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0274-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=THE+FURTHER+MIS-ADVENTURES+OF+CLIFF+BOOTH",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0275-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1457866?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0276-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1457866/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0277-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1457866/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0278-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Teenage+Sex+and+Death+at+Camp+Miasma",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0279-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1240889?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0280-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1240889/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0281-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1240889/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0282-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Resident+Evil",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0283-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1423191?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0284-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1423191/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0285-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1423191/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0286-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Heart+of+the+Beast",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0287-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1263337?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0288-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1263337/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0289-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1263337/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0290-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=You+Can+See+Everything",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0291-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1765072?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0292-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1765072/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0293-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1765072/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0294-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=North+by+Northwest",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0295-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/213?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0296-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/213/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0297-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/213/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0298-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Bram+Stoker%27s+Dracula",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0299-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/6114?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0300-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/6114/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0301-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/6114/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0302-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Dune",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0303-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/438631?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0304-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/438631/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0305-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/438631/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0306-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Odyssey",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0307-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1368337?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0308-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1368337/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0309-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1368337/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0310-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Johnny+Mnemonic",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0311-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/9886?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0312-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/9886/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0313-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/9886/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0314-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Focker+In-Law",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0315-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1400336?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0316-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1400336/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0317-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1400336/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0318-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Devils",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0319-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/31767?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0320-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/31767/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0321-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/31767/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0322-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Celia",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0323-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/69141?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0324-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/69141/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0325-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/69141/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0326-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=La+La+Land",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0327-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/313369?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0328-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/313369/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0329-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/313369/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0330-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Weight",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0331-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1433583?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0332-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1433583/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0333-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1433583/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0334-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Aviator",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0335-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1407251?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0336-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/2567?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0337-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/2567/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0338-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/2567/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0339-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Rocky+Horror+Picture+Show",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0340-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/36685?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0341-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/36685/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0342-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/36685/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0343-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=T2+Trainspotting",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0344-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/180863?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0345-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/180863/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0346-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/180863/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0347-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Snowpiercer",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0348-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/110415?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0349-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/110415/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0350-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/110415/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0351-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Avengers%3A+Doomsday",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0352-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1003596?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0353-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1003596/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0354-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1003596/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0355-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Hunger+Games%3A+Sunrise+on+the+Reaping",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0356-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1300968?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0357-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1300968/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0358-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1300968/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0359-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Dune%3A+Part+Three",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0360-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1170608?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0361-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1170608/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0362-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1170608/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0363-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Resident+Evil",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0364-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1423191?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0365-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1423191/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0366-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1423191/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0367-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Wildwood",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0368-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/791523?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0369-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/791523/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0370-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/791523/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0371-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Wild+Horse+Nine",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0372-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/891621?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0373-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/891621/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0374-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/891621/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0375-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Focker+In-Law",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0376-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1400336?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0377-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1400336/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0378-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1400336/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0379-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Hexed",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0380-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1538497?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0381-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1538497/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0382-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1538497/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0383-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Teenage+Sex+and+Death+at+Camp+Miasma",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0384-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1240889?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0385-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1240889/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0386-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1240889/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0387-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Invite",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0388-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/950028?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0389-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/950028/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0390-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/950028/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0391-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=It%27s+a+Wonderful+Life",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0392-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1585?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0393-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1585/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0394-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1585/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0395-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=A+Streetcar+Named+Desire",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0396-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1545279?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0397-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/702?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0398-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/702/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0399-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/702/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0400-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Weight",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0401-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1433583?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0402-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1433583/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0403-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1433583/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0404-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Cool+Hand+Luke",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0405-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/903?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0406-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/903/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0407-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/903/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0408-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Bonnie+and+Clyde",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0409-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/475?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0410-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/475/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0411-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/475/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0412-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=La+La+Land",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0413-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/313369?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0414-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/313369/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0415-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/313369/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0416-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Love+Actually",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0417-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/508?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0418-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/508/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0419-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/508/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0420-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Dune",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0421-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/438631?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0422-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/438631/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0423-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/438631/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0424-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Highlander",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0425-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/8009?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0426-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/8009/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0427-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/8009/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0428-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Odyssey",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0429-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1368337?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0430-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1368337/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0431-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1368337/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0432-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Social+Reckoning",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0433-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1281331?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0434-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1281331/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0435-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1281331/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0436-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Heart+of+the+Beast",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0437-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1263337?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0438-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1263337/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0439-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1263337/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0440-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Black+Swan",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0441-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/44214?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0442-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/44214/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0443-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/44214/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0444-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Sense+and+Sensibility",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0445-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1503762?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0446-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1503762/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0447-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1503762/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0448-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Wicker",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0449-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1195803?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0450-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1195803/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0451-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1195803/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0452-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Cat+in+the+Hat",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0453-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1117898?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0454-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1117898/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0455-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1117898/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0456-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=You+Can+See+Everything",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0457-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1765072?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0458-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1765072/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0459-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1765072/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0460-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Fatherland",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0461-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1437696?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0462-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1437696/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0463-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1437696/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0464-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Canaletto+y+el+arte+de+Venecia",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0465-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Canaletto+y+el+arte+de+Venecia",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0466-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/470671?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0467-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/470671/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0468-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/470671/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0469-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Adolescencia%2C+sexo+y+muerte+en+Campamento+Miasma",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0470-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Adolescencia%2C+sexo+y+muerte+en+Campamento+Miasma",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0471-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1240889?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0472-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1240889/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0473-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1240889/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0474-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Diarios+de+Ozu",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0475-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Diarios+de+Ozu",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0476-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1423984?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0477-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1423984/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0478-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1423984/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0479-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=El+mal+padre",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0480-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1736705?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0481-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1736705/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0482-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1736705/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0483-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Iron+Boy",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0484-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/947493?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0485-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/947493/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0486-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/947493/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0487-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Los+juegos+del+hambre%3A+Amanecer+en+la+cosecha",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0488-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Los+juegos+del+hambre%3A+Amanecer+en+la+cosecha",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0489-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1300968?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0490-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1300968/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0491-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1300968/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0492-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Rose",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0493-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1176962?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0494-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1176962/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0495-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1176962/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0496-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Scrooge+y+los+fantasmas+de+la+Navidad",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0497-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Scrooge+y+los+fantasmas+de+la+Navidad",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0498-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1567605?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0499-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1567605/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0500-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1567605/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0501-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Washington.+El+origen+de+un+l%C3%ADder",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0502-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Washington.+El+origen+de+un+l%C3%ADder",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0503-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1308767?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0504-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1308767/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0505-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1308767/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0506-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Wild+Horse+Nine",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0507-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/891621?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0508-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/891621/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0509-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/891621/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0510-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Tiempos+de+ilusi%C3%B3n",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0511-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Tiempos+de+ilusi%C3%B3n",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0512-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1404684?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0513-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1404684/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0514-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1404684/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0515-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Sentido+y+sensibilidad",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0516-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Sentido+y+sensibilidad",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0517-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1503762?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0518-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1503762/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0519-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1503762/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0520-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=La+invitaci%C3%B3n",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0521-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/597486?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0522-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/597486/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0523-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/597486/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0524-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Naza",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0525-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1755291?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0526-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1755291/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0527-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1755291/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0528-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Kotodama%2C+el+camino+del+espejo",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0529-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Kotodama%2C+el+camino+del+espejo",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0530-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1752136?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0531-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1752136/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0532-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1752136/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0533-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Amy+%28La+chica+de+tr%C3%A1s+del+nombre%29",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0534-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Dune%3A+Parte+Tres",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0535-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Dune%3A+Parte+Tres",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0536-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1170608?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0537-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1170608/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0538-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1170608/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0539-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Talento+para+matar",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0540-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Talento+para+matar",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0541-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1084409?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0542-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1084409/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0543-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1084409/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0544-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Porco+Rosso",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0545-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/11621?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0546-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/11621/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0547-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/11621/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0548-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Con+la+muerte+en+los+talones",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0549-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Con+la+muerte+en+los+talones",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0550-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/213?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0551-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/213/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0552-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/213/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0553-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Los+Juegos+del+Hambre%3A+Amanecer+en+la+cosecha",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0554-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Los+Juegos+del+Hambre%3A+Amanecer+en+la+cosecha",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0555-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1300968?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0556-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1300968/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0557-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1300968/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0558-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Scrooge+y+los+fantasmas+de+la+Navidad",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0559-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Scrooge+y+los+fantasmas+de+la+Navidad",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0560-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1567605?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0561-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1567605/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0562-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1567605/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0563-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Puedes+verlo+todo",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0564-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Puedes+verlo+todo",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0565-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1765072?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0566-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1765072/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0567-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1765072/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0568-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Hechizo%3A+Bienvenidos+a+Hexe",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0569-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Hechizo%3A+Bienvenidos+a+Hexe",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0570-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1538497?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0571-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1538497/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0572-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1538497/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0573-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Ahora+los+suegros+son+ellos",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0574-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Ahora+los+suegros+son+ellos",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0575-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1400336?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0576-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1400336/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0577-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1400336/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0578-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Wild+Horse+Nine",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0579-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/891621?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0580-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/891621/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0581-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/891621/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0582-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Clayface",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0583-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1400940?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0584-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1400940/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0585-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1400940/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0586-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Las+nuevas+desventuras+de+Cliff+Booth",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0587-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Las+nuevas+desventuras+de+Cliff+Booth",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0588-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1457866?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0589-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1457866/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0590-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1457866/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0591-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=C%C3%B3mo+robar+un+banco",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0592-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=C%C3%B3mo+robar+un+banco",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0593-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1291143?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0594-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1291143/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0595-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1291143/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0596-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Dune",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0597-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/438631?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0598-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/438631/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0599-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/438631/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0600-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=La+invitaci%C3%B3n",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0601-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/597486?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0602-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/597486/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0603-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/597486/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0604-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Adolescencia%2C+sexo+y+muerte+en+Campamento+Miasma",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0605-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Adolescencia%2C+sexo+y+muerte+en+Campamento+Miasma",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0606-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1240889?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0607-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1240889/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0608-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1240889/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0609-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Club+Kid",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0610-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1585239?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0611-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1585239/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0612-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1585239/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0613-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Fatherland",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0614-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1437696?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0615-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1437696/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0616-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1437696/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0617-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Sospechosos+habituales",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0618-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Sospechosos+habituales",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0619-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/629?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0620-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/629/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0621-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/629/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0622-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Terciopelo+azul",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0623-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Terciopelo+azul",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0624-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/793?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0625-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/793/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0626-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/793/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0627-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Dr%C3%A1cula+de+Bram+Stoker",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0628-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Dr%C3%A1cula+de+Bram+Stoker",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0629-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/6114?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0630-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/6114/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0631-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/6114/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0632-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Johnny+Mnemonic",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0633-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/9886?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0634-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/9886/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0635-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/9886/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0636-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=Ken+Russell%27s+The+Devils",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0637-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=Ken+Russell%27s+The+Devils",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0638-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/31767?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0639-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/31767/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0640-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/31767/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0641-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=El+Aviador",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0642-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=El+Aviador",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0643-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/2567?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0644-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/2567/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0645-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/2567/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0646-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=The+Rocky+Horror+Picture+Show",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0647-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/36685?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0648-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/36685/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0649-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/36685/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0650-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=La+Odisea",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0651-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=es-ES&query=La+Odisea",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0652-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1368337?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0653-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1368337/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0654-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/1368337/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0655-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/search/movie?language=en-US&query=T2+Trainspotting",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0656-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/180863?language=en-US&append_to_response=release_dates",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0657-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/180863/videos?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0658-api.themoviedb.org.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.themoviedb.org/3/movie/180863/credits?language=en-US",
+    "status": 200,
+    "contentType": "application/json;charset=utf-8",
+    "file": "0659-api.themoviedb.org.json"
+  }
+]

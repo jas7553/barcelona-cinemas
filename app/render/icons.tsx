@@ -10,7 +10,9 @@ import type { Cinema } from "../shared/listings.ts";
  * small sizes so the corners still read.
  */
 export function chamferFor(size: number): number {
-  if (size <= 20) return 0.22;
+  if (size <= 20) return 0.25;
+  // The logo's sizes.
+  if (size <= 28) return 0.22;
   if (size <= 36) return 0.17;
   return 0.125;
 }
@@ -97,10 +99,10 @@ type Chain = Cinema["chain"];
 
 /** Each chain's silhouette in a 32-unit box: shape and letters carry identity, not color alone. */
 const CHAIN_SHAPES: Readonly<Record<Chain, { shape: JSX.Element; textY: number }>> = {
-  Mooby: { shape: <rect x="2" y="2" width="28" height="28" rx="6" />, textY: 16 },
+  Mooby: { shape: <rect x="2" y="2" width="28" height="28" rx="3" />, textY: 16 },
   Cinesa: { shape: <circle cx="16" cy="16" r="15" />, textY: 16 },
   Yelmo: { shape: <polygon points="16,1 29.4,8.5 29.4,23.5 16,31 2.6,23.5 2.6,8.5" />, textY: 16 },
-  Verdi: { shape: <path d="M2 31V15a14 13 0 0 1 28 0v16z" />, textY: 18 },
+  Verdi: { shape: <path d="M2 31V16a14 14 0 0 1 28 0v15z" />, textY: 18 },
   Renoir: { shape: <polygon points="16,0 32,16 16,32 0,16" />, textY: 16 },
   Independent: { shape: <polygon points="16,1 31,12 25.3,30 6.7,30 1,12" />, textY: 18 },
 };

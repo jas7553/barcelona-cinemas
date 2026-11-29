@@ -73,7 +73,7 @@ describe("pages", () => {
 
   it("the 404 says so in a sentence and links home", () => {
     expect(body("/nope/")).toContain(
-      `<h1>Nothing's showing at this address.</h1><p><a href="/">Back to what's showing</a></p>`,
+      `<h1>Nothing’s showing at this address.</h1><p><a href="/">Back to what’s showing</a></p>`,
     );
   });
 });
@@ -83,7 +83,9 @@ describe("the error page", () => {
 
   it("says what happened and links home", () => {
     expect(html).toMatch(/^<!doctype html>/);
-    expect(html).toContain("Something went wrong on our end. Try again in a minute.");
+    expect(html).toContain(
+      `<h1>Something went wrong on our end.</h1><p class="lead">Try again in a minute.</p>`,
+    );
     expect(html).toMatch(/<a href="\/">[^<]+<\/a>/);
   });
 

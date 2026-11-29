@@ -15,7 +15,7 @@ html {
 body {
   display: flex;
   flex-direction: column;
-  min-block-size: 100dvh;
+  min-block-size: 100svh;
   margin: 0;
   overflow-wrap: break-word;
 }
@@ -41,8 +41,10 @@ a {
   text-underline-offset: 0.15em;
 }
 
-a:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  a:hover {
+    text-decoration: underline;
+  }
 }
 
 a:not(.prose section p a) {
@@ -116,7 +118,7 @@ body > footer {
   margin-inline-start: calc(-1 * var(--space-2));
 }
 
-.links [aria-current="page"] {
+.links [aria-current] {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: 2px;
@@ -132,6 +134,8 @@ body > footer {
 
 .logo .octagon {
   flex: none;
+  inline-size: var(--size-logo-mark);
+  block-size: var(--size-logo-mark);
   color: var(--accent);
 }
 
@@ -152,11 +156,14 @@ body > footer .bar {
 /* Type */
 
 main h1 {
-  font-family: var(--font-serif);
   font-size: var(--size-title);
   font-weight: 700;
   line-height: 1.1;
   text-wrap: balance;
+}
+
+.film-title {
+  font-family: var(--font-serif);
 }
 
 .lead {
@@ -198,7 +205,6 @@ main h1 {
 
 .prose section p,
 .prose section li {
-  font-family: var(--font-serif);
   font-size: var(--step-1);
   line-height: 1.6;
   text-wrap: pretty;
@@ -218,7 +224,6 @@ main h1 {
   align-items: center;
   gap: var(--space-2) var(--space-4);
   color: var(--muted);
-  font-family: var(--font-sans);
   font-size: var(--step--1);
   line-height: 1.5;
 }
@@ -270,8 +275,10 @@ main h1 {
   background: var(--surface);
 }
 
-.button:hover::before {
-  background: var(--secondary);
+@media (hover: hover) {
+  .button:hover::before {
+    background: var(--secondary);
+  }
 }
 
 .button[aria-pressed="true"] {
@@ -297,11 +304,17 @@ main h1 {
   background: var(--rule);
 }
 
+/* The status line is reserved even when empty, so it counts toward the gap to the next section. */
+
 .prose .status {
   min-block-size: 1lh;
+  margin-block-start: var(--space-2);
   color: var(--secondary);
-  font-family: var(--font-sans);
   font-size: var(--step-0);
+}
+
+.prose section:has(> .status:last-child) + section {
+  margin-block-start: var(--space-6);
 }
 
 /* Icons */

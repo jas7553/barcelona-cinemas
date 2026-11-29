@@ -75,6 +75,37 @@ describe.each(SHELLS)("%s", (_name, get) => {
   it("has no contact link", () => {
     expect(get()('a[href^="mailto:"], a[href^="tel:"]')).toHaveLength(0);
   });
+
+  it("sets its own copy with curly quotes and apostrophes", () => {
+    const $ = get();
+    $("[data-film-text], script, style").remove();
+    expect(text($("body").text())).not.toMatch(/['"]/);
+  });
+});
+
+describe("the current link", () => {
+  const current = ($: CheerioAPI) =>
+    $("[aria-current]")
+      .toArray()
+      .map((a) => [text($(a).text()), $(a).attr("aria-current")]);
+
+  it.each([
+    ["/", "Films"],
+    ["/cinemas/", "Cinemas"],
+    ["/about/", "About"],
+    ["/privacy/", "Privacy"],
+  ])("on %s is %s, the page itself", (path, label) => {
+    expect(current(page(path))).toEqual([[label, "page"]]);
+  });
+
+  it("on a film page is Films, the section it's in", () => {
+    expect(current(page("/film/900008/"))).toEqual([["Films", "true"]]);
+  });
+
+  it("isn't on the 404 or the error page", () => {
+    expect(current(page("/nope/"))).toEqual([]);
+    expect(current(load(errorPage(assets)))).toEqual([]);
+  });
 });
 
 describe("the footer's Updated line", () => {
@@ -134,8 +165,10 @@ describe("About", () => {
     expect($("main h2").length).toBeGreaterThanOrEqual(1);
   });
 
-  it("never explains how showtimes are collected", () => {
-    expect(text(page("/about/")("main").text())).not.toMatch(/scrap|crawl/i);
+  it("never explains how showtimes are collected, or hedges them", () => {
+    expect(text(page("/about/")("main").text())).not.toMatch(
+      /scrap|crawl|websites?|sources?|collect|gather|fetch|updated every|times can change/i,
+    );
   });
 });
 

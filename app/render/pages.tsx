@@ -12,7 +12,7 @@ export interface PageContext {
 
 type MaybeUpdated = Updated | undefined;
 
-const HOME_LINK = "Back to what's showing";
+const HOME_LINK = "Back to what’s showing";
 const TMDB_NOTICE = "This product uses the TMDB API but is not endorsed or certified by TMDB.";
 /** The TMDb logo's own aspect ratio, at a height well under the site's logo. */
 const TMDB_LOGO = { width: 100, height: 13 };
@@ -38,9 +38,11 @@ export function homePage({ doc }: PageContext, assets: Assets, updated: MaybeUpd
 
 export function filmPage(film: Film, assets: Assets, updated: MaybeUpdated): string {
   return renderDocument(
-    { title: film.title, updated },
+    { title: film.title, section: "films", within: true, updated },
     assets,
-    <h1 data-film-text="">{film.title}</h1>,
+    <h1 class="film-title" data-film-text="">
+      {film.title}
+    </h1>,
   );
 }
 
@@ -73,9 +75,8 @@ export function aboutPage(assets: Assets, updated: MaybeUpdated): string {
           What this is
         </h2>
         <p>
-          Barcelona’s cinemas show plenty of films, spread across a dozen websites. This puts them
-          on one list, so you can pick a good one and get to a showing with as little effort as
-          possible.
+          A list of what’s on at Barcelona’s cinemas, made so you can pick a good film and get to a
+          showing with as little effort as possible.
         </p>
         <p>
           It starts with films in English: the original version, with English audio. Choose “all
@@ -87,7 +88,7 @@ export function aboutPage(assets: Assets, updated: MaybeUpdated): string {
           How to use it
         </h2>
         <ol>
-          <li>Pick a film. The most relevant come first: well rated, and widely seen.</li>
+          <li>Pick a film. The most relevant come first: well rated and widely seen.</li>
           <li>Pick a time. Each film’s page lists every showing, day by day.</li>
           <li>Tap the time to book. It opens the cinema’s own booking page.</li>
         </ol>
@@ -98,7 +99,6 @@ export function aboutPage(assets: Assets, updated: MaybeUpdated): string {
         </h2>
         <p>
           Posters, ratings, synopses and cast come from TMDB, the community-built film database.
-          Times can change, so the cinema’s booking page has the final word.
         </p>
         <p class="credit">
           <img src={assets.tmdbLogo} alt="TMDB" width={TMDB_LOGO.width} height={TMDB_LOGO.height} />
@@ -165,7 +165,7 @@ export function notFoundPage(assets: Assets, updated: MaybeUpdated): string {
     { title: "Page not found", updated },
     assets,
     <div class="prose">
-      <h1>Nothing's showing at this address.</h1>
+      <h1>Nothing’s showing at this address.</h1>
       <p>
         <a href="/">{HOME_LINK}</a>
       </p>
@@ -179,7 +179,8 @@ export function errorPage(assets: Assets): string {
     { title: "Something went wrong", script: false },
     assets,
     <div class="prose">
-      <h1>Something went wrong on our end. Try again in a minute.</h1>
+      <h1>Something went wrong on our end.</h1>
+      <p class="lead">Try again in a minute.</p>
       <p>
         <a href="/">{HOME_LINK}</a>
       </p>

@@ -15,8 +15,8 @@ export function latestCheckedAt(
 }
 
 export interface Updated {
-  /** "today", "yesterday", "Wednesday 25" or "November 18". */
-  day: string;
+  /** The line up to its time: "Updated today, ", "Updated Wednesday 25, ", "Updated November 18, ". */
+  lead: string;
   /** Madrid's `HH:MM`. */
   time: string;
   /** Madrid's wall clock as `YYYY-MM-DDTHH:MM`, for a `<time datetime>`. */
@@ -52,11 +52,9 @@ export function describeUpdated(
         : daysAgo < 7
           ? `${weekday.format(date)} ${dayOfMonth}`
           : `${month.format(date)} ${dayOfMonth}`;
-  return { day, time: checked.time, datetime: `${checked.date}T${checked.time}` };
-}
-
-/** "Updated today, 05:00". */
-export function formatUpdated(latestCheckedAt: string | undefined, now: Date): string | undefined {
-  const updated = describeUpdated(latestCheckedAt, now);
-  return updated && `Updated ${updated.day}, ${updated.time}`;
+  return {
+    lead: `Updated ${day}, `,
+    time: checked.time,
+    datetime: `${checked.date}T${checked.time}`,
+  };
 }

@@ -19,6 +19,8 @@ export const CHAINS: readonly Cinema["chain"][] = [
   "Independent",
 ];
 const OCTAGON_SIZES = [16, 24, 28, 44, 64];
+/** A cinema icon beside a showtime. */
+const SHOWTIME_ICON = 20;
 
 /** The sheet's own layout; it never reaches the site's stylesheet. */
 const SHEET_CSS = `
@@ -79,6 +81,15 @@ export function iconSheet(
             <figcaption>Accent</figcaption>
           </figure>
         </section>
+        <h2 class="label">At showtime size, {SHOWTIME_ICON}px</h2>
+        <section class="row">
+          {CHAINS.map((chain) => (
+            <figure key={chain}>
+              <CinemaIcon chain={chain} code={firstOf(chain)?.code ?? "Xx"} size={SHOWTIME_ICON} />
+              <figcaption>{chain}</figcaption>
+            </figure>
+          ))}
+        </section>
         <h2 class="label">Every registry cinema</h2>
         <section class="row">
           {cinemas.map((cinema) => (
@@ -113,7 +124,7 @@ export function iconSheet(
         <h2 class="label">Buttons</h2>
         <section class="row surface">
           <button type="button" class="button">
-            Forget films I've seen
+            Forget films I’ve seen
           </button>
           <button type="button" class="button" aria-pressed="true">
             On

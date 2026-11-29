@@ -1,6 +1,7 @@
 /** Privacy's forget button: clears the films marked seen and says so in its status line. */
 import { SEEN_KEY } from "./seen.ts";
 
+const NOTHING = "Nothing is marked seen.";
 const DONE = "Done. Nothing is marked seen now.";
 
 /**
@@ -12,19 +13,23 @@ export function setUpForget(root: Document, storage: () => Storage): void {
   const status = root.querySelector("[data-forget-status]");
   if (!button || !status) return;
 
-  const stored = () => {
+  /** Only a non-empty list counts: an empty or unreadable value marks nothing seen. */
+  const kept = () => {
     try {
-      return storage().getItem(SEEN_KEY) !== null;
+      const seen: unknown = JSON.parse(storage().getItem(SEEN_KEY) ?? "null");
+      return Array.isArray(seen) && seen.length > 0;
     } catch {
       return false;
     }
   };
   const sync = () => {
-    const kept = stored();
-    button.disabled = !kept;
-    if (kept) {
+    if (kept()) {
+      button.disabled = false;
       button.removeAttribute("aria-disabled");
       status.textContent = "";
+    } else if (button.getAttribute("aria-disabled") !== "true") {
+      button.disabled = true;
+      status.textContent = NOTHING;
     }
   };
   sync();

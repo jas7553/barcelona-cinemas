@@ -15,8 +15,24 @@ test("the forget button clears the films marked seen and announces it", async ({
   await expect(live).not.toHaveCount(0);
   await expect(live.filter({ hasText: /\S/ })).toHaveCount(0);
 
-  await page.getByRole("button", { name: /forget/i }).click();
+  // From the keyboard: WebKit doesn't focus a button on click.
+  const button = page.getByRole("button", { name: /forget/i });
+  await button.focus();
+  await page.keyboard.press("Enter");
 
   await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), SEEN)).toBeNull();
   await expect(live.filter({ hasText: /\S/ })).toHaveCount(1);
+  await expect(button).toHaveAttribute("aria-disabled", "true");
+  await expect(button).toBeFocused();
+});
+
+test("with nothing marked seen, the button is off and says so", async ({ page }) => {
+  await page.goto("/privacy/");
+  await page.evaluate((key) => {
+    localStorage.setItem(key, "[]");
+  }, SEEN);
+  await page.reload();
+
+  await expect(page.getByRole("button", { name: /forget/i })).toBeDisabled();
+  await expect(page.getByRole("status")).toHaveText("Nothing is marked seen.");
 });

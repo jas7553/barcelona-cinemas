@@ -73,6 +73,12 @@ test("checkTypeFamilies fails on bad/off-token", async ({ page }) => {
   expect(failure).toMatch(/the page title is in Georgia, not Newsreader/);
 });
 
+test("checkTypeFamilies fails on a site page title that isn't sans", async ({ page }) => {
+  await page.goto("/bad/off-token");
+  const failure = await failureOf(checkTypeFamilies(page, false));
+  expect(failure).toMatch(/the page title is in Georgia, not Schibsted Grotesk/);
+});
+
 test("the separator check passes the Catalan punt volat", async ({ page }) => {
   await page.goto("/bad/separator");
   expect(await failureOf(checkNoSeparators(page))).not.toMatch(/l·l/);

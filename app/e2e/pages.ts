@@ -11,7 +11,7 @@ export interface PageEntry {
   readonly status: 200 | 404;
   /** What must work with JavaScript off (checks/no-js.ts). */
   readonly noJs: { readonly listings: boolean; readonly filterForm: boolean };
-  /** Its h1 is a page title in Newsreader (brief, Type: film, About and Privacy). */
+  /** Its h1 is the film's title, in Newsreader; every other page title is in Schibsted Grotesk. */
   readonly serifTitle: boolean;
 }
 
@@ -52,14 +52,14 @@ export const PAGES: readonly PageEntry[] = [
     noJs: BARE,
     serifTitle: false,
   },
-  { page: "about", state: "default", path: "/about/", status: 200, noJs: BARE, serifTitle: true },
+  { page: "about", state: "default", path: "/about/", status: 200, noJs: BARE, serifTitle: false },
   {
     page: "privacy",
     state: "default",
     path: "/privacy/",
     status: 200,
     noJs: BARE,
-    serifTitle: true,
+    serifTitle: false,
   },
   {
     page: "not-found",

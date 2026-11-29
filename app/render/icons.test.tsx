@@ -10,6 +10,9 @@ describe("the octagon", () => {
     expect(chamferFor(64)).toBe(0.125);
     expect(chamferFor(28)).toBeGreaterThan(chamferFor(64));
     expect(chamferFor(16)).toBeGreaterThan(chamferFor(28));
+    // The logo, 28px and 24px on a phone: any shallower and it reads as a rounded square.
+    expect(chamferFor(28)).toBe(0.22);
+    expect(chamferFor(24)).toBe(0.22);
   });
 
   it("has eight corners with 45° cuts", () => {

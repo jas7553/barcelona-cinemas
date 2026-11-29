@@ -36,8 +36,8 @@ export async function checkSurfaces(page: Page): Promise<void> {
 }
 
 /**
- * Brief, Type: Schibsted Grotesk sets everything the site says itself (the body, header and
- * footer); Newsreader sets a page title that is one (`serifTitle`).
+ * Brief, Type: Schibsted Grotesk sets everything the site says itself (the body, header, footer
+ * and its own page titles); Newsreader sets a page title that is the film's (`serifTitle`).
  */
 export async function checkTypeFamilies(page: Page, serifTitle: boolean): Promise<void> {
   const problems = await page.evaluate((serif) => {
@@ -61,7 +61,11 @@ export async function checkTypeFamilies(page: Page, serifTitle: boolean): Promis
       [...document.querySelectorAll("footer:not(main *) a")],
       "Schibsted Grotesk",
     );
-    if (serif) expect("the page title", [...document.querySelectorAll("main h1")], "Newsreader");
+    expect(
+      "the page title",
+      [...document.querySelectorAll("main h1")],
+      serif ? "Newsreader" : "Schibsted Grotesk",
+    );
     return [...new Set(found)];
   }, serifTitle);
   if (problems.length > 0) throw new Error(`type families:\n  ${problems.join("\n  ")}`);

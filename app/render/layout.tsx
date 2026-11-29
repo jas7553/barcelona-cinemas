@@ -19,13 +19,16 @@ export interface Assets {
   tmdbLogo: string;
 }
 
-/** The header or footer link a page is, marked `aria-current="page"`. */
+/** The header and footer links. */
 type Section = "films" | "cinemas" | "about" | "privacy";
 
 export interface PageShell {
   /** Before the site's name in `<title>`; the home page has none. */
   title?: string;
+  /** Its link is marked `aria-current`: "page", or "true" when the page is only `within` it. */
   section?: Section;
+  /** Under the section's page rather than it, as a film page is under Films. */
+  within?: boolean;
   /** A static page, such as the error page, runs no script. */
   script?: boolean;
   /** When listings were last updated; no line when unknown. */
@@ -34,8 +37,10 @@ export interface PageShell {
 
 export function renderDocument(shell: PageShell, assets: Assets, main: ComponentChildren): string {
   const title = shell.title === undefined ? SITE_NAME : `${shell.title} | ${SITE_NAME}`;
+  const current = (section: Section) =>
+    shell.section !== section ? undefined : shell.within === true ? "true" : "page";
   const link = (section: Section, href: string, label: string) => (
-    <a href={href} aria-current={shell.section === section ? "page" : undefined}>
+    <a href={href} aria-current={current(section)}>
       {label}
     </a>
   );
@@ -76,7 +81,8 @@ export function renderDocument(shell: PageShell, assets: Assets, main: Component
             <div class="meta">
               {updated && (
                 <p>
-                  Updated {updated.day}, <time datetime={updated.datetime}>{updated.time}</time>
+                  {updated.lead}
+                  <time datetime={updated.datetime}>{updated.time}</time>
                 </p>
               )}
               <p>Popcorn not included.</p>
