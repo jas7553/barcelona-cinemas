@@ -14,13 +14,13 @@ import { checkNoOverflow } from "./checks/overflow.ts";
 import { checkNoSeparators } from "./checks/separators.ts";
 import { checkTapTargets } from "./checks/tap-targets.ts";
 import { checkTimes } from "./checks/times.ts";
-import { expect, test } from "./fixtures.ts";
+import { STUB_URL, expect, test } from "./fixtures.ts";
 import { PAGES, type PageEntry } from "./pages.ts";
 import { VIEWPORTS, contextFor } from "./viewports.ts";
 
 const phone = VIEWPORTS[0];
 if (!phone) throw new Error("no viewports");
-test.use(contextFor(phone));
+test.use({ ...contextFor(phone), baseURL: STUB_URL });
 
 test("no bad page is in the registry", () => {
   expect(PAGES.filter((p) => p.path.startsWith("/bad/"))).toEqual([]);
@@ -127,8 +127,13 @@ test("the console check fails on bad/console-error", async ({ page }) => {
 
 test.describe("with JavaScript on", () => {
   test("the no-JS check fails, since the noscript form never shows", async ({ page }) => {
-    const entry = PAGES.find((p) => p.noJs.filterForm);
-    if (!entry) throw new Error("no registered page has a filter form");
+    const entry: PageEntry = {
+      page: "stub",
+      state: "home",
+      path: "/",
+      status: 200,
+      noJs: { listings: true, filterForm: true },
+    };
     await expect(checkNoJs(page, entry)).rejects.toThrow(/<noscript> form/);
   });
 });
@@ -140,6 +145,7 @@ test.describe("with JavaScript off", () => {
     page: "bad",
     state: bad,
     path: `/bad/${bad}`,
+    status: 200,
     noJs: { listings: true, filterForm: false },
   });
 

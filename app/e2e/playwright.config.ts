@@ -1,13 +1,14 @@
 import { execFileSync } from "node:child_process";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import { MADRID_TZ } from "../shared/madrid.ts";
 
 /**
- * E2E_PORT, or a free port. Workers load this file again, so the pick goes
- * back into the environment they inherit.
+ * The port in `name`, or a free one. Workers load this file again, so the pick
+ * goes back into the environment they inherit.
  */
-function port(): number {
-  const fromEnv = process.env["E2E_PORT"];
+function port(name: "E2E_PORT" | "E2E_STUB_PORT"): number {
+  const fromEnv = process.env[name];
   const chosen =
     fromEnv ??
     execFileSync(
@@ -18,12 +19,13 @@ function port(): number {
       ],
       { encoding: "utf8" },
     ).trim();
-  process.env["E2E_PORT"] = chosen;
+  process.env[name] = chosen;
   return Number(chosen);
 }
 
-const PORT = port();
+const PORT = port("E2E_PORT");
 const BASE_URL = `http://127.0.0.1:${PORT}`;
+const STUB_PORT = port("E2E_STUB_PORT");
 const CI = Boolean(process.env["CI"]);
 
 /** iPhone geometry on full Chromium: the headless shell never restores from bfcache. */
@@ -71,12 +73,22 @@ export default defineConfig({
     },
   ],
 
-  // The seam: the renderer replaces this server, at the same baseURL.
-  webServer: {
-    command: "npx tsx stub-server.ts",
-    url: BASE_URL,
-    env: { E2E_PORT: String(PORT) },
-    reuseExistingServer: false,
-    stdout: "ignore",
-  },
+  webServer: [
+    {
+      // Builds the assets, then serves the fixture through the renderer.
+      command: "npm run serve",
+      cwd: path.join(import.meta.dirname, "../.."),
+      url: BASE_URL,
+      env: { E2E_PORT: String(PORT) },
+      reuseExistingServer: false,
+      stdout: "ignore",
+    },
+    {
+      command: "npx tsx stub-server.ts",
+      url: `http://127.0.0.1:${STUB_PORT}`,
+      env: { E2E_STUB_PORT: String(STUB_PORT) },
+      reuseExistingServer: false,
+      stdout: "ignore",
+    },
+  ],
 });

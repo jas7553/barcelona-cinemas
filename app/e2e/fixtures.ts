@@ -2,6 +2,9 @@ import { test as base, type BrowserContext } from "@playwright/test";
 
 export { expect } from "@playwright/test";
 
+/** The stub site (stub-server.ts), whose pages the meta tests prove the checks on. */
+export const STUB_URL = `http://127.0.0.1:${process.env["E2E_STUB_PORT"] ?? ""}`;
+
 /** A grey 2×3 PNG, a poster's shape. */
 const PLACEHOLDER = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAAAAACcgYFdAAAADUlEQVR4nGOYOZMBjAAQLAOXGA+xGQAAAABJRU5ErkJggg==",

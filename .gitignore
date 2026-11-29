@@ -61,3 +61,6 @@ shots/
 # Tool caches
 .eslintcache
 *.tsbuildinfo
+
+# Built site (npm run build)
+dist/

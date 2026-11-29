@@ -1,5 +1,5 @@
 import { checkNoJs } from "./checks/no-js.ts";
-import { test } from "./fixtures.ts";
+import { expect, test } from "./fixtures.ts";
 import { PAGES } from "./pages.ts";
 import { VIEWPORTS, contextFor } from "./viewports.ts";
 
@@ -16,3 +16,23 @@ for (const entry of PAGES) {
     });
   }
 }
+
+test("the header and footer links go to their pages", async ({ page }) => {
+  await page.goto("/");
+  for (const [name, heading] of [
+    ["Cinemas", "Cinemas"],
+    ["About", "About"],
+    ["Privacy", "Privacy"],
+    ["Films", "Films"],
+  ] as const) {
+    await page.getByRole("link", { name, exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    await expect(page.getByRole("link", { name, exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  }
+  await page.getByRole("link", { name: "Paper Moons" }).click();
+  await expect(page).toHaveURL(/\/film\/900008\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Paper Moons");
+});

@@ -15,7 +15,9 @@ import type { PageEntry } from "../pages.ts";
 export async function checkNoJs(page: Page, entry: PageEntry): Promise<void> {
   const problems: string[] = [];
   const response = await page.goto(entry.path);
-  if (!response?.ok()) throw new Error(`no-JS: ${entry.path} answered ${response?.status()}`);
+  if (response?.status() !== entry.status) {
+    throw new Error(`no-JS: ${entry.path} answered ${response?.status()}, not ${entry.status}`);
+  }
 
   const links = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLAnchorElement>("a[href]")]

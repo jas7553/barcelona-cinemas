@@ -1,10 +1,14 @@
 /** The render Lambda: Function URL requests (payload v2) and keep-warm pings. */
-import type { DocumentLoader } from "./document.ts";
-import type { respond } from "./respond.ts";
+import { GetObjectCommand, NoSuchKey, S3Client, S3ServiceException } from "@aws-sdk/client-s3";
+import { encode } from "./compress.ts";
+import { createDocumentLoader, type DocumentLoader } from "./document.ts";
+import { respond as renderCore } from "./respond.ts";
 
 export interface FunctionUrlEvent {
   rawPath: string;
   rawQueryString: string;
+  /** Lowercase names. */
+  headers?: Record<string, string | undefined>;
   requestContext: { http: { method: string } };
 }
 
@@ -16,24 +20,76 @@ interface FunctionUrlResult {
   statusCode: number;
   headers: Record<string, string>;
   body: string;
+  isBase64Encoded?: boolean;
 }
 
 interface HandlerDeps {
   loader: DocumentLoader;
   now: () => Date;
-  respond?: typeof respond;
+  respond?: typeof renderCore;
 }
 
 /** A ping resolves to undefined. */
 export function createHandler(
   deps: HandlerDeps,
 ): (event: FunctionUrlEvent | WarmEvent) => Promise<FunctionUrlResult | undefined> {
-  throw new Error("not implemented", { cause: deps });
+  const { loader, now, respond = renderCore } = deps;
+  return async (event) => {
+    if ("source" in event) {
+      await loader.get();
+      return undefined;
+    }
+    const doc = await loader.get();
+    const request = {
+      method: event.requestContext.http.method,
+      path: event.rawPath,
+      rawQuery: event.rawQueryString,
+    };
+    const response = respond(request, now(), doc);
+    const encoded = encode(response, event.headers?.["accept-encoding"]);
+    return encoded.encoded
+      ? {
+          statusCode: encoded.status,
+          headers: encoded.headers,
+          body: encoded.body.toString("base64"),
+          isBase64Encoded: true,
+        }
+      : { statusCode: encoded.status, headers: encoded.headers, body: response.body };
+  };
 }
 
-/** Reads `v2/listings.json` from the `CACHE_BUCKET` bucket. */
-export function handler(
-  event: FunctionUrlEvent | WarmEvent,
-): Promise<FunctionUrlResult | undefined> {
-  return Promise.reject(new Error("not implemented", { cause: event }));
+const DOCUMENT_KEY = "v2/listings.json";
+
+/**
+ * The document's text from S3, or undefined when there is none. The role may only GetObject, so S3
+ * answers a missing key with AccessDenied (403) rather than NoSuchKey.
+ */
+export function s3DocumentReader(
+  client: Pick<S3Client, "send">,
+  bucket: string | undefined,
+): () => Promise<string | undefined> {
+  return async () => {
+    if (!bucket) throw new Error("CACHE_BUCKET is not set");
+    try {
+      const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: DOCUMENT_KEY }));
+      return await object.Body?.transformToString("utf-8");
+    } catch (error) {
+      const missing =
+        error instanceof NoSuchKey ||
+        (error instanceof S3ServiceException && error.$metadata.httpStatusCode === 403);
+      if (missing) return undefined;
+      throw error;
+    }
+  };
 }
+
+const clock = () => new Date();
+
+/** Reads `v2/listings.json` from the `CACHE_BUCKET` bucket. Module scope, so warm calls reuse it. */
+export const handler = createHandler({
+  loader: createDocumentLoader({
+    read: s3DocumentReader(new S3Client({}), process.env["CACHE_BUCKET"]),
+    now: clock,
+  }),
+  now: clock,
+});

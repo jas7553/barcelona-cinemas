@@ -1,5 +1,5 @@
-// Serves app/e2e/stub/ with clean URLs and a strict stand-in CSP, until the
-// renderer replaces it and brings the real policy.
+// Serves app/e2e/stub/ with clean URLs and a strict stand-in CSP: the pages
+// the meta tests prove the checks on (meta.spec.ts).
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
@@ -36,9 +36,11 @@ function fileFor(urlPath: string): string | undefined {
   return path.join(ROOT, relative);
 }
 
-const port = Number(process.env["E2E_PORT"]);
+const port = Number(process.env["E2E_STUB_PORT"]);
 if (!Number.isInteger(port) || port <= 0) {
-  throw new Error(`E2E_PORT must be a port number, got ${String(process.env["E2E_PORT"])}`);
+  throw new Error(
+    `E2E_STUB_PORT must be a port number, got ${String(process.env["E2E_STUB_PORT"])}`,
+  );
 }
 
 createServer((req, res) => {

@@ -36,7 +36,7 @@ const TIME_TS = read("src/domain/time.ts");
 
 describe("FACT B — the render timezone", () => {
   it("pins every command in the build script, not just the renderer", () => {
-    const build = JSON.parse(PACKAGE_JSON).scripts.build;
+    const build = JSON.parse(PACKAGE_JSON).scripts["legacy:build"];
     const commands = build.split("&&").map((c) => c.trim());
     const timed = commands.filter((c) => c.startsWith("vite ") || c.includes("scripts/render.mjs") || c.startsWith("TZ="));
 
