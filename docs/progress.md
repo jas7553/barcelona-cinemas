@@ -9,7 +9,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 | 1 TypeScript foundation + guardrails | — | done | #186 |
 | 2 Port the pipeline | data | done | #187 |
 | 3 Extend the data | data | done | #192 |
-| 4 Renderer and infrastructure | UI | not started | |
+| 4 Renderer and infrastructure | UI | in progress | |
 | 5 Visual foundation | UI | not started | |
 | 6 Home | — | not started | |
 | 7 Film page | — | not started | |
@@ -18,7 +18,8 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 
 ## Open questions
 
-(none)
+- **Unknown film addresses (slice 4; touches the 2026-11-24 ended-films decision).** Nothing remembers a film's ID once it leaves the document (30 days after its last showing), so the renderer can't tell a retired film from a typo, and legacy film slugs (the old site's URLs) won't match any new ID at cutover. Options: (a) any unknown `/film/<id>/` redirects home with a **302**, not 301; (b) the pipeline keeps retired IDs for longer and the renderer reads them (a schema change, or the renderer reading pipeline state); (c) unknown IDs 404. **Recommend (a):** it covers retired films and legacy bookmarks with no new storage, and 302 because browsers cache a 301 for good, and a repertory film that comes back under the same TMDb ID would stay unreachable from that bookmark. Building (a) provisionally, in one place in the router.
+- **404 and error page wording (slice 4; the brief doesn't settle it).** Recommend 404: "This film isn't on any screen we know of." + "Back to what's showing" (home link); error page: "Something went wrong on our end. Try again in a minute." Provisional until you say otherwise.
 
 ## Decided
 
@@ -30,6 +31,27 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 ## Slice log
 
 (Each slice adds its task breakdown, decisions made without escalation, rejected review findings, and plan changes here.)
+
+### Slice 4: Renderer and infrastructure
+
+Branch `slice/4-renderer`.
+
+**Approach.** A TypeScript render Lambda (esbuild via SAM) behind a Lambda Function URL with OAC; CloudFront's default behavior goes to it uncached (CachingDisabled, AllViewerExceptHostHeader), `/assets/*` (hashed, immutable) and a no-store error-page path stay on S3. The handler is a pure `(request, now, document) → response` core plus thin adapters: the Lambda URL event and a local Node server (fixture document, production headers) that e2e now runs against. Data: `v2/listings.json` read at start and re-read once older than 60 s. Redirects move from the CloudFront Function into the router; the CloudFront Function, `SsgFunction`, its alarm, IAM and the 404 custom error responses go. A renderer exception propagates (Lambda `Errors` alarm, free) and CloudFront shows the static error page for 5xx with error caching TTL 0; no new custom metrics (the free 10 are used). CSP stays in the response headers policy, one TS constant is the source, and a test pins `template.yaml` to it; the e2e server sends the same headers. Keep-warm: an EventBridge schedule every 5 min. Pages bare (slices 5–8 fill them).
+
+**Tasks**
+
+| # | Task | Role | Runs |
+|---|---|---|---|
+| T0 | Router and handler tests from the plan only: the URL table (routes, `/day/<date>/` → `/?date=`, `/film/<id>/<date>/` → `/film/<current>/` in one hop, `/cinema/<id>/…` → `/cinemas/#<id>`, `previous_ids` → current, unknown film → 302 home, trailing-slash 301, unknown path 404), methods (GET/HEAD; else 405), status and `Cache-Control` per response class, query strings kept, document re-read after 60 s, missing document. Typed stubs. Accept: compile, fail for the right reason. | Test writer | first |
+| T1 | Renderer: core, router, data loader, Lambda adapter, bare pages (`/`, film, `/cinemas/` with `#<id>` anchors, About, Privacy, 404, error), client/asset build with content hashes and a manifest, local server, e2e pointed at it (`pages.ts` gets every page), CSP constant. Legacy `build` → `legacy:build`. Accept: T0 green; `npm run check`, `npm test`, `npm run e2e`, `budgets`, `shots`. | Subtle builder | after T0 |
+| T2 | Infra: `RenderFunction` + URL + OAC + permissions, distribution behaviors, error page path, keep-warm, `RenderErrorAlarm`, SSG/UrlRewrite removal, ApiFunction's SSG wiring removed (pytest green), CSP policy = the constant (with test), `deploy.sh` rewritten (build assets, sam build/deploy, assets sync, forced TS refresh, no invalidations). Accept: cfn-lint, `sam validate --lint`, `sam build` packages the handler, pytest. | Subtle builder | parallel with T0/T1 (interface fixed below) |
+| T3 | Verify, code review + `/security-review` flagged to user, `slice-done`, PR. | Orchestrator | last |
+
+Interface between T1 and T2: handler `app/render/handler.ts` exporting `handler` (Function URL payload v2, plus `{"source":"warm"}` pings); `npm run build` writes `dist/site/assets/*` (served at `/assets/*`) and `dist/site/errors/5xx.html` (served at `/errors/5xx.html`); env `CACHE_BUCKET`, key `v2/listings.json`.
+
+**Decisions (no escalation needed)**
+- HTML gets `Cache-Control: no-cache` (not `no-store`, which can block bfcache) and CloudFront's CachingDisabled policy.
+- Template CSP becomes the new site's (`img-src 'self' https://image.tmdb.org`, legacy script hashes dropped): `redesign` can't deploy the old site once `SsgFunction` is gone.
 
 ### Slice 3: Extend the data
 
