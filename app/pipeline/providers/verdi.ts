@@ -9,12 +9,21 @@
  * refresh's films. The film pages stay one at a time: their host has blocked this client before.
  */
 import { z } from "zod";
+import { cinemaDay } from "../../shared/madrid.ts";
 import { getOk } from "../http.ts";
-import { normalizeSubtitleLang, scrapedFilm } from "../normalize.ts";
+import { normalizeSubtitleLang, scrapedFilm, showingStart } from "../normalize.ts";
 import { reportPartialFailure } from "../errors.ts";
 import { reconcile } from "../reconcile.ts";
-import type { Provider, ScrapedFilm, ScrapedShowing } from "../types.ts";
-import { buildShowing, mapPool } from "./support.ts";
+import type { Provider, ScrapedFilm, ScrapedShowing, VersionAudio } from "../types.ts";
+import { isEvent } from "../events.ts";
+import {
+  buildShowing,
+  filmsOnly,
+  mapPool,
+  sourceCinemas,
+  type LabelReading,
+  type ListedFilm,
+} from "./support.ts";
 
 const VERDI = "verdi";
 
@@ -114,18 +123,40 @@ export function parseSessions(html: string): VerdiSession[] {
   );
 }
 
-/** V.O. (original-version) sessions: the label starts "V.O". */
-export function isVo(label: string): boolean {
-  return label.trim().toUpperCase().startsWith("V.O");
+/** A label uppercased with accents removed, so CATALÁN and CATALÀ read alike. */
+function foldLabel(label: string): string {
+  return label.trim().normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
 }
 
-/**
- * The legacy filter: V.O. sessions only, and no film without one. The sala lookups run on what
- * this leaves.
- */
-export function legacyEnglishOnly(film: VerdiFilm): VerdiFilm | undefined {
-  const sessions = film.sessions.filter((session) => isVo(session.label));
-  return sessions.length > 0 ? { ...film, sessions } : undefined;
+/** Labels naming only the language heard: Verdi shows Spanish films in Spanish this way. */
+const SPOKEN: Readonly<Record<string, string>> = {
+  CASTELLA: "es",
+  CASTELLANO: "es",
+  CATALA: "ca",
+  CATALAN: "ca",
+};
+
+/** The label for a screening with no dialogue: the original, with no language heard. */
+const NO_DIALOGUE = "SENSE DIALEGS";
+
+/** The label of an opera relay, which the site doesn't list (see `isEvent`). */
+const EVENT_LABEL = "OPERA";
+
+/** A session button's version and audio ("V.O. SUB. CASTELLÀ"); `undefined` for a label it can't read. */
+export function verdiVersion(label: string): VersionAudio | undefined {
+  const normalized = foldLabel(label);
+  if (normalized === NO_DIALOGUE) return { version: "original", audio_lang: "none" };
+  if (normalized.startsWith("V.O")) return { version: "original" };
+  return SPOKEN[normalized] === undefined
+    ? undefined
+    : { version: "original", audio_lang: "other" };
+}
+
+/** `verdiVersion`, naming the language heard where the version waits on the film's language. */
+function readLabel(label: string): LabelReading | undefined {
+  const reading = verdiVersion(label);
+  const spoken = SPOKEN[foldLabel(label)];
+  return reading && spoken !== undefined ? { ...reading, spoken } : reading;
 }
 
 /** Session ids by time slot, each slot's latest date first: a slot's sessions share a sala. */
@@ -163,7 +194,8 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
 
   return {
     name: VERDI,
-    async fetch({ fetcher, registry, log, previousFilms }) {
+    fullProgramme: true,
+    async fetch({ fetcher, now, registry, log, previousFilms }) {
       for (const [id, cinema] of salaMapFromFilms(previousFilms)) salas.set(id, cinema);
 
       const lookup = async (id: string): Promise<string | undefined> => {
@@ -184,7 +216,7 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
         return undefined;
       };
 
-      // The one failure that means "Verdi is unreachable" rather than "nothing in English": it
+      // The one failure that means "Verdi is unreachable" rather than "nothing listed": it
       // propagates. One bad film page is skipped and counted.
       const cartellera = await getOk(fetcher, `${VERDI_BASE}/cartellera`, {
         timeoutMs: PAGE_TIMEOUT_MS,
@@ -201,8 +233,7 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
         try {
           const page = await getOk(fetcher, `${VERDI_BASE}${slug}`, { timeoutMs: PAGE_TIMEOUT_MS });
           const meta = extractFilmMeta(page.text);
-          const film = meta && legacyEnglishOnly({ ...meta, sessions: parseSessions(page.text) });
-          if (film) films.push(film);
+          if (meta) films.push({ ...meta, sessions: parseSessions(page.text) });
         } catch (error) {
           log.warn("verdi_film_page_failed", { provider: VERDI, slug, error: String(error) });
           failedPages += 1;
@@ -226,32 +257,68 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
         if (cinema !== undefined) for (const id of ids) salas.set(id, cinema);
       }
 
-      const out: ScrapedFilm[] = [];
+      const out: ListedFilm[] = [];
       let unresolved = 0;
+      // A lost film page could list sessions at either cinema on any day, and a session yet to start
+      // without a sala could be at either cinema on its day.
+      let lostFrom = failedPages > 0 ? cinemaDay(now) : undefined;
       for (const film of films) {
         const showings: ScrapedShowing[] = [];
+        // A film with only opera sessions goes on as an event, so the exclusion is logged; with
+        // other sessions too, only the opera ones are left out.
+        const isOpera = (label: string) =>
+          isEvent({ title: film.title, kinds: [foldLabel(label)] });
+        const allEvents = film.sessions.length > 0 && film.sessions.every((s) => isOpera(s.label));
         for (const session of film.sessions) {
+          if (!allEvents && isOpera(session.label)) continue;
           const cinema = salas.get(session.id);
-          if (cinema === undefined) unresolved += 1;
-          else if (registry.has(cinema)) {
+          if (cinema === undefined) {
+            unresolved += 1;
+            const start = showingStart(session.date, session.time);
+            if (start !== undefined && Date.parse(start) > now.getTime()) {
+              const day = cinemaDay(new Date(start));
+              if (lostFrom === undefined || day < lostFrom) lostFrom = day;
+            }
+          } else if (registry.has(cinema)) {
+            const reading = allEvents ? undefined : readLabel(session.label);
             const showing = buildShowing({
               cinema,
               date: session.date,
               time: session.time,
-              subtitle_lang: normalizeSubtitleLang(session.label),
+              reading,
+              // A dub's label names the language heard, not the subtitles.
+              subtitle_lang:
+                reading?.version === "original" && reading.spoken === undefined
+                  ? normalizeSubtitleLang(session.label)
+                  : undefined,
               booking_url: session.bookingUrl,
               labels: { version: session.label },
             });
             if (showing !== undefined) showings.push(showing);
           }
         }
-        if (showings.length > 0) out.push(scrapedFilm(film.title, film.imdbId, showings));
+        if (showings.length > 0) {
+          out.push({
+            film: scrapedFilm(film.title, film.imdbId, showings),
+            kinds: allEvents ? [EVENT_LABEL] : [],
+          });
+        }
       }
       reportPartialFailure(log, VERDI, "showtimes without a sala", {
         failed: unresolved,
         total: films.reduce((sum, film) => sum + film.sessions.length, 0),
       });
-      return { films: reconcile(out), entry: cartellera };
+      const answered = [...VERDI_CINEMA_KEYS].filter((key) => registry.has(key));
+      return {
+        films: reconcile(filmsOnly(out, VERDI, log)),
+        entry: cartellera,
+        cinemas: sourceCinemas(
+          answered,
+          out,
+          now,
+          new Map(lostFrom === undefined ? [] : answered.map((key) => [key, lostFrom])),
+        ),
+      };
     },
   };
 }

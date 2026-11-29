@@ -12,7 +12,7 @@
  *   poster sizes, and URLs can only point at `image.tmdb.org` and YouTube.
  */
 import { z } from "zod";
-import { cinemaDay, madridWallClock } from "./madrid.ts";
+import { madridWallClock } from "./madrid.ts";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FILM_ID = /^(?:[1-9][0-9]*|(?=[a-z0-9-]*[a-z])[a-z0-9]+(?:-[a-z0-9]+)*)$/;
@@ -59,7 +59,10 @@ export const Cinema = z
      * only the English feed lists it, so `published_through` is a lower bound.
      */
     coverage: z.enum(["full", "english_only"]),
-    /** The latest cinema day with any showing in its sources, including showings left out here. */
+    /**
+     * The last day of its full programme, as its sources list films: presales after a gap and
+     * events don't extend it. Days after it count as partly published.
+     */
     published_through: IsoDate.exactOptional(),
     /** When any of its sources last answered. */
     checked_at: Instant.exactOptional(),
@@ -198,7 +201,7 @@ export const Listings = z
     });
 
     const cinemaIds = new Set(doc.cinemas.map((c) => c.id));
-    const startsByCinema = new Map<string, number[]>();
+    const showingCinemas = new Set<string>();
     doc.films.forEach((film, i) => {
       film.showings.forEach((s, j) => {
         if (!cinemaIds.has(s.cinema_id)) {
@@ -208,33 +211,16 @@ export const Listings = z
             path: ["films", i, "showings", j, "cinema_id"],
           });
         }
-        const starts = startsByCinema.get(s.cinema_id) ?? [];
-        starts.push(Date.parse(s.starts_at));
-        startsByCinema.set(s.cinema_id, starts);
+        showingCinemas.add(s.cinema_id);
       });
     });
 
     const generatedAt = Date.parse(doc.generated_at);
     doc.cinemas.forEach((c, i) => {
-      const starts = startsByCinema.get(c.id);
-      if (starts !== undefined && c.published_through === undefined) {
+      if (showingCinemas.has(c.id) && c.published_through === undefined) {
         ctx.addIssue({
           code: "custom",
           message: "a cinema with showings needs published_through",
-          path: ["cinemas", i, "published_through"],
-        });
-      }
-      // Malformed values are reported on their own field; leave them out here.
-      const latest = Math.max(...(starts ?? []).filter(Number.isFinite));
-      if (
-        c.published_through !== undefined &&
-        IsoDate.safeParse(c.published_through).success &&
-        Number.isFinite(latest) &&
-        c.published_through < cinemaDay(new Date(latest))
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          message: "published_through is before the cinema day of its latest showing",
           path: ["cinemas", i, "published_through"],
         });
       }

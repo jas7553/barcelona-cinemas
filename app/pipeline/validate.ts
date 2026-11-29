@@ -22,10 +22,19 @@ const ImdbId = z
   .trim()
   .regex(/^tt\d+$/, { error: "not an IMDb title id" });
 const Year = z.int().positive();
+const Version = z
+  .string()
+  .trim()
+  .pipe(z.enum(["original", "dubbed"]));
+const Spoken = z
+  .string()
+  .trim()
+  .regex(/^[a-z]{2,3}$/, { error: "not a language code" });
+const SpokenEither = z.array(Spoken).min(2);
 const AudioLang = z
   .string()
   .trim()
-  .pipe(z.enum(["en", "other"]));
+  .pipe(z.enum(["en", "other", "none"]));
 const SubtitleLang = z
   .string()
   .trim()
@@ -79,7 +88,10 @@ function validShowing(raw: unknown, discards: Discards): ScrapedShowing | undefi
   }
   const { cinema, starts_at } = showing.data;
   const field = optionalFields(showing.data, discards);
+  const version = field("version", Version);
   const audio_lang = field("audio_lang", AudioLang);
+  const spoken = field("spoken", Spoken);
+  const spoken_either = field("spoken_either", SpokenEither);
   const subtitle_lang = field("subtitle_lang", SubtitleLang);
   const premium_format = field("premium_format", PremiumFormat);
   const booking_url = field("booking_url", BookingUrl);
@@ -87,8 +99,10 @@ function validShowing(raw: unknown, discards: Discards): ScrapedShowing | undefi
   return {
     cinema,
     starts_at,
-    language: "vo",
+    ...(version !== undefined && { version }),
     ...(audio_lang !== undefined && { audio_lang }),
+    ...(spoken !== undefined && { spoken }),
+    ...(spoken_either !== undefined && { spoken_either }),
     ...(subtitle_lang !== undefined && { subtitle_lang }),
     ...(premium_format !== undefined && { premium_format }),
     ...(booking_url !== undefined && { booking_url }),

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   collect,
   CollectionError,
@@ -8,8 +8,9 @@ import {
 } from "./collect.ts";
 import { FetchError, HttpError, NotConfiguredError, PartialFetchError } from "./errors.ts";
 import type { Logger, LogFields } from "./log.ts";
-import { parseRegistry } from "./registry.ts";
+import { type CinemaRegistry, parseRegistry } from "./registry.ts";
 import { ProviderParseError } from "./providers/support.ts";
+import { testRegistry } from "./providers/testFetcher.ts";
 import type { Provider, ProviderContext, ProviderResult, ScrapedFilm } from "./types.ts";
 
 // 10:00 in Madrid.
@@ -23,7 +24,7 @@ function film(
 ): ScrapedFilm {
   return {
     title,
-    showings: startsAt.map((starts_at) => ({ cinema: "Verdi", starts_at, language: "vo" })),
+    showings: startsAt.map((starts_at) => ({ cinema: "Verdi", starts_at, version: "original" })),
   };
 }
 
@@ -82,11 +83,15 @@ function captureLog(): { log: Logger; find: (event: string) => LogFields[] } {
   };
 }
 
-function context(log: Logger, previousFilms: ScrapedFilm[] = []): ProviderContext {
+function context(
+  log: Logger,
+  registry: CinemaRegistry = parseRegistry({}),
+  previousFilms: ScrapedFilm[] = [],
+): ProviderContext {
   return {
     fetcher: { get: () => Promise.reject(new Error("no network in tests")) },
     now: NOW,
-    registry: parseRegistry({}),
+    registry,
     log,
     previousFilms,
   };
@@ -97,6 +102,12 @@ const snapshots = (entries: Readonly<Record<string, [string, ScrapedFilm[]]>>): 
     Object.entries(entries).map(([name, [fetched_at, films]]) => [name, { fetched_at, films }]),
   );
 
+/** `film` as `collect` hands it on, each showing naming `provider`. */
+const listedBy = (provider: string, { showings, ...rest }: ScrapedFilm): ScrapedFilm => ({
+  ...rest,
+  showings: showings.map((showing) => ({ ...showing, sources: [provider] })),
+});
+
 const titles = (films: readonly ScrapedFilm[]): string[] => films.map(({ title }) => title).sort();
 
 async function run(
@@ -104,10 +115,15 @@ async function run(
   {
     previous,
     clock = fakeTimer(),
-  }: { previous?: ProviderSnapshots; clock?: ReturnType<typeof fakeTimer> } = {},
+    registry,
+  }: {
+    previous?: ProviderSnapshots;
+    clock?: ReturnType<typeof fakeTimer>;
+    registry?: CinemaRegistry;
+  } = {},
 ) {
   const { log, find } = captureLog();
-  const collection = await collect(providers, context(log), {
+  const collection = await collect(providers, context(log, registry), {
     retry: RETRY,
     timer: clock.timer,
     ...(previous && { previousSnapshots: previous }),
@@ -278,6 +294,20 @@ describe("collect: snapshot fallback", () => {
     const { snapshots: out } = await run([provider("verdi", [[movie]])]);
 
     expect(out).toEqual({ verdi: { fetched_at: NOW.toISOString(), films: [movie] } });
+  });
+
+  it("names each showing's provider, a fallback's too, but stores films as they came", async () => {
+    const snapshotFilm = film("Aftersun");
+    const previous = snapshots({ verdi: [NOW.toISOString(), [snapshotFilm]] });
+    const fresh = film("Dune: Part Two");
+
+    const { films, snapshots: out } = await run(
+      [provider("verdi", [timeout()]), provider("other", [[fresh]])],
+      { previous },
+    );
+
+    expect(films).toEqual([listedBy("verdi", snapshotFilm), listedBy("other", fresh)]);
+    expect(out["other"]?.films).toEqual([fresh]);
   });
 
   it("needs no fallback after a successful retry", async () => {
@@ -529,16 +559,16 @@ describe("collect: the run as a whole", () => {
         {
           cinema: "Verdi",
           starts_at: "2026-03-28T18:00+01:00",
-          language: "vo",
+          version: "original",
           booking_url: "null",
         },
       ],
     };
-    const want = { title: "Hamnet", showings: [film("Hamnet").showings[0]] };
+    const want = film("Hamnet");
 
     const { films, snapshots: stored, find } = await run([provider("sensacine", [[bad]])]);
 
-    expect(films).toEqual([want]);
+    expect(films).toEqual([listedBy("sensacine", want)]);
     expect(stored["sensacine"]?.films).toEqual([want]);
     expect(find("provider_output_discarded")).toEqual([
       expect.objectContaining({
@@ -600,5 +630,220 @@ describe("collect: the run as a whole", () => {
       "none",
       "none",
     ]);
+  });
+});
+
+describe("collect: what each cinema's sources said", () => {
+  const answered = (films: ScrapedFilm[], cinemas: ProviderResult["cinemas"]): ProviderResult => ({
+    films,
+    ...(cinemas && { cinemas }),
+  });
+  const full = (name: string, outcomes: readonly Outcome[]): Provider => ({
+    ...provider(name, outcomes),
+    fullProgramme: true,
+  });
+  const balmes = testRegistry.get("Balmes");
+  if (balmes === undefined) throw new Error("no Balmes in the test registry");
+  const registry: CinemaRegistry = new Map([
+    ...testRegistry,
+    ["Malda", { ...balmes, id: "malda", coverage: "english_only" as const }],
+  ]);
+
+  it("checks a fresh answer at now, keeping each cinema's latest published_through", async () => {
+    const { cinemaStatus, snapshots: stored } = await run(
+      [
+        full("one", [answered([film("A")], { Verdi: { published_through: "2026-04-10" } })]),
+        full("two", [
+          answered([film("B")], { Verdi: { published_through: "2026-04-02" }, VP: {} }),
+        ]),
+      ],
+      { registry },
+    );
+
+    expect(cinemaStatus).toEqual(
+      new Map([
+        ["Verdi", { checked_at: NOW.toISOString(), published_through: "2026-04-10" }],
+        ["VP", { checked_at: NOW.toISOString() }],
+      ]),
+    );
+    expect(stored["two"]?.cinemas).toEqual({
+      Verdi: { published_through: "2026-04-02" },
+      VP: {},
+    });
+  });
+
+  it("checks a fallback's cinemas when its snapshot was fetched, the latest answer winning", async () => {
+    const earlier = "2026-03-27T03:00:00.000Z";
+    const previous: ProviderSnapshots = {
+      verdi: {
+        fetched_at: earlier,
+        films: [film("A")],
+        cinemas: { Verdi: { published_through: "2026-04-20" }, VP: {} },
+      },
+    };
+    const { cinemaStatus } = await run(
+      [
+        full("verdi", [new Error("down")]),
+        full("one", [answered([film("B")], { VP: { published_through: "2026-04-01" } })]),
+      ],
+      { previous, registry },
+    );
+
+    expect(cinemaStatus).toEqual(
+      new Map([
+        ["Verdi", { checked_at: earlier, published_through: "2026-04-20" }],
+        ["VP", { checked_at: NOW.toISOString(), published_through: "2026-04-01" }],
+      ]),
+    );
+  });
+
+  it("publishes a full cinema only as far as its full-programme sources do", async () => {
+    const english = provider("english", [
+      answered([film("B")], {
+        Verdi: { published_through: "2026-04-10" },
+        VP: { published_through: "2026-04-10" },
+        Malda: { published_through: "2026-04-05" },
+      }),
+    ]);
+    const { cinemaStatus } = await run(
+      [
+        full("sensacine", [
+          answered([film("A")], {
+            Verdi: { published_through: "2026-03-30", lost_from: "2026-03-31" },
+          }),
+        ]),
+        english,
+      ],
+      { registry },
+    );
+
+    expect(cinemaStatus).toEqual(
+      new Map([
+        ["Verdi", { checked_at: NOW.toISOString(), published_through: "2026-03-30" }],
+        ["VP", { checked_at: NOW.toISOString() }],
+        ["Malda", { checked_at: NOW.toISOString(), published_through: "2026-04-05" }],
+      ]),
+    );
+  });
+
+  it("caps a full cinema at the day before the first day any full source lost", async () => {
+    const { cinemaStatus } = await run(
+      [
+        full("one", [
+          answered([film("A")], {
+            Verdi: { published_through: "2026-04-10" },
+            VP: { published_through: "2026-04-10" },
+          }),
+        ]),
+        full("two", [
+          answered([film("B")], {
+            Verdi: { published_through: "2026-03-29", lost_from: "2026-03-31" },
+            VP: { lost_from: "2026-03-28" },
+          }),
+        ]),
+      ],
+      { registry },
+    );
+
+    expect(cinemaStatus).toEqual(
+      new Map([
+        ["Verdi", { checked_at: NOW.toISOString(), published_through: "2026-03-30" }],
+        ["VP", { checked_at: NOW.toISOString(), published_through: "2026-03-27" }],
+      ]),
+    );
+  });
+
+  it("hears nothing from a provider with nothing to stand in", async () => {
+    const { cinemaStatus } = await run([
+      provider("one", [answered([], { Verdi: {} })]),
+      provider("two", [[film("B")]]),
+    ]);
+    expect(cinemaStatus).toEqual(new Map());
+  });
+});
+
+describe("collect: the deadline", () => {
+  const DEADLINE = 150_000;
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** A provider that answers `films` once `signal` aborts, asking for a page first. */
+  const waitsFor = (
+    name: string,
+    signal: (ctx: ProviderContext) => AbortSignal | undefined,
+    films: ScrapedFilm[] = [film("Slow")],
+  ): Provider & { requests: Promise<unknown>[] } => {
+    const requests: Promise<unknown>[] = [];
+    return {
+      name,
+      requests,
+      fetch: (ctx) =>
+        new Promise((resolve) => {
+          signal(ctx)?.addEventListener("abort", () => {
+            const request = ctx.fetcher.get("https://www.sensacine.com/x", { timeoutMs: 1 });
+            requests.push(request.catch((error: unknown) => error));
+            resolve({ films });
+          });
+        }),
+    };
+  };
+
+  async function runFor(providers: Provider[], ms: number, previous?: ProviderSnapshots) {
+    const { log, find } = captureLog();
+    const collecting = collect(providers, context(log), {
+      retry: RETRY,
+      timer: fakeTimer().timer,
+      deadlineMs: DEADLINE,
+      ...(previous && { previousSnapshots: previous }),
+    });
+    await vi.advanceTimersByTimeAsync(ms);
+    return { ...(await collecting), find };
+  }
+
+  it("cuts off a provider still running, which falls back to its snapshot, and goes on", async () => {
+    const cutOff = new AbortController();
+    const slow = waitsFor("sensacine", () => cutOff.signal);
+    const previous = snapshots({
+      sensacine: [new Date(NOW.getTime() - 6 * 3_600_000).toISOString(), [film("Snapshot")]],
+    });
+    const { films, providers, find } = await runFor([slow, healthy()], DEADLINE, previous);
+
+    expect(titles(films)).toEqual(["Dune: Part Two", "Snapshot"]);
+    expect(providers[0]).toMatchObject({
+      source: "fallback",
+      failure: { outcome: "deadline" },
+      fallback: { used: true },
+    });
+    expect(find("collection_failure")).toEqual([
+      expect.objectContaining({ provider: "sensacine", outcome: "deadline", attempt: 1 }),
+    ]);
+
+    // Still running, it gets no more answers.
+    cutOff.abort();
+    await expect(slow.requests[0]).resolves.toBeInstanceOf(Error);
+  });
+
+  it("winds a provider down ahead of the deadline, so what it read in time counts", async () => {
+    const partial = waitsFor("sensacine", (ctx) => ctx.windDown, [film("Partial")]);
+    const { films, providers, find } = await runFor([partial, healthy()], DEADLINE - 20_000);
+
+    expect(titles(films)).toEqual(["Dune: Part Two", "Partial"]);
+    expect(providers[0]).toMatchObject({ source: "fresh" });
+    expect(find("collection_failure")).toEqual([]);
+  });
+
+  it("fails the run when no provider answers in time", async () => {
+    const { log } = captureLog();
+    const never = new AbortController().signal;
+    const collecting = collect([waitsFor("one", () => never)], context(log), {
+      deadlineMs: DEADLINE,
+    });
+    const failed = expect(collecting).rejects.toBeInstanceOf(CollectionError);
+    await vi.advanceTimersByTimeAsync(DEADLINE);
+    await failed;
   });
 });

@@ -14,8 +14,15 @@ import {
 } from "../normalize.ts";
 import { reconcile } from "../reconcile.ts";
 import { buildCinemaAliasLookup, normalizeAlias, type CinemaRegistry } from "../registry.ts";
-import type { Provider, ScrapedFilm, ScrapedShowing } from "../types.ts";
-import { buildShowing, ProviderParseError } from "./support.ts";
+import type { Provider, ScrapedShowing, VersionAudio } from "../types.ts";
+import {
+  buildShowing,
+  filmsOnly,
+  ProviderParseError,
+  sourceCinemas,
+  type LabelReading,
+  type ListedFilm,
+} from "./support.ts";
 
 const SECONDARY = "secondary";
 
@@ -47,6 +54,10 @@ const languageLabel = z
 const Event = z.looseObject({
   name: text,
   imdbid: text,
+  /** "VOSE", "DOBLADA ESP". */
+  version: text,
+  /** Comma-separated categories: "Eventos,Opera y Ballet". */
+  keywords: text,
   language: languageLabel,
   subtitles_lang: languageLabel,
   performances: z.array(z.unknown()).optional().catch(undefined),
@@ -99,34 +110,65 @@ export function fillTemplate(template: string, values: readonly string[]): strin
 const nonEmpty = (value: string | undefined): string | undefined =>
   value === "" ? undefined : value;
 
-/** The words that make the legacy site call an event English. */
-function includesEnglish(value: string | undefined): boolean {
-  const normalized = (value ?? "").toLowerCase();
-  return ["english", "ingles", "angl"].some((needle) => normalized.includes(needle));
+/** Version labels naming only the language heard: a Spanish film in Spanish, or a dub. */
+const SPOKEN: Readonly<Record<string, string>> = { ESP: "es", CAT: "ca" };
+
+interface EventLabels {
+  version: string;
+  language: string;
+  subtitles: string;
+}
+
+function firstWord(label: string): string {
+  return (
+    label
+      .trim()
+      .toUpperCase()
+      .split(/[\s-]+/)[0] ?? ""
+  );
 }
 
 /**
- * The legacy filter: keep a showing only when its event's audio or subtitles are English, and
- * drop films left with none. The parser keeps every event, with its raw labels.
+ * An event's version and audio from its `version` ("VOSE", "DOBLADA ESP"), `language` and
+ * `subtitles_lang` labels; `undefined` when they don't say.
  */
-export function legacyEnglishOnly(films: readonly ScrapedFilm[]): ScrapedFilm[] {
-  return films.flatMap((film) => {
-    const showings = film.showings.filter(
-      ({ labels }) => includesEnglish(labels?.audio) || includesEnglish(labels?.subtitles),
-    );
-    return showings.length > 0 ? [{ ...film, showings }] : [];
-  });
+export function secondaryVersion({
+  version,
+  language,
+  subtitles,
+}: EventLabels): VersionAudio | undefined {
+  const word = firstWord(version);
+  const audio_lang = normalizeAudioLang(language);
+  const original: VersionAudio =
+    audio_lang === undefined ? { version: "original" } : { version: "original", audio_lang };
+  if (/^V\.?O/.test(word)) return original;
+  // The language label is sometimes the film's own, sometimes the dub's: never a dub's audio.
+  if (word === "DOBLADA") return { version: "dubbed", audio_lang: "other" };
+  if (word in SPOKEN) return { version: "original", audio_lang: "other" };
+  // Without a version label, subtitles still mark the original version.
+  if (word === "" && audio_lang !== undefined && subtitles.trim() !== "") return original;
+  return undefined;
 }
 
-/** Every event of every recognized shop, in any language, with its raw audio and subtitle labels. */
+function readLabels(labels: EventLabels): LabelReading | undefined {
+  const reading = secondaryVersion(labels);
+  const spoken = SPOKEN[firstWord(labels.version)];
+  return reading && spoken !== undefined ? { ...reading, spoken } : reading;
+}
+
+/**
+ * Every event of every recognized shop, in any language, with its raw labels and categories; and
+ * the cinemas of those shops.
+ */
 export function parseShops(
   shops: Readonly<Record<string, unknown>>,
   registry: CinemaRegistry,
   log: Logger,
-): ScrapedFilm[] {
+): { films: ListedFilm[]; cinemas: string[] } {
   const aliasLookup = buildCinemaAliasLookup(registry, SECONDARY);
 
-  const films: ScrapedFilm[] = [];
+  const films: ListedFilm[] = [];
+  const cinemas = new Set<string>();
   const unrecognized = new Set<string>();
 
   for (const value of Object.values(shops)) {
@@ -142,6 +184,7 @@ export function parseShops(
       for (const alias of aliases) if (alias) unrecognized.add(alias);
       continue;
     }
+    cinemas.add(cinema);
     const booking = bookingTemplate(shop);
 
     for (const rawEvent of shop.events ?? []) {
@@ -150,7 +193,8 @@ export function parseShops(
       const { name, performances, language, subtitles_lang: subtitles } = event.data;
       if (!name?.trim() || !performances || performances.length === 0) continue;
 
-      const audio_lang = normalizeAudioLang(language);
+      const version = event.data.version ?? "";
+      const reading = readLabels({ version, language, subtitles });
       const subtitle_lang = normalizeSubtitleLang(subtitles);
       const showings: ScrapedShowing[] = [];
       for (const rawPerformance of performances) {
@@ -162,18 +206,21 @@ export function parseShops(
           cinema,
           date: `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`,
           time: `${time.slice(8, 10)}:${time.slice(10, 12)}`,
-          audio_lang,
+          reading,
           subtitle_lang,
           booking_url:
             booking && code
               ? fillTemplate(booking.template, [code, ADMIT_ONE_ENGLISH, booking.theatre])
               : undefined,
-          labels: { audio: language, subtitles },
+          labels: { version, audio: language, subtitles },
         });
         if (showing !== undefined) showings.push(showing);
       }
       if (showings.length === 0) continue;
-      films.push(scrapedFilm(name.trim(), nonEmpty(event.data.imdbid?.trim()), showings));
+      films.push({
+        film: scrapedFilm(name.trim(), nonEmpty(event.data.imdbid?.trim()), showings),
+        kinds: (event.data.keywords ?? "").split(",").filter((kind) => kind.trim() !== ""),
+      });
     }
   }
 
@@ -183,7 +230,7 @@ export function parseShops(
       labels: [...unrecognized].sort(),
     });
   }
-  return films;
+  return { films, cinemas: [...cinemas] };
 }
 
 export interface SecondaryOptions {
@@ -195,14 +242,19 @@ export function secondaryProvider(options: SecondaryOptions): Provider {
   return {
     name: SECONDARY,
     secretUrls: true,
-    async fetch({ fetcher, registry, log }) {
+    fullProgramme: true,
+    async fetch({ fetcher, now, registry, log }) {
       if (options.listingsUrl === undefined) {
         throw new NotConfiguredError("SECONDARY_LISTINGS_URL is not set");
       }
       const page = await getOk(fetcher, options.listingsUrl, { timeoutMs: TIMEOUT_MS });
       const shops = extractShops(page.text);
-      const films = parseShops(shops, registry, log);
-      return { films: reconcile(legacyEnglishOnly(films)), entry: page };
+      const { films, cinemas } = parseShops(shops, registry, log);
+      return {
+        films: reconcile(filmsOnly(films, SECONDARY, log)),
+        entry: page,
+        cinemas: sourceCinemas(cinemas, films, now),
+      };
     },
   };
 }

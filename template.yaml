@@ -261,6 +261,110 @@ Resources:
                 - !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistributionId}"
                 - !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
 
+  # ── TypeScript refresh Lambda (v2 document) ───────────────────────────────
+
+  RefreshFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-refresh"
+      RetentionInDays: 30
+
+  # Writes v2/state.json and v2/listings.json to the cache bucket. Runs
+  # beside the Python ApiFunction until the cutover and never writes its cache.
+  RefreshFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - app/pipeline/handler.ts
+        Format: esm
+        OutExtension:
+          - .js=.mjs
+        Target: node22
+        Sourcemap: true
+        # The nodejs22.x runtime ships AWS SDK v3.
+        External:
+          - "@aws-sdk/*"
+        # Bundled CommonJS dependencies require() Node built-ins, which an ES
+        # module bundle can't do without this.
+        Banner:
+          - js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
+    Properties:
+      Runtime: nodejs22.x
+      Handler: handler.handler
+      CodeUri: ./
+      Description: Barcelona This Week — refresh, writes the v2 listings document
+      LoggingConfig:
+        LogGroup: !Ref RefreshFunctionLogGroup
+      # Collection with a provider's retry takes up to ~2 min and capped
+      # enrichment ~40 s; the run stops starting TMDb lookups well before the
+      # limit, so a slow TMDb can't run the clock out.
+      Timeout: 300
+      # The Python refresh peaks at ~160 MB; 1024 MB buys the CPU cheerio's
+      # parsing wants, and four short runs a day stay in the free tier.
+      MemorySize: 1024
+      # One run at a time: two would interleave their state and document writes.
+      ReservedConcurrentExecutions: 1
+      EventInvokeConfig:
+        # A failed run alarms; the next scheduled run is at most 8 h away, and
+        # an immediate retry would hit hosts that may be blocking us again.
+        MaximumRetryAttempts: 0
+      Environment:
+        Variables:
+          NODE_OPTIONS: --enable-source-maps
+          CACHE_BUCKET: !Ref CacheBucket
+          TMDB_SSM_PARAMETER: /barcelona-movie-db/tmdb-api-key
+          LISTINGS_FEED_SSM_PARAMETER: /barcelona-movie-db/listings-feed-url
+          SECONDARY_LISTINGS_SSM_PARAMETER: /barcelona-movie-db/secondary-listings-url
+      Policies:
+        - Statement:
+            - Sid: ReadCache
+              Effect: Allow
+              Action:
+                - s3:GetObject
+              Resource:
+                - !Sub "${CacheBucket.Arn}/v2/*"
+            - Sid: WriteV2Cache
+              Effect: Allow
+              Action:
+                - s3:PutObject
+              Resource:
+                - !Sub "${CacheBucket.Arn}/v2/listings.json"
+                - !Sub "${CacheBucket.Arn}/v2/state.json"
+            # Without it a missing key answers 403 instead of 404, and a cold
+            # start can't be told from a permissions fault.
+            - Sid: ListCache
+              Effect: Allow
+              Action:
+                - s3:ListBucket
+              Resource: !GetAtt CacheBucket.Arn
+            - Sid: SsmSecrets
+              Effect: Allow
+              Action:
+                - ssm:GetParameters
+              Resource:
+                - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/tmdb-api-key"
+                - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/listings-feed-url"
+                - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/secondary-listings-url"
+            - Sid: KmsDecryptSsm
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: !Sub "arn:aws:kms:${AWS::Region}:${AWS::AccountId}:alias/aws/ssm"
+      Events:
+        RefreshSchedule:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: "cron(0 6,12,17,22 * * ? *)"
+            ScheduleExpressionTimezone: Europe/Madrid
+            Description: "Refresh the v2 listings document"
+            # Metered as Trigger=schedule; any other event is a manual run.
+            Input: '{"source": "schedule"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 0
+            State: ENABLED
+
   # ── CloudFront Function: clean URLs (free tier, not Lambda@Edge) ───────────
 
   UrlRewriteFunction:
@@ -531,6 +635,177 @@ Resources:
       ComparisonOperator: LessThanThreshold
       # Missing data means no refresh ran this hour, which is normal and
       # already covered by RefreshHeartbeatAlarm — don't double-alert on it.
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  # ── Alarms: TypeScript refresh (namespace BarcelonaThisWeek) ──────────────
+  #
+  # Metrics come from one EMF log line per run, dimension Trigger. Period
+  # 3600 holds exactly one scheduled run (they are 5-8 h apart); missing data
+  # is an hour with no run, covered by the heartbeat.
+
+  # Every failure: the handler rethrows after metering RefreshFailure, and
+  # Errors also counts timeouts and init crashes, which never meter anything.
+  RefreshErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The v2 refresh failed; the previous document stays published
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref RefreshFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  # The longest gap between runs is 8 h (22:00-06:00), so every 12 h period
+  # holds at least one: an empty one means two or more runs in a row failed or
+  # never ran. Missing data is the failure, so it breaches.
+  RefreshV2HeartbeatAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: No successful scheduled v2 refresh in 12 h; the document is going stale
+      Namespace: BarcelonaThisWeek
+      MetricName: RefreshSuccess
+      Dimensions:
+        - Name: Trigger
+          Value: schedule
+      Statistic: Sum
+      Period: 43200
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  # A provider that failed after its retry or answered with nothing, whether
+  # or not its snapshot stood in. The run's upstream_diagnostics event has the
+  # egress IP and the failing hosts' IPs.
+  RefreshProviderDegradedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: A listings provider failed or returned nothing in the last v2 refresh
+      Namespace: BarcelonaThisWeek
+      MetricName: ProviderDegraded
+      Dimensions:
+        - Name: Trigger
+          Value: schedule
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  # Pages or lookups a provider lost while still answering. The Python
+  # alarm's 5 was for 7 days of English showings; 21 days of every language
+  # is about three times the requests, so about three times the stray losses.
+  RefreshPartialFailureAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: A provider answered but lost part of its listings in the last v2 refresh
+      Namespace: BarcelonaThisWeek
+      MetricName: ProviderPartialFailure
+      Dimensions:
+        - Name: Trigger
+          Value: schedule
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 15
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  # Films with showings. Most cinemas publish only through Thursday, so the
+  # count is lowest midweek: a Friday replay (2026-11-27) listed 87, of which
+  # 59 still showed from the next Wednesday morning (57 from Thursday's).
+  # 30 is about half of that: below the weekly low, above a collapse.
+  #
+  # No showings floor: by Wednesday the same replay's showings fell from 2,185
+  # to 722 (1,009 from Tuesday), so a floor that stays quiet midweek is too
+  # low to catch a provider halving on other days. A provider lost outright
+  # trips RefreshProviderDegradedAlarm, a cinema emptied by parser drift
+  # RefreshCinemaEmptiedAlarm.
+  RefreshFilmsFloorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The v2 document lists fewer than 30 films showing; coverage may have collapsed
+      Namespace: BarcelonaThisWeek
+      MetricName: FilmsPublished
+      Dimensions:
+        - Name: Trigger
+          Value: schedule
+      Statistic: Minimum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 30
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  # Parser drift: a cinema whose sources answered this run lists no showings
+  # where the previous document had some. The data_diff event names it.
+  RefreshCinemaEmptiedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: A cinema lost all its showings while its sources answered (parser drift?)
+      Namespace: BarcelonaThisWeek
+      MetricName: CinemasEmptied
+      Dimensions:
+        - Name: Trigger
+          Value: schedule
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  # A matched film moved to another TMDb id: one of the two matches is wrong.
+  # The data_diff event names the film and both ids.
+  RefreshTmdbIdChangedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: A film's TMDb match changed in the last v2 refresh; check which match is right
+      Namespace: BarcelonaThisWeek
+      MetricName: TmdbIdChanged
+      Dimensions:
+        - Name: Trigger
+          Value: schedule
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
       TreatMissingData: notBreaching
       AlarmActions:
         - !Ref AlertTopic

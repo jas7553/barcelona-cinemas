@@ -1,15 +1,16 @@
 /**
  * The film-catalog site: a page of film cards, each linking to a detail page that groups showtime
- * chips by cinema. Every showing it lists is in English, so there is no legacy filter to split off.
+ * chips by cinema. It lists only showings in English, all in the original version: their audio
+ * comes from the film's language once it's known.
  */
 import { load } from "cheerio";
 import { addDays, isCalendarDay, madridWallClock } from "../../shared/madrid.ts";
 import { NotConfiguredError } from "../errors.ts";
 import { getOk } from "../http.ts";
 import { normalizePremiumFormat, scrapedFilm } from "../normalize.ts";
-import { buildCinemaAliasLookup, normalizeAlias } from "../registry.ts";
+import { buildCinemaAliasLookup, isDroppedCinema, normalizeAlias } from "../registry.ts";
 import type { Provider, ScrapedFilm, ScrapedShowing } from "../types.ts";
-import { buildShowing, ProviderParseError } from "./support.ts";
+import { buildShowing, ProviderParseError, sourceCinemas } from "./support.ts";
 
 const ENGLISH_CINEMA_BCN = "english_cinema_bcn";
 
@@ -77,6 +78,7 @@ export function englishCinemaBcnProvider(options: EnglishCinemaBcnOptions): Prov
       const today = madridWallClock(now).date;
       const aliasLookup = buildCinemaAliasLookup(registry, ENGLISH_CINEMA_BCN);
       const seenNames = new Set<string>();
+      const answered = new Set<string>();
       const films: ScrapedFilm[] = [];
 
       for (const card of cards) {
@@ -94,6 +96,7 @@ export function englishCinemaBcnProvider(options: EnglishCinemaBcnOptions): Prov
           const cinemaName = name.text().trim();
           seenNames.add(cinemaName);
           const cinema = aliasLookup.get(normalizeAlias(cinemaName));
+          if (cinema !== undefined) answered.add(cinema);
 
           for (const chip of $(block).find("a.showtime-chip").toArray()) {
             const when = parseShowtimeLabel($(chip).attr("data-showtime-label") ?? "", today);
@@ -106,6 +109,7 @@ export function englishCinemaBcnProvider(options: EnglishCinemaBcnOptions): Prov
             const showing = buildShowing({
               cinema,
               ...when,
+              reading: { version: "original" },
               premium_format:
                 premiumTag === undefined ? undefined : normalizePremiumFormat(premiumTag),
               labels: { format: premiumTag?.trim() },
@@ -116,14 +120,24 @@ export function englishCinemaBcnProvider(options: EnglishCinemaBcnOptions): Prov
         if (showings.length > 0) films.push(scrapedFilm(title, undefined, showings));
       }
 
-      const unrecognized = [...seenNames].filter((name) => !aliasLookup.has(normalizeAlias(name)));
+      const unrecognized = [...seenNames].filter(
+        (name) => !aliasLookup.has(normalizeAlias(name)) && !isDroppedCinema(name),
+      );
       if (unrecognized.length > 0) {
         log.warn("unrecognized_cinema_names", {
           provider: ENGLISH_CINEMA_BCN,
           names: unrecognized.sort(),
         });
       }
-      return { films, entry: feed };
+      return {
+        films,
+        entry: feed,
+        cinemas: sourceCinemas(
+          answered,
+          films.map((film) => ({ film, kinds: [] })),
+          now,
+        ),
+      };
     },
   };
 }

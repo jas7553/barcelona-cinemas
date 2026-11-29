@@ -55,6 +55,7 @@ export interface LiveSources {
     films: readonly ScrapedFilm[],
     ctx: PipelineContext,
     config: SourceConfig,
+    options?: { maxLookups?: number },
   ) => Promise<unknown>;
 }
 
@@ -66,8 +67,8 @@ export const liveSources: LiveSources = {
     (config) => verdiProvider(config.verdi),
     (config) => sensacineProvider(config.sensacine),
   ],
-  enrich: async (films, ctx, { tmdbApiKey }) =>
-    (await enrichIfKeyed(films, ctx, { apiKey: tmdbApiKey })).films,
+  enrich: async (films, ctx, { tmdbApiKey }, options) =>
+    (await enrichIfKeyed(films, ctx, { ...options, apiKey: tmdbApiKey })).films,
 };
 
 /** What a recording stores in place of each secret URL. */
@@ -87,6 +88,8 @@ export interface RecordOptions {
   registry: CinemaRegistry;
   log: Logger;
   fetcher?: Fetcher;
+  /** Enrichment's lookup cap; by default the refresh's. */
+  maxLookups?: number;
 }
 
 /**
@@ -99,7 +102,7 @@ export interface RecordOptions {
 export async function recordSources(
   sources: LiveSources,
   config: SourceConfig,
-  { outDir, now, registry, log, fetcher = liveFetcher() }: RecordOptions,
+  { outDir, now, registry, log, fetcher = liveFetcher(), maxLookups }: RecordOptions,
 ): Promise<string[]> {
   const strays = existsSync(outDir)
     ? readdirSync(outDir).filter((name) => name !== "case.json")
@@ -134,7 +137,7 @@ export async function recordSources(
   }
   if (sources.enrich) {
     try {
-      await sources.enrich(films, ctx, config);
+      await sources.enrich(films, ctx, config, maxLookups === undefined ? {} : { maxLookups });
     } catch (error) {
       failed.push("enrich");
       log.error("record_enrich_failed", { error: errorText(error, true) });

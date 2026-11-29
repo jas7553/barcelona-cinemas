@@ -7,7 +7,7 @@ const START = "2026-03-28T18:00+01:00";
 const showing = (extra: Record<string, unknown> = {}) => ({
   cinema: "Verdi",
   starts_at: START,
-  language: "vo",
+  version: "original",
   ...extra,
 });
 
@@ -65,6 +65,11 @@ describe("validateFilms: showings", () => {
     expect(onlyShowing({ audio_lang: "other", subtitle_lang: "es" })).toEqual(
       showing({ audio_lang: "other", subtitle_lang: "es" }),
     );
+  });
+
+  it("keeps the languages a showing may be heard in, and a no-dialogue audio, as a snapshot holds them", () => {
+    const extra = { audio_lang: "none", spoken_either: ["ca", "es"] };
+    expect(onlyShowing(extra)).toEqual(showing(extra));
   });
 
   it("drops invalid audio and subtitle languages", () => {

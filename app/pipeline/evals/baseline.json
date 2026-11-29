@@ -1,0 +1,594 @@
+{
+  "precision": 0.9857142857142858,
+  "recall": 0.9387755102040817,
+  "outcomes": {
+    "A Mouse Hunt for Christmas": {
+      "verdict": "correct",
+      "tmdb_id": 1427833
+    },
+    "A Streetcar Named Desire": {
+      "verdict": "correct",
+      "tmdb_id": 702
+    },
+    "Adolescencia, sexo y muerte en Campamento Miasma": {
+      "verdict": "correct",
+      "tmdb_id": 1240889
+    },
+    "Ahora los suegros son ellos": {
+      "verdict": "correct",
+      "tmdb_id": 1400336
+    },
+    "Alien": {
+      "verdict": "correct",
+      "tmdb_id": 348
+    },
+    "Amy (La chica de trás del nombre)": {
+      "verdict": "correct",
+      "tmdb_id": 331781
+    },
+    "Arriba Tutto": {
+      "verdict": "correct",
+      "tmdb_id": 1518395
+    },
+    "Avengers: Doomsday": {
+      "verdict": "correct",
+      "tmdb_id": 1003596
+    },
+    "Between Borders": {
+      "verdict": "correct",
+      "tmdb_id": 1310171
+    },
+    "Black Swan": {
+      "verdict": "correct",
+      "tmdb_id": 44214
+    },
+    "Bonnie and Clyde": {
+      "verdict": "correct",
+      "tmdb_id": 475
+    },
+    "Bram Stoker's Dracula": {
+      "verdict": "correct",
+      "tmdb_id": 6114
+    },
+    "Cabaret": {
+      "verdict": "correct",
+      "tmdb_id": 10784
+    },
+    "Camino de Oregón": {
+      "verdict": "correct",
+      "tmdb_id": 42703
+    },
+    "Canaletto & the Art of Venice": {
+      "verdict": "correct",
+      "tmdb_id": 470671
+    },
+    "Canaletto y el arte de Venecia": {
+      "verdict": "correct",
+      "tmdb_id": 470671
+    },
+    "Celia": {
+      "verdict": "correct",
+      "tmdb_id": 69141
+    },
+    "Chopin": {
+      "verdict": "wrong",
+      "tmdb_id": 1016836
+    },
+    "Chopin, Chopin!": {
+      "verdict": "correct",
+      "tmdb_id": 1299799
+    },
+    "Chungking Express": {
+      "verdict": "correct",
+      "tmdb_id": 11104
+    },
+    "Citas": {
+      "verdict": "correct",
+      "tmdb_id": 1732872
+    },
+    "Citas: La película": {
+      "verdict": "correct",
+      "tmdb_id": 1732872
+    },
+    "Clayface": {
+      "verdict": "correct",
+      "tmdb_id": 1400940
+    },
+    "Club Kid": {
+      "verdict": "correct",
+      "tmdb_id": 1585239
+    },
+    "Cómo robar un banco": {
+      "verdict": "missed",
+      "tmdb_id": null
+    },
+    "Con la muerte en los talones": {
+      "verdict": "correct",
+      "tmdb_id": 213
+    },
+    "Cool Hand Luke": {
+      "verdict": "correct",
+      "tmdb_id": 903
+    },
+    "Corren las liebres": {
+      "verdict": "correct",
+      "tmdb_id": 1461893
+    },
+    "Detective Conan: The Counterfeit Case of Ultra 30": {
+      "verdict": "correct",
+      "tmdb_id": 1777750
+    },
+    "Diarios de Ozu": {
+      "verdict": "correct",
+      "tmdb_id": 1423984
+    },
+    "Digger": {
+      "verdict": "correct",
+      "tmdb_id": 1248832
+    },
+    "Drácula de Bram Stoker": {
+      "verdict": "correct",
+      "tmdb_id": 6114
+    },
+    "Dune": {
+      "verdict": "missed",
+      "tmdb_id": null
+    },
+    "Dune: Part Three": {
+      "verdict": "correct",
+      "tmdb_id": 1170608
+    },
+    "Dune: Parte dos": {
+      "verdict": "correct",
+      "tmdb_id": 693134
+    },
+    "Dune: Parte Tres": {
+      "verdict": "correct",
+      "tmdb_id": 1170608
+    },
+    "Ebenezer": {
+      "verdict": "correct",
+      "tmdb_id": 1567605
+    },
+    "Ebenezer: A Christmas Carol": {
+      "verdict": "correct",
+      "tmdb_id": 1567605
+    },
+    "El Aviador": {
+      "verdict": "correct",
+      "tmdb_id": 2567
+    },
+    "El cielo es para siempre": {
+      "verdict": "correct",
+      "tmdb_id": 1831171
+    },
+    "El día que ella volvió": {
+      "verdict": "correct",
+      "tmdb_id": 1498915
+    },
+    "El Director": {
+      "verdict": "correct",
+      "tmdb_id": 1550356
+    },
+    "El gato con sombrero": {
+      "verdict": "correct",
+      "tmdb_id": 1117898
+    },
+    "El mal padre": {
+      "verdict": "correct",
+      "tmdb_id": 1736705
+    },
+    "El ser querido": {
+      "verdict": "correct",
+      "tmdb_id": 1074074
+    },
+    "El tren fluvial": {
+      "verdict": "missed",
+      "tmdb_id": null
+    },
+    "En el Adamant": {
+      "verdict": "correct",
+      "tmdb_id": 1070449
+    },
+    "En el corazón de la bestia": {
+      "verdict": "correct",
+      "tmdb_id": 1263337
+    },
+    "Entre fronteras": {
+      "verdict": "correct",
+      "tmdb_id": 1310171
+    },
+    "Fatherland": {
+      "verdict": "correct",
+      "tmdb_id": 1437696
+    },
+    "Focker In-Law": {
+      "verdict": "correct",
+      "tmdb_id": 1400336
+    },
+    "Forbidden Zone": {
+      "verdict": "correct",
+      "tmdb_id": 16127
+    },
+    "Gandhi": {
+      "verdict": "correct",
+      "tmdb_id": 783
+    },
+    "Ghost in the Shell 2: Innocence": {
+      "verdict": "correct",
+      "tmdb_id": 12140
+    },
+    "Heart of the Beast": {
+      "verdict": "correct",
+      "tmdb_id": 1263337
+    },
+    "Hechizo: Bienvenidos a Hexe": {
+      "verdict": "correct",
+      "tmdb_id": 1538497
+    },
+    "Hermanas": {
+      "verdict": "wrong",
+      "tmdb_id": 1690387
+    },
+    "Hexed": {
+      "verdict": "correct",
+      "tmdb_id": 1538497
+    },
+    "Highlander": {
+      "verdict": "correct",
+      "tmdb_id": 8009
+    },
+    "Hope": {
+      "verdict": "correct",
+      "tmdb_id": 1058424
+    },
+    "Hora y veinte": {
+      "verdict": "correct",
+      "tmdb_id": 1228569
+    },
+    "Ink": {
+      "verdict": "correct",
+      "tmdb_id": 1532610
+    },
+    "Inside the Uffizi": {
+      "verdict": "correct",
+      "tmdb_id": 875298
+    },
+    "Iron Boy": {
+      "verdict": "correct",
+      "tmdb_id": 947493
+    },
+    "It's a Wonderful Life": {
+      "verdict": "correct",
+      "tmdb_id": 1585
+    },
+    "Jaleos": {
+      "verdict": "correct",
+      "tmdb_id": 1736729
+    },
+    "Johnny Mnemonic": {
+      "verdict": "correct",
+      "tmdb_id": 9886
+    },
+    "Journey to Italy": {
+      "verdict": "correct",
+      "tmdb_id": 2748
+    },
+    "Ken Russell's The Devils": {
+      "verdict": "correct",
+      "tmdb_id": 31767
+    },
+    "Kotodama, el camino del espejo": {
+      "verdict": "correct",
+      "tmdb_id": 1752136
+    },
+    "L.A. Confidential": {
+      "verdict": "correct",
+      "tmdb_id": 2118
+    },
+    "La bola negra": {
+      "verdict": "correct",
+      "tmdb_id": 1422041
+    },
+    "La Bola Negra": {
+      "verdict": "correct",
+      "tmdb_id": 1422041
+    },
+    "La invitación": {
+      "verdict": "correct",
+      "tmdb_id": 950028
+    },
+    "La La Land": {
+      "verdict": "correct",
+      "tmdb_id": 313369
+    },
+    "La libertad doble": {
+      "verdict": "correct",
+      "tmdb_id": 1387981
+    },
+    "La Odisea": {
+      "verdict": "correct",
+      "tmdb_id": 1368337
+    },
+    "La oveja Shaun: Misión calabaza": {
+      "verdict": "correct",
+      "tmdb_id": 1477104
+    },
+    "La Pieta": {
+      "verdict": "missed",
+      "tmdb_id": null
+    },
+    "La princesa Mononoke": {
+      "verdict": "correct",
+      "tmdb_id": 128
+    },
+    "Las nuevas desventuras de Cliff Booth": {
+      "verdict": "correct",
+      "tmdb_id": 1457866
+    },
+    "Lejos de los árboles": {
+      "verdict": "correct",
+      "tmdb_id": 1025391
+    },
+    "Leviticus": {
+      "verdict": "correct",
+      "tmdb_id": 1564614
+    },
+    "Lisboa story": {
+      "verdict": "missed",
+      "tmdb_id": null
+    },
+    "Lisboa Story": {
+      "verdict": "correct",
+      "tmdb_id": 390
+    },
+    "Los cangrejos": {
+      "verdict": "correct",
+      "tmdb_id": 1576961
+    },
+    "Los Inmortales": {
+      "verdict": "correct",
+      "tmdb_id": 8009
+    },
+    "Los juegos del hambre: Amanecer en la cosecha": {
+      "verdict": "correct",
+      "tmdb_id": 1300968
+    },
+    "Los Juegos del Hambre: Amanecer en la cosecha": {
+      "verdict": "correct",
+      "tmdb_id": 1300968
+    },
+    "Love Actually": {
+      "verdict": "correct",
+      "tmdb_id": 508
+    },
+    "Meditar": {
+      "verdict": "correct",
+      "tmdb_id": 1651199
+    },
+    "Naza": {
+      "verdict": "correct",
+      "tmdb_id": 1755291
+    },
+    "Noche y día, de Virginia Woolf": {
+      "verdict": "correct",
+      "tmdb_id": 1291375
+    },
+    "North by Northwest": {
+      "verdict": "correct",
+      "tmdb_id": 213
+    },
+    "Oro sin ley": {
+      "verdict": "correct",
+      "tmdb_id": 1433583
+    },
+    "Palestina 36": {
+      "verdict": "correct",
+      "tmdb_id": 1432596
+    },
+    "Para vivir: El implacable tiempo de Pablo Milanés": {
+      "verdict": "correct",
+      "tmdb_id": 1339284
+    },
+    "Porco Rosso": {
+      "verdict": "correct",
+      "tmdb_id": 11621
+    },
+    "Pray for Us": {
+      "verdict": "correct",
+      "tmdb_id": 1522071
+    },
+    "Primavera": {
+      "verdict": "correct",
+      "tmdb_id": 1365683
+    },
+    "Puedes verlo todo": {
+      "verdict": "correct",
+      "tmdb_id": 1765072
+    },
+    "Ramayana": {
+      "verdict": "correct",
+      "tmdb_id": 656908
+    },
+    "Ramayana: El nacimiento de una leyenda": {
+      "verdict": "correct",
+      "tmdb_id": 656908
+    },
+    "Ratones al ataque: Operación Navidad": {
+      "verdict": "correct",
+      "tmdb_id": 1427833
+    },
+    "Resident Evil": {
+      "verdict": "correct",
+      "tmdb_id": 1423191
+    },
+    "Rose": {
+      "verdict": "correct",
+      "tmdb_id": 1176962
+    },
+    "Ruega por nosotras": {
+      "verdict": "correct",
+      "tmdb_id": 1522071
+    },
+    "Sacamantecas": {
+      "verdict": "correct",
+      "tmdb_id": 1371661
+    },
+    "Sanguine": {
+      "verdict": "correct",
+      "tmdb_id": 1468846
+    },
+    "Sanguine (Spieces)": {
+      "verdict": "missed",
+      "tmdb_id": null
+    },
+    "Scrooge y los fantasmas de la Navidad": {
+      "verdict": "correct",
+      "tmdb_id": 1567605
+    },
+    "Sense and Sensibility": {
+      "verdict": "correct",
+      "tmdb_id": 1503762
+    },
+    "Sentido y sensibilidad": {
+      "verdict": "correct",
+      "tmdb_id": 1503762
+    },
+    "Shaun the Sheep: The Beast of Mossy Bottom": {
+      "verdict": "correct",
+      "tmdb_id": 1477104
+    },
+    "Sisters": {
+      "verdict": "missed",
+      "tmdb_id": null
+    },
+    "Snowpiercer": {
+      "verdict": "correct",
+      "tmdb_id": 110415
+    },
+    "Sospechosos habituales": {
+      "verdict": "correct",
+      "tmdb_id": 629
+    },
+    "Sunset Boulevard": {
+      "verdict": "correct",
+      "tmdb_id": 599
+    },
+    "T2 Trainspotting": {
+      "verdict": "correct",
+      "tmdb_id": 180863
+    },
+    "Talento para matar": {
+      "verdict": "correct",
+      "tmdb_id": 1084409
+    },
+    "Teenage Sex and Death at Camp Miasma": {
+      "verdict": "correct",
+      "tmdb_id": 1240889
+    },
+    "Terciopelo azul": {
+      "verdict": "correct",
+      "tmdb_id": 793
+    },
+    "The Aviator": {
+      "verdict": "correct",
+      "tmdb_id": 2567
+    },
+    "The Black Ball": {
+      "verdict": "correct",
+      "tmdb_id": 1422041
+    },
+    "The Bridge on the River Kwai": {
+      "verdict": "correct",
+      "tmdb_id": 826
+    },
+    "The Cat in the Hat": {
+      "verdict": "correct",
+      "tmdb_id": 1117898
+    },
+    "The Devils": {
+      "verdict": "correct",
+      "tmdb_id": 31767
+    },
+    "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH": {
+      "verdict": "correct",
+      "tmdb_id": 1457866
+    },
+    "The Graduate": {
+      "verdict": "correct",
+      "tmdb_id": 37247
+    },
+    "The Hunger Games: Sunrise on the Reaping": {
+      "verdict": "correct",
+      "tmdb_id": 1300968
+    },
+    "The Invite": {
+      "verdict": "correct",
+      "tmdb_id": 950028
+    },
+    "The Odyssey": {
+      "verdict": "correct",
+      "tmdb_id": 1368337
+    },
+    "The Rocky Horror Picture Show": {
+      "verdict": "correct",
+      "tmdb_id": 36685
+    },
+    "The Social Reckoning": {
+      "verdict": "correct",
+      "tmdb_id": 1281331
+    },
+    "The Straight Story": {
+      "verdict": "correct",
+      "tmdb_id": 404
+    },
+    "The Weight": {
+      "verdict": "correct",
+      "tmdb_id": 1433583
+    },
+    "Tiempos de ilusión": {
+      "verdict": "correct",
+      "tmdb_id": 1404684
+    },
+    "Tokyo Godfathers": {
+      "verdict": "correct",
+      "tmdb_id": 13398
+    },
+    "Two for the Road": {
+      "verdict": "correct",
+      "tmdb_id": 5767
+    },
+    "Un hombre en un puente": {
+      "verdict": "correct",
+      "tmdb_id": 1740884
+    },
+    "Virginia Woolf's Night & Day": {
+      "verdict": "correct",
+      "tmdb_id": 1291375
+    },
+    "Washington. El origen de un líder": {
+      "verdict": "correct",
+      "tmdb_id": 1308767
+    },
+    "Wicker": {
+      "verdict": "correct",
+      "tmdb_id": 1195803
+    },
+    "Wild Horse Nine": {
+      "verdict": "correct",
+      "tmdb_id": 891621
+    },
+    "Wildwood": {
+      "verdict": "correct",
+      "tmdb_id": 791523
+    },
+    "You Can See Everything": {
+      "verdict": "correct",
+      "tmdb_id": 1765072
+    },
+    "Young Washington": {
+      "verdict": "correct",
+      "tmdb_id": 1308767
+    }
+  }
+}

@@ -8,6 +8,7 @@ import { replayFetcher } from "./recordings.ts";
 import { collectAndEnrich } from "./refresh.ts";
 import { parseRegistry } from "./registry.ts";
 import { liveSources, readReplayCase } from "./sources.ts";
+import { legacyEnglishOnly } from "./testing/legacy.ts";
 import { canonicalPython, toCanonicalPython } from "./testing/python.ts";
 import { TMDB_MATCH_VERSION, type PreviousEnrichment } from "./tmdb.ts";
 import type { PipelineContext, Provider, ProviderContext, ScrapedFilm } from "./types.ts";
@@ -35,7 +36,11 @@ function film(
   startsAt = "2026-03-28T18:00+01:00",
   extra: Partial<ScrapedFilm> = {},
 ): ScrapedFilm {
-  return { title, showings: [{ cinema: "Verdi", starts_at: startsAt, language: "vo" }], ...extra };
+  return {
+    title,
+    showings: [{ cinema: "Verdi", starts_at: startsAt, version: "original" }],
+    ...extra,
+  };
 }
 
 function provider(name: string, films: ScrapedFilm[] | Error): Provider {
@@ -58,6 +63,23 @@ function match(title: string, tmdbId: number, imdbId: string): PreviousEnrichmen
 }
 
 describe("collectAndEnrich", () => {
+  it("cuts collection off at the deadline it's given", async () => {
+    vi.useFakeTimers();
+    try {
+      const stuck: Provider = { name: "stuck", fetch: () => new Promise(() => undefined) };
+      const refreshing = collectAndEnrich(context(), {
+        providers: [stuck, provider("one", [film("Project Hail Mary")])],
+        timer,
+        collectionDeadlineMs: 1_000,
+      });
+      await vi.advanceTimersByTimeAsync(1_000);
+      const { providers } = await refreshing;
+      expect(providers[0]?.failure?.outcome).toBe("deadline");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("reconciles on title before enrichment", async () => {
     const { films, stats } = await collectAndEnrich(context(), {
       providers: [
@@ -78,6 +100,15 @@ describe("collectAndEnrich", () => {
     expect(films).toHaveLength(1);
     expect(films[0]?.imdb_id).toBe("tt12042730");
     expect(films[0]?.showings).toHaveLength(2);
+  });
+
+  it("names every provider that listed a showing in the copy it keeps", async () => {
+    const { films } = await collectAndEnrich(context(), {
+      providers: [provider("one", [film("Aftersun")]), provider("two", [film("Aftersun")])],
+      timer,
+    });
+
+    expect(films[0]?.showings.map(({ sources }) => sources)).toEqual([["one", "two"]]);
   });
 
   it("keeps same-title films with different imdb ids apart", async () => {
@@ -120,6 +151,71 @@ describe("collectAndEnrich", () => {
       expect.objectContaining({ title: "Wuthering Heights", showings: [] }),
       expect.objectContaining({ title: "Cumbres Borrascosas", showings: [] }),
     ]);
+  });
+
+  it("settles a showing heard in the film's language after enrichment, and passes on each cinema's status", async () => {
+    const heard = (title: string): ScrapedFilm => ({
+      title,
+      showings: [
+        {
+          cinema: "Verdi",
+          starts_at: "2026-03-28T18:00+01:00",
+          version: "original",
+          audio_lang: "other",
+          spoken: "es",
+        },
+      ],
+    });
+    const { films, stats, cinemaStatus } = await collectAndEnrich(context(), {
+      providers: [
+        {
+          name: "one",
+          fullProgramme: true,
+          fetch: () =>
+            Promise.resolve({
+              films: [heard("El mal padre"), heard("Unmatched")],
+              cinemas: { Verdi: { published_through: "2026-03-28" } },
+            }),
+        },
+      ],
+      previousEnrichment: [
+        { ...match("El mal padre", 1, "tt1"), original_lang: "es" },
+        {
+          title: "Unmatched",
+          enriched_at: NOW.toISOString(),
+          tmdb_match_version: TMDB_MATCH_VERSION,
+        },
+      ],
+      tmdbApiKey: "key",
+      timer,
+    });
+
+    expect(films.map(({ showings }) => showings.map(({ version }) => version))).toEqual([
+      ["original"],
+    ]);
+    expect(stats.unresolved_movie_count).toBe(1);
+    expect(cinemaStatus).toEqual(
+      new Map([["Verdi", { checked_at: NOW.toISOString(), published_through: "2026-03-28" }]]),
+    );
+  });
+
+  it("hands a miss on to the next refresh, as it does a match", async () => {
+    const miss = {
+      title: "Aftersun",
+      enriched_at: NOW.toISOString(),
+      tmdb_match_version: TMDB_MATCH_VERSION,
+    };
+    const { films, enriched } = await collectAndEnrich(context(), {
+      providers: [provider("one", [film("Aftersun")])],
+      previousEnrichment: [miss],
+      tmdbApiKey: "key",
+      timer,
+    });
+
+    const listed = film("Aftersun");
+    const showings = listed.showings.map((showing) => ({ ...showing, sources: ["one"] }));
+    expect(films).toEqual([{ ...listed, ...miss, showings }]);
+    expect(enriched).toEqual([{ ...miss, showings: [] }]);
   });
 
   it("skips enrichment without a TMDb key", async () => {
@@ -201,12 +297,12 @@ describe("collectAndEnrich", () => {
 describe("collectAndEnrich: the live recording", () => {
   const dir = `${FIXTURES}recorded/live-2026-11-24`;
 
-  it("reproduces Python's reconciled set from the recorded sources", async () => {
+  it("reproduces Python's reconciled set from the recorded sources, read as Python read them", async () => {
     const { now, config } = readReplayCase(dir);
     const registry = parseRegistry(JSON.parse(readFileSync(`${FIXTURES}cinemas.json`, "utf8")));
 
     const { films, providers } = await collectAndEnrich(
-      context({ fetcher: replayFetcher(dir), now, registry }),
+      context({ fetcher: legacyEnglishOnly(replayFetcher(dir)), now, registry }),
       { providers: liveSources.providers.map((build) => build(config)), timer },
     );
 

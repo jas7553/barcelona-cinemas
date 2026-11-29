@@ -1,11 +1,21 @@
 /**
  * Collection: every provider fetched in parallel, each retried once on a transient failure or an
- * empty result, and a provider that still has nothing standing in with its last good snapshot.
+ * empty result and cut off at a deadline, and a provider that still has nothing standing in with
+ * its last good snapshot.
  */
+import { addDays } from "../shared/madrid.ts";
+import type { CinemaStatus } from "./document.ts";
 import { errorMessage, FetchError, HttpError, isRetryable, NotConfiguredError } from "./errors.ts";
 import type { LogFields } from "./log.ts";
 import { countShowings } from "./reconcile.ts";
-import type { Provider, ProviderContext, ProviderResult, ScrapedFilm } from "./types.ts";
+import type { CinemaRegistry } from "./registry.ts";
+import type {
+  Provider,
+  ProviderContext,
+  ProviderResult,
+  ScrapedFilm,
+  SourceCinema,
+} from "./types.ts";
 import { validateFilms } from "./validate.ts";
 
 /** A provider's last good films, as the refresh that fetched them stored them. */
@@ -13,6 +23,7 @@ export interface ProviderSnapshot {
   /** ISO-8601 instant of that refresh. */
   fetched_at: string;
   films: ScrapedFilm[];
+  cinemas?: Readonly<Record<string, SourceCinema>>;
 }
 
 /** Keyed by provider name. */
@@ -33,6 +44,15 @@ export interface RetryPolicy {
  */
 const PROVIDER_RETRY: RetryPolicy = { delayMs: 30_000, startDeadlineMs: 55_000 };
 
+/**
+ * How long collection may take, from its start: a provider still running then is cut off and
+ * counts as failed, so the slowest host can't take the run's time limit with it.
+ */
+const COLLECTION_DEADLINE_MS = 150_000;
+
+/** Longer than any provider's page timeout: one that stops asking then has its last answer in time. */
+const WIND_DOWN_MS = 20_000;
+
 /** A monotonic clock in ms, and a wait on it. */
 export interface Timer {
   now(): number;
@@ -46,7 +66,7 @@ export const realTimer: Timer = {
 
 /** Why a provider's fetch gave no films: the last attempt's failure and why it wasn't retried. */
 interface Failure {
-  outcome: "not_configured" | "not_retryable" | "over_budget" | "retry_failed";
+  outcome: "not_configured" | "not_retryable" | "over_budget" | "retry_failed" | "deadline";
   exception_type: string;
   error: string;
   http_status?: number;
@@ -79,11 +99,19 @@ export interface ProviderReport {
 }
 
 export interface Collection {
-  /** Every provider's films in provider order, not yet reconciled across providers. */
+  /**
+   * Every provider's films in provider order, not yet reconciled across providers, each showing's
+   * `sources` naming its provider.
+   */
   films: ScrapedFilm[];
   /** For the next refresh: fresh films at `now`, a fallback's snapshot unchanged. */
   snapshots: Record<string, ProviderSnapshot>;
   providers: ProviderReport[];
+  /**
+   * Registry key to what its sources said, merged across providers: a fresh answer is checked at
+   * `now`, a fallback's at its snapshot's `fetched_at`.
+   */
+  cinemaStatus: Map<string, CinemaStatus>;
 }
 
 /** No provider gave fresh films: the caller should keep the last published listings. */
@@ -101,6 +129,8 @@ export interface CollectOptions {
   previousSnapshots?: ProviderSnapshots;
   retry?: RetryPolicy;
   timer?: Timer;
+  /** `COLLECTION_DEADLINE_MS` unless given; a provider's `windDown` aborts `WIND_DOWN_MS` before it. */
+  deadlineMs?: number;
 }
 
 function errorFields(error: unknown, { secretUrls = false }: Provider): Omit<Failure, "outcome"> {
@@ -144,17 +174,22 @@ type Fetched =
   | { ok: true; result: ProviderResult; attempts: number }
   | { ok: false; failure: Failure; attempts: number };
 
-/** `provider.fetch`, retried once on a transient error or zero films if the budget allows. */
+/**
+ * `provider.fetch`, retried once on a transient error or zero films if the budget allows;
+ * `attempts` counts the attempts started.
+ */
 async function fetchWithRetry(
   provider: Provider,
   ctx: ProviderContext,
   retry: RetryPolicy,
   timer: Timer,
+  attempts: { started: number },
 ): Promise<Fetched> {
   const firstStarted = timer.now();
   const retryFits = (): boolean =>
     timer.now() - firstStarted + retry.delayMs <= retry.startDeadlineMs;
   for (let attempt = 1; ; attempt++) {
+    attempts.started = attempt;
     const attemptStarted = timer.now();
     const attemptFields = (): LogFields => ({
       provider: provider.name,
@@ -237,18 +272,122 @@ function fallbackFilms(
 
 interface ProviderOutcome {
   films: ScrapedFilm[];
+  /** What its films came from: `undefined` when they came from nowhere. */
   snapshot: ProviderSnapshot | undefined;
   report: ProviderReport;
+}
+
+function listedBy(films: readonly ScrapedFilm[], provider: string): ScrapedFilm[] {
+  return films.map((film) => ({
+    ...film,
+    showings: film.showings.map((showing) => ({ ...showing, sources: [provider] })),
+  }));
+}
+
+/**
+ * Each cinema's latest `checked_at` across its sources, and its `published_through`: at an
+ * `english_only` cinema the latest any source reports; at a full one only its full-programme
+ * sources count, their latest capped at the day before the first day any of them lost.
+ */
+function mergeStatus(
+  outcomes: readonly (ProviderOutcome & { fullProgramme: boolean })[],
+  registry: CinemaRegistry,
+): Map<string, CinemaStatus> {
+  const checked = new Map<string, string>();
+  const through = new Map<string, string>();
+  const lost = new Map<string, string>();
+  const earliest = (a: string | undefined, b: string) => (a !== undefined && a < b ? a : b);
+  for (const { snapshot, fullProgramme } of outcomes) {
+    if (snapshot === undefined) continue;
+    for (const [cinema, reported] of Object.entries(snapshot.cinemas ?? {})) {
+      const known = checked.get(cinema);
+      if (known === undefined || !(Date.parse(known) > Date.parse(snapshot.fetched_at))) {
+        checked.set(cinema, snapshot.fetched_at);
+      }
+      if (!fullProgramme && registry.get(cinema)?.coverage !== "english_only") continue;
+      const { published_through, lost_from } = reported;
+      const latest = through.get(cinema);
+      if (published_through !== undefined && (latest === undefined || published_through > latest)) {
+        through.set(cinema, published_through);
+      }
+      if (lost_from !== undefined) lost.set(cinema, earliest(lost.get(cinema), lost_from));
+    }
+  }
+  return new Map(
+    [...checked].map(([cinema, checked_at]): [string, CinemaStatus] => {
+      const latest = through.get(cinema);
+      const lostFrom = lost.get(cinema);
+      const day =
+        latest === undefined || lostFrom === undefined || latest < lostFrom
+          ? latest
+          : addDays(lostFrom, -1);
+      return [cinema, day === undefined ? { checked_at } : { checked_at, published_through: day }];
+    }),
+  );
+}
+
+interface Deadline {
+  ms: number;
+  windDown: AbortSignal;
+  cutOff: AbortSignal;
+}
+
+/**
+ * `fetchWithRetry`, or a `deadline` failure if the deadline cuts it off first. A provider cut off
+ * may still be running; its requests from then on fail at once.
+ */
+async function fetchByDeadline(
+  provider: Provider,
+  ctx: ProviderContext,
+  { retry, timer, deadline }: { retry: RetryPolicy; timer: Timer; deadline: Deadline },
+): Promise<Fetched> {
+  const { cutOff, windDown } = deadline;
+  const attempts = { started: 0 };
+  const fetcher: ProviderContext["fetcher"] = {
+    get: (url, options) =>
+      cutOff.aborted
+        ? Promise.reject(new Error("the collection deadline has passed"))
+        : ctx.fetcher.get(url, options),
+  };
+  const started = timer.now();
+  let onCutOff = (): void => undefined;
+  const cut = new Promise<Fetched>((resolve) => {
+    onCutOff = () => {
+      const failure: Failure = {
+        outcome: "deadline",
+        exception_type: "Deadline",
+        error: `still running ${deadline.ms} ms after collection started`,
+      };
+      ctx.log.warn("collection_failure", {
+        provider: provider.name,
+        attempt: attempts.started,
+        total_elapsed_ms: Math.round(timer.now() - started),
+        ...failure,
+      });
+      resolve({ ok: false, failure, attempts: attempts.started });
+    };
+  });
+  if (cutOff.aborted) onCutOff();
+  else cutOff.addEventListener("abort", onCutOff, { once: true });
+  try {
+    return await Promise.race([
+      fetchWithRetry(provider, { ...ctx, fetcher, windDown }, retry, timer, attempts),
+      cut,
+    ]);
+  } finally {
+    cutOff.removeEventListener("abort", onCutOff);
+  }
 }
 
 async function collectOne(
   provider: Provider,
   ctx: ProviderContext,
   previous: ProviderSnapshot | undefined,
-  { retry, timer }: { retry: RetryPolicy; timer: Timer },
+  options: { retry: RetryPolicy; timer: Timer; deadline: Deadline },
 ): Promise<ProviderOutcome> {
+  const { timer } = options;
   const started = timer.now();
-  const fetched = await fetchWithRetry(provider, ctx, retry, timer);
+  const fetched = await fetchByDeadline(provider, ctx, options);
   const duration_ms = Math.round(timer.now() - started);
   const base = { provider: provider.name, attempts: fetched.attempts, duration_ms };
 
@@ -267,9 +406,10 @@ async function collectOne(
       showtime_count: countShowings(films),
     });
     if (films.length > 0) {
+      const { cinemas } = fetched.result;
       return {
         films,
-        snapshot: { fetched_at: ctx.now.toISOString(), films },
+        snapshot: { fetched_at: ctx.now.toISOString(), films, ...(cinemas && { cinemas }) },
         report: {
           ...base,
           source: "fresh",
@@ -330,13 +470,34 @@ async function collectOne(
 export async function collect(
   providers: readonly Provider[],
   ctx: ProviderContext,
-  { previousSnapshots = {}, retry = PROVIDER_RETRY, timer = realTimer }: CollectOptions = {},
+  {
+    previousSnapshots = {},
+    retry = PROVIDER_RETRY,
+    timer = realTimer,
+    deadlineMs = COLLECTION_DEADLINE_MS,
+  }: CollectOptions = {},
 ): Promise<Collection> {
+  const windDown = new AbortController();
+  const cutOff = new AbortController();
+  const timeouts = [
+    setTimeout(
+      () => {
+        windDown.abort();
+      },
+      Math.max(0, deadlineMs - WIND_DOWN_MS),
+    ),
+    setTimeout(() => {
+      cutOff.abort();
+    }, deadlineMs),
+  ];
+  const deadline = { ms: deadlineMs, windDown: windDown.signal, cutOff: cutOff.signal };
   const outcomes = await Promise.all(
     providers.map((provider) =>
-      collectOne(provider, ctx, previousSnapshots[provider.name], { retry, timer }),
+      collectOne(provider, ctx, previousSnapshots[provider.name], { retry, timer, deadline }),
     ),
-  );
+  ).finally(() => {
+    timeouts.forEach(clearTimeout);
+  });
   const reports = outcomes.map(({ report }) => report);
   if (reports.every(({ failure }) => failure !== undefined)) {
     throw new CollectionError("All providers failed to return listings", reports);
@@ -348,5 +509,16 @@ export async function collect(
   for (const { report, snapshot } of outcomes) {
     if (snapshot !== undefined) snapshots[report.provider] = snapshot;
   }
-  return { films: outcomes.flatMap(({ films }) => films), snapshots, providers: reports };
+  return {
+    films: outcomes.flatMap(({ films, report }) => listedBy(films, report.provider)),
+    snapshots,
+    providers: reports,
+    cinemaStatus: mergeStatus(
+      outcomes.map((outcome, i) => ({
+        ...outcome,
+        fullProgramme: providers[i]?.fullProgramme === true,
+      })),
+      ctx.registry,
+    ),
+  };
 }

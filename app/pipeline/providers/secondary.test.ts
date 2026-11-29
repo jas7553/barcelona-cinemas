@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   extractShops,
   fillTemplate,
-  legacyEnglishOnly,
   parseShops,
   secondaryProvider,
+  secondaryVersion,
 } from "./secondary.ts";
 import { ProviderParseError } from "./support.ts";
 import { context, recordingLogger, stubFetcher, testRegistry } from "./testFetcher.ts";
@@ -19,9 +19,10 @@ const performance = {
   time: "20260329183000",
   performance_code: "187518",
 };
-const event = (language: string, subtitles: string, name = "Film") => ({
+const event = (language: string, subtitles: string, name = "Film", version = "VOSE") => ({
   name,
   imdbid: "tt1",
+  version,
   language,
   subtitles_lang: subtitles,
   performances: [performance],
@@ -55,24 +56,57 @@ describe("fillTemplate", () => {
 
 describe("parseShops", () => {
   const parse = (shops: object) =>
-    parseShops(extractShops(page(shops)), testRegistry, recordingLogger().log);
+    parseShops(extractShops(page(shops)), testRegistry, recordingLogger().log).films.map(
+      ({ film }) => film,
+    );
 
   it("keeps events in every language with their raw labels", () => {
     const films = parse({
-      1: aribau([event("Anglès", "Español"), event("Japonès", "English"), event("Español", "")]),
+      1: aribau([
+        event("Anglès", "Español"),
+        event("Japonès", "English"),
+        event("Español", "", "Film", "DOBLADA ESP"),
+      ]),
     });
     expect(films.map(({ title, showings }) => [title, showings[0]?.labels])).toEqual([
-      ["Film", { audio: "Anglès", subtitles: "Español" }],
-      ["Film", { audio: "Japonès", subtitles: "English" }],
-      ["Film", { audio: "Español" }],
+      ["Film", { version: "VOSE", audio: "Anglès", subtitles: "Español" }],
+      ["Film", { version: "VOSE", audio: "Japonès", subtitles: "English" }],
+      ["Film", { version: "DOBLADA ESP", audio: "Español" }],
     ]);
-    expect(films[2]?.showings[0]?.audio_lang).toBe("other");
+    expect(films.map(({ showings }) => showings[0]?.version)).toEqual([
+      "original",
+      "original",
+      "dubbed",
+    ]);
   });
 
   it("reads a language given as null as one that isn't English", () => {
     const [film] = parse({ 1: aribau([{ ...event("", ""), language: null }]) });
     expect(film?.showings[0]?.audio_lang).toBe("other");
-    expect(legacyEnglishOnly(film ? [film] : [])).toEqual([]);
+  });
+
+  it("names the language heard for a plain ESP or CAT version, and no other", () => {
+    const films = parse({
+      1: aribau([
+        event("Espanyol,", "", "El mal padre", "ESP"),
+        event("Català\t", "", "Film", "CAT"),
+        event("Espanyol,", "", "Dune", "DOBLADA ESP"),
+      ]),
+    });
+    expect(films.map(({ showings }) => showings[0]?.spoken)).toEqual(["es", "ca", undefined]);
+  });
+
+  it("keeps each event's categories as its kinds", () => {
+    const { films } = parseShops(
+      extractShops(
+        page({
+          1: aribau([{ ...event("", ""), keywords: "Eventos,Opera y Ballet" }, event("", "")]),
+        }),
+      ),
+      testRegistry,
+      recordingLogger().log,
+    );
+    expect(films.map(({ kinds }) => kinds)).toEqual([["Eventos", "Opera y Ballet"], []]);
   });
 
   it("books by the template only when it has three slots and the shop has a code", () => {
@@ -90,7 +124,7 @@ describe("parseShops", () => {
       testRegistry,
       log,
     );
-    expect(films).toEqual([]);
+    expect(films).toEqual({ films: [], cinemas: [] });
     expect(events[0]).toEqual({
       event: "unrecognized_cinema_labels",
       fields: { provider: "secondary", labels: ["/x", "NOWHERE"] },
@@ -106,36 +140,59 @@ describe("parseShops", () => {
   });
 });
 
-describe("legacyEnglishOnly", () => {
-  it("keeps English audio or English subtitles, by the legacy needles", () => {
-    const shops = {
-      1: aribau([
-        event("Anglès", "", "audio"),
-        event("Japonès", "English", "subs"),
-        event("Ingles", "", "unaccented"),
-        // The legacy needle is unaccented, so the accented spelling is not English to it.
-        event("Inglés", "", "accented"),
-        event("Español", "", "dubbed"),
-      ]),
-    };
-    const kept = legacyEnglishOnly(
-      parseShops(extractShops(page(shops)), testRegistry, recordingLogger().log),
-    );
-    expect(kept.map(({ title }) => title)).toEqual(["audio", "subs", "unaccented"]);
+// Labels from the live feed with no version: its own title calls them VOSE ("Los inmortales (VOSE)").
+describe("secondaryVersion without a version label", () => {
+  it.each<[string, string, ReturnType<typeof secondaryVersion>]>([
+    ["Anglès", "Español", { version: "original", audio_lang: "en" }],
+    ["Coreano,", "Inglés", { version: "original", audio_lang: "other" }],
+  ])("reads language %j with subtitles %j as the original version", (language, subtitles, want) => {
+    expect(secondaryVersion({ version: "", language, subtitles })).toEqual(want);
+  });
+
+  it("can't read a language without subtitles: the label may be a dub's", () => {
+    expect(secondaryVersion({ version: "", language: "Anglès", subtitles: "" })).toBeUndefined();
   });
 });
 
 describe("secondaryProvider", () => {
-  it("applies the legacy step, asks with the 20 s timeout and keeps the entry page", async () => {
+  it("asks with the 20 s timeout and keeps the entry page", async () => {
     const { fetcher, requests } = stubFetcher({
-      [LISTINGS]: page({
-        1: aribau([event("English", "", "kept"), event("Español", "", "dropped")]),
-      }),
+      [LISTINGS]: page({ 1: aribau([event("Anglès", "")]) }),
     });
     const result = await secondaryProvider({ listingsUrl: LISTINGS }).fetch(context(fetcher));
-    expect(result.films.map(({ title }) => title)).toEqual(["kept"]);
     expect(requests).toEqual([{ url: LISTINGS, timeoutMs: 20_000 }]);
     expect(result.entry?.status).toBe(200);
+  });
+
+  it("keeps every language, leaves out events and unread versions, and reports each cinema's films", async () => {
+    const later = { ...performance, schedule_date: "20260330", time: "20260330203000" };
+    const opera = {
+      ...event("Italiano,", "Español", "The Royal Opera: Tosca"),
+      keywords: "Eventos,Opera y Ballet",
+      performances: [later],
+    };
+    const { fetcher } = stubFetcher({
+      [LISTINGS]: page({
+        1: aribau([
+          event("Anglès", "Español", "English"),
+          { ...event("Espanyol,", "", "Dubbed", "DOBLADA ESP"), imdbid: "tt2" },
+          event("", "", "Unlabelled", ""),
+          opera,
+        ]),
+        2: { label: "BALMES", code: "BAL-BALMES", events: [] },
+      }),
+    });
+    const { log, events } = recordingLogger();
+    const result = await secondaryProvider({ listingsUrl: LISTINGS }).fetch(
+      context(fetcher, { log }),
+    );
+    expect(result.films.map(({ title }) => title)).toEqual(["English", "Dubbed"]);
+    // The opera on the 30th doesn't count.
+    expect(result.cinemas).toEqual({ Aribau: { published_through: "2026-03-29" }, Balmes: {} });
+    expect(events.find(({ event: name }) => name === "events_excluded")?.fields).toEqual({
+      provider: "secondary",
+      titles: ["The Royal Opera: Tosca"],
+    });
   });
 
   it("fails without a listings URL", async () => {

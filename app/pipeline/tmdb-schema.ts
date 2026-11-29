@@ -10,7 +10,7 @@ function lenient<T extends z.ZodType>(schema: T) {
 }
 
 /** `items` that parse, the rest dropped. */
-function each<T extends z.ZodType>(item: T) {
+export function each<T extends z.ZodType>(item: T) {
   return z.array(z.unknown()).transform((items) =>
     items.flatMap((raw) => {
       const parsed = item.safeParse(raw);
@@ -24,12 +24,18 @@ const Text = z.string().trim().min(1);
 const SearchResult = z.object({
   id: z.int(),
   title: z.string().catch(""),
+  original_title: lenient(z.string()),
   release_date: lenient(z.string()),
   genre_ids: z.array(z.int()).catch([]),
 });
 export type SearchResult = z.infer<typeof SearchResult>;
 
 export const SearchResponse = z.object({ results: each(SearchResult).catch([]) });
+
+/** `/find` by an external id: the films with it. */
+export const FindResponse = z.object({
+  movie_results: each(z.object({ id: z.int() })).catch([]),
+});
 
 const CinemaRelease = z.object({
   type: lenient(z.int()),
@@ -46,10 +52,12 @@ const Genre = z.object({ name: Text }).transform((genre) => genre.name);
 export const Detail = z.object({
   id: lenient(z.int()),
   title: lenient(Text),
+  original_title: lenient(Text),
   overview: lenient(Text),
   tagline: lenient(Text),
   vote_average: lenient(z.number().min(0).max(10)),
   vote_count: lenient(z.int().min(0)),
+  popularity: lenient(z.number().min(0)),
   /** As given: TMDb's 0 (unknown) and negative values matter to ranking. */
   runtime: lenient(z.int()),
   genres: lenient(each(Genre)),
@@ -94,6 +102,7 @@ export interface TmdbMetadata {
   /** 0–10; 0 with no votes yet. */
   rating?: number;
   vote_count?: number;
+  popularity?: number;
   runtime_mins?: number;
   genres?: string[];
   /** Comma-joined when several. */
@@ -163,6 +172,7 @@ export function tmdbMetadata(
     ...(d.tagline !== undefined && { tagline: d.tagline }),
     ...(d.vote_average !== undefined && { rating: d.vote_average }),
     ...(d.vote_count !== undefined && { vote_count: d.vote_count }),
+    ...(d.popularity !== undefined && { popularity: d.popularity }),
     ...(d.runtime !== undefined && d.runtime > 0 && { runtime_mins: d.runtime }),
     ...(d.genres !== undefined && d.genres.length > 0 && { genres: d.genres }),
     ...(directors !== undefined && { director: directors }),

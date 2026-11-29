@@ -50,7 +50,9 @@ describe("document invariants", () => {
   it("rejects duplicate cinema ids", () => {
     const d = doc();
     d.cinemas.push({ ...cinema(d), code: "Zz" });
-    expect(issues(d)).toEqual([{ path: "cinemas.6.id", message: "duplicate cinema id" }]);
+    expect(issues(d)).toEqual([
+      { path: `cinemas.${String(d.cinemas.length - 1)}.id`, message: "duplicate cinema id" },
+    ]);
   });
 
   it("rejects duplicate cinema codes", () => {
@@ -102,37 +104,26 @@ describe("document invariants", () => {
     ]);
   });
 
-  it("rejects published_through before the cinema day of the cinema's latest showing", () => {
+  it("accepts a showing after published_through: a presale listed after a gap", () => {
     const d = doc();
-    const balmes = cinema(d);
-    expect(balmes.published_through).toBe("2026-12-13");
+    const aribau = cinema(d);
+    expect(aribau.published_through).toBe("2026-12-13");
+    aribau.published_through = "2026-11-26";
     film(d, "900001").showings.push({
-      cinema_id: balmes.id,
-      starts_at: "2026-12-14T00:30+01:00",
+      cinema_id: aribau.id,
+      starts_at: "2026-12-10T20:00+01:00",
       version: "original",
       audio: "en",
     });
     expect(issues(d)).toEqual([]);
-    film(d, "900001").showings.push({
-      cinema_id: balmes.id,
-      starts_at: "2026-12-14T06:00+01:00",
-      version: "original",
-      audio: "en",
-    });
-    expect(issues(d)).toEqual([
-      {
-        path: "cinemas.0.published_through",
-        message: "published_through is before the cinema day of its latest showing",
-      },
-    ]);
   });
 
   it("accepts a cinema with no showings and no published_through or checked_at", () => {
     const d = doc();
-    const girona: Cinema = { ...cinema(d), id: "girona", code: "Gi" };
-    delete girona.published_through;
-    delete girona.checked_at;
-    d.cinemas.push(girona);
+    const extra: Cinema = { ...cinema(d), id: "extra", code: "Zz" };
+    delete extra.published_through;
+    delete extra.checked_at;
+    d.cinemas.push(extra);
     expect(issues(d)).toEqual([]);
   });
 

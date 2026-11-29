@@ -76,6 +76,27 @@ describe("recordSources", () => {
     },
   });
 
+  it("hands enrichment the lookup cap it's given, and none by default", async () => {
+    const enrich = vi.fn<NonNullable<LiveSources["enrich"]>>(() => Promise.resolve());
+    const sources: LiveSources = { providers: [], enrich };
+    for (const maxLookups of [400, undefined]) {
+      const outDir = mkdtempSync(join(tmpdir(), "record-"));
+      await recordSources(
+        sources,
+        {},
+        {
+          outDir,
+          now,
+          registry,
+          log: log(),
+          fetcher: { get: () => Promise.reject(new Error("no requests")) },
+          ...(maxLookups !== undefined && { maxLookups }),
+        },
+      );
+    }
+    expect(enrich.mock.calls.map((call) => call[3])).toEqual([{ maxLookups: 400 }, {}]);
+  });
+
   it("writes a recording the replay fetcher reads back, without the key", async () => {
     const outDir = mkdtempSync(join(tmpdir(), "record-"));
     const enrich = vi.fn<NonNullable<LiveSources["enrich"]>>(async (films, ctx) => {

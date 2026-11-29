@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
+import type { Fetcher } from "../http.ts";
 import { loadRegistry } from "../registry.ts";
-import type { ScrapedFilm } from "../types.ts";
 import {
   ADMIT_ONE_THEATRES,
   bookingUrl,
   fetchDates,
-  legacyEnglishOnly,
-  LEGACY_DAYS_AHEAD,
   parsePage,
   SENSACINE_IDS,
   sensacineProvider,
@@ -21,10 +19,17 @@ const showtime = (startsAt: string, tags: string[] = [], urls: unknown[] = []) =
   tags,
   data: { ticketing: urls.length ? [{ provider: "default", urls }] : [] },
 });
-const entry = (title: string, languages: string[], showtimes: Record<string, unknown[]>) => ({
-  movie: { title, languages },
+const entry = (
+  title: string,
+  languages: string[],
+  showtimes: Record<string, unknown[]>,
+  type = "FEATURE_FILM",
+) => ({
+  movie: { title, languages, type },
   showtimes,
 });
+const showingsOf = (body: unknown) =>
+  parsePage(body, "Verdi")?.flatMap(({ film }) => film.showings);
 
 describe("parsePage", () => {
   it("keeps every version, labelled with the source's key", () => {
@@ -42,7 +47,7 @@ describe("parsePage", () => {
       "Verdi",
     );
     expect(
-      films?.[0]?.showings.map(({ starts_at, labels }) => [starts_at, labels?.version]),
+      films?.[0]?.film.showings.map(({ starts_at, labels }) => [starts_at, labels?.version]),
     ).toEqual([
       ["2026-06-29T16:00+02:00", "original"],
       ["2026-06-29T18:00+02:00", "original_st"],
@@ -60,7 +65,7 @@ describe("parsePage", () => {
       { results: [entry("F", ["ENGLISH"], { original: [showtime("2026-06-29T16:00:00", tags)] })] },
       "Verdi",
     );
-    expect(films?.[0]?.showings[0]?.subtitle_lang).toBe(expected);
+    expect(films?.[0]?.film.showings[0]?.subtitle_lang).toBe(expected);
   });
 
   it.each([
@@ -72,20 +77,148 @@ describe("parsePage", () => {
       { results: [entry("F", [], { original: [showtime("2026-06-29T16:00:00", tags)] })] },
       "Verdi",
     );
-    expect(films?.[0]?.showings[0]?.premium_format).toBe(expected);
+    expect(films?.[0]?.film.showings[0]?.premium_format).toBe(expected);
   });
 
   it("marks audio from the film's languages: English, another language, or unknown", () => {
     const audio = (languages: string[]) =>
-      parsePage(
-        { results: [entry("F", languages, { original: [showtime("2026-06-29T16:00:00")] })] },
-        "Verdi",
-      )?.[0]?.showings[0]?.audio_lang;
-    expect([audio(["ENGLISH", "FRENCH"]), audio(["SPANISH"]), audio([])]).toEqual([
-      "en",
-      "other",
-      undefined,
+      showingsOf({
+        results: [entry("F", languages, { original: [showtime("2026-06-29T16:00:00")] })],
+      })?.[0]?.audio_lang;
+    expect([
+      audio(["ENGLISH"]),
+      audio(["SPANISH"]),
+      audio(["ARABIC", "FRENCH"]),
+      audio([]),
+    ]).toEqual(["en", "other", "other", undefined]);
+  });
+
+  // "Tokyo Godfathers" is listed in ENGLISH, JAPANESE and SPANISH: TMDb says it's Japanese.
+  it.each([[["ENGLISH", "JAPANESE", "SPANISH"]], [["ENGLISH", "FRENCH"]]])(
+    "leaves the audio of an original listed in %j to the film's language",
+    (languages) => {
+      const showings = showingsOf({
+        results: [entry("F", languages, { original: [showtime("2026-06-29T16:00:00")] })],
+      });
+      expect(showings?.[0]).toMatchObject({ version: "original" });
+      expect(showings?.[0]?.audio_lang).toBeUndefined();
+    },
+  );
+
+  // At the Mooby cinemas: Mooby's own feed lists the same showings as VOSE.
+  it.each<[string[], string | undefined]>([
+    [["ENGLISH"], "en"],
+    [["HINDI"], "other"],
+    [["ENGLISH", "KOREAN"], undefined],
+  ])(
+    "reads a local showtime tagged as the original for a film in %j as the original",
+    (languages, audio) => {
+      const tags = ["Localization.Language.Spanish", "Localization.Version.Original"];
+      const showings = parsePage(
+        { results: [entry("F", languages, { local: [showtime("2026-06-29T20:20:00", tags)] })] },
+        "Glòries",
+      )?.flatMap(({ film }) => film.showings);
+      expect(
+        showings?.map(({ version, audio_lang, spoken }) => ({ version, audio_lang, spoken })),
+      ).toEqual([{ version: "original", audio_lang: audio, spoken: undefined }]);
+    },
+  );
+
+  it("reads a Spanish film's local showtime tagged as the original as the original, no language left to settle", () => {
+    const tags = ["Localization.Language.Spanish", "Localization.Version.Original"];
+    const showings = showingsOf({
+      results: [entry("Hermanas", ["SPANISH"], { local: [showtime("2026-06-29T20:00:00", tags)] })],
+    });
+    expect(showings?.[0]).toMatchObject({ version: "original", audio_lang: "other" });
+    expect(showings?.[0]?.spoken).toBeUndefined();
+  });
+
+  it("reads each version key, keeping an unreadable one unversioned", () => {
+    const showings = showingsOf({
+      results: [
+        entry("Dune", ["ENGLISH"], {
+          original: [showtime("2026-06-29T16:00:00")],
+          local: [showtime("2026-06-29T18:00:00")],
+          multiple: [showtime("2026-06-29T20:00:00")],
+        }),
+      ],
+    });
+    expect(showings?.map(({ version, audio_lang }) => [version, audio_lang])).toEqual([
+      ["original", "en"],
+      ["dubbed", "other"],
+      [undefined, undefined],
     ]);
+  });
+
+  // "Hechizo" at Arenas is tagged this way; Cinesa files Spanish films under `dubbed`, untagged.
+  it.each<[string, string[], string[], string]>([
+    ["local", ["SPANISH"], [], "es"],
+    ["dubbed", ["SPANISH"], [], "es"],
+    ["dubbed", ["CATALAN"], [], "ca"],
+    ["dubbed", ["SPANISH"], ["Localization.Language.Catalan"], "ca"],
+    ["local", ["SPANISH"], ["Localization.Language.Spanish"], "es"],
+    ["dubbed", ["CATALAN", "SPANISH"], ["Localization.Language.Spanish"], "es"],
+  ])(
+    "names the language heard for a %s showtime of a film in %j tagged %j",
+    (key, languages, tags, spoken) => {
+      const showings = showingsOf({
+        results: [
+          entry("El director", languages, { [key]: [showtime("2026-06-29T18:00:00", tags)] }),
+        ],
+      });
+      expect(showings?.[0]?.spoken).toBe(spoken);
+      expect(showings?.[0]).not.toHaveProperty("spoken_either");
+    },
+  );
+
+  // "Sucia: ¿Por qué no hiciste nada?" at Maldà, untagged.
+  it("names both languages for a film in Catalan and Spanish that doesn't say which is heard", () => {
+    const showings = showingsOf({
+      results: [
+        entry("Sucia", ["CATALAN", "SPANISH"], { dubbed: [showtime("2026-06-29T18:00:00")] }),
+      ],
+    });
+    expect(showings?.[0]).toMatchObject({ version: "dubbed", spoken_either: ["ca", "es"] });
+    expect(showings?.[0]).not.toHaveProperty("spoken");
+  });
+
+  it("names no language heard where the version is certain", () => {
+    const showings = showingsOf({
+      results: [
+        entry("El director", ["SPANISH"], { original_st: [showtime("2026-06-29T16:00:00")] }),
+        entry("Dune", ["ENGLISH"], { dubbed: [showtime("2026-06-29T18:00:00")] }),
+      ],
+    });
+    expect(showings?.map(({ spoken }) => spoken)).toEqual([undefined, undefined]);
+  });
+
+  it("leaves out a special event, keeping the feature films", async () => {
+    const page = {
+      results: [
+        entry(
+          "Royal Ballet: El cascanueces",
+          [],
+          { original: [showtime("2026-03-28T19:15:00")] },
+          "SPECIAL_EVENT",
+        ),
+        entry("Dune", ["ENGLISH"], { original: [showtime("2026-03-28T20:00:00")] }),
+      ],
+    };
+    const { fetcher } = stubFetcher({
+      "https://www.sensacine.com/_/showtimes/theater-E0608/d-2026-03-28/": JSON.stringify(page),
+    });
+    const { films } = await sensacineProvider({ ids: { Verdi: "E0608" }, daysAhead: 1 }).fetch(
+      context(fetcher),
+    );
+    expect(films.map(({ title }) => title)).toEqual(["Dune"]);
+  });
+
+  it("keeps the movie type as the item's kind", () => {
+    const listed = parsePage(
+      { results: [entry("F", [], { original: [showtime("2026-06-29T16:00:00")] })] },
+      "Verdi",
+    );
+    expect(listed?.[0]?.kinds).toEqual(["FEATURE_FILM"]);
   });
 
   it("is undefined for a body that is not a page, and skips entries without a title", () => {
@@ -124,39 +257,14 @@ describe("bookingUrl", () => {
   });
 });
 
-describe("legacyEnglishOnly", () => {
-  it("keeps only `original` showings of films not known to be in another language", () => {
-    const body = {
-      results: [
-        entry("English", ["ENGLISH"], {
-          original: [showtime("2026-06-29T16:00:00")],
-          original_st: [showtime("2026-06-29T17:00:00")],
-          local: [showtime("2026-06-29T18:00:00")],
-        }),
-        entry("Español", ["SPANISH"], { original: [showtime("2026-06-29T19:00:00")] }),
-        entry("Unknown", [], { original: [showtime("2026-06-29T20:00:00")] }),
-        entry("Dubbed only", ["ENGLISH"], { dubbed: [showtime("2026-06-29T21:00:00")] }),
-      ],
-    };
-    const kept: ScrapedFilm[] = legacyEnglishOnly(parsePage(body, "Verdi") ?? []);
-    expect(kept.map(({ title, showings }) => [title, showings.length])).toEqual([
-      ["English", 1],
-      ["Unknown", 1],
-    ]);
-  });
-});
-
 describe("fetchDates", () => {
-  it("starts on Madrid's day when UTC is still on the previous one", () => {
-    expect(fetchDates(new Date("2026-07-14T22:30:00Z"), 2)).toEqual(["2026-07-15", "2026-07-16"]);
+  it("starts on the cinema day, which runs to 06:00 Madrid", () => {
+    expect(fetchDates(new Date("2026-07-14T22:30:00Z"), 2)).toEqual(["2026-07-14", "2026-07-15"]);
+    expect(fetchDates(new Date("2026-07-15T04:00:00Z"), 2)).toEqual(["2026-07-15", "2026-07-16"]);
   });
 
   it("starts on the UTC day away from midnight", () => {
     expect(fetchDates(new Date("2026-07-14T12:00:00Z"), 2)).toEqual(["2026-07-14", "2026-07-15"]);
-  });
-
-  it("covers the legacy window by default", () => {
-    expect(fetchDates(new Date("2026-07-14T12:00:00Z"), LEGACY_DAYS_AHEAD)).toHaveLength(7);
   });
 });
 
@@ -217,6 +325,107 @@ describe("sensacineProvider", () => {
       kind: "pages",
       failed_count: 1,
       total_count: 4,
+    });
+  });
+
+  it("reports each cinema it answered for and its last listed day, unread showings included", async () => {
+    const empty = JSON.stringify({ results: [] });
+    const { fetcher } = stubFetcher({
+      [url("E1", "2026-03-28")]: english,
+      [url("E1", "2026-03-29")]: JSON.stringify({
+        results: [entry("Film", ["ENGLISH"], { multiple: [showtime("2026-03-29T16:00:00")] })],
+      }),
+      [url("E1", "2026-03-30")]: empty,
+      [url("E2", "2026-03-28")]: empty,
+      [url("E2", "2026-03-29")]: empty,
+      [url("E2", "2026-03-30")]: empty,
+    });
+    const { log, events } = recordingLogger();
+    const result = await sensacineProvider({
+      ids: { Verdi: "E1", Balmes: "E2" },
+      daysAhead: 3,
+    }).fetch(context(fetcher, { log }));
+    expect(result.cinemas).toEqual({ Verdi: { published_through: "2026-03-29" }, Balmes: {} });
+    expect(result.films.flatMap(({ showings }) => showings.map((s) => s.starts_at))).toEqual([
+      "2026-03-28T16:00+01:00",
+    ]);
+    expect(events.find(({ event }) => event === "version_unknown")?.fields).toEqual({
+      provider: "sensacine",
+      showing_count: 1,
+      labels: { '{"version":"multiple","audio":"ENGLISH"}': 1 },
+    });
+  });
+
+  it("keeps asking past a lost page, which says nothing about the listings running out", async () => {
+    const empty = JSON.stringify({ results: [] });
+    const { fetcher, requests } = stubFetcher({
+      [url("E1", "2026-03-28")]: empty,
+      [url("E1", "2026-03-29")]: { status: 500 },
+      [url("E1", "2026-03-30")]: empty,
+      [url("E1", "2026-03-31")]: english,
+      [url("E1", "2026-04-01")]: empty,
+      [url("E1", "2026-04-02")]: empty,
+    });
+    await sensacineProvider({ ids: { Verdi: "E1" }, daysAhead: 21 }).fetch(context(fetcher));
+    expect(requests.map((r) => /d-([\d-]+)/.exec(r.url)?.[1])).toEqual([
+      "2026-03-28",
+      "2026-03-29",
+      "2026-03-30",
+      "2026-03-31",
+      "2026-04-01",
+      "2026-04-02",
+    ]);
+  });
+
+  it("reports a cinema published only through the day before a lost page", async () => {
+    const at = (date: string) =>
+      JSON.stringify({
+        results: [entry("Film", ["ENGLISH"], { original: [showtime(`${date}T20:00:00`)] })],
+      });
+    const { fetcher } = stubFetcher({
+      [url("E1", "2026-03-28")]: at("2026-03-28"),
+      [url("E1", "2026-03-29")]: { status: 500 },
+      [url("E1", "2026-03-30")]: at("2026-03-30"),
+      [url("E1", "2026-03-31")]: at("2026-03-31"),
+    });
+    const result = await sensacineProvider({ ids: { Verdi: "E1" }, daysAhead: 4 }).fetch(
+      context(fetcher),
+    );
+    expect(result.cinemas).toEqual({
+      Verdi: { published_through: "2026-03-28", lost_from: "2026-03-29" },
+    });
+    expect(result.films.flatMap(({ showings }) => showings)).toHaveLength(3);
+  });
+
+  it("winding down, stops asking and reports a cinema only through the day before the first unread", async () => {
+    const at = (date: string) =>
+      JSON.stringify({
+        results: [entry("Film", ["ENGLISH"], { original: [showtime(`${date}T20:00:00`)] })],
+      });
+    const windDown = new AbortController();
+    const stub = stubFetcher({
+      [url("E1", "2026-03-28")]: at("2026-03-28"),
+      [url("E1", "2026-03-29")]: at("2026-03-29"),
+      [url("E1", "2026-03-30")]: at("2026-03-30"),
+    });
+    const fetcher: Fetcher = {
+      get: (target, options) => {
+        if (target.includes("d-2026-03-29")) windDown.abort();
+        return stub.fetcher.get(target, options);
+      },
+    };
+    const { log, events } = recordingLogger();
+    const result = await sensacineProvider({ ids: { Verdi: "E1" }, daysAhead: 3 }).fetch(
+      context(fetcher, { log, windDown: windDown.signal }),
+    );
+    expect(stub.requests).toHaveLength(2);
+    expect(result.films.flatMap(({ showings }) => showings)).toHaveLength(2);
+    expect(result.cinemas).toEqual({
+      Verdi: { published_through: "2026-03-29", lost_from: "2026-03-30" },
+    });
+    expect(events.find(({ event }) => event === "sensacine_wound_down")?.fields).toEqual({
+      provider: "sensacine",
+      cinemas: ["Verdi"],
     });
   });
 });

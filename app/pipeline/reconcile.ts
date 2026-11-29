@@ -1,7 +1,9 @@
 /**
  * Reconciliation: one film per identity. Runs on the providers' films before enrichment and on the
- * enriched films after it, when TMDb's imdb ids join copies listed under different titles.
+ * enriched films after it, when TMDb's imdb ids join copies listed under different titles. Where
+ * sources disagree on a film's showing, `preferOwnSource` picks between them.
  */
+import type { Cinema } from "../shared/listings.ts";
 import type { Logger } from "./log.ts";
 import type { ScrapedFilm, ScrapedShowing } from "./types.ts";
 
@@ -15,12 +17,17 @@ function caseFold(value: string): string {
   return value.toUpperCase().toLowerCase().replaceAll("ς", "σ");
 }
 
-/** Case-folded, whitespace collapsed, edge punctuation and quotes stripped. */
-export function normalizeTitle(title: string): string {
-  return caseFold(title.replace(EDGE_CHARS, ""))
+/** Case-folded and whitespace collapsed; unlike `normalizeTitle`, punctuation still counts. */
+export function foldTitle(title: string): string {
+  return caseFold(title)
     .split(WHITESPACE)
     .filter((word) => word !== "")
     .join(" ");
+}
+
+/** Case-folded, whitespace collapsed, edge punctuation and quotes stripped. */
+export function normalizeTitle(title: string): string {
+  return foldTitle(title.replace(EDGE_CHARS, ""));
 }
 
 /** The same film: equal imdb ids when both have one, otherwise equal normalized titles. */
@@ -104,14 +111,23 @@ function mergePair<F extends ScrapedFilm>(left: F, right: F): F {
   return { ...right, ...left, title: longerTitle(left.title, right.title), showings };
 }
 
-/** Start, cinema and canonical language: every field a duplicate must share. */
+/** Every field a duplicate must share. */
+function identity(showing: ScrapedShowing): string[] {
+  return [
+    showing.starts_at,
+    showing.cinema,
+    showing.version ?? "",
+    showing.spoken ?? showing.spoken_either?.join("/") ?? "",
+  ];
+}
+
 function showingKey(showing: ScrapedShowing): string {
-  return `${showing.starts_at}|${showing.cinema}|${showing.language}`;
+  return identity(showing).join("|");
 }
 
 function compareShowings(a: ScrapedShowing, b: ScrapedShowing): number {
-  const left = [a.starts_at, a.cinema, a.language];
-  const right = [b.starts_at, b.cinema, b.language];
+  const left = identity(a);
+  const right = identity(b);
   for (const [i, value] of left.entries()) {
     const other = right[i] ?? "";
     if (value !== other) return value < other ? -1 : 1;
@@ -120,13 +136,7 @@ function compareShowings(a: ScrapedShowing, b: ScrapedShowing): number {
 }
 
 // The fields a duplicate copy may or may not carry; each provider knows a different subset.
-const INFO_FIELDS = [
-  "language",
-  "booking_url",
-  "audio_lang",
-  "subtitle_lang",
-  "premium_format",
-] as const;
+const INFO_FIELDS = ["booking_url", "audio_lang", "subtitle_lang", "premium_format"] as const;
 
 function mergeShowingInfo(base: ScrapedShowing, other: ScrapedShowing): ScrapedShowing {
   let merged = base;
@@ -135,13 +145,16 @@ function mergeShowingInfo(base: ScrapedShowing, other: ScrapedShowing): ScrapedS
     if (value && !merged[field]) merged = { ...merged, [field]: value };
   }
   if (other.labels) merged = { ...merged, labels: { ...other.labels, ...merged.labels } };
+  if (other.sources) {
+    merged = { ...merged, sources: [...new Set([...(merged.sources ?? []), ...other.sources])] };
+  }
   return merged;
 }
 
 /**
  * Collapses showings with the same `key`, in first-seen order. The first copy supplies everything
  * but the info fields it lacks, which any later copy fills, so no booking link or format is lost
- * to provider order.
+ * to provider order; `sources` names every copy's.
  */
 export function dedupShowings(
   showings: readonly ScrapedShowing[],
@@ -154,4 +167,31 @@ export function dedupShowings(
     deduped.set(k, existing ? mergeShowingInfo(existing, showing) : showing);
   }
   return [...deduped.values()];
+}
+
+/** The provider listing a chain's cinemas from the chain's own programme. */
+const OWN_SOURCE: Partial<Record<Cinema["chain"], string>> = { Mooby: "secondary", Verdi: "verdi" };
+const SENSACINE = "sensacine";
+
+/**
+ * One film's showings, those only SensaCine listed dropped at a cinema and start the cinema's own
+ * source lists the film at: the two can disagree on the version (SensaCine files some of Mooby's
+ * VOSE showings under `dubbed`), and the cinema's own word wins. Where the own source lists nothing
+ * at that time, or has no showings this run, SensaCine's stand.
+ */
+export function preferOwnSource<S extends Pick<ScrapedShowing, "cinema" | "starts_at" | "sources">>(
+  showings: readonly S[],
+  cinemas: ReadonlyMap<string, Pick<Cinema, "chain">>,
+): S[] {
+  const at = (showing: S) => `${showing.cinema} ${showing.starts_at}`;
+  const ownListed = new Set(
+    showings.flatMap((showing) => {
+      const chain = cinemas.get(showing.cinema)?.chain;
+      const own = chain === undefined ? undefined : OWN_SOURCE[chain];
+      return own !== undefined && showing.sources?.includes(own) === true ? [at(showing)] : [];
+    }),
+  );
+  const sensacineOnly = ({ sources = [] }: S) =>
+    sources.length > 0 && sources.every((source) => source === SENSACINE);
+  return showings.filter((showing) => !(sensacineOnly(showing) && ownListed.has(at(showing))));
 }

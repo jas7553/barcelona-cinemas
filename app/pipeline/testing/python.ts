@@ -1,13 +1,15 @@
 /**
  * Test only: the legacy Python `Movie` dicts of the provider, reconcile and TMDb goldens, to and from
  * `EnrichedFilm`. Both sides are compared in one canonical form, which differs from Python's in
- * three ways, each because the field has no TypeScript counterpart:
+ * four ways, the first three because the field has no TypeScript counterpart:
  *
  * - `null` and absent are the same: Python writes unknown fields either way, TypeScript omits them.
  * - Showtimes lose `neighborhood` and `address`: TypeScript reads them from the registry when it
  *   publishes, not per showing.
- * - A showtime without `language` reads as `"vo"`, as Python's reconcile reads it: every
- *   TypeScript showing is original version. A `"dub"` showtime can't be represented and throws.
+ * - A showtime without `language` reads as `"vo"`, as Python's reconcile reads it. Python's
+ *   `"vo"` and `"dub"` are TypeScript's `version`, `"original"` and `"dubbed"`.
+ * - A SensaCine original listed in English and other languages reads as heard in English, as
+ *   Python read it: TypeScript leaves its audio to the film's TMDb language.
  */
 import { z } from "zod";
 import { showingStart } from "../normalize.ts";
@@ -68,14 +70,13 @@ const PythonMovie = nullsAbsent(
 
 function showingFromPython(showtime: PythonShowtime): ScrapedShowing {
   const { cinema, date, time, language } = showtime;
-  if (language === "dub") throw new Error(`a dubbed showing can't be a ScrapedShowing: ${date}`);
   const startsAt = showingStart(date, time);
   if (startsAt === undefined) throw new Error(`not a Madrid wall-clock time: ${date} ${time}`);
   const { audio_lang, subtitle_lang, booking_url, premium_format } = showtime;
   return {
     cinema,
     starts_at: startsAt,
-    language: "vo",
+    version: language === "dub" ? "dubbed" : "original",
     ...(audio_lang && { audio_lang }),
     ...(subtitle_lang && { subtitle_lang }),
     ...(booking_url !== undefined && { booking_url }),
@@ -116,6 +117,12 @@ function pythonIso(value: string): string {
   return `${seconds}${millis === "000" ? "" : `.${millis}000`}+00:00`;
 }
 
+/** Python's audio: English for any original whose SensaCine languages include English. */
+function pythonAudio({ version, audio_lang, labels }: ScrapedShowing): string | undefined {
+  const listedInEnglish = labels?.audio?.split(", ").includes("ENGLISH") === true;
+  return audio_lang ?? (version === "original" && listedInEnglish ? "en" : undefined);
+}
+
 /** A film in the canonical Python form. Source labels have no Python counterpart. */
 export function toCanonicalPython(film: EnrichedFilm): Record<string, unknown> {
   const { showings, enriched_at, ...fields } = film;
@@ -123,13 +130,14 @@ export function toCanonicalPython(film: EnrichedFilm): Record<string, unknown> {
     ...fields,
     ...(enriched_at !== undefined && { enriched_at: pythonIso(enriched_at) }),
     showtimes: showings.map((showing) => {
-      const { cinema, starts_at, language, audio_lang, subtitle_lang } = showing;
+      const { cinema, starts_at, version, subtitle_lang } = showing;
       const { booking_url, premium_format } = showing;
+      const audio_lang = pythonAudio(showing);
       return {
         cinema,
         date: starts_at.slice(0, 10),
         time: starts_at.slice(11, 16),
-        language,
+        ...(version !== undefined && { language: version === "original" ? "vo" : "dub" }),
         ...(audio_lang !== undefined && { audio_lang }),
         ...(subtitle_lang !== undefined && { subtitle_lang }),
         ...(booking_url !== undefined && { booking_url }),

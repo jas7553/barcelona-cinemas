@@ -23,6 +23,8 @@
     "format": "prettier --write app eslint.app.config.js .dependency-cruiser.cjs knip.json stylelint.config.mjs",
     "format:check": "prettier --check app eslint.app.config.js .dependency-cruiser.cjs knip.json stylelint.config.mjs",
     "test": "vitest run --config app/vitest.config.ts",
+    "evals": "vitest run --config app/vitest.config.ts --silent=false app/pipeline/evals",
+    "evals:tmdb": "tsx app/pipeline/evals/tmdb-cli.ts",
     "fixture": "tsx app/fixture/write.ts",
     "record": "tsx --env-file-if-exists=.env app/pipeline/record.ts",
     "refresh:local": "tsx --env-file-if-exists=.env app/pipeline/refresh-local.ts",
@@ -31,7 +33,10 @@
     "budgets": "playwright test -c app/e2e/tools.config.ts --project=budgets"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1177.0",
+    "@aws-sdk/client-ssm": "^3.1177.0",
     "cheerio": "^1.2.0",
+    "esbuild": "^0.28.2",
     "preact": "~11.2.0",
     "preact-render-to-string": "^6.8.2",
     "zod": "^4.6.7"
