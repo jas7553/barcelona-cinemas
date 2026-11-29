@@ -19,7 +19,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 ## Open questions
 
 - **Unknown film addresses (slice 4; touches the 2026-11-24 ended-films decision).** Nothing remembers a film's ID once it leaves the document (30 days after its last showing), so the renderer can't tell a retired film from a typo, and legacy film slugs (the old site's URLs) won't match any new ID at cutover. Options: (a) any unknown `/film/<id>/` redirects home with a **302**, not 301; (b) the pipeline keeps retired IDs for longer and the renderer reads them (a schema change, or the renderer reading pipeline state); (c) unknown IDs 404. **Recommend (a):** it covers retired films and legacy bookmarks with no new storage, and 302 because browsers cache a 301 for good, and a repertory film that comes back under the same TMDb ID would stay unreachable from that bookmark. Building (a) provisionally, in one place in the router.
-- **404 and error page wording (slice 4; the brief doesn't settle it).** Recommend 404: "This film isn't on any screen we know of." + "Back to what's showing" (home link); error page: "Something went wrong on our end. Try again in a minute." Provisional until you say otherwise.
+- **404 and error page wording (slice 4; the brief doesn't settle it).** Built provisionally: 404 "This film isn't on any screen we know of." + "Back to what's showing" (home link). But the 404 only appears for non-film paths (unknown film IDs redirect home), so "This film" misfires; **recommend instead "Nothing's showing at this address."**; error page: "Something went wrong on our end. Try again in a minute." Provisional until you say otherwise.
 
 ## Decided
 
@@ -51,6 +51,11 @@ Interface between T1 and T2: handler `app/render/handler.ts` exporting `handler`
 
 **Decisions (no escalation needed)**
 - HTML gets `Cache-Control: no-cache` (not `no-store`, which can block bfcache) and CloudFront's CachingDisabled policy.
+- T0 (f8dd37d), T2 (9fff0da, merged 455efec), T1 (9fe9b13) done. Every redirect keeps the query and lands in one hop; 301s cache 1 h, 302s `no-cache`; `/cinema/<slug>/…` redirects even for unknown cinemas.
+- The renderer compresses (br, else gzip) itself: CachingDisabled stops CloudFront compressing, and with it the viewer's `Accept-Encoding` is forwarded unchanged (CloudFront docs).
+- Asset manifest `app/render/assets.json` is committed and pinned by a test, so CI needs no build; changing client JS or CSS means re-running `npm run build`.
+- Old hashed assets are never deleted from S3 (an open page may still fetch them).
+- `deploy.sh` forces only the TypeScript refresh; nothing on the new site reads the Python one's output.
 - Template CSP becomes the new site's (`img-src 'self' https://image.tmdb.org`, legacy script hashes dropped): `redesign` can't deploy the old site once `SsgFunction` is gone.
 
 ### Slice 3: Extend the data
