@@ -18,6 +18,9 @@ export const MORE_SHOWINGS = "More showings may be added";
 /** A film with no showings left in the document, above a link home. */
 export const ENDED = "No longer showing in Barcelona.";
 
+/** A film with showings, none of them listed, and none hidden by the language choice. */
+export const NO_SHOWINGS = "No showings to list right now.";
+
 export const SEEN_IT = "Seen it?";
 
 /** The cinema filter's label, and the control that turns every cinema back on. */

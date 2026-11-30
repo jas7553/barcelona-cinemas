@@ -107,6 +107,9 @@ const CHAIN_SHAPES: Readonly<Record<Chain, { shape: JSX.Element; textY: number }
   Independent: { shape: <polygon points="16,1 31,12 25.3,30 6.7,30 1,12" />, textY: 18 },
 };
 
+/** A cinema icon beside a showtime: large enough for its two-letter code to stay legible. */
+export const SHOWTIME_ICON = 28;
+
 interface CinemaIconProps {
   chain: Chain;
   code: string;

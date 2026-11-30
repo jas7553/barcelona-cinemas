@@ -1,6 +1,6 @@
 /** Each page's HTML. */
 import type { Updated } from "../domain/updated.ts";
-import type { Film, Listings } from "../shared/listings.ts";
+import type { Listings } from "../shared/listings.ts";
 import { type Assets, renderDocument } from "./layout.tsx";
 
 /** What a page may render from: the request's time and query, and the document. */
@@ -12,20 +12,10 @@ export interface PageContext {
 
 type MaybeUpdated = Updated | undefined;
 
-const HOME_LINK = "Back to what’s showing";
+export const HOME_LINK = "Back to what’s showing";
 const TMDB_NOTICE = "This product uses the TMDB API but is not endorsed or certified by TMDB.";
 /** The TMDb logo's own aspect ratio, at a height well under the site's logo. */
 const TMDB_LOGO = { width: 100, height: 13 };
-
-export function filmPage(film: Film, assets: Assets, updated: MaybeUpdated): string {
-  return renderDocument(
-    { title: film.title, section: "films", within: true, updated },
-    assets,
-    <h1 class="film-title" data-film-text="">
-      {film.title}
-    </h1>,
-  );
-}
 
 export function cinemasPage({ doc }: PageContext, assets: Assets, updated: MaybeUpdated): string {
   return renderDocument(

@@ -5,14 +5,12 @@
 import { render } from "preact-render-to-string";
 import { CHAINS } from "../shared/chains.ts";
 import type { Cinema } from "../shared/listings.ts";
-import { CinemaIcon, LINE_ICON_NAMES, LineIcon, Octagon } from "./icons.tsx";
+import { CinemaIcon, LINE_ICON_NAMES, LineIcon, Octagon, SHOWTIME_ICON } from "./icons.tsx";
 import type { Assets } from "./layout.tsx";
 
 type SheetCinema = Pick<Cinema, "chain" | "code" | "name">;
 
 const OCTAGON_SIZES = [16, 24, 28, 44, 64];
-/** A cinema icon beside a showtime. */
-const SHOWTIME_ICON = 20;
 
 /** The sheet's own layout; it never reaches the site's stylesheet. */
 const SHEET_CSS = `

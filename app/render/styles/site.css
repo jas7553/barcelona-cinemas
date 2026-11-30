@@ -308,6 +308,14 @@ main h1 {
   background: var(--ink);
 }
 
+.button[aria-pressed="true"] .octagon-outlined {
+  color: var(--on-fill);
+}
+
+.button[hidden] {
+  display: none;
+}
+
 .button:disabled,
 .button[aria-disabled="true"] {
   color: var(--muted);
@@ -618,6 +626,10 @@ main h1 {
   column-gap: var(--space-4);
 }
 
+.card-links a {
+  gap: var(--space-1);
+}
+
 /* The seen toggle, in the poster's corner. A tap presses it in and pops it back past its size. */
 
 .seen-toggle {
@@ -664,5 +676,231 @@ main h1 {
 @media (prefers-reduced-motion: no-preference) {
   .seen-toggle[data-pop] .octagon {
     animation: seen-pop 0.32s ease-out;
+  }
+}
+
+/* The film page. Its side column (poster, links, Seen it?, Showing at) sits beside the details and
+   showtimes only while they still get about 600px: 37.5rem plus the side column and its gap.
+   Otherwise everything stacks. */
+
+.film {
+  container: film / inline-size;
+  display: flow-root;
+}
+
+.film-poster {
+  inline-size: 12rem;
+  margin-block-end: var(--space-5);
+}
+
+.film-head > * + * {
+  margin-block-start: var(--space-2);
+}
+
+.film-head > p {
+  max-inline-size: var(--measure);
+}
+
+.film-head > .film-tagline,
+.film-head > .film-synopsis,
+.film-head > .film-synopsis + p {
+  margin-block-start: var(--space-4);
+}
+
+.film-tagline {
+  color: var(--secondary);
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.film-synopsis {
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.film-actions,
+.showing-at,
+.showtimes {
+  clear: both;
+}
+
+.film-actions {
+  padding-block-start: var(--space-4);
+}
+
+.seen-it {
+  justify-content: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  margin-block-start: var(--space-2);
+}
+
+.showing-at {
+  margin-block-start: var(--space-6);
+}
+
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+/* An "on" toggle keeps its outline and fills its tick, so a row that starts all on isn't a wall of
+   Ink; an "off" one goes quiet. */
+.toggles .button {
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
+}
+
+.toggles .button[aria-pressed] {
+  color: var(--ink);
+}
+
+.toggles .button[aria-pressed="false"] {
+  color: var(--muted);
+}
+
+.toggles .button[aria-pressed]::before {
+  background: var(--outline);
+}
+
+.toggles .button[aria-pressed]::after {
+  background: var(--surface);
+}
+
+@media (hover: hover) {
+  .toggles .button:hover::before {
+    background: var(--secondary);
+  }
+}
+
+.toggles [aria-pressed="true"] .octagon {
+  color: var(--ink);
+}
+
+.toggles [aria-pressed="true"] .octagon-shape {
+  fill: currentcolor;
+}
+
+.toggles [aria-pressed="true"] .octagon-tick {
+  stroke: var(--on-fill);
+}
+
+.showing-at > .button {
+  margin-block-start: var(--space-3);
+}
+
+@container film (width >= 54.5rem) {
+  .film-poster,
+  .film-actions,
+  .showing-at {
+    float: inline-start;
+    inline-size: var(--film-side);
+  }
+
+  .film-poster {
+    margin-block-end: 0;
+  }
+
+  .film-actions .card-links {
+    flex-direction: column;
+  }
+
+  .film-head,
+  .showtimes {
+    clear: none;
+    margin-inline-start: var(--film-main-start);
+  }
+}
+
+/* Showtimes: a row per day, its label beside the columns when there's room, else above them. A
+   column only as wide as an icon and a time wraps the cinema's name below them. */
+
+.showtimes {
+  container: showtimes / inline-size;
+  padding-block-start: var(--space-7);
+}
+
+.quiet {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.film-note {
+  margin-block-start: var(--space-3);
+  color: var(--secondary);
+}
+
+.film-day {
+  padding-block: var(--space-2);
+}
+
+.film-day + .film-day {
+  border-block-start: var(--hairline) solid var(--rule);
+}
+
+.film-columns-head {
+  color: var(--secondary);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.film-day-name {
+  padding-block: var(--target-pad);
+  font-size: var(--step-0);
+  font-weight: 700;
+}
+
+.film-columns {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  column-gap: var(--space-2);
+}
+
+.film-columns ul {
+  padding: 0;
+  list-style: none;
+}
+
+/* The gaps keep a focused link's ring off its neighbours. */
+.showing:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+
+/* The icon's target reaches into the gap before it, so the icon lines up with the column. */
+.showing a:first-child {
+  justify-content: center;
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+
+.showing-time {
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.showing-time time {
+  text-decoration: underline;
+}
+
+.showing-place {
+  color: var(--ink);
+}
+
+@container showtimes (width >= 36rem) {
+  .film-day:not([hidden]) {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    column-gap: var(--space-2);
   }
 }
