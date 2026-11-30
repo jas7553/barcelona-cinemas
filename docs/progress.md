@@ -57,5 +57,6 @@ Branch `slice/7-film`.
 **Decisions (no escalation needed)**
 - Wording drafted by the builders in one copy file, shown to the user at merge (as slice 6).
 - T0 done (1e0c758): stubs `filmView`, `mapsUrl` (`app/domain/film/view.ts`), copy in `copy.ts`; 47 failing domain tests, `film.spec.ts`, new film states in `pages.ts` (lang-all, hiding-note 900008, many-cinemas 900010, after-midnight 900003 with `?lang=all`, since its audio is unknown). Its ambiguities, decided: a full-coverage cinema with no `published_through` (lists nothing) is ignored for the day note; "Showing at" is alphabetical by short name (the label shown); a film with showings but none listed and none hidden by language shows one plain line (not ENDED, which would be false); the ended page's home link keeps `?lang=all`; after-midnight showings say so in their accessible name; days with nothing listed get no row; "Showing at" lists only cinemas with a listed showing.
+- T1 done (428a622, +77/−19): `filmView` on top of `listedShowings`; chain order moved to `app/shared/chains.ts` (schema, icon sheet, domain); Home's "Friday 28" formatter shared as `weekdayAndDate`. The day note counts every full-coverage cinema, not only this film's (plan §3 #13). Drafted wording: "Hiding 3 showings not in English." / "Show every language"; "00:30 after midnight, Mooby Balmes, Friday 28, books online".
 
 
