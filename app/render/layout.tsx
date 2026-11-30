@@ -17,6 +17,8 @@ export interface Assets {
   /** `/favicon.ico`'s target. */
   favicon: string;
   tmdbLogo: string;
+  /** The stylesheet's web fonts, preloaded so they arrive before layout. */
+  fonts: string[];
 }
 
 /** The header and footer links. */
@@ -58,6 +60,9 @@ export function renderDocument(shell: PageShell, assets: Assets, main: Component
         {shell.inlineScript === undefined ? null : (
           <script dangerouslySetInnerHTML={{ __html: shell.inlineScript }} />
         )}
+        {assets.fonts.map((font) => (
+          <link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
+        ))}
         <link rel="stylesheet" href={assets.stylesheet} />
         {shell.script === false ? null : <script type="module" src={assets.script} />}
       </head>

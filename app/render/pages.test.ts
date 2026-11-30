@@ -25,6 +25,11 @@ describe("every page", () => {
     expect(assets.script).toMatch(/^\/assets\/main\.\w+\.js$/);
     expect(assets.stylesheet).toMatch(/^\/assets\/site\.\w+\.css$/);
     expect(head).toContain(`<link rel="stylesheet" href="${assets.stylesheet}"/>`);
+    for (const font of assets.fonts) {
+      const preload = `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin="anonymous"/>`;
+      expect(head).toContain(preload);
+      expect(head.indexOf(preload)).toBeLessThan(head.indexOf(assets.stylesheet));
+    }
     expect(head).toContain(`<script type="module" src="${assets.script}"></script>`);
   });
 
