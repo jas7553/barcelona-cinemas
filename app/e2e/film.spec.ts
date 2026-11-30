@@ -293,7 +293,7 @@ test.describe("language (brief, Data rules: the film page follows the choice)", 
     await expect(page.getByRole("link", { name: SHOW_HIDDEN, exact: true })).toHaveCount(0);
   });
 
-  test("?lang=all lists every showing and has no note", async ({ page }) => {
+  test("?lang=all lists every showing and hides none", async ({ page }) => {
     await page.goto(entry("lang-all").path);
     expect(await visibleShowingCinemas(page)).toContain("diagonal-mar");
     await expect(page.getByRole("link", { name: SHOW_HIDDEN, exact: true })).toHaveCount(0);
