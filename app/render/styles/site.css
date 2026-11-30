@@ -906,6 +906,10 @@ main h1 {
   .film-columns > :not(:has(.showing:not([hidden]))) {
     display: none;
   }
+
+  .film-column-label {
+    margin-block-start: var(--space-3);
+  }
 }
 
 /* Side by side, only the first day shown labels the columns. */
