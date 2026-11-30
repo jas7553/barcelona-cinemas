@@ -1,9 +1,18 @@
 /** The film page's showtimes as data: the film, its cinemas, the time and the language in. */
+import { CHAINS } from "../../shared/chains.ts";
 import type { Cinema, Film } from "../../shared/listings.ts";
+import { madridWallClock } from "../../shared/madrid.ts";
 import type { Lang } from "../home/query.ts";
+import { listedShowings, showingDay } from "../home/showings.ts";
 
 /** Afternoon before 17:00; Evening 17:00–20:59; Late 21:00 and after, then 00:00–05:59. */
 export type Column = "afternoon" | "evening" | "late";
+const COLUMNS: readonly Column[] = ["afternoon", "evening", "late"];
+
+function columnOf(time: string): Column {
+  if (time < "06:00" || time >= "21:00") return "late";
+  return time < "17:00" ? "afternoon" : "evening";
+}
 
 interface FilmShowing {
   cinema: Cinema;
@@ -29,7 +38,7 @@ interface FilmDay {
 
 interface ChainGroup {
   chain: Cinema["chain"];
-  /** By name. */
+  /** By short name. */
   cinemas: Cinema[];
 }
 
@@ -51,10 +60,52 @@ export interface FilmView {
  * those in `lang`; each under its cinema day and time-of-day column.
  */
 export function filmView(film: Film, cinemas: readonly Cinema[], now: Date, lang: Lang): FilmView {
-  throw new Error("not implemented", { cause: [film, cinemas, now, lang] });
+  const listed = listedShowings(film, cinemas, now, { lang });
+  const days = new Map<string, FilmDay>();
+  const shown = new Set<Cinema>();
+  for (const s of listed) {
+    const cinema = cinemas.find((c) => c.id === s.cinema_id);
+    if (cinema === undefined) continue;
+    const day = showingDay(s);
+    const { time } = madridWallClock(new Date(s.starts_at));
+    const row = days.get(day) ?? {
+      day,
+      partlyPublished: cinemas.some(
+        (c) =>
+          c.coverage === "full" && c.published_through !== undefined && day > c.published_through,
+      ),
+      columns: { afternoon: [], evening: [], late: [] },
+    };
+    days.set(day, row);
+    row.columns[columnOf(time)].push({
+      cinema,
+      startsAt: s.starts_at,
+      time,
+      afterMidnight: time < "06:00",
+      href: s.booking_url ?? cinema.website_url,
+      booking: s.booking_url !== undefined,
+    });
+    shown.add(cinema);
+  }
+  const rows = [...days.values()];
+  return {
+    ended: film.showings.length === 0,
+    days: rows,
+    columns: COLUMNS.filter((c) => rows.some((row) => row.columns[c].length > 0)),
+    hiddenByLanguage:
+      lang === "all"
+        ? 0
+        : listedShowings(film, cinemas, now, { lang: "all" }).length - listed.length,
+    showingAt: CHAINS.flatMap((chain) => {
+      const inChain = [...shown]
+        .filter((c) => c.chain === chain)
+        .sort((a, b) => a.short_name.localeCompare(b.short_name));
+      return inChain.length === 0 ? [] : [{ chain, cinemas: inChain }];
+    }),
+  };
 }
 
 /** The cinema's Google Maps place page. */
 export function mapsUrl(cinema: Pick<Cinema, "name" | "place_id">): string {
-  throw new Error("not implemented", { cause: cinema });
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cinema.name)}&query_place_id=${encodeURIComponent(cinema.place_id)}`;
 }

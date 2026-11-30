@@ -3,21 +3,13 @@
  * Only `npm run shots` renders it (shots.tool.ts); no route serves it.
  */
 import { render } from "preact-render-to-string";
+import { CHAINS } from "../shared/chains.ts";
 import type { Cinema } from "../shared/listings.ts";
 import { CinemaIcon, LINE_ICON_NAMES, LineIcon, Octagon } from "./icons.tsx";
 import type { Assets } from "./layout.tsx";
 
 type SheetCinema = Pick<Cinema, "chain" | "code" | "name">;
 
-/** In the brief's order. */
-export const CHAINS: readonly Cinema["chain"][] = [
-  "Mooby",
-  "Cinesa",
-  "Yelmo",
-  "Verdi",
-  "Renoir",
-  "Independent",
-];
 const OCTAGON_SIZES = [16, 24, 28, 44, 64];
 /** A cinema icon beside a showtime. */
 const SHOWTIME_ICON = 20;

@@ -1,4 +1,5 @@
-import { CHAINS, iconSheet, type Vision } from "../render/icon-sheet.tsx";
+import { CHAINS } from "../shared/chains.ts";
+import { iconSheet, type Vision } from "../render/icon-sheet.tsx";
 import assets from "../render/assets.json" with { type: "json" };
 import registry from "../pipeline/fixtures/cinemas.json" with { type: "json" };
 

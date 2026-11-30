@@ -12,6 +12,7 @@
  *   poster sizes, and URLs can only point at `image.tmdb.org` and YouTube.
  */
 import { z } from "zod";
+import { CHAINS } from "./chains.ts";
 import { madridWallClock } from "./madrid.ts";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -44,7 +45,7 @@ export const Cinema = z
     id: CinemaId,
     name: Text,
     short_name: Text,
-    chain: z.enum(["Mooby", "Cinesa", "Yelmo", "Verdi", "Renoir", "Independent"]),
+    chain: z.enum(CHAINS),
     /** The letters on its icon. */
     code: z.string().regex(/^[A-Z][A-Za-z]$/, "two letters, the first a capital"),
     neighborhood: Text,

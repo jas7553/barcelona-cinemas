@@ -1,4 +1,6 @@
 /** Every word the film page says, in one place. */
+import { addDays } from "../../shared/madrid.ts";
+import { weekdayAndDate } from "../home/copy.ts";
 import type { Column } from "./view.ts";
 
 export const COLUMN_LABELS: Readonly<Record<Column, string>> = {
@@ -31,7 +33,9 @@ export const CINEMA_WEBSITE = "cinema website";
 
 /** A showtime row's day: "Today", "Tomorrow", else "Sunday 29". */
 export function dayLabel(day: string, today: string): string {
-  throw new Error("not implemented", { cause: [day, today] });
+  if (day === today) return "Today";
+  if (day === addDays(today, 1)) return "Tomorrow";
+  return weekdayAndDate(day);
 }
 
 interface ShowingName {
@@ -50,10 +54,12 @@ interface ShowingName {
  * CINEMA_WEBSITE when the link is the cinema's site, and says AFTER_MIDNIGHT when that applies.
  */
 export function showingName(showing: ShowingName): string {
-  throw new Error("not implemented", { cause: showing });
+  const time = showing.afterMidnight ? `${showing.time} ${AFTER_MIDNIGHT}` : showing.time;
+  const link = showing.booking ? BOOKS_ONLINE : CINEMA_WEBSITE;
+  return `${time}, ${showing.cinemaName}, ${showing.day}, ${link}`;
 }
 
 /** The note when the language choice hides `count` (above zero) showings. */
 export function hidingNote(count: number): string {
-  throw new Error("not implemented", { cause: count });
+  return `Hiding ${count} ${count === 1 ? "showing" : "showings"} not in English.`;
 }
