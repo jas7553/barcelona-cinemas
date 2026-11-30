@@ -11,13 +11,14 @@ import {
   SECTION_HEADINGS,
   SEEN_LABELS,
   SORT_LABELS,
+  type SectionId,
   dateLabel,
   genreLabel,
   leadLine,
   nothingMessage,
 } from "./copy.ts";
 import { DEFAULT_QUERY, type HomeQuery, homeHref } from "./query.ts";
-import { SECTION_ORDER, type SectionId, cardNote, sectionOf } from "./sections.ts";
+import { SECTION_ORDER, cardNote, sectionOf } from "./sections.ts";
 import { currentShowings, isStale, listedShowings, showingDay } from "./showings.ts";
 import { sortCards } from "./sort.ts";
 
@@ -165,7 +166,9 @@ function emptyState(doc: Listings, now: Date, query: HomeQuery): EmptyState {
   const shows = (q: HomeQuery) => drawSections(doc, now, q).length > 0;
   const fix = (label: string, q: HomeQuery): Fix => ({ label, query: q, href: homeHref(q) });
 
-  if (query.date === today && !listedDays(doc, now).includes(today)) {
+  const leftToday = (f: Film) =>
+    listedShowings(f, doc.cinemas, now, { lang: query.lang, date: today }).length > 0;
+  if (query.date === today && !doc.films.some(leftToday)) {
     const tomorrow = { ...query, date: addDays(today, 1) };
     if (shows(tomorrow)) {
       return {

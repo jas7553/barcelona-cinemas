@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setUpFilters } from "./filters.ts";
-import { SEEN_KEY } from "./seen.ts";
+import { SEEN_KEY } from "../shared/seen.ts";
 
 function home(lead: string, href: string, genre = ""): string {
   const selected = (value: string) => (value === genre ? " selected" : "");

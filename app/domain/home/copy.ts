@@ -1,7 +1,8 @@
 /** Every word Home says, in one place. */
 import { addDays } from "../../shared/madrid.ts";
-import type { SectionId } from "./section-id.ts";
 import type { HomeQuery, Lang, SeenChoice, Sort } from "./query.ts";
+
+export type SectionId = "now-showing" | "last-chance" | "starting-soon";
 
 export const SECTION_HEADINGS: Readonly<Record<SectionId, string>> = {
   "now-showing": "Now showing",

@@ -422,11 +422,11 @@ main h1 {
 
 .home-fix {
   margin-block-start: var(--space-1);
-  font-size: var(--step-1);
 }
 
 /* The filter sentence. Each choice is a native picker sized to its word, underlined, its target
-   44px tall: the extra height is above the word, and the line height leaves room for it. */
+   44px tall: the extra height is below the word, and a negative margin keeps it out of the line's
+   height, so it overlaps the next line rather than spreading the sentence. */
 
 .filters {
   margin-block-start: var(--space-2);
@@ -435,7 +435,6 @@ main h1 {
 .sentence {
   color: var(--secondary);
   font-size: var(--step-1);
-  line-height: 2.5;
 }
 
 .choice {
@@ -445,9 +444,9 @@ main h1 {
 .sentence select {
   field-sizing: content;
   max-inline-size: 100%;
-  padding: var(--space-4) 0 var(--space-1);
+  margin-block-end: calc(-1 * var(--target-reach));
+  padding: 0 0 var(--target-reach);
   border: 0;
-  border-block-end: 2px solid var(--outline);
   border-radius: 0;
   appearance: none;
   background: transparent;
@@ -456,13 +455,15 @@ main h1 {
   /* A hair tight: the fallback font sets these words a little wider, and a picker that moves to
      the next line when the web font arrives shifts everything below it. */
   letter-spacing: -0.01em;
-  line-height: 1.2;
+  text-decoration: underline 2px var(--outline);
+  text-decoration-skip-ink: none;
+  text-underline-offset: var(--space-1);
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .sentence select:hover {
-    border-block-end-color: var(--ink);
+    text-decoration-color: var(--ink);
   }
 }
 
@@ -562,9 +563,12 @@ main h1 {
   margin-block-start: 0;
 }
 
-/* The link keeps its 44px target without spreading the card's lines apart. */
-.card-title a {
-  margin-block: calc(-1 * var(--space-2));
+/* The link's 44px target is padding that a negative margin keeps out of the layout, so the
+   title's lines sit the same however many there are. */
+.card .card-title a {
+  min-block-size: 0;
+  margin-block: calc(-1 * var(--space-3));
+  padding-block: var(--space-3);
   color: var(--ink);
 }
 
@@ -615,8 +619,6 @@ main h1 {
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--space-4);
-  font-size: var(--step--1);
-  font-weight: 600;
 }
 
 /* The seen toggle, in the poster's corner. A tap presses it in and pops it back past its size. */

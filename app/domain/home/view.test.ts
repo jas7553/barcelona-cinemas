@@ -432,6 +432,23 @@ describe("late at night: when today has nothing left, offer tomorrow", () => {
     });
   });
 
+  it("counts only what's left today in the query's language", () => {
+    const late = new Date("2026-11-27T22:30:00+01:00");
+    const mixed = listings(
+      cinemas,
+      [
+        film("eng", [showing("verdi", TODAY, "21:00"), showing("verdi", day(1), "19:00")]),
+        film("dub", [showing("balmes", TODAY, "22:45", DUBBED)]),
+      ],
+      late,
+    );
+    expect(homeView(mixed, late, q({ date: TODAY })).empty).toEqual({
+      kind: "nothing",
+      message: "Nothing left today.",
+      fix: { label: "Show tomorrow?", query: q({ date: day(1) }), href: `/?date=${day(1)}` },
+    });
+  });
+
   it("lists what's still to come on any date", () => {
     expect(filmIds(homeView(d, night, q())).sort()).toEqual(["a", "b"]);
   });

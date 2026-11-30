@@ -4,7 +4,7 @@
  * opens an entry with `test.use(serverFor(entry))` and `prepare(page, entry)`.
  */
 import type { Page } from "@playwright/test";
-import { SEEN_KEY } from "../client/seen.ts";
+import { SEEN_KEY } from "../shared/seen.ts";
 import { LATE_NIGHT_NOW, NO_ENGLISH_DAY, buildFixture } from "../fixture/build.ts";
 import { addDays, cinemaDay } from "../shared/madrid.ts";
 
@@ -32,8 +32,8 @@ export interface PageEntry {
   /** Its h1 is the film's title, in Newsreader; every other page title is in Schibsted Grotesk. */
   readonly serifTitle: boolean;
   readonly server?: Server;
-  /** Every film is marked seen on the device before the page loads. */
-  readonly seenAll?: boolean;
+  /** The films marked seen on the device before the page loads. */
+  readonly seen?: readonly string[];
 }
 
 const BARE = { listings: false, filterForm: false } as const;
@@ -43,6 +43,9 @@ const HOME = { listings: false, filterForm: true } as const;
 /** The default server's today, as the fixture and the pages have it. */
 export const TODAY = cinemaDay(new Date());
 export const LATE_NIGHT_TODAY = cinemaDay(LATE_NIGHT_NOW);
+
+/** The id of every film in the fixture. */
+export const FIXTURE_FILM_IDS = buildFixture(new Date()).films.map((f) => f.id);
 
 export const PAGES: readonly PageEntry[] = [
   { page: "home", state: "default", path: "/", status: 200, noJs: HOME, serifTitle: false },
@@ -113,7 +116,17 @@ export const PAGES: readonly PageEntry[] = [
     status: 200,
     noJs: HOME,
     serifTitle: false,
-    seenAll: true,
+    seen: FIXTURE_FILM_IDS,
+  },
+  // Two films seen, shown faded with their toggles on.
+  {
+    page: "home",
+    state: "some-seen",
+    path: "/",
+    status: 200,
+    noJs: HOME,
+    serifTitle: false,
+    seen: ["900010", "900008"],
   },
   // Every field the document has.
   {
@@ -184,17 +197,14 @@ export function serverFor(entry: PageEntry): { baseURL?: string } {
   return { baseURL: `http://127.0.0.1:${port}` };
 }
 
-/** The id of every film in the fixture. */
-export const FIXTURE_FILM_IDS = buildFixture(new Date()).films.map((f) => f.id);
-
 /** Sets up the device as the entry needs, for every load from now on. Call before the first `goto`. */
 export async function prepare(page: Page, entry: PageEntry): Promise<void> {
-  if (entry.seenAll === true) {
+  if (entry.seen !== undefined) {
     await page.addInitScript(
       ([key, ids]) => {
         localStorage.setItem(key, JSON.stringify(ids));
       },
-      [SEEN_KEY, FIXTURE_FILM_IDS] as const,
+      [SEEN_KEY, entry.seen] as const,
     );
   }
 }

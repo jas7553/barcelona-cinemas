@@ -32,7 +32,7 @@ export function setUpFilters(root: Document, load: typeof fetch = fetch): void {
     void swapTo(root, address, load, controller.signal).catch((error: unknown) => {
       if (controller.signal.aborted) return;
       console.warn("filter swap failed; loading the page instead", error);
-      root.location.assign(address);
+      root.location.replace(address);
     });
   });
 }

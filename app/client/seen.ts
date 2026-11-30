@@ -1,8 +1,6 @@
 /** Home's seen toggles: they write the films marked seen, and the pre-paint script redraws them. */
 import { SEEN_KEY } from "../shared/seen.ts";
 
-export { SEEN_KEY };
-
 /** The stored ids; nothing when what's stored isn't a list or can't be read. */
 function readSeen(storage: Storage): string[] {
   try {

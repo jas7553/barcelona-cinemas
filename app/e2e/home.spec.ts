@@ -1,6 +1,6 @@
 // Home's own flows (brief: Home, States and edge cases; docs/plan.md §3 decision 8 and Browser).
 import type { Locator, Page } from "@playwright/test";
-import { SEEN_KEY } from "../client/seen.ts";
+import { SEEN_KEY } from "../shared/seen.ts";
 import {
   ALL_STALE,
   EVERYTHING_SEEN,

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { SEEN_KEY, setUpSeenToggles } from "./seen.ts";
+import { SEEN_KEY } from "../shared/seen.ts";
+import { setUpSeenToggles } from "./seen.ts";
 
 const PAGE = `
   <ul>

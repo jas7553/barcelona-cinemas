@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import { setUpForget } from "./forget.ts";
-import { SEEN_KEY } from "./seen.ts";
+import { SEEN_KEY } from "../shared/seen.ts";
 
 const PAGE = `
   <button type="button" data-forget-seen disabled>Forget films I’ve seen</button>

@@ -1,11 +1,8 @@
 /** Home's three sections and the note on a Last chance or Starting soon card. */
 import type { Cinema, Showing } from "../../shared/listings.ts";
 import { addDays, cinemaDay, madridWallClock } from "../../shared/madrid.ts";
-import { fromNote, oneShowingNote, showingsNote } from "./copy.ts";
-import type { SectionId } from "./section-id.ts";
+import { type SectionId, fromNote, oneShowingNote, showingsNote } from "./copy.ts";
 import { hasStarted, showingDay } from "./showings.ts";
-
-export type { SectionId };
 
 /** The order Home draws them in. */
 export const SECTION_ORDER: readonly SectionId[] = ["now-showing", "last-chance", "starting-soon"];
@@ -54,28 +51,19 @@ export function cardNote(
   cinemas: readonly Cinema[],
   now: Date,
 ): string | undefined {
-  const left = showings.filter((s) => !hasStarted(s, now));
-  if (section === "starting-soon") {
-    const first = left.map(showingDay).sort()[0];
-    return first === undefined ? undefined : fromNote(first);
-  }
   if (section === "now-showing") return undefined;
+  const left = showings
+    .filter((s) => !hasStarted(s, now))
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const [first] = left;
+  if (first === undefined) return undefined;
+  if (section === "starting-soon") return fromNote(showingDay(first));
 
-  const shortName = (id: string) => cinemas.find((c) => c.id === id)?.short_name;
-  const [only, ...rest] = left;
-  if (only === undefined) return undefined;
-  if (rest.length > 0) {
-    const ids = new Set(left.map((s) => s.cinema_id));
-    const [id] = ids;
-    return showingsNote(
-      left.length,
-      ids.size === 1 && id !== undefined ? shortName(id) : undefined,
-    );
+  const name = cinemas.find((c) => c.id === first.cinema_id)?.short_name ?? "";
+  if (left.length > 1) {
+    const oneCinema = left.every((s) => s.cinema_id === first.cinema_id);
+    return showingsNote(left.length, oneCinema ? name : undefined);
   }
-  const name = shortName(only.cinema_id);
-  const today = cinemaDay(now);
-  const day = showingDay(only);
-  const when = day === today ? "today" : day === addDays(today, 1) ? "tomorrow" : undefined;
-  if (name === undefined || when === undefined) return undefined;
-  return oneShowingNote(when, madridWallClock(new Date(only.starts_at)).time, name);
+  const when = showingDay(first) === cinemaDay(now) ? "today" : "tomorrow";
+  return oneShowingNote(when, madridWallClock(new Date(first.starts_at)).time, name);
 }
