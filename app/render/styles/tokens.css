@@ -14,6 +14,10 @@
 
   /* Letters and glyphs on a filled shape: chain icons, the logo, a filled octagon. */
   --on-fill: #fff;
+  /* The seen toggle's fill when off: Ink, see-through, so it reads on any poster. */
+  --smoke: rgb(28 33 38 / 45%);
+  /* A poster's hairline edge: Ink, faint, so it frames light posters and vanishes on dark ones. */
+  --edge: rgb(28 33 38 / 15%);
 
   /* Cinema chains, white letters. */
   --chain-mooby: #08726f;
@@ -48,11 +52,18 @@
   --space-6: 2rem;
   --space-7: 3rem;
   --gutter: var(--space-6);
+  /* What a 44px target needs beyond one line of its text. */
+  --target-reach: calc(2.75rem - 1lh);
 
   /* A button's corner cut, and the cut one hairline in: (2 − √2) × the hairline less, so the
      diagonal edges are a hairline wide too. */
   --chamfer-button: 0.375rem;
   --chamfer-button-inner: calc(0.375rem - 0.6px);
+
+  /* Home's grid: as many columns as fit posters this wide, so 2 on a phone and 4 on an iPad in
+     portrait; at most five. */
+  --poster-min: 10rem;
+  --radius-poster: 0.25rem;
 
   /* The content column: five posters of about 200px and their gaps. */
   --column: 70rem;

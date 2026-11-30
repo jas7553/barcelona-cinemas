@@ -17,6 +17,8 @@ export interface Assets {
   /** `/favicon.ico`'s target. */
   favicon: string;
   tmdbLogo: string;
+  /** The stylesheet's web fonts, preloaded so they arrive before layout. */
+  fonts: string[];
 }
 
 /** The header and footer links. */
@@ -31,6 +33,8 @@ export interface PageShell {
   within?: boolean;
   /** A static page, such as the error page, runs no script. */
   script?: boolean;
+  /** Run as the head is parsed, before the stylesheet, so it never waits for it. */
+  inlineScript?: string;
   /** When listings were last updated; no line when unknown. */
   updated?: Updated | undefined;
 }
@@ -53,6 +57,12 @@ export function renderDocument(shell: PageShell, assets: Assets, main: Component
         <title>{title}</title>
         <link rel="icon" href={assets.icon} type="image/svg+xml" />
         <link rel="apple-touch-icon" href={assets.touchIcon} />
+        {shell.inlineScript === undefined ? null : (
+          <script dangerouslySetInnerHTML={{ __html: shell.inlineScript }} />
+        )}
+        {assets.fonts.map((font) => (
+          <link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
+        ))}
         <link rel="stylesheet" href={assets.stylesheet} />
         {shell.script === false ? null : <script type="module" src={assets.script} />}
       </head>

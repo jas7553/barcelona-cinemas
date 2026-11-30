@@ -1,8 +1,13 @@
 {
-  "script": "/assets/main.QJ4VA2OC.js",
-  "stylesheet": "/assets/site.GQZSZ6U6.css",
+  "script": "/assets/main.DL6VJUK3.js",
+  "stylesheet": "/assets/site.WVFXVJQ7.css",
   "icon": "/assets/favicon.A1369631.svg",
   "touchIcon": "/assets/apple-touch-icon.1333B681.png",
   "favicon": "/assets/favicon.64F91291.ico",
-  "tmdbLogo": "/assets/tmdb.6E35C8F0.svg"
+  "tmdbLogo": "/assets/tmdb.6E35C8F0.svg",
+  "fonts": [
+    "/assets/newsreader-italic.CSQ4E6DE.woff2",
+    "/assets/newsreader-roman.QGQHOWFX.woff2",
+    "/assets/schibsted-grotesk.UWZCPMXL.woff2"
+  ]
 }

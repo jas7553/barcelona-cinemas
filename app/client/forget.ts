@@ -1,5 +1,5 @@
 /** Privacy's forget button: clears the films marked seen and says so in its status line. */
-import { SEEN_KEY } from "./seen.ts";
+import { SEEN_KEY } from "../shared/seen.ts";
 
 const NOTHING = "Nothing is marked seen.";
 const DONE = "Done. Nothing is marked seen now.";

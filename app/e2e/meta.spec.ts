@@ -148,7 +148,7 @@ test("the console check fails on bad/console-error", async ({ page }) => {
 });
 
 test.describe("with JavaScript on", () => {
-  test("the no-JS check fails, since the noscript form never shows", async ({ page }) => {
+  test("the no-JS check fails, since the noscript submit button never shows", async ({ page }) => {
     const entry: PageEntry = {
       page: "stub",
       state: "home",
@@ -157,7 +157,7 @@ test.describe("with JavaScript on", () => {
       noJs: { listings: true, filterForm: true },
       serifTitle: false,
     };
-    await expect(checkNoJs(page, entry)).rejects.toThrow(/<noscript> form/);
+    await expect(checkNoJs(page, entry)).rejects.toThrow(/<noscript> submit button/);
   });
 });
 

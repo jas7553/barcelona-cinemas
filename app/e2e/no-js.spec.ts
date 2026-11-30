@@ -1,6 +1,6 @@
 import { checkNoJs } from "./checks/no-js.ts";
 import { expect, test } from "./fixtures.ts";
-import { PAGES } from "./pages.ts";
+import { PAGES, serverFor } from "./pages.ts";
 import { VIEWPORTS, contextFor } from "./viewports.ts";
 
 test.use({ javaScriptEnabled: false });
@@ -8,7 +8,7 @@ test.use({ javaScriptEnabled: false });
 for (const entry of PAGES) {
   for (const viewport of VIEWPORTS) {
     test.describe(`${entry.page}/${entry.state} at ${viewport.width}`, () => {
-      test.use(contextFor(viewport));
+      test.use({ ...contextFor(viewport), ...serverFor(entry) });
 
       test("works without JavaScript", async ({ page }) => {
         await checkNoJs(page, entry);
@@ -23,7 +23,7 @@ test("the header and footer links go to their pages", async ({ page }) => {
     ["Cinemas", "Cinemas"],
     ["About", "About"],
     ["Privacy", "Privacy"],
-    ["Films", "Films"],
+    ["Films", /^\d+ films? showing/],
   ] as const) {
     await page.getByRole("link", { name, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);

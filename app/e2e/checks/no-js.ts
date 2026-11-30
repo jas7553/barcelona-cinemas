@@ -8,9 +8,10 @@ import type { PageEntry } from "../pages.ts";
  * - it loads, and every same-origin link on it loads too;
  * - listings: showings are there, each with an http(s) link around a `<time>`
  *   (the booking link, among the showing's cinema links);
- * - filter form: a `<noscript>` form shows (proof that scripting is off), and
- *   submitting it loads a page whose URL carries the form's fields, so a
- *   filtered view can be shared and reloaded.
+ * - filter form: the page has one form of pickers, and its submit button is in
+ *   a `<noscript>` and shows (proof that scripting is off); submitting it loads
+ *   a page whose URL carries the form's fields, so a filtered view can be
+ *   shared and reloaded.
  */
 export async function checkNoJs(page: Page, entry: PageEntry): Promise<void> {
   const problems: string[] = [];
@@ -52,9 +53,11 @@ export async function checkNoJs(page: Page, entry: PageEntry): Promise<void> {
 }
 
 async function submitFilterForm(page: Page): Promise<string[]> {
-  const form = page.locator("noscript form");
-  if ((await form.count()) !== 1) return ["expected one <noscript> form"];
-  if (!(await form.isVisible())) return ["the <noscript> form isn't visible"];
+  const form = page.locator("form:has(select)");
+  if ((await form.count()) !== 1) return ["expected one form of pickers"];
+  const submit = form.locator("noscript [type=submit]");
+  if ((await submit.count()) !== 1) return ["expected one <noscript> submit button in the form"];
+  if (!(await submit.isVisible())) return ["the <noscript> submit button isn't visible"];
   const fields = await form.evaluate((f: HTMLFormElement) => {
     for (const select of f.querySelectorAll("select")) {
       select.selectedIndex = select.options.length - 1;
@@ -62,7 +65,7 @@ async function submitFilterForm(page: Page): Promise<string[]> {
     return [...new FormData(f).keys()];
   });
   const navigation = page.waitForResponse((r) => r.request().isNavigationRequest());
-  await form.locator("[type=submit]").click();
+  await submit.click();
   const response = await navigation;
   const params = new URL(response.url()).searchParams;
   const problems: string[] = [];

@@ -3,7 +3,7 @@
 // sheets, shots/icons*.png, and keyboard focus, shots/focus-*.png.
 import path from "node:path";
 import { test } from "./fixtures.ts";
-import { PAGES } from "./pages.ts";
+import { PAGES, prepare, serverFor } from "./pages.ts";
 import { iconSheets } from "./shots-icons.ts";
 import { KEY_VIEWPORTS, VIEWPORTS, contextFor } from "./viewports.ts";
 
@@ -12,9 +12,10 @@ const SHOTS = path.join(import.meta.dirname, "../../shots");
 for (const entry of PAGES) {
   for (const viewport of VIEWPORTS) {
     test.describe(`${entry.page}/${entry.state} at ${viewport.width}`, () => {
-      test.use(contextFor(viewport));
+      test.use({ ...contextFor(viewport), ...serverFor(entry) });
 
       test("shot", async ({ page }) => {
+        await prepare(page, entry);
         await page.goto(entry.path);
         await page.waitForLoadState("networkidle");
         await page.evaluate(() => document.fonts.ready.then(() => undefined));

@@ -2,8 +2,13 @@
  * The site's security headers. CloudFront's response headers policies in `template.yaml` send them
  * in production, and the local server sends them too; `csp.test.ts` fails if the template drifts.
  */
+import { createHash } from "node:crypto";
+import { SEEN_SCRIPT } from "../shared/seen.ts";
 
-/** Only same-origin requests and TMDb's images. */
+/** The CSP source that lets the script run inline, as browsers hash it: its exact text. */
+const SEEN_SCRIPT_HASH = `'sha256-${createHash("sha256").update(SEEN_SCRIPT).digest("base64")}'`;
+
+/** Only same-origin requests and TMDb's images, and no inline script but Home's pre-paint one. */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -14,7 +19,7 @@ export const CONTENT_SECURITY_POLICY = [
   "img-src 'self' https://image.tmdb.org",
   "manifest-src 'self'",
   "object-src 'none'",
-  "script-src 'self'",
+  `script-src 'self' ${SEEN_SCRIPT_HASH}`,
   "style-src 'self'",
   "upgrade-insecure-requests",
 ].join("; ");

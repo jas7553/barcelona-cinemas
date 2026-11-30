@@ -19,7 +19,7 @@ const IMAGES = {
   touchIcon: "app/render/images/apple-touch-icon.png",
   favicon: "app/render/images/favicon.ico",
   tmdbLogo: "app/render/images/tmdb.svg",
-} as const satisfies Record<Exclude<keyof Assets, keyof typeof ENTRIES>, string>;
+} as const satisfies Record<Exclude<keyof Assets, keyof typeof ENTRIES | "fonts">, string>;
 
 interface BuiltFile {
   path: string;
@@ -71,6 +71,10 @@ export async function bundleAssets(): Promise<BuiltAssets> {
     touchIcon: await hashed(IMAGES.touchIcon),
     favicon: await hashed(IMAGES.favicon),
     tmdbLogo: await hashed(IMAGES.tmdbLogo),
+    fonts: Object.keys(result.metafile.outputs)
+      .filter((output) => output.endsWith(".woff2"))
+      .map((output) => `/assets/${path.basename(output)}`)
+      .sort(),
   };
   return { assets, files: [...result.outputFiles, ...images] };
 }

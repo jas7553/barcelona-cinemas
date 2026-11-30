@@ -8,12 +8,12 @@ import {
   cinemasPage,
   errorPage,
   filmPage,
-  homePage,
   notFoundPage,
   type PageContext,
   privacyPage,
 } from "./pages.tsx";
 import { type Route, route } from "./router.ts";
+import { homePage } from "./home.tsx";
 
 export interface RenderRequest {
   method: string;

@@ -3,29 +3,45 @@
  * the error page from dist/site/ (run `npm run build` first; `npm run serve` does), with the
  * production security headers and compression.
  *
- *   npm run serve -- [--doc <listings.json>] [--state default|all-stale]
+ *   npm run serve -- [--doc <listings.json>] [--state default|all-stale] [--now <ISO-8601>|late-night]
  *
  * The document is the fixture at the current time unless `--doc` names one (say, from
- * `npm run refresh:local -- --out`). Port: E2E_PORT, else PORT, else 3000.
+ * `npm run refresh:local -- --out`). `--now` stops the clock there, for the fixture and the pages
+ * alike (`late-night`: the fixture's LATE_NIGHT_NOW). Port: E2E_PORT, else PORT, else 3000.
  */
 import { readFile } from "node:fs/promises";
 import { type ServerResponse, createServer } from "node:http";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { FIXTURE_STATES, buildFixture } from "../fixture/build.ts";
+import { FIXTURE_STATES, LATE_NIGHT_NOW, buildFixture } from "../fixture/build.ts";
 import { SITE_DIR } from "../render/assets-build.ts";
 import { type EncodedResponse, encode } from "../render/compress.ts";
 import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from "../render/csp.ts";
 import { createDocumentLoader } from "../render/document.ts";
 import { type RenderResponse, respond } from "../render/respond.ts";
 
-const { values } = parseArgs({ options: { doc: { type: "string" }, state: { type: "string" } } });
+const { values } = parseArgs({
+  options: { doc: { type: "string" }, state: { type: "string" }, now: { type: "string" } },
+});
 const state = FIXTURE_STATES.find((s) => s === (values.state ?? "default"));
-if (state === undefined || (values.doc !== undefined && values.state !== undefined)) {
-  console.error("usage: npm run serve -- [--doc <listings.json> | --state default|all-stale]");
+const fixedNow =
+  values.now === undefined
+    ? undefined
+    : values.now === "late-night"
+      ? LATE_NIGHT_NOW
+      : new Date(values.now);
+if (
+  state === undefined ||
+  (values.doc !== undefined && values.state !== undefined) ||
+  (fixedNow !== undefined && Number.isNaN(fixedNow.getTime()))
+) {
+  console.error(
+    "usage: npm run serve -- [--doc <listings.json> | --state default|all-stale] [--now <ISO-8601>|late-night]",
+  );
   process.exit(1);
 }
 const docFile = values.doc;
+const clock = (): Date => fixedNow ?? new Date();
 
 const port = Number(process.env["E2E_PORT"] ?? process.env["PORT"] ?? 3000);
 if (!Number.isInteger(port) || port <= 0) throw new Error(`not a port number: ${port}`);
@@ -58,7 +74,7 @@ const BINARY = new Set([".png", ".ico", ".woff2"]);
 const loader = createDocumentLoader({
   read: () =>
     docFile === undefined
-      ? Promise.resolve(JSON.stringify(buildFixture(new Date(), state)))
+      ? Promise.resolve(JSON.stringify(buildFixture(clock(), state)))
       : readFile(docFile, "utf8"),
   now: () => new Date(),
 });
@@ -96,7 +112,7 @@ createServer((req, res) => {
     try {
       const file = await staticFile(urlPath);
       const response =
-        file ?? respond({ method, path: urlPath, rawQuery }, new Date(), await loader.get());
+        file ?? respond({ method, path: urlPath, rawQuery }, clock(), await loader.get());
       send(res, method, "encoded" in response ? response : encode(response, acceptEncoding));
     } catch (error) {
       // CloudFront shows the static error page when the renderer fails.

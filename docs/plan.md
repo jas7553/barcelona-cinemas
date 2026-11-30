@@ -144,7 +144,7 @@ Each slice is a PR into `redesign`, merged when CI is green. Screenshots come fr
 | 6 | **Home.** Server-side filters and sentence; results swapped in place; three sections and notes; relevance blend tuned against real data (a script prints the ranking); seen toggle, fade and hide; every empty, stale and late-night state; no-JS form. | Home, Data rules (sections, sorts, filters, dates, seen, stale), States | Domain unit tests per rule; no-shift e2e; filters survive Back, reload and a shared link; focus stays on the picker; no-JS e2e; screenshots per state |
 | 7 | **Film page.** Layout (side column only when the main column gets ≥600 px); day × Afternoon/Evening/Late grid with empty columns dropped; after-midnight marker; showing line; Google Maps links; site-only ↗; "Showing at" filter by chain; language-hiding note and link; "More showings may be added". | Film page, Time of day, Booking link, Today's past showings, Many cinemas, Partly published days | Domain tests (16:59, 17:00, 20:59, 21:00, 00:30, 05:59 boundaries); e2e for the filter and accessible names; screenshots incl. a 15-cinema film |
 | 8 | **Cinemas page.** Lead line; map with icon pins linking to entries; name list; chain groups; entries with Directions, Website and posters; "English showings only" note for La Maquinista and Filmoteca. | Cinemas page | Map placement tests ported; e2e for anchors and legacy redirects; screenshots |
-| 9 | **Checking the build + cleanup.** Brief checklist; page budgets in CI; a one-off Lighthouse run for LCP on a mid-range-phone 4G profile; visual regression baselines, now that the design is frozen; WCAG 2.2 AA (axe + keyboard + VoiceOver). Delete Python and the old front end. Rewrite `CLAUDE.md`, `CONTEXT.md`, README. | Checking the build | A checklist in the PR, each rule linked to its test or screenshot |
+| 9 | **Checking the build + cleanup.** Brief checklist; page budgets in CI; a one-off Lighthouse run for LCP on a mid-range-phone 4G profile; WCAG 2.2 AA (axe in CI, plus one keyboard and VoiceOver pass of Home and a film page). Delete Python and the old front end. Rewrite `CLAUDE.md`, `CONTEXT.md`, README. | Checking the build | A checklist in the PR, each rule linked to its test or screenshot |
 
 ## 5. Cutover
 
@@ -179,7 +179,7 @@ Each slice is a PR into `redesign`, merged when CI is green. Screenshots come fr
 
 ## 7. Guardrails
 
-The aim: every brief rule that can be checked by a machine is, and fails the build when broken. The rest gets a named human or agent check at a fixed point. Most of this lands in slice 1 (tooling) and slice 5 (page checks), before there's much code to retrofit.
+The aim: a machine check, failing the build, for every brief rule that has broken before or is easy to break; the rest gets a named human or agent check at a fixed point. A check is code to maintain, so a rule that is hard to break and cheap to spot by eye doesn't get one. Most of this lands in slice 1 (tooling) and slice 5 (page checks), before there's much code to retrofit.
 
 ### 7.1 Static checks (every commit, pre-commit + CI)
 
@@ -207,7 +207,7 @@ The aim: every brief rule that can be checked by a machine is, and fails the bui
 - Provider parsers run against recorded fixtures, and slice 2 checks parity with Python.
 
 **Rendered output (Playwright against the local renderer on the date-shifted fixture, run in Linux CI).** The fixture (generator from slice 1) covers every state in the brief's "States and edge cases" table by slice 3, plus component edge cases (long titles, each missing field, placeholder posters), so every page × state is reachable by URL.
-- **HTML conformance:** html-validate (Node-native, fast) on every page × state. In slice 9, a one-off run of the reference validator (vnu, which needs Java).
+- **HTML conformance:** html-validate (Node-native, fast) on every page × state.
 - **Accessibility:**
   - axe with `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa` on every page × state at 390 and 1440 wide
   - Playwright **aria snapshots** for the structures that matter: the filter sentence, showtime names ("21:30, Mooby Balmes, Friday 28, books online"), section headings
@@ -227,9 +227,7 @@ The aim: every brief rule that can be checked by a machine is, and fails the bui
   - bfcache: Back restores from bfcache (Chromium `notRestoredReasons` empty)
 - **Budgets:** gzip sizes per page (HTML ≤ 60 KB, CSS ≤ 15 KB, JS ≤ 20 KB, though it'll be far less).
 
-**Added in slice 9, once the design is frozen** (during the build, they'd only churn):
-- **Visual regression:** `toHaveScreenshot` at the 5 widths for each page × key state, in the Linux container (fonts are deterministic there). After that, baselines change only in the PR that intends it, and that PR shows the before/after. Until then, `npm run shots` and the visual reviewer cover it.
-- **Lighthouse,** one run with mobile 4G throttling: LCP ≤ 1.5 s. It's Chrome, so a proxy; Safari is covered by manual checks.
+**In slice 9:** **Lighthouse,** one run with mobile 4G throttling: LCP ≤ 1.5 s. It's Chrome, so a proxy; Safari is covered by manual checks.
 
 ### 7.3 Evals (repeatable quality measurements, not pass/fail on one example)
 
@@ -250,13 +248,12 @@ How each slice is built and reviewed is §8, with the detail in two local skills
 
 ### 7.5 After cutover (production guardrails)
 
-- **A data-diff report each refresh**, logged and metered:
+- **A data-diff report each refresh**, logged (not metered):
   - films added and removed
   - showings per cinema vs the previous run
   - published-through going *backwards*
   - unmatched titles and event exclusions
-- **Alarms:** a cinema losing all showings while its sources answered (parser drift); TMDb precision signals (a film's TMDb ID changing); the renderer's error rate; the 36 h stale rule hiding anything (it should almost never fire).
-- **The existing alarms,** retuned for every-language counts.
+- **Alarms:** a cinema losing all showings while its sources answered (parser drift) and the renderer's error rate. Others (a film's TMDb ID changing, the 36 h stale rule hiding anything, refresh failures and counts) stay only while the total fits CloudWatch's free tier; past it, they go first.
 
 ### 7.6 Explicitly not adding
 
@@ -264,28 +261,32 @@ How each slice is built and reviewed is §8, with the detail in two local skills
 - **Storybook or a component catalog:** there are no interactive client components, and the fixture already reaches every state through real pages.
 - **Lighthouse on every PR:** a simulated, flaky signal for a small server-rendered page; gzip budgets run in CI instead.
 - **Mutation testing:** high cost; the property tests and evals target the risky logic directly.
+- **Visual regression baselines:** one user who looks at the site; screenshot churn would cost more than the regressions it catches. `npm run shots` and the visual reviewer cover layout changes.
+- **The reference HTML validator (vnu):** needs Java; html-validate already runs on every page × state.
 - **Separate staging:** you chose in-place.
 - **Pre-commit running e2e:** too slow; CI runs it.
 
 ## 8. Build loop
 
-The work is driven one slice at a time by an orchestrator session using the local `drive-slice` skill (`/drive-slice <n>`). The orchestrator runs on Opus with lean context, and its state lives in `docs/progress.md`. It plans each slice into tasks and delegates them to subagents at a model and effort suited to the task (table in the skill):
+The work is driven one slice at a time by an orchestrator session using the local `drive-slice` skill (`/drive-slice <n>`). The orchestrator runs on Opus with lean context, and its state lives in `docs/progress.md` (merged slices' logs move to `docs/progress-archive.md`). It plans each slice into tasks and delegates them to subagents at a model and effort suited to the task (table in the skill):
 - **Explore** (Haiku) for mapping code.
 - **Sonnet** for mechanical building.
 - **Opus** for subtle logic, tests and reviews.
 
 **Safeguards:**
 - **One fresh orchestrator per slice.** Nothing depends on a long-lived context.
-- **For rule slices, the tests come from a separate test writer** working from the brief, and builders may not edit them.
+- **Simplest version first.** Builders build the least that passes the acceptance checks; each slice reports its size and what it deleted.
+- **For the subtle rules (time, stale, Last chance, English, matching), the tests come from a separate test writer** working from the brief, one test per rule at its stated boundaries, and builders may not edit them.
 - **The orchestrator verifies every claim itself:** CI, test output, screenshots.
-- **An independent reviewer sees only the brief, the plan and the diff.** For UI slices, a visual reviewer checks every screenshot.
-- **At most two fix rounds** before a task is replanned or escalated.
+- **An independent reviewer sees the brief, the plan, the diff and what's already decided or parked,** and tags every finding by severity. Must-fix and should-fix findings are fixed; edge cases are parked in `BACKLOG.md`. Where layout changed, a visual reviewer checks the screenshots.
+- **One fix round;** a re-review only checks must-fix fixes.
+- **Costly faithfulness is your call:** when a rule's faithful version needs a new stage or a fix round of edge cases, you get the cruder option to choose.
 
 **Tracks:** after slice 1, the data track (2 → 3) and the UI track (4 → 5) run in parallel. Their contract is slice 1's `v2` schema and fixture. Slices 6, 7, 8 and 9 follow in sequence. How to split work within a slice (worktrees, branches, parallel subagents) is the orchestrator's call.
 
 **Merging:** the orchestrator squash-merges a slice PR into `redesign` once CI is green, the review passed and nothing is escalated. Merging `redesign` into `main` and deploying stay with you.
 
-**Escalation:** only high-judgment decisions reach you: changes to §3, departures from or gaps in the brief, unsettled visual or wording choices, quality trade-offs in an eval gate, significant dependencies, and anything costing money or touching AWS or `main`. Non-blocking questions are batched in `progress.md` and the slice summary. A blocker gets a push notification.
+**Escalation:** only high-judgment decisions reach you: changes to §3, departures from or gaps in the brief, unsettled visual or wording choices, quality trade-offs in an eval gate, significant dependencies, and anything costing money or touching AWS or `main`. Rules that would cost disproportionate code to implement faithfully also come to you, with a cruder option. Non-blocking questions are batched in `progress.md` and the slice summary. A blocker gets a push notification.
 
 **Slice 1 addition:** make the e2e port configurable, so parallel worktrees don't need the e2e lock.
 

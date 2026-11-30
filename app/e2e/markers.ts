@@ -1,6 +1,6 @@
 /**
  * Attributes the renderer puts in its HTML so the checks can tell what an
- * element is. Each is a bare boolean attribute.
+ * element is. Each is a bare boolean attribute, but for FILM_CARD.
  */
 
 /**
@@ -42,3 +42,10 @@ export const EXTERNAL_ICON = "data-external-icon";
  * SHOWING.
  */
 export const FILM_TEXT = "data-film-text";
+
+/**
+ * On the element holding one Home card, valued with its film's id
+ * (`data-film-card="900008"`). Inside it, the seen toggle is the card's only
+ * `<button>`, with `aria-pressed`.
+ */
+export const FILM_CARD = "data-film-card";

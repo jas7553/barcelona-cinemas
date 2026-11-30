@@ -3,6 +3,7 @@ import { buildFixture } from "../fixture/build.ts";
 import assets from "./assets.json" with { type: "json" };
 import { errorPage } from "./pages.tsx";
 import { respond } from "./respond.ts";
+import { SEEN_SCRIPT } from "../shared/seen.ts";
 
 const NOW = new Date("2026-11-23T18:00:00+01:00");
 const DOC = buildFixture(NOW);
@@ -24,11 +25,18 @@ describe("every page", () => {
     expect(assets.script).toMatch(/^\/assets\/main\.\w+\.js$/);
     expect(assets.stylesheet).toMatch(/^\/assets\/site\.\w+\.css$/);
     expect(head).toContain(`<link rel="stylesheet" href="${assets.stylesheet}"/>`);
+    for (const font of assets.fonts) {
+      const preload = `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin="anonymous"/>`;
+      expect(head).toContain(preload);
+      expect(head.indexOf(preload)).toBeLessThan(head.indexOf(assets.stylesheet));
+    }
     expect(head).toContain(`<script type="module" src="${assets.script}"></script>`);
   });
 
-  it.each(PAGES)("%s has no inline script or style", (path) => {
-    expect(body(path)).not.toMatch(/<script(?![^>]*\bsrc=)|<style|\sstyle=/);
+  it.each(PAGES)("%s has no inline script or style but Home's pre-paint script", (path) => {
+    expect(body(path).replace(`<script>${SEEN_SCRIPT}</script>`, "")).not.toMatch(
+      /<script(?![^>]*\bsrc=)|<style|\sstyle=/,
+    );
   });
 
   it.each(PAGES)("%s is English, titled, with one h1 and the landmarks", (path) => {
@@ -55,9 +63,8 @@ describe("the current page", () => {
 });
 
 describe("pages", () => {
-  it("Home links every film to its page", () => {
-    const html = body("/");
-    for (const film of DOC.films) expect(html).toContain(`href="/film/${film.id}/"`);
+  it("Home links a film it shows to its page", () => {
+    expect(body("/")).toContain('href="/film/900008/"');
   });
 
   it("titles a film page with the film", () => {

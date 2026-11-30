@@ -1,6 +1,6 @@
 import { checkCls, checkFontSwap } from "./checks/cls.ts";
 import { STUB_URL, expect, test } from "./fixtures.ts";
-import { PAGES, type PageEntry, awayFrom } from "./pages.ts";
+import { PAGES, type PageEntry, awayFrom, prepare, serverFor } from "./pages.ts";
 import { KEY_VIEWPORTS, contextFor } from "./viewports.ts";
 
 // Timed flows: one at a time, so a busy machine doesn't stretch their windows.
@@ -14,13 +14,15 @@ function fontsOn(entry: PageEntry): string[] {
 for (const entry of PAGES) {
   for (const viewport of KEY_VIEWPORTS) {
     test.describe(`${entry.page}/${entry.state} at ${viewport.width}`, () => {
-      test.use(contextFor(viewport));
+      test.use({ ...contextFor(viewport), ...serverFor(entry) });
 
       test("CLS < 0.02 on load, reload and Back", async ({ page }) => {
+        await prepare(page, entry);
         await checkCls(page, entry.path, awayFrom(entry));
       });
 
       test("the font swap shifts nothing", async ({ page }) => {
+        await prepare(page, entry);
         await checkFontSwap(page, entry.path, fontsOn(entry));
       });
     });

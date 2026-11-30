@@ -39,9 +39,9 @@ export function madridIso(date: string, time: string): string {
 
 /** Whether `date` is a `YYYY-MM-DD` day the calendar has: 2026-02-30 is not. */
 export function isCalendarDay(date: string): boolean {
-  return (
-    /^\d{4}-\d{2}-\d{2}$/.test(date) && new Date(`${date}T00:00:00Z`).toISOString().startsWith(date)
-  );
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const instant = new Date(`${date}T00:00:00Z`);
+  return !Number.isNaN(instant.getTime()) && instant.toISOString().startsWith(date);
 }
 
 /** `YYYY-MM-DD` plus `days` calendar days. */
