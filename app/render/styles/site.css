@@ -820,8 +820,9 @@ main h1 {
   }
 }
 
-/* Showtimes: a row per day, its label beside the columns when there's room, else above them. A
-   column only as wide as an icon and a time wraps the cinema's name below them. */
+/* Showtimes: a row per day, its name above its Afternoon, Evening and Late columns. Each showing
+   is one line, so the columns sit side by side only where three such lines fit; else they stack,
+   each under its own label, and one with nothing to show isn't drawn. */
 
 .showtimes {
   container: showtimes / inline-size;
@@ -838,6 +839,10 @@ main h1 {
   color: var(--secondary);
 }
 
+.film-note a {
+  text-decoration: underline;
+}
+
 .film-day {
   padding-block: var(--space-2);
 }
@@ -846,23 +851,22 @@ main h1 {
   border-block-start: var(--hairline) solid var(--rule);
 }
 
-.film-columns-head {
-  color: var(--secondary);
-  font-size: var(--step--1);
-  font-weight: 600;
+.film-day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
 }
 
 .film-day-name {
-  padding-block: var(--target-pad);
   font-size: var(--step-0);
   font-weight: 700;
 }
 
-.film-columns {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  column-gap: var(--space-2);
+.film-column-label {
+  color: var(--secondary);
+  font-size: var(--step--1);
+  font-weight: 600;
 }
 
 .film-columns ul {
@@ -878,10 +882,11 @@ main h1 {
   column-gap: var(--space-2);
 }
 
-/* The icon's target reaches into the gap before it, so the icon lines up with the column. */
+/* The icon's 44px target reaches back past the 28px icon (SHOWTIME_ICON), into the gutter or the
+   gap before its column, so the icon lines up with the column and sits close to the time. */
 .showing a:first-child {
-  justify-content: center;
-  margin-inline-start: calc(-1 * var(--space-2));
+  justify-content: flex-end;
+  margin-inline-start: calc(-1 * var(--space-4));
 }
 
 .showing-time {
@@ -897,10 +902,22 @@ main h1 {
   color: var(--ink);
 }
 
-@container showtimes (width >= 36rem) {
-  .film-day:not([hidden]) {
+@container showtimes (width < 52.5rem) {
+  .film-columns > :not(:has(.showing:not([hidden]))) {
+    display: none;
+  }
+}
+
+/* Side by side, only the first day shown labels the columns. */
+@container showtimes (width >= 52.5rem) {
+  .film-columns {
     display: grid;
-    grid-template-columns: 8rem 1fr;
-    column-gap: var(--space-2);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    column-gap: var(--space-4);
+  }
+
+  .film-day:not([hidden]) ~ .film-day .film-column-label {
+    display: none;
   }
 }

@@ -158,6 +158,16 @@ describe("language (brief, Data rules; plan §3 #10): English is the original ve
     expect(view.hiddenByLanguage).toBe(hidden);
   });
 
+  it("marks the dubbed showings, not the original-version ones in another language", () => {
+    const view = filmView(film("1", showings), cinemas, NOW, "all");
+    expect(view.days[0]?.columns.afternoon.map((s) => s.dubbed)).toEqual([false]);
+    expect(view.days[0]?.columns.evening.map((s) => [s.time, s.dubbed])).toEqual([
+      ["17:00", true],
+      ["18:00", false],
+      ["19:00", false],
+    ]);
+  });
+
   it("a film with only other-language showings left lists none under lang=en, and isn't ended", () => {
     const view = viewOf([showing("verdi", day(1), "19:00", DUBBED)]);
     expect(view.days).toEqual([]);

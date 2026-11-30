@@ -12,6 +12,9 @@ export const COLUMN_LABELS: Readonly<Record<Column, string>> = {
 /** Beside a showing from 00:00 to 05:59, listed last in the previous day's Late column. */
 export const AFTER_MIDNIGHT = "after midnight";
 
+/** After a dubbed showing's cinema name, when every language is shown. */
+export const DUBBED = "dubbed";
+
 /** The note on a day that some cinema with full coverage hasn't published yet (plan §3 #13). */
 export const MORE_SHOWINGS = "More showings may be added";
 
@@ -29,6 +32,10 @@ export const SHOW_ALL = "Show all";
 
 /** The link under the language note, to the same page with `?lang=all`. */
 export const SHOW_HIDDEN = "Show every language";
+
+/** Under `?lang=all`, when the English view would hide some showings, and its link back to it. */
+export const SHOWING_EVERY_LANGUAGE = "Showing every language.";
+export const SHOW_ENGLISH = "Show English only";
 
 /** What a time link's name ends with: it opens a booking page, or only the cinema's site. */
 export const BOOKS_ONLINE = "books online";
@@ -50,16 +57,19 @@ interface ShowingName {
   /** `dayLabel` of its cinema day. */
   day: string;
   booking: boolean;
+  dubbed?: boolean;
 }
 
 /**
  * A time link's accessible name: "21:30, Mooby Balmes, Friday 28, books online"; it ends in
- * CINEMA_WEBSITE when the link is the cinema's site, and says AFTER_MIDNIGHT when that applies.
+ * CINEMA_WEBSITE when the link is the cinema's site, and says AFTER_MIDNIGHT and DUBBED when they
+ * apply.
  */
 export function showingName(showing: ShowingName): string {
   const time = showing.afterMidnight ? `${showing.time} ${AFTER_MIDNIGHT}` : showing.time;
+  const cinema = showing.dubbed ? `${showing.cinemaName}, ${DUBBED}` : showing.cinemaName;
   const link = showing.booking ? BOOKS_ONLINE : CINEMA_WEBSITE;
-  return `${time}, ${showing.cinemaName}, ${showing.day}, ${link}`;
+  return `${time}, ${cinema}, ${showing.day}, ${link}`;
 }
 
 /** The note when the language choice hides `count` (above zero) showings. */

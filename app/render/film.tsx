@@ -2,19 +2,24 @@
 import {
   AFTER_MIDNIGHT,
   COLUMN_LABELS,
+  DUBBED,
   ENDED,
   MORE_SHOWINGS,
   NO_SHOWINGS,
   SEEN_IT,
   SHOWING_AT,
+  SHOWING_EVERY_LANGUAGE,
   SHOW_ALL,
+  SHOW_ENGLISH,
   SHOW_HIDDEN,
   dayLabel,
   hidingNote,
   showingName,
 } from "../domain/film/copy.ts";
 import { type FilmView, filmView, mapsUrl } from "../domain/film/view.ts";
+import { ALL_STALE } from "../domain/home/copy.ts";
 import { DEFAULT_QUERY, homeHref } from "../domain/home/query.ts";
+import { allStale } from "../domain/home/showings.ts";
 import type { Updated } from "../domain/updated.ts";
 import type { Film } from "../shared/listings.ts";
 import { cinemaDay } from "../shared/madrid.ts";
@@ -35,7 +40,8 @@ export function filmPage(
   updated: Updated | undefined,
 ): string {
   const { lang } = parseHomeQuery(query);
-  const view = filmView(film, doc.cinemas, now, lang);
+  const english = filmView(film, doc.cinemas, now, "en");
+  const view = lang === "en" ? english : filmView(film, doc.cinemas, now, lang);
   const home = homeHref({ ...DEFAULT_QUERY, lang });
   return renderDocument(
     { title: film.title, section: "films", within: true, updated, inlineScript: SEEN_SCRIPT },
@@ -75,13 +81,15 @@ export function filmPage(
         <div class="film-actions">
           <ExternalLinks film={film} trailer />
           {/* Shown by the pre-paint script: without JavaScript nothing could keep its state. */}
-          <button type="button" class="button seen-it" aria-pressed="false" hidden>
-            <Octagon size={20} variant="outlined" glyph="tick" />
-            {SEEN_IT}
-          </button>
+          <div data-scripted="" hidden>
+            <button type="button" class="button seen-it" aria-pressed="false">
+              <Octagon size={20} variant="outlined" glyph="tick" />
+              {SEEN_IT}
+            </button>
+          </div>
         </div>
       </div>
-      {view.days.length > 0 && <ShowingAt view={view} />}
+      {view.showingAt.flatMap((g) => g.cinemas).length > 1 && <ShowingAt view={view} />}
       {view.ended ? (
         <div class="showtimes">
           <p>{ENDED}</p>
@@ -90,7 +98,13 @@ export function filmPage(
           </p>
         </div>
       ) : (
-        <Showtimes film={film} view={view} today={cinemaDay(now)} />
+        <Showtimes
+          film={film}
+          view={view}
+          englishHides={english.hiddenByLanguage}
+          empty={allStale(doc, now) ? ALL_STALE : NO_SHOWINGS}
+          today={cinemaDay(now)}
+        />
       )}
     </div>,
   );
@@ -130,7 +144,16 @@ function ShowingAt({ view }: { view: FilmView }) {
   );
 }
 
-function Showtimes({ film, view, today }: { film: Film; view: FilmView; today: string }) {
+interface ShowtimesProps {
+  film: Film;
+  view: FilmView;
+  englishHides: number;
+  /** What it says when it lists nothing and hides nothing. */
+  empty: string;
+  today: string;
+}
+
+function Showtimes({ film, view, englishHides, empty, today }: ShowtimesProps) {
   const hidden = view.hiddenByLanguage;
   return (
     <section class="showtimes" aria-labelledby="showtimes">
@@ -142,66 +165,80 @@ function Showtimes({ film, view, today }: { film: Film; view: FilmView; today: s
           {hidingNote(hidden)} <a href={`/film/${film.id}/?lang=all`}>{SHOW_HIDDEN}</a>
         </p>
       )}
-      {view.days.length === 0 && hidden === 0 && <p class="film-note">{NO_SHOWINGS}</p>}
-      {view.days.length > 0 && (
-        <div class="film-day film-columns-head" aria-hidden="true">
-          <div />
-          <div class="film-columns">
-            {view.columns.map((column) => (
-              <span key={column}>{COLUMN_LABELS[column]}</span>
-            ))}
-          </div>
-        </div>
+      {hidden === 0 && englishHides > 0 && (
+        <p class="film-note">
+          {SHOWING_EVERY_LANGUAGE} <a href={`/film/${film.id}/`}>{SHOW_ENGLISH}</a>
+        </p>
       )}
+      {view.days.length === 0 && hidden === 0 && <p class="film-note">{empty}</p>}
       {view.days.map((row) => {
         const day = dayLabel(row.day, today);
         return (
           <div key={row.day} class="film-day" data-film-day={row.day}>
-            <div>
+            <div class="film-day-head">
               <h3 class="film-day-name">{day}</h3>
               {row.partlyPublished && <p class="quiet">{MORE_SHOWINGS}</p>}
             </div>
             <div class="film-columns">
               {view.columns.map((column) => (
-                <ul key={column}>
-                  {row.columns[column].map((s) => (
-                    <li
-                      key={`${s.cinema.id} ${s.startsAt}`}
-                      class="showing"
-                      data-showing=""
-                      data-cinema={s.cinema.id}
-                    >
-                      {spaced(
-                        // The name link beside it says the same to a screen reader or keyboard.
-                        <a href={mapsUrl(s.cinema)} data-place="" aria-hidden="true" tabindex={-1}>
-                          <CinemaIcon
-                            chain={s.cinema.chain}
-                            code={s.cinema.code}
-                            size={SHOWTIME_ICON}
-                          />
-                        </a>,
-                        <a
-                          class="showing-time"
-                          href={s.href}
-                          aria-label={showingName({
-                            time: s.time,
-                            afterMidnight: s.afterMidnight,
-                            cinemaName: s.cinema.name,
-                            day,
-                            booking: s.booking,
-                          })}
-                          data-booking={s.booking ? "" : undefined}
-                        >
-                          {spaced(<time datetime={s.time}>{s.time}</time>, !s.booking && "↗")}
-                        </a>,
-                        s.afterMidnight && <span class="quiet">{AFTER_MIDNIGHT}</span>,
-                        <a class="showing-place" href={mapsUrl(s.cinema)} data-place="">
-                          {s.cinema.short_name}
-                        </a>,
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                <div key={column}>
+                  <p class="film-column-label">{COLUMN_LABELS[column]}</p>
+                  <ul>
+                    {row.columns[column].map((s) => (
+                      <li
+                        key={`${s.cinema.id} ${s.startsAt}`}
+                        class="showing"
+                        data-showing=""
+                        data-cinema={s.cinema.id}
+                      >
+                        {spaced(
+                          // The name link beside it says the same to a screen reader or keyboard.
+                          <a
+                            href={mapsUrl(s.cinema)}
+                            data-place=""
+                            aria-hidden="true"
+                            tabindex={-1}
+                          >
+                            <CinemaIcon
+                              chain={s.cinema.chain}
+                              code={s.cinema.code}
+                              size={SHOWTIME_ICON}
+                            />
+                          </a>,
+                          <a
+                            class="showing-time"
+                            href={s.href}
+                            aria-label={showingName({
+                              time: s.time,
+                              afterMidnight: s.afterMidnight,
+                              cinemaName: s.cinema.name,
+                              day,
+                              booking: s.booking,
+                              dubbed: s.dubbed,
+                            })}
+                            data-booking={s.booking ? "" : undefined}
+                          >
+                            {spaced(<time datetime={s.time}>{s.time}</time>, !s.booking && "↗")}
+                          </a>,
+                          <a class="showing-place" href={mapsUrl(s.cinema)} data-place="">
+                            {s.cinema.short_name}
+                          </a>,
+                          // The time link's name says these.
+                          s.afterMidnight && (
+                            <span class="quiet" aria-hidden="true">
+                              {AFTER_MIDNIGHT}
+                            </span>
+                          ),
+                          s.dubbed && (
+                            <span class="quiet" aria-hidden="true">
+                              {DUBBED}
+                            </span>
+                          ),
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
             </div>
           </div>

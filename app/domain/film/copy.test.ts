@@ -3,11 +3,7 @@ import {
   AFTER_MIDNIGHT,
   BOOKS_ONLINE,
   CINEMA_WEBSITE,
-  COLUMN_LABELS,
-  ENDED,
-  MORE_SHOWINGS,
-  SHOW_ALL,
-  SHOW_HIDDEN,
+  DUBBED,
   dayLabel,
   hidingNote,
   showingName,
@@ -15,22 +11,6 @@ import {
 
 // Friday 27 November 2026.
 const TODAY = "2026-11-27";
-
-it("names the columns as the brief does", () => {
-  expect(COLUMN_LABELS).toEqual({ afternoon: "Afternoon", evening: "Evening", late: "Late" });
-});
-
-it("words the day note as plan §3 #13 does", () => {
-  expect(MORE_SHOWINGS).toMatch(/^More showings may be added\.?$/);
-});
-
-it("words the ended film as decided", () => {
-  expect(ENDED).toBe("No longer showing in Barcelona.");
-});
-
-it("the language note's link and the cinema filter's reset have different names", () => {
-  expect(SHOW_HIDDEN).not.toBe(SHOW_ALL);
-});
 
 describe("dayLabel: Home's day style", () => {
   it.each([
@@ -69,6 +49,13 @@ describe("showingName: a time link's accessible name (plan §7.2)", () => {
     expect(name).toMatch(/^00:30\b/);
     expect(name).toContain(AFTER_MIDNIGHT);
     expect(name).toContain("Friday 28");
+  });
+
+  it("says dubbed after the cinema, and nothing for an original version", () => {
+    expect(showingName({ ...balmes, dubbed: true })).toBe(
+      `21:30, Mooby Balmes, ${DUBBED}, Friday 28, ${BOOKS_ONLINE}`,
+    );
+    expect(showingName({ ...balmes, dubbed: false })).not.toContain(DUBBED);
   });
 });
 

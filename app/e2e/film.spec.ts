@@ -4,11 +4,13 @@ import type { Locator, Page } from "@playwright/test";
 import {
   AFTER_MIDNIGHT,
   COLUMN_LABELS,
+  DUBBED,
   ENDED,
   MORE_SHOWINGS,
   SEEN_IT,
   SHOWING_AT,
   SHOW_ALL,
+  SHOW_ENGLISH,
   SHOW_HIDDEN,
   dayLabel,
   showingName,
@@ -298,7 +300,56 @@ test.describe("language (brief, Data rules: the film page follows the choice)", 
   });
 });
 
+test.describe("language under ?lang=all (brief, Data rules: every showing is marked)", () => {
+  test("marks each dubbed showing, in sight and in its time link's name, and no other", async ({
+    page,
+  }) => {
+    await page.goto(entry("lang-all").path);
+    const view = filmView(LIGHTHOUSE, DOC.cinemas, new Date(), "all");
+    const dubbed = view.days
+      .flatMap((d) => Object.values(d.columns).flat())
+      .filter((s) => s.dubbed);
+    expect(dubbed.length).toBeGreaterThan(0);
+    await expect(page.locator(`[${SHOWING}]`).filter({ hasText: DUBBED })).toHaveCount(
+      dubbed.length,
+    );
+    const tomorrow = addDays(TODAY, 1);
+    const link = page.getByRole("link", {
+      name: showingName({
+        time: "18:15",
+        afterMidnight: false,
+        cinemaName: cinemaOf("diagonal-mar").name,
+        day: dayLabel(tomorrow, TODAY),
+        booking: false,
+        dubbed: true,
+      }),
+      exact: true,
+    });
+    const showing = day(page, 1).locator(`[${SHOWING}]`).filter({ has: link });
+    await expect(showing).toContainText(DUBBED);
+  });
+
+  test("says it shows every language, with a link back to English only", async ({ page }) => {
+    await page.goto(entry("lang-all").path);
+    const link = page.getByRole("link", { name: SHOW_ENGLISH, exact: true });
+    await expect(link).toHaveAttribute("href", "/film/900001/");
+    await link.click();
+    await expect(page).toHaveURL(/\/film\/900001\/$/);
+    expect(await visibleShowingCinemas(page)).not.toContain("diagonal-mar");
+    await expect(page.getByRole("link", { name: SHOW_ENGLISH, exact: true })).toHaveCount(0);
+  });
+});
+
 test.describe("Showing at (brief, Film page; States: many cinemas)", () => {
+  test("is drawn only when the listed showings span two or more cinemas", async ({ page }) => {
+    // English at Balmes alone; every language adds Diagonal Mar.
+    await page.goto(entry("hiding-note").path);
+    await expect(page.locator(`[${SHOWING}]`).first()).toBeVisible();
+    await expect(showingAt(page)).toHaveCount(0);
+    await page.goto(`${entry("hiding-note").path}?lang=all`);
+    await expect(toggles(page)).toHaveCount(2);
+  });
+
   test("all on; one tap shows only it; taps then toggle; the last off or Show all resets", async ({
     page,
   }) => {

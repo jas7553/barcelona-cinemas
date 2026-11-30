@@ -25,6 +25,7 @@ interface FilmShowing {
   href: string;
   /** `href` is the showing's booking page. */
   booking: boolean;
+  dubbed: boolean;
 }
 
 interface FilmDay {
@@ -84,6 +85,7 @@ export function filmView(film: Film, cinemas: readonly Cinema[], now: Date, lang
       afterMidnight: time < "06:00",
       href: s.booking_url ?? cinema.website_url,
       booking: s.booking_url !== undefined,
+      dubbed: s.version === "dubbed",
     });
     shown.add(cinema);
   }

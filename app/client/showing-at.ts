@@ -16,11 +16,11 @@ export function setUpShowingAt(root: Document): void {
     if (!(event.target instanceof Element)) return;
     const button = event.target.closest("button");
     if (!button) return;
-    const tapped = toggles.find((t) => t === button);
+    const tapped = toggles.includes(button);
     if (tapped && toggles.every(on)) {
-      for (const t of toggles) press(t, t === tapped);
+      for (const t of toggles) press(t, t === button);
     } else if (tapped) {
-      press(tapped, !on(tapped));
+      press(button, !on(button));
     }
     if (!tapped || !toggles.some(on)) {
       for (const t of toggles) press(t, true);
