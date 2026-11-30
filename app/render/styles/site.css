@@ -506,6 +506,8 @@ main h1 {
 
 .card {
   position: relative;
+  /* A seen film's poster, as the pre-paint script's stylesheet fades it (shared/seen.ts). */
+  --seen-opacity: 0.35;
 }
 
 .poster {
@@ -538,11 +540,6 @@ main h1 {
   line-height: 1.25;
   text-align: center;
   text-wrap: balance;
-}
-
-.card[data-seen] .poster img,
-.card[data-seen] .poster-none {
-  opacity: 0.35;
 }
 
 .card-note {
