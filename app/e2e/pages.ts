@@ -39,6 +39,8 @@ export interface PageEntry {
 const BARE = { listings: false, filterForm: false } as const;
 /** Home lists films, not showings, and has the filter form. */
 const HOME = { listings: false, filterForm: true } as const;
+/** A film page with showings to list. */
+const SHOWTIMES = { listings: true, filterForm: false } as const;
 
 /** The default server's today, as the fixture and the pages have it. */
 export const TODAY = cinemaDay(new Date());
@@ -128,13 +130,48 @@ export const PAGES: readonly PageEntry[] = [
     serifTitle: false,
     seen: ["900010", "900008"],
   },
-  // Every field the document has.
+  // Every field the document has; its dubbed showings are hidden.
   {
     page: "film",
     state: "default",
     path: "/film/900001/",
     status: 200,
-    noJs: BARE,
+    noJs: SHOWTIMES,
+    serifTitle: true,
+  },
+  {
+    page: "film",
+    state: "lang-all",
+    path: "/film/900001/?lang=all",
+    status: 200,
+    noJs: SHOWTIMES,
+    serifTitle: true,
+  },
+  // English at one cinema, dubbed at another: the note says showings are hidden.
+  {
+    page: "film",
+    state: "hiding-note",
+    path: "/film/900008/",
+    status: 200,
+    noJs: SHOWTIMES,
+    serifTitle: true,
+  },
+  // 18 cinemas, one of them stale; days past Maldà's published_through get the day note.
+  {
+    page: "film",
+    state: "many-cinemas",
+    path: "/film/900010/",
+    status: 200,
+    noJs: SHOWTIMES,
+    serifTitle: true,
+  },
+  // Only Late: 22:00, then 00:30 and 05:59 after midnight. Its audio is unknown, so not English.
+  {
+    page: "film",
+    state: "after-midnight",
+    path: "/film/900003/?lang=all",
+    status: 200,
+    noJs: SHOWTIMES,
     serifTitle: true,
   },
   {
@@ -145,6 +182,7 @@ export const PAGES: readonly PageEntry[] = [
     noJs: BARE,
     serifTitle: true,
   },
+  // Its showings are all in another language.
   {
     page: "film",
     state: "unmatched",
