@@ -63,5 +63,4 @@ export function listings(cinemas: Cinema[], films: Film[], now = NOW): Listings 
   return { schema_version: 2, generated_at: now.toISOString(), cinemas, films };
 }
 
-/** A dubbed showing. */
 export const DUBBED = { version: "dubbed", audio: "other" } as const satisfies Partial<Showing>;

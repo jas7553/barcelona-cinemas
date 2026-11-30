@@ -68,7 +68,6 @@ export interface HomeView {
   query: HomeQuery;
   /** `homeHref(query)`. */
   href: string;
-  /** Films across the sections. */
   count: number;
   /** "12 films showing in English"; absent when nothing is shown. */
   lead?: string;

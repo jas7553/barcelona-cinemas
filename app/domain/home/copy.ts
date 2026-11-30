@@ -61,7 +61,6 @@ export function dateLabel(day: string, today: string): string {
   return `on ${weekday.format(date)} ${date.getUTCDate()}`;
 }
 
-/** "in Drama". */
 export function genreLabel(genre: string): string {
   return `in ${genre}`;
 }
