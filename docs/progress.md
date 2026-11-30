@@ -12,7 +12,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 | 4 Renderer and infrastructure | UI | done | #193 |
 | 5 Visual foundation | UI | done | #194 |
 | 6 Home | — | done | #195 |
-| 7 Film page | — | not started | |
+| 7 Film page | — | in progress | |
 | 8 Cinemas page | — | not started | |
 | 9 Checking the build + cleanup | — | not started | |
 
@@ -38,4 +38,23 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 ## Slice log
 
 (The slice in progress: its task breakdown, decisions made without escalation, rejected and parked review findings, and plan changes. When it merges, its log moves to the top of `docs/progress-archive.md`.)
+
+### Slice 7: Film page
+
+Branch `slice/7-film`.
+
+**Approach.** A pure domain function in `app/domain/film/` turns `(film, cinemas, now, lang)` into a film view: showings from non-stale cinemas, not started, in the language (`lang=en` default, `?lang=all`), grouped by cinema day (06:00 rollover) into Afternoon (<17:00), Evening (17:00–20:59) and Late (≥21:00, plus 00:00–05:59 of the next calendar date, sorted last and marked "after midnight"); columns with no showings on any day dropped; a "More showings may be added" note on days past any full-coverage cinema's `published_through` (plan §3 #2, #13); the count of showings hidden by language, for the note and link; "Showing at" cinemas grouped by chain, then alphabetical; ended (no showings at all) → "No longer showing in Barcelona." + link home. Each showing line: cinema icon + short name linking to Google Maps (`/maps/search/?api=1&query=<name>&query_place_id=<place_id>`, no arrow), time linking to `booking_url`, or to the cinema's `website_url` with ↗. The page reuses the Home poster, facts and links (moved out of `home.tsx`) and the seen toggle (`data-film-card`). The "Showing at" filter is client-only (hidden without JS): all on; tapping one when all are on shows only it, then taps toggle; "Show all" resets; days left empty are hidden. The brief wins over the mocks: no cinema preview card.
+
+**Tasks**
+
+| # | Task | Role | Size | Runs |
+|---|---|---|---|---|
+| T0 | Tests from the brief and plan only: domain table tests (16:59/17:00/20:59/21:00/00:30/05:59; started and stale hidden; language and hidden count; day note incl. English-only coverage ignored; empty columns dropped; cinema grouping; booking vs site-only; maps URL; ended). E2E: film states in `pages.ts` (default, `lang=all`, hiding note, many cinemas, after midnight, ended, unmatched), "Showing at" filter, accessible showing names ("21:30, Mooby Balmes, Friday 28, books online"), no-JS. Typed stubs. Accept: compile, fail for the right reason. | Test writer | stubs ~60 | first |
+| T1 | Domain: implement the stubs. Accept: T0 domain tests green. | Subtle builder | ~150 | after T0 |
+| T2 | Film page UI: layout (side column only when main ≥ ~600 px), header block, Seen it?, showtime grid, notes, Showing at toggles + client filter, styles; showing-line icon size keeps the code legible (BACKLOG). Accept: T0 e2e green; `check`, `test`, `e2e`, `budgets`, `shots`. | Subtle builder | ~400 | after T1 |
+| T3 | Verify, code + visual review, `slice-done`, PR. | Orchestrator | — | last |
+
+**Decisions (no escalation needed)**
+- Wording drafted by the builders in one copy file, shown to the user at merge (as slice 6).
+
 
