@@ -18,7 +18,8 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 
 ## Open questions
 
-(none)
+- **Slice 7: "Showing at" toggle on-state (visual; brief departure).** The brief says buttons are "Filled Ink only for an "on" state". With every cinema on by default, an 18-cinema film shows a solid black wall of toggles. Built: "on" keeps the plain outline with a filled Ink tick; "off" goes muted. Options: (a) as built (recommended: calm, and the tick still carries the state); (b) brief-literal filled Ink for every on toggle.
+- **Slice 7: cinema names in showtimes are Ink, not Accent (visual; brief departure).** The brief says links are Accent. Each showing has two links side by side (time to book, name to Maps); both in Accent reads as a red wall. Built: times Accent and underlined, names Ink. Options: (a) as built (recommended: the time is the action; the name reads as a label); (b) both Accent.
 
 ## Decided
 
@@ -58,5 +59,7 @@ Branch `slice/7-film`.
 - Wording drafted by the builders in one copy file, shown to the user at merge (as slice 6).
 - T0 done (1e0c758): stubs `filmView`, `mapsUrl` (`app/domain/film/view.ts`), copy in `copy.ts`; 47 failing domain tests, `film.spec.ts`, new film states in `pages.ts` (lang-all, hiding-note 900008, many-cinemas 900010, after-midnight 900003 with `?lang=all`, since its audio is unknown). Its ambiguities, decided: a full-coverage cinema with no `published_through` (lists nothing) is ignored for the day note; "Showing at" is alphabetical by short name (the label shown); a film with showings but none listed and none hidden by language shows one plain line (not ENDED, which would be false); the ended page's home link keeps `?lang=all`; after-midnight showings say so in their accessible name; days with nothing listed get no row; "Showing at" lists only cinemas with a listed showing.
 - T1 done (428a622, +77/−19): `filmView` on top of `listedShowings`; chain order moved to `app/shared/chains.ts` (schema, icon sheet, domain); Home's "Friday 28" formatter shared as `weekdayAndDate`. The day note counts every full-coverage cinema, not only this film's (plan §3 #13). Drafted wording: "Hiding 3 showings not in English." / "Show every language"; "00:30 after midnight, Mooby Balmes, Friday 28, books online".
+- T2 done (7ad4c0c, ~600 source lines vs ~400 estimated, 238 of it CSS): `app/render/film.tsx`, `film-parts.tsx` (Home's poster/facts/links moved, not copied), `app/client/showing-at.ts`. The pre-paint script also un-hides `[data-scripted]` (the Showing at group), so the group doesn't shift the showtimes in after load; CSP hash updated in `csp.ts` and `template.yaml`. Showing-line icons 28 px (code ~11 px, from ~8; BACKLOG item resolved). Side column via container query at 54.5rem. Phone poster full width, not beside the title (beside it, the title rewrapped on the font swap: CLS 0.026).
+- Orchestrator check: `check`, `test` (1746), film/no-js/pages e2e, budgets (many-cinemas 7.6 KB HTML) green. At 390 a showing breaks into icon / time / name on three lines: sent to review.
 
 
