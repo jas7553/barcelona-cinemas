@@ -2,6 +2,30 @@
 
 Logs of merged slices, moved here from `docs/progress.md` so the orchestrator's state stays short. Newest first. Decisions later slices rely on are also in `progress.md` under "Decided".
 
+### Slice 7: Film page
+
+Branch `slice/7-film`.
+
+**Approach.** A pure domain function in `app/domain/film/` turns `(film, cinemas, now, lang)` into a film view: showings from non-stale cinemas, not started, in the language (`lang=en` default, `?lang=all`), grouped by cinema day (06:00 rollover) into Afternoon (<17:00), Evening (17:00–20:59) and Late (≥21:00, plus 00:00–05:59 of the next calendar date, sorted last and marked "after midnight"); columns with no showings on any day dropped; a "More showings may be added" note on days past any full-coverage cinema's `published_through` (plan §3 #2, #13); the count of showings hidden by language, for the note and link; "Showing at" cinemas grouped by chain, then alphabetical; ended (no showings at all) → "No longer showing in Barcelona." + link home. Each showing line: cinema icon + short name linking to Google Maps (`/maps/search/?api=1&query=<name>&query_place_id=<place_id>`, no arrow), time linking to `booking_url`, or to the cinema's `website_url` with ↗. The page reuses the Home poster, facts and links (moved out of `home.tsx`) and the seen toggle (`data-film-card`). The "Showing at" filter is client-only (hidden without JS): all on; tapping one when all are on shows only it, then taps toggle; "Show all" resets; days left empty are hidden. The brief wins over the mocks: no cinema preview card.
+
+**Tasks**
+
+| # | Task | Role | Size | Runs |
+|---|---|---|---|---|
+| T0 | Tests from the brief and plan only: domain table tests (16:59/17:00/20:59/21:00/00:30/05:59; started and stale hidden; language and hidden count; day note incl. English-only coverage ignored; empty columns dropped; cinema grouping; booking vs site-only; maps URL; ended). E2E: film states in `pages.ts` (default, `lang=all`, hiding note, many cinemas, after midnight, ended, unmatched), "Showing at" filter, accessible showing names ("21:30, Mooby Balmes, Friday 28, books online"), no-JS. Typed stubs. Accept: compile, fail for the right reason. | Test writer | stubs ~60 | first |
+| T1 | Domain: implement the stubs. Accept: T0 domain tests green. | Subtle builder | ~150 | after T0 |
+| T2 | Film page UI: layout (side column only when main ≥ ~600 px), header block, Seen it?, showtime grid, notes, Showing at toggles + client filter, styles; showing-line icon size keeps the code legible (BACKLOG). Accept: T0 e2e green; `check`, `test`, `e2e`, `budgets`, `shots`. | Subtle builder | ~400 | after T1 |
+| T3 | Verify, code + visual review, `slice-done`, PR. | Orchestrator | — | last |
+
+**Decisions (no escalation needed)**
+- Wording drafted by the builders in one copy file, shown to the user at merge (as slice 6).
+- T0 done (1e0c758): stubs `filmView`, `mapsUrl` (`app/domain/film/view.ts`), copy in `copy.ts`; 47 failing domain tests, `film.spec.ts`, new film states in `pages.ts` (lang-all, hiding-note 900008, many-cinemas 900010, after-midnight 900003 with `?lang=all`, since its audio is unknown). Its ambiguities, decided: a full-coverage cinema with no `published_through` (lists nothing) is ignored for the day note; "Showing at" is alphabetical by short name (the label shown); a film with showings but none listed and none hidden by language shows one plain line (not ENDED, which would be false); the ended page's home link keeps `?lang=all`; after-midnight showings say so in their accessible name; days with nothing listed get no row; "Showing at" lists only cinemas with a listed showing.
+- T1 done (428a622, +77/−19): `filmView` on top of `listedShowings`; chain order moved to `app/shared/chains.ts` (schema, icon sheet, domain); Home's "Friday 28" formatter shared as `weekdayAndDate`. The day note counts every full-coverage cinema, not only this film's (plan §3 #13). Drafted wording: "Hiding 3 showings not in English." / "Show every language"; "00:30 after midnight, Mooby Balmes, Friday 28, books online".
+- T2 done (7ad4c0c, ~600 source lines vs ~400 estimated, 238 of it CSS): `app/render/film.tsx`, `film-parts.tsx` (Home's poster/facts/links moved, not copied), `app/client/showing-at.ts`. The pre-paint script also un-hides `[data-scripted]` (the Showing at group), so the group doesn't shift the showtimes in after load; CSP hash updated in `csp.ts` and `template.yaml`. Showing-line icons 28 px (code ~11 px, from ~8; BACKLOG item resolved). Side column via container query at 54.5rem. Phone poster full width, not beside the title (beside it, the title rewrapped on the font swap: CLS 0.026).
+- Orchestrator check: `check`, `test` (1746), film/no-js/pages e2e, budgets (many-cinemas 7.6 KB HTML) green. At 390 a showing breaks into icon / time / name on three lines: sent to review.
+- **Review round 1** (code + visual). Fix: phone grid (a showing must be one line: time-of-day groups stack inside a day where three columns don't fit); 820 names wrapping (icon gap); under `?lang=all` dubbed showings marked and a link back to English only (brief: "Every showing is marked as original version or dubbed"); Showing at only with ≥ 2 cinemas; after-midnight marker after the name, not read twice; day note out of the narrow label column; note links underlined; Seen it?/Showing at revealed by the pre-paint stylesheet, not the MutationObserver (WebKit may run it after paint: a possible jump); all-stale wording reuses Home's. Complexity: `FilmShowing.startsAt` and its test, copy-constant tests, `find` → `includes`, stale comments. **Parked** (BACKLOG): same-time order; Show all enabled at rest. **Rejected:** tabular colon looks loose (the brief asks for tabular figures). Re-review: the three must-fixes (phone grid, 820, language marking) only.
+- **Merged 2026-12-01 (#196, squash).** CI green (one rerun: `assets.json` needed the stylesheet's new hash). User approved wording, toggle on-state and Ink names as built.
+
 ### Slice 6: Home
 
 Branch `slice/6-home`.
