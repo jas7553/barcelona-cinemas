@@ -53,12 +53,17 @@ export function leadLine(count: number, lang: Lang): string {
   return lang === "en" ? `${films} ${LANG_LABELS.en}` : films;
 }
 
+/** "Friday 28". */
+export function weekdayAndDate(day: string): string {
+  const date = utcMidnight(day);
+  return `${weekday.format(date)} ${date.getUTCDate()}`;
+}
+
 /** A date picker choice: "today", "tomorrow", else "on Friday 28". */
 export function dateLabel(day: string, today: string): string {
   if (day === today) return "today";
   if (day === addDays(today, 1)) return "tomorrow";
-  const date = utcMidnight(day);
-  return `on ${weekday.format(date)} ${date.getUTCDate()}`;
+  return `on ${weekdayAndDate(day)}`;
 }
 
 export function genreLabel(genre: string): string {

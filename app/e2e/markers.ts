@@ -49,3 +49,9 @@ export const FILM_TEXT = "data-film-text";
  * `<button>`, with `aria-pressed`.
  */
 export const FILM_CARD = "data-film-card";
+
+/**
+ * On the element holding one row of a film's showtimes, valued with its cinema
+ * day (`data-film-day="2026-11-28"`). Its day note, if any, is inside it.
+ */
+export const FILM_DAY = "data-film-day";

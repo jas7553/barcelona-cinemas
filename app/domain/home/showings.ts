@@ -1,6 +1,6 @@
 /** Which showings a visitor may see. */
 import { isEnglish } from "../../shared/english.ts";
-import type { Cinema, Film, Showing } from "../../shared/listings.ts";
+import type { Cinema, Film, Listings, Showing } from "../../shared/listings.ts";
 import { cinemaDay } from "../../shared/madrid.ts";
 import type { Lang } from "./query.ts";
 
@@ -14,6 +14,13 @@ export function isStale(cinema: Pick<Cinema, "checked_at">, now: Date): boolean 
     cinema.checked_at === undefined ||
     now.getTime() - Date.parse(cinema.checked_at) >= STALE_HOURS * HOUR
   );
+}
+
+/** Some cinema has a showing in the document, and every such cinema is stale. */
+export function allStale(doc: Listings, now: Date): boolean {
+  const listing = new Set(doc.films.flatMap((f) => f.showings.map((s) => s.cinema_id)));
+  const listers = doc.cinemas.filter((c) => listing.has(c.id));
+  return listers.length > 0 && listers.every((c) => isStale(c, now));
 }
 
 /** The showing starts at or before `now`. */

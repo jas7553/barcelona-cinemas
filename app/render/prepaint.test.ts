@@ -1,5 +1,6 @@
-// The CSP lets Home's pre-paint script run by its hash (plan §3, Browser); csp.test.ts pins the
-// template's policy to csp.ts, so changing the script without the template fails there.
+// The CSP lets the pre-paint script of Home and the film page run by its hash (plan §3, Browser);
+// csp.test.ts pins the template's policy to csp.ts, so changing the script without the template
+// fails there.
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { buildFixture } from "../fixture/build.ts";
@@ -14,15 +15,17 @@ function inlineScripts(path: string, rawQuery = ""): string[] {
   return [...html.matchAll(/<script>(.*?)<\/script>/gs)].map((m) => m[1] ?? "");
 }
 
-describe("Home's pre-paint script", () => {
-  it.each([[""], ["seen=hide"], ["date=2026-11-30&genre=Horror"]])(
-    "is the page's one inline script, before the stylesheet (?%s)",
-    (query) => {
-      const html = respond({ method: "GET", path: "/", rawQuery: query }, NOW, DOC).body;
-      expect(inlineScripts("/", query)).toHaveLength(1);
-      expect(html.indexOf("<script>")).toBeLessThan(html.indexOf('<link rel="stylesheet"'));
-    },
-  );
+describe("the pre-paint script", () => {
+  it.each([
+    ["/", ""],
+    ["/", "seen=hide"],
+    ["/", "date=2026-11-30&genre=Horror"],
+    ["/film/900008/", ""],
+  ])("is the page's one inline script, before the stylesheet (%s?%s)", (path, query) => {
+    const html = respond({ method: "GET", path, rawQuery: query }, NOW, DOC).body;
+    expect(inlineScripts(path, query)).toHaveLength(1);
+    expect(html.indexOf("<script>")).toBeLessThan(html.indexOf('<link rel="stylesheet"'));
+  });
 
   it("is allowed by its hash, taken from the script exactly as the page has it", () => {
     const [script = ""] = inlineScripts("/");
@@ -31,10 +34,7 @@ describe("Home's pre-paint script", () => {
     expect(scriptSrc).toBe(`'self' 'sha256-${hash}'`);
   });
 
-  it.each(["/film/900008/", "/cinemas/", "/about/", "/privacy/", "/nope/"])(
-    "isn't on %s",
-    (path) => {
-      expect(inlineScripts(path)).toEqual([]);
-    },
-  );
+  it.each(["/cinemas/", "/about/", "/privacy/", "/nope/"])("isn't on %s", (path) => {
+    expect(inlineScripts(path)).toEqual([]);
+  });
 });

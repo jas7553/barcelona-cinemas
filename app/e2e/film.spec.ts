@@ -1,0 +1,471 @@
+// The film page's own flows (brief: Film page, Data rules, States and edge cases; docs/plan.md
+// §3 decisions 9 and 13, §7.2). Every page × state check is in pages.spec.ts.
+import type { Locator, Page } from "@playwright/test";
+import {
+  AFTER_MIDNIGHT,
+  COLUMN_LABELS,
+  DUBBED,
+  ENDED,
+  MORE_SHOWINGS,
+  SEEN_IT,
+  SHOWING_AT,
+  SHOW_ALL,
+  SHOW_ENGLISH,
+  SHOW_HIDDEN,
+  dayLabel,
+  showingName,
+} from "../domain/film/copy.ts";
+import { filmView, mapsUrl } from "../domain/film/view.ts";
+import { buildFixture } from "../fixture/build.ts";
+import type { Cinema, Film } from "../shared/listings.ts";
+import { addDays } from "../shared/madrid.ts";
+import { SEEN_KEY } from "../shared/seen.ts";
+import { expect, test } from "./fixtures.ts";
+import { BOOKING, FILM_CARD, FILM_DAY, PLACE, SHOWING } from "./markers.ts";
+import { PAGES, type PageEntry, TODAY } from "./pages.ts";
+import { VIEWPORTS, contextFor } from "./viewports.ts";
+
+const DOC = buildFixture(new Date());
+
+function filmOf(id: string): Film {
+  const film = DOC.films.find((f) => f.id === id);
+  if (!film) throw new Error(`no film ${id} in the fixture`);
+  return film;
+}
+
+function cinemaOf(id: string): Cinema {
+  const cinema = DOC.cinemas.find((c) => c.id === id);
+  if (!cinema) throw new Error(`no cinema ${id} in the fixture`);
+  return cinema;
+}
+
+function entry(state: string): PageEntry {
+  const found = PAGES.find((p) => p.page === "film" && p.state === state);
+  if (!found) throw new Error(`no film/${state} in pages.ts`);
+  return found;
+}
+
+function day(page: Page, offset: number): Locator {
+  return page.locator(`[${FILM_DAY}="${addDays(TODAY, offset)}"]`);
+}
+
+/** The cinema id of each visible showing, by its place link, in page order. */
+async function visibleShowingCinemas(page: Page): Promise<string[]> {
+  const hrefs = await page.evaluate(
+    ([showing, place]) =>
+      [...document.querySelectorAll(`[${showing}]`)]
+        .filter((s) => s.checkVisibility())
+        .map((s) => s.querySelector<HTMLAnchorElement>(`a[${place}]`)?.href ?? ""),
+    [SHOWING, PLACE] as const,
+  );
+  const byUrl = new Map(DOC.cinemas.map((c) => [new URL(mapsUrl(c)).href, c.id]));
+  return hrefs.map((href) => byUrl.get(href) ?? `unknown place link ${href}`);
+}
+
+function showingAt(page: Page): Locator {
+  return page.getByRole("group", { name: SHOWING_AT });
+}
+
+/** The cinema filter's toggles: every button in it with a pressed state. */
+function toggles(page: Page): Locator {
+  return showingAt(page).locator("button[aria-pressed]");
+}
+
+/** Each toggle's words, without its icon's letters, in order; or only the pressed ones. */
+function toggleNames(page: Page, onlyPressed = false): Promise<string[]> {
+  return toggles(page).evaluateAll(
+    (buttons, only) =>
+      buttons
+        .filter((b) => !only || b.getAttribute("aria-pressed") === "true")
+        .map((b) => {
+          const words = b.cloneNode(true) as Element;
+          words.querySelectorAll("svg, [aria-hidden=true]").forEach((el) => {
+            el.remove();
+          });
+          return words.textContent.trim();
+        }),
+    onlyPressed,
+  );
+}
+
+function tap(page: Page, name: string): Promise<void> {
+  return showingAt(page).getByRole("button", { name, exact: true }).click();
+}
+
+function seenToggle(page: Page, filmId: string): Locator {
+  return page.locator(`[${FILM_CARD}="${filmId}"]`).getByRole("button", { name: SEEN_IT });
+}
+
+const LIGHTHOUSE = filmOf("900001");
+const STARFALL = filmOf("900010");
+
+test.describe("details (brief, Film page)", () => {
+  test("poster, title, director, rating, runtime, genres, tagline, synopsis, cast and links", async ({
+    page,
+  }) => {
+    await page.goto(entry("default").path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(LIGHTHOUSE.title);
+    const main = page.getByRole("main");
+    await expect(main.locator(`img[src*="${LIGHTHOUSE.poster_path ?? ""}"]`)).toBeVisible();
+    for (const text of [
+      ...(LIGHTHOUSE.directors ?? []),
+      ...(LIGHTHOUSE.cast ?? []),
+      ...(LIGHTHOUSE.genres ?? []),
+      LIGHTHOUSE.tagline ?? "",
+      LIGHTHOUSE.synopsis ?? "",
+      "7.4",
+      "1h 52m",
+    ]) {
+      await expect(main.getByText(text).first(), text).toBeVisible();
+    }
+    await expect(main.getByRole("link", { name: /^Trailer\b/ })).toHaveAttribute(
+      "href",
+      new RegExp(
+        `^https://(www\\.)?(youtube\\.com|youtu\\.be)/.*${LIGHTHOUSE.trailer_youtube_key ?? ""}`,
+      ),
+    );
+    await expect(main.getByRole("link", { name: /^IMDb\b/ })).toHaveAttribute(
+      "href",
+      "https://www.imdb.com/title/tt9000001/",
+    );
+    await expect(main.getByRole("link", { name: /^Letterboxd\b/ })).toHaveAttribute(
+      "href",
+      "https://letterboxd.com/tmdb/900001/",
+    );
+  });
+
+  test("Seen it? marks the film seen on the device, through a reload, Home and Back", async ({
+    page,
+    browserName,
+  }) => {
+    await page.goto(entry("default").path);
+    const toggle = seenToggle(page, LIGHTHOUSE.id);
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(await page.evaluate((key) => localStorage.getItem(key), SEEN_KEY)).toBe(
+      JSON.stringify([LIGHTHOUSE.id]),
+    );
+    await page.reload();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+    await page.goto("/");
+    const card = page.locator(`[${FILM_CARD}="${LIGHTHOUSE.id}"]`).getByRole("button");
+    await expect(card).toHaveAttribute("aria-pressed", "true");
+    await card.click();
+    await expect(card).toHaveAttribute("aria-pressed", "false");
+    if (browserName === "chromium") {
+      // Back from the bfcache shows the change made since.
+      await page.goBack({ waitUntil: "commit" });
+      await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    }
+  });
+});
+
+test.describe("showtimes (brief, Film page and Data rules)", () => {
+  test("time links are named for the time, cinema, day and where they go (plan §7.2)", async ({
+    page,
+  }) => {
+    await page.goto(entry("default").path);
+    const tomorrow = addDays(TODAY, 1);
+    const balmes = cinemaOf("balmes");
+    const verdi = cinemaOf("verdi");
+    const row = day(page, 1);
+
+    const booked = row.getByRole("link", {
+      name: showingName({
+        time: "21:00",
+        afterMidnight: false,
+        cinemaName: balmes.name,
+        day: dayLabel(tomorrow, TODAY),
+        booking: true,
+      }),
+      exact: true,
+    });
+    const listing = LIGHTHOUSE.showings.find(
+      (s) => s.cinema_id === "balmes" && s.starts_at.startsWith(`${tomorrow}T21:00`),
+    );
+    await expect(booked).toHaveAttribute("href", listing?.booking_url ?? "no booking URL");
+    await expect(booked).toHaveAttribute(BOOKING, "");
+    await expect(booked.locator("time")).toHaveText("21:00");
+
+    // No booking URL: the cinema's site, with ↗ (checks/external-links.ts holds every link to it).
+    const siteOnly = row.getByRole("link", {
+      name: showingName({
+        time: "20:59",
+        afterMidnight: false,
+        cinemaName: verdi.name,
+        day: dayLabel(tomorrow, TODAY),
+        booking: false,
+      }),
+      exact: true,
+    });
+    await expect(siteOnly).toHaveAttribute("href", verdi.website_url);
+    await expect(siteOnly).not.toHaveAttribute(BOOKING);
+  });
+
+  test("each showing's cinema icon and short name open its Google Maps place, with no arrow", async ({
+    page,
+  }) => {
+    await page.goto(entry("default").path);
+    const showings = await page.evaluate(
+      ([showing, place]) =>
+        [...document.querySelectorAll(`[${showing}]`)].map((s) => {
+          const links = [...s.querySelectorAll<HTMLAnchorElement>(`a[${place}]`)];
+          return {
+            hrefs: [...new Set(links.map((a) => a.href))],
+            texts: links.map((a) => a.textContent.trim()).filter((t) => t !== ""),
+            icon: links.some((a) => a.querySelector("svg") !== null),
+          };
+        }),
+      [SHOWING, PLACE] as const,
+    );
+    expect(showings.length).toBeGreaterThan(0);
+    for (const s of showings) {
+      const cinema = DOC.cinemas.find((c) => s.hrefs[0] === new URL(mapsUrl(c)).href);
+      expect(s.hrefs, "one place link target per showing").toHaveLength(1);
+      expect(cinema, `a cinema's place page: ${s.hrefs[0] ?? "none"}`).toBeDefined();
+      expect(s.texts).toContain(cinema?.short_name);
+      expect(s.icon, "the icon is in a place link").toBe(true);
+    }
+  });
+
+  test("only the Late column is drawn when every showing is late (film 900003)", async ({
+    page,
+  }) => {
+    await page.goto(entry("after-midnight").path);
+    await expect(page.getByText(COLUMN_LABELS.late, { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(COLUMN_LABELS.afternoon, { exact: true })).toHaveCount(0);
+    await expect(page.getByText(COLUMN_LABELS.evening, { exact: true })).toHaveCount(0);
+  });
+
+  test("an after-midnight showing sits last in the previous day's row, marked (plan §3 #9)", async ({
+    page,
+  }) => {
+    await page.goto(entry("after-midnight").path);
+    // Four days on: 22:00, then 05:59 on the next calendar date.
+    const row = day(page, 4);
+    await expect(row.locator(`[${SHOWING}] time`)).toHaveText(["22:00", "05:59"]);
+    await expect(row.locator(`[${SHOWING}]`).nth(1)).toContainText(AFTER_MIDNIGHT);
+    await expect(row.locator(`[${SHOWING}]`).nth(0)).not.toContainText(AFTER_MIDNIGHT);
+    await expect(
+      row.getByRole("link", {
+        name: showingName({
+          time: "05:59",
+          afterMidnight: true,
+          cinemaName: cinemaOf("phenomena").name,
+          day: dayLabel(addDays(TODAY, 4), TODAY),
+          booking: false,
+        }),
+        exact: true,
+      }),
+    ).toBeVisible();
+  });
+
+  test("a partly published day gets the note on that day only (plan §3 #13)", async ({ page }) => {
+    await page.goto(entry("many-cinemas").path);
+    // Maldà, with full coverage, publishes through day 2.
+    await expect(day(page, 2)).toBeVisible();
+    await expect(day(page, 2)).not.toContainText(MORE_SHOWINGS);
+    await expect(day(page, 3)).toContainText(MORE_SHOWINGS);
+    const outside = await page.evaluate(
+      ([marker, note]) =>
+        [...document.querySelectorAll("body *")].filter(
+          (el) =>
+            el.children.length === 0 && el.textContent.includes(note) && !el.closest(`[${marker}]`),
+        ).length,
+      [FILM_DAY, MORE_SHOWINGS] as const,
+    );
+    expect(outside, "a note outside a day's row").toBe(0);
+  });
+});
+
+test.describe("language (brief, Data rules: the film page follows the choice)", () => {
+  test("says when it hides showings, with a link that shows them", async ({ page }) => {
+    await page.goto(entry("hiding-note").path);
+    const diagonalMar = "diagonal-mar";
+    expect(await visibleShowingCinemas(page)).not.toContain(diagonalMar);
+    const link = page.getByRole("link", { name: SHOW_HIDDEN, exact: true });
+    await expect(link).toHaveAttribute("href", "/film/900008/?lang=all");
+    await link.click();
+    await expect(page).toHaveURL(/\/film\/900008\/\?lang=all$/);
+    expect(await visibleShowingCinemas(page)).toContain(diagonalMar);
+    await expect(page.getByRole("link", { name: SHOW_HIDDEN, exact: true })).toHaveCount(0);
+  });
+
+  test("?lang=all lists every showing and hides none", async ({ page }) => {
+    await page.goto(entry("lang-all").path);
+    expect(await visibleShowingCinemas(page)).toContain("diagonal-mar");
+    await expect(page.getByRole("link", { name: SHOW_HIDDEN, exact: true })).toHaveCount(0);
+  });
+});
+
+test.describe("language under ?lang=all (brief, Data rules: every showing is marked)", () => {
+  test("marks each dubbed showing, in sight and in its time link's name, and no other", async ({
+    page,
+  }) => {
+    await page.goto(entry("lang-all").path);
+    const view = filmView(LIGHTHOUSE, DOC.cinemas, new Date(), "all");
+    const dubbed = view.days
+      .flatMap((d) => Object.values(d.columns).flat())
+      .filter((s) => s.dubbed);
+    expect(dubbed.length).toBeGreaterThan(0);
+    await expect(page.locator(`[${SHOWING}]`).filter({ hasText: DUBBED })).toHaveCount(
+      dubbed.length,
+    );
+    const tomorrow = addDays(TODAY, 1);
+    const link = page.getByRole("link", {
+      name: showingName({
+        time: "18:15",
+        afterMidnight: false,
+        cinemaName: cinemaOf("diagonal-mar").name,
+        day: dayLabel(tomorrow, TODAY),
+        booking: false,
+        dubbed: true,
+      }),
+      exact: true,
+    });
+    const showing = day(page, 1).locator(`[${SHOWING}]`).filter({ has: link });
+    await expect(showing).toContainText(DUBBED);
+  });
+
+  test("says it shows every language, with a link back to English only", async ({ page }) => {
+    await page.goto(entry("lang-all").path);
+    const link = page.getByRole("link", { name: SHOW_ENGLISH, exact: true });
+    await expect(link).toHaveAttribute("href", "/film/900001/");
+    await link.click();
+    await expect(page).toHaveURL(/\/film\/900001\/$/);
+    expect(await visibleShowingCinemas(page)).not.toContain("diagonal-mar");
+    await expect(page.getByRole("link", { name: SHOW_ENGLISH, exact: true })).toHaveCount(0);
+  });
+});
+
+test.describe("Showing at (brief, Film page; States: many cinemas)", () => {
+  test("is drawn only when the listed showings span two or more cinemas", async ({ page }) => {
+    // English at Balmes alone; every language adds Diagonal Mar.
+    await page.goto(entry("hiding-note").path);
+    await expect(page.locator(`[${SHOWING}]`).first()).toBeVisible();
+    await expect(showingAt(page)).toHaveCount(0);
+    await page.goto(`${entry("hiding-note").path}?lang=all`);
+    await expect(toggles(page)).toHaveCount(2);
+  });
+
+  test("all on; one tap shows only it; taps then toggle; the last off or Show all resets", async ({
+    page,
+  }) => {
+    await page.goto(entry("many-cinemas").path);
+    const view = filmView(STARFALL, DOC.cinemas, new Date(), "en");
+    const names = view.showingAt.flatMap((g) => g.cinemas.map((c) => c.short_name));
+    const listed = view.days.flatMap((d) => Object.values(d.columns).flat()).length;
+
+    const pressed = () => toggleNames(page, true);
+    const shown = async () => new Set(await visibleShowingCinemas(page));
+    const shownCount = async () => (await visibleShowingCinemas(page)).length;
+
+    // Grouped by chain, then alphabetical; all on; nothing collapsed.
+    expect(await toggleNames(page)).toEqual(names);
+    expect(await pressed()).toEqual(names);
+    expect(await shownCount()).toBe(listed);
+
+    await tap(page, "Balmes");
+    await expect.poll(pressed).toEqual(["Balmes"]);
+    await expect.poll(shown).toEqual(new Set(["balmes"]));
+
+    await tap(page, "Verdi");
+    await expect.poll(pressed).toEqual(["Balmes", "Verdi"]);
+    await expect.poll(shown).toEqual(new Set(["balmes", "verdi"]));
+
+    await tap(page, "Balmes");
+    await expect.poll(pressed).toEqual(["Verdi"]);
+    await tap(page, "Verdi");
+    await expect.poll(pressed).toEqual(names);
+    await expect.poll(shownCount).toBe(listed);
+
+    // Maldà publishes through day 2: later days have none of its showings, so their rows go.
+    await tap(page, "Maldà");
+    await expect.poll(shown).toEqual(new Set(["malda"]));
+    await expect(day(page, 2)).toBeVisible();
+    await expect(day(page, 3)).toBeHidden();
+
+    await showingAt(page).getByRole("button", { name: SHOW_ALL, exact: true }).click();
+    await expect.poll(pressed).toEqual(names);
+    await expect(day(page, 3)).toBeVisible();
+    await expect.poll(shownCount).toBe(listed);
+
+    // The filter isn't the seen toggle.
+    await expect(seenToggle(page, STARFALL.id)).toHaveAttribute("aria-pressed", "false");
+    expect(await page.evaluate((key) => localStorage.getItem(key), SEEN_KEY)).toBeNull();
+  });
+});
+
+test.describe("ended (decided: kept 30 days)", () => {
+  test("shows the film's details and says it's no longer showing, with a link home", async ({
+    page,
+  }) => {
+    await page.goto(entry("ended").path);
+    const ferry = filmOf("900009");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(ferry.title);
+    await expect(page.getByText(ferry.synopsis ?? "")).toBeVisible();
+    await expect(page.getByText(ENDED, { exact: true })).toBeVisible();
+    await expect(page.getByRole("main").locator('a[href="/"]')).toBeVisible();
+    await expect(page.locator(`[${SHOWING}]`)).toHaveCount(0);
+    await expect(showingAt(page)).toHaveCount(0);
+  });
+});
+
+test.describe("without JavaScript (brief, States: only the filters and the seen toggle need it)", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("lists every showing with its booking link; the filter and Seen it? aren't shown", async ({
+    page,
+  }) => {
+    await page.goto(entry("many-cinemas").path);
+    const aribau = cinemaOf("aribau");
+    const tomorrow = addDays(TODAY, 1);
+    await expect(
+      day(page, 1).getByRole("link", {
+        name: showingName({
+          time: "22:45",
+          afterMidnight: false,
+          cinemaName: aribau.name,
+          day: dayLabel(tomorrow, TODAY),
+          booking: true,
+        }),
+        exact: true,
+      }),
+    ).toHaveAttribute(BOOKING, "");
+    const view = filmView(STARFALL, DOC.cinemas, new Date(), "en");
+    const listed = view.days.flatMap((d) => Object.values(d.columns).flat()).length;
+    expect((await visibleShowingCinemas(page)).length).toBe(listed);
+    await expect(page.locator("button[aria-pressed]:visible")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: SHOW_ALL })).toBeHidden();
+  });
+});
+
+test.describe("layout (brief, Layout: a poster column only when the main column gets about 600px)", () => {
+  for (const [width, beside] of [
+    [390, false],
+    [1440, true],
+  ] as const) {
+    const viewport = VIEWPORTS.find((v) => v.width === width);
+    if (!viewport) throw new Error(`no ${width} viewport`);
+
+    test.describe(`at ${width}`, () => {
+      test.use(contextFor(viewport));
+
+      test(beside ? "the poster sits beside the main column" : "it stacks", async ({ page }) => {
+        await page.goto(entry("default").path);
+        const img = page.getByRole("main").locator(`img[src*="${LIGHTHOUSE.poster_path ?? ""}"]`);
+        await expect(img).toBeVisible();
+        const poster = await img.boundingBox();
+        const title = await page.getByRole("heading", { level: 1 }).boundingBox();
+        if (!poster || !title) throw new Error("no poster or title drawn");
+        expect(poster.x + poster.width <= title.x).toBe(beside);
+        if (beside) {
+          const showtimes = await day(page, 1).boundingBox();
+          expect(showtimes?.width ?? 0).toBeGreaterThanOrEqual(560);
+        }
+      });
+    });
+  }
+});

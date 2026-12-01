@@ -8,7 +8,7 @@ import { SEEN_SCRIPT } from "../shared/seen.ts";
 /** The CSP source that lets the script run inline, as browsers hash it: its exact text. */
 const SEEN_SCRIPT_HASH = `'sha256-${createHash("sha256").update(SEEN_SCRIPT).digest("base64")}'`;
 
-/** Only same-origin requests and TMDb's images, and no inline script but Home's pre-paint one. */
+/** Only same-origin requests and TMDb's images, and no inline script but the pre-paint one. */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "base-uri 'self'",

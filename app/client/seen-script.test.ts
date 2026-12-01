@@ -83,6 +83,13 @@ describe("the pre-paint script", () => {
     expect(showSeen()?.hidden).toBe(true);
   });
 
+  it("shows a control that needs JavaScript as it is added", async () => {
+    document.body.innerHTML = "";
+    document.body.insertAdjacentHTML("beforeend", "<div data-scripted hidden></div>");
+    await Promise.resolve();
+    expect(document.querySelector<HTMLElement>("[data-scripted]")?.hidden).toBe(false);
+  });
+
   it("applies itself to cards as they are added", async () => {
     document.body.innerHTML = page({ hide: false });
     localStorage.setItem(SEEN_KEY, JSON.stringify(["4"]));

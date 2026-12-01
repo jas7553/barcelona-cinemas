@@ -7,12 +7,12 @@ import {
   aboutPage,
   cinemasPage,
   errorPage,
-  filmPage,
   notFoundPage,
   type PageContext,
   privacyPage,
 } from "./pages.tsx";
 import { type Route, route } from "./router.ts";
+import { filmPage } from "./film.tsx";
 import { homePage } from "./home.tsx";
 
 export interface RenderRequest {
@@ -96,7 +96,7 @@ function responseFor(
     case "home":
       return listing(homePage);
     case "film":
-      return page(200, filmPage(target.film, assets, updated));
+      return listing((context, ...rest) => filmPage(target.film, context, ...rest));
     case "cinemas":
       return listing(cinemasPage);
     case "about":

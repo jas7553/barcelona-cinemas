@@ -1,13 +1,13 @@
 /** Home: the lead line, the filter sentence and the sections of film cards. */
-import { type ComponentChild, Fragment } from "preact";
+import { Fragment } from "preact";
 import { EVERYTHING_SEEN, SENTENCE_START, SHOW_SEEN, leadLine } from "../domain/home/copy.ts";
 import { homeHref } from "../domain/home/query.ts";
 import { type Card, type HomeView, homeView } from "../domain/home/view.ts";
 import type { Updated } from "../domain/updated.ts";
-import type { Film } from "../shared/listings.ts";
 import { SEEN_SCRIPT } from "../shared/seen.ts";
 import { parseHomeQuery } from "./home-query.ts";
-import { LineIcon, Octagon } from "./icons.tsx";
+import { ExternalLinks, Facts, Poster, nameList, seenIds, spaced } from "./film-parts.tsx";
+import { Octagon } from "./icons.tsx";
 import { type Assets, renderDocument } from "./layout.tsx";
 import type { PageContext } from "./pages.tsx";
 
@@ -24,14 +24,10 @@ const PICKER_NAMES: Readonly<Record<Picker["name"], string>> = {
 };
 const SUBMIT = "Show films";
 
-/** TMDb's poster widths that suit the grid's columns, phone to large monitor, at 1× to 3×. */
-const POSTER_WIDTHS = [185, 342, 500, 780] as const;
 /** About a column's width: two columns on a phone, three to five above. */
 const POSTER_SIZES = "(min-width: 60em) 13.5rem, (min-width: 34em) 33vw, 50vw";
 /** The first row loads at once; the rest as it nears the screen. */
 const EAGER_POSTERS = 5;
-
-const directorList = new Intl.ListFormat("en", { type: "conjunction" });
 
 export function homePage(
   { now, query, doc }: PageContext,
@@ -58,9 +54,6 @@ export function homePage(
     </>,
   );
 }
-
-/** A film's ids, as the pre-paint script matches them against the films marked seen. */
-const seenIds = (film: Film) => [film.id, ...(film.previous_ids ?? [])].join(",");
 
 function Status({ view }: { view: HomeView }) {
   if (view.lead === undefined) {
@@ -167,7 +160,7 @@ function FilmCard({ card, lang, eager }: CardProps) {
     <li class="card" data-film-card={film.id} data-ids={seenIds(film)}>
       {spaced(
         <div class="poster">
-          <Poster film={film} eager={eager} />
+          <Poster film={film} sizes={POSTER_SIZES} load={eager ? undefined : "lazy"} />
           {/* Shown by the pre-paint script: without JavaScript nothing could keep its state. */}
           <button
             type="button"
@@ -197,7 +190,7 @@ function FilmCard({ card, lang, eager }: CardProps) {
         ),
         film.directors && (
           <p class="card-meta" data-film-text="">
-            Directed by {directorList.format(film.directors)}
+            Directed by {nameList.format(film.directors)}
           </p>
         ),
         <ExternalLinks film={film} />,
@@ -206,92 +199,9 @@ function FilmCard({ card, lang, eager }: CardProps) {
   );
 }
 
-function Poster({ film, eager }: { film: Film; eager: boolean }) {
-  if (film.poster_path === undefined) {
-    // The title is drawn where the poster would be, so the grid holds; the heading below names it.
-    return (
-      <div class="poster-none" aria-hidden="true" data-film-text="">
-        {film.title}
-      </div>
-    );
-  }
-  const url = (width: number) => `https://image.tmdb.org/t/p/w${width}${film.poster_path ?? ""}`;
-  return (
-    <img
-      src={url(342)}
-      srcset={POSTER_WIDTHS.map((w) => `${url(w)} ${w}w`).join(", ")}
-      sizes={POSTER_SIZES}
-      width={342}
-      height={513}
-      alt=""
-      loading={eager ? undefined : "lazy"}
-      decoding="async"
-    />
-  );
-}
-
-/** Rating and runtime, each beside its icon; nothing when neither is known. */
-function Facts({ film }: { film: Film }) {
-  const { rating, runtime_minutes: minutes } = film;
-  if (rating === undefined && minutes === undefined) return null;
-  return (
-    <p class="card-facts">
-      {spaced(
-        rating && (
-          <span class="fact">
-            <LineIcon name="star" label="Rating" />
-            {rating.average.toFixed(1)}
-          </span>
-        ),
-        minutes && (
-          <span class="fact">
-            <LineIcon name="clock" label="Runtime" />
-            {runtime(minutes)}
-          </span>
-        ),
-      )}
-    </p>
-  );
-}
-
-/** "1h 45m", "2h", "48m". */
-function runtime(minutes: number): string {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return `${m}m`;
-  return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, "0")}m`;
-}
-
-function ExternalLinks({ film }: { film: Film }) {
-  const imdb = film.imdb_id && `https://www.imdb.com/title/${film.imdb_id}/`;
-  const letterboxd =
-    film.tmdb_id !== undefined
-      ? `https://letterboxd.com/tmdb/${film.tmdb_id}/`
-      : film.imdb_id && `https://letterboxd.com/imdb/${film.imdb_id}/`;
-  if (!imdb && !letterboxd) return null;
-  return (
-    <p class="card-links">
-      {spaced(
-        imdb && <a href={imdb}>IMDb ↗</a>,
-        letterboxd && <a href={letterboxd}>Letterboxd ↗</a>,
-      )}
-    </p>
-  );
-}
-
 /** A note's clock times ("Today 15:15 at Phenomena") as `<time>`. */
 function withTimes(note: string) {
   return note
     .split(/(\b\d{2}:\d{2}\b)/)
     .map((part, i) => (i % 2 === 1 ? <time datetime={part}>{part}</time> : part));
-}
-
-/**
- * The parts that are there, a space between each, so the card's text reads as words when copied
- * or searched; between blocks and flex items the space isn't drawn.
- */
-function spaced(...parts: (ComponentChild | undefined)[]): ComponentChild[] {
-  return parts
-    .filter((part) => part !== undefined && part !== null && part !== false && part !== "")
-    .flatMap((part, i) => (i === 0 ? [part] : [" ", part]));
 }

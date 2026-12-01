@@ -19,7 +19,7 @@ import {
 } from "./copy.ts";
 import { DEFAULT_QUERY, type HomeQuery, homeHref } from "./query.ts";
 import { SECTION_ORDER, cardNote, sectionOf } from "./sections.ts";
-import { currentShowings, isStale, listedShowings, showingDay } from "./showings.ts";
+import { allStale, currentShowings, listedShowings, showingDay } from "./showings.ts";
 import { sortCards } from "./sort.ts";
 
 export interface Card {
@@ -155,11 +155,7 @@ function drawSections(doc: Listings, now: Date, query: HomeQuery): Section[] {
 }
 
 function emptyState(doc: Listings, now: Date, query: HomeQuery): EmptyState {
-  const listing = new Set(doc.films.flatMap((f) => f.showings.map((s) => s.cinema_id)));
-  const listers = doc.cinemas.filter((c) => listing.has(c.id));
-  if (listers.length > 0 && listers.every((c) => isStale(c, now))) {
-    return { kind: "stale", message: ALL_STALE };
-  }
+  if (allStale(doc, now)) return { kind: "stale", message: ALL_STALE };
 
   const today = cinemaDay(now);
   const shows = (q: HomeQuery) => drawSections(doc, now, q).length > 0;
