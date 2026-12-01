@@ -112,7 +112,7 @@ There's no publish or render step. Enrichment is capped per run, with a larger o
 **Strong typing.**
 - **Strictest compiler settings:** `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, typescript-eslint `strict-type-checked`.
 - **zod at every boundary:** scraped pages, TMDb, the stored document.
-- **Toolchain:** Node 22, npm, Vitest, ESLint and Prettier, Playwright, cheerio, esbuild via SAM.
+- **Toolchain:** Node 24, npm, Vitest, ESLint and Prettier, Playwright, cheerio, esbuild via SAM.
 - **Guardrail:** a lint rule bans Preact imports outside the server bundle.
 
 **URLs.**

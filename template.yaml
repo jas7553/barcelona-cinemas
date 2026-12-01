@@ -174,9 +174,9 @@ Resources:
         Format: esm
         OutExtension:
           - .js=.mjs
-        Target: node22
+        Target: node24
         Sourcemap: true
-        # The nodejs22.x runtime ships AWS SDK v3.
+        # The nodejs24.x runtime ships AWS SDK v3.
         External:
           - "@aws-sdk/*"
         # Bundled CommonJS dependencies require() Node built-ins, which an ES
@@ -184,7 +184,7 @@ Resources:
         Banner:
           - js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
     Properties:
-      Runtime: nodejs22.x
+      Runtime: nodejs24.x
       Handler: handler.handler
       CodeUri: ./
       Description: Barcelona This Week — refresh, writes the v2 listings document
@@ -276,14 +276,14 @@ Resources:
         Format: esm
         OutExtension:
           - .js=.mjs
-        Target: node22
+        Target: node24
         Sourcemap: true
         External:
           - "@aws-sdk/*"
         Banner:
           - js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
     Properties:
-      Runtime: nodejs22.x
+      Runtime: nodejs24.x
       Handler: handler.handler
       CodeUri: ./
       Description: Barcelona This Week — renders the site's pages
