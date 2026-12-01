@@ -205,7 +205,7 @@ Resources:
     Metadata:
       BuildMethod: makefile
     Properties:
-      Runtime: nodejs22.x
+      Runtime: nodejs24.x
       Handler: index.handler
       CodeUri: ssg-lambda/
       Description: Barcelona Movie Database — Node SSG renderer (regenerates static pages)
