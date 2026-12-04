@@ -41,7 +41,7 @@ export function octagonPoints(size: number, inset = 0): string {
 }
 
 /** The play triangle inside the logo's octagon, nudged right of center so it looks centered. */
-export function playPoints(size: number): string {
+function playPoints(size: number): string {
   return [
     [0.4, 0.3],
     [0.73, 0.5],
