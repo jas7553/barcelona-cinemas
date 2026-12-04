@@ -1,0 +1,81 @@
+{
+  "films": [
+    {
+      "title": "Obsession",
+      "imdb_id": "tt12345678",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-28T14:00+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/310001/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          }
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-28T16:00+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/310002/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          }
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-28T18:00+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/310003/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          }
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-28T20:00+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/310004/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          }
+        }
+      ]
+    }
+  ],
+  "requests": [
+    "https://barcelona.cines-verdi.com/cartellera",
+    "https://barcelona.cines-verdi.com/obsession",
+    "https://verdibcn.admit-one.eu/seats/310001/",
+    "https://verdibcn.admit-one.eu/seats/310002/",
+    "https://verdibcn.admit-one.eu/seats/310003/",
+    "https://verdibcn.admit-one.eu/seats/310004/",
+    "https://verdibcn.admit-one.eu/seats/310005/"
+  ],
+  "events": [
+    {
+      "level": "info",
+      "event": "verdi_sala_map_seeded",
+      "provider": "verdi",
+      "session_count": 0
+    },
+    {
+      "level": "warn",
+      "event": "verdi_sala_unrecognized",
+      "provider": "verdi",
+      "session": "310005"
+    },
+    {
+      "level": "warn",
+      "event": "provider_partial_failure",
+      "provider": "verdi",
+      "kind": "showtimes without a sala",
+      "failed_count": 1,
+      "total_count": 5
+    }
+  ]
+}

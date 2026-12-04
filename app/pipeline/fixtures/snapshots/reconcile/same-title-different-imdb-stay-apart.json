@@ -1,0 +1,23 @@
+{
+  "films": [
+    {
+      "title": "Nosferatu",
+      "imdb_id": "tt0013442",
+      "showings": []
+    },
+    {
+      "title": "Nosferatu",
+      "imdb_id": "tt5040012",
+      "showings": []
+    },
+    {
+      "title": "Dune",
+      "showings": []
+    },
+    {
+      "title": "Oppenheimer",
+      "showings": []
+    }
+  ],
+  "events": []
+}

@@ -1,0 +1,42 @@
+{
+  "films": [
+    {
+      "title": "The Social Reckoning",
+      "showings": [
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-10T18:00+01:00",
+          "version": "original"
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-10T20:00+01:00",
+          "version": "original"
+        },
+        {
+          "cinema": "RenFlo",
+          "starts_at": "2026-11-10T22:00+01:00",
+          "version": "original"
+        }
+      ],
+      "imdb_id": "tt37510326"
+    }
+  ],
+  "events": [
+    {
+      "event": "reconcile_summary",
+      "stage": "collection",
+      "movies_in": 3,
+      "movies_out": 1,
+      "movies_merged": 2,
+      "showtimes_in": 3,
+      "showtimes_out": 3,
+      "showtimes_deduped": 0,
+      "cross_title_merge_count": 2,
+      "cross_title_merges": [
+        "The Social Reckoning ← El precio de la red",
+        "The Social Reckoning ← El precio de la red"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "error": {
+    "name": "PartialFetchError",
+    "message": "sensacine lost 2 of 2 pages"
+  },
+  "requests": [
+    "https://www.sensacine.com/_/showtimes/theater-E0381/d-2026-06-29/",
+    "https://www.sensacine.com/_/showtimes/theater-E0682/d-2026-06-29/"
+  ],
+  "events": [
+    {
+      "level": "warn",
+      "event": "sensacine_page_failed",
+      "provider": "sensacine",
+      "cinema": "CinDiag",
+      "date": "2026-06-29",
+      "error": "HttpError: HTTP 503 from https://www.sensacine.com/_/showtimes/theater-E0381/d-2026-06-29/"
+    },
+    {
+      "level": "warn",
+      "event": "sensacine_page_failed",
+      "provider": "sensacine",
+      "cinema": "Malda",
+      "date": "2026-06-29",
+      "error": "HttpError: HTTP 503 from https://www.sensacine.com/_/showtimes/theater-E0682/d-2026-06-29/"
+    },
+    {
+      "level": "warn",
+      "event": "provider_partial_failure",
+      "provider": "sensacine",
+      "kind": "pages",
+      "failed_count": 2,
+      "total_count": 2
+    }
+  ]
+}

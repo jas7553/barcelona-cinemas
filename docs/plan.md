@@ -204,7 +204,7 @@ The aim: a machine check, failing the build, for every brief rule that has broke
   - Last chance is never granted unless every cinema has published far enough
   - filters only ever remove, never add
   - sorting is total and stable
-- Provider parsers run against recorded fixtures, and slice 2 checks parity with Python.
+- Provider parsers, reconciliation and TMDb enrichment replay recorded fixtures against file snapshots of their output (`app/pipeline/fixtures/snapshots/`).
 
 **Rendered output (Playwright against the local renderer on the date-shifted fixture, run in Linux CI).** The fixture (generator from slice 1) covers every state in the brief's "States and edge cases" table by slice 3, plus component edge cases (long titles, each missing field, placeholder posters), so every page × state is reachable by URL.
 - **HTML conformance:** html-validate (Node-native, fast) on every page × state.

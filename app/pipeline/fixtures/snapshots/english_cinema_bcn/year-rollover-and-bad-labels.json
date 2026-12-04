@@ -1,0 +1,39 @@
+{
+  "films": [
+    {
+      "title": "Year End Film",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-28T20:00+01:00",
+          "version": "original"
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2027-01-05T18:00+01:00",
+          "version": "original"
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-20T18:00+01:00",
+          "version": "original"
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2027-12-19T18:00+01:00",
+          "version": "original"
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2027-09-13T20:45+02:00",
+          "version": "original"
+        }
+      ]
+    }
+  ],
+  "requests": [
+    "https://listings.example.test/films",
+    "https://listings.example.test/m/year-end-film"
+  ],
+  "events": []
+}

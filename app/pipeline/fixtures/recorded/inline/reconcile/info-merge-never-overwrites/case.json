@@ -7,43 +7,25 @@
   "movies": [
     {
       "title": "Dune",
-      "tmdb_id": null,
       "imdb_id": "tt1",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [
+      "showings": [
         {
           "cinema": "Verdi",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-06-14",
-          "time": "18:00",
-          "booking_url": "https://first",
-          "subtitle_lang": "es"
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://first"
         }
       ]
     },
     {
       "title": "Dune",
-      "tmdb_id": null,
       "imdb_id": "tt1",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [
+      "showings": [
         {
           "cinema": "Verdi",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-06-14",
-          "time": "18:00",
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original",
           "booking_url": "https://second",
           "premium_format": "imax"
         }

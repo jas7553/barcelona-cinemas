@@ -7,61 +7,33 @@
   "movies": [
     {
       "title": "The Social Reckoning",
-      "tmdb_id": null,
       "imdb_id": "tt37510326",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [
+      "showings": [
         {
           "cinema": "Balmes",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-11-10",
-          "time": "18:00"
+          "starts_at": "2026-11-10T18:00+01:00",
+          "version": "original"
         }
       ]
     },
     {
       "title": "El precio de la red",
-      "tmdb_id": null,
       "imdb_id": "tt37510326",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [
+      "showings": [
         {
           "cinema": "Verdi",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-11-10",
-          "time": "20:00"
+          "starts_at": "2026-11-10T20:00+01:00",
+          "version": "original"
         }
       ]
     },
     {
       "title": "El precio de la red",
-      "tmdb_id": null,
-      "imdb_id": null,
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [
+      "showings": [
         {
           "cinema": "RenFlo",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-11-10",
-          "time": "22:00"
+          "starts_at": "2026-11-10T22:00+01:00",
+          "version": "original"
         }
       ]
     }

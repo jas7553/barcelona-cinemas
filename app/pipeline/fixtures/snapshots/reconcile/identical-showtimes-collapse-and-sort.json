@@ -1,0 +1,31 @@
+{
+  "films": [
+    {
+      "title": "Dune",
+      "imdb_id": "tt1",
+      "showings": [
+        {
+          "cinema": "Malda",
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original"
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "dubbed"
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original"
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-14T20:00+02:00",
+          "version": "original"
+        }
+      ]
+    }
+  ],
+  "events": []
+}

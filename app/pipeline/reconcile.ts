@@ -7,12 +7,12 @@ import type { Cinema } from "../shared/listings.ts";
 import type { Logger } from "./log.ts";
 import type { ScrapedFilm, ScrapedShowing } from "./types.ts";
 
-// Python's `string.whitespace` and `string.punctuation` (ASCII both), and curly quotes.
+// ASCII whitespace and punctuation, and curly quotes.
 const EDGE_CHARS = /^[\t-\r !-/:-@[-`{-~“”‘’]+|[\t-\r !-/:-@[-`{-~“”‘’]+$/g;
-// Python's `str.split()` whitespace (but the information separators): `\s` differs outside ASCII.
+// Unicode spaces between words; unlike `\s`, not the information separators.
 const WHITESPACE = /[\t-\r \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/;
 
-/** Python's `str.casefold` closely enough for titles: "ß" folds to "ss", final sigma to sigma. */
+/** Case folded for titles: "ß" folds to "ss", final sigma to sigma. */
 function caseFold(value: string): string {
   return value.toUpperCase().toLowerCase().replaceAll("ς", "σ");
 }

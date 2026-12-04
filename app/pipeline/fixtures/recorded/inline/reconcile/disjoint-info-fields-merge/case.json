@@ -7,86 +7,50 @@
   "movies": [
     {
       "title": "Supergirl",
-      "tmdb_id": null,
       "imdb_id": "tt9",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [
+      "showings": [
         {
           "cinema": "CinDiag",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-06-14",
-          "time": "21:40",
+          "starts_at": "2026-06-14T21:40+02:00",
+          "version": "original",
           "premium_format": "imax"
         }
       ]
     },
     {
       "title": "Supergirl",
-      "tmdb_id": null,
       "imdb_id": "tt9",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [
+      "showings": [
         {
           "cinema": "CinDiag",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-06-14",
-          "time": "21:40",
-          "booking_url": "https://book",
-          "subtitle_lang": "es"
+          "starts_at": "2026-06-14T21:40+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://book"
         }
       ]
     },
     {
       "title": "Supergirl 2",
-      "tmdb_id": null,
       "imdb_id": "tt10",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [
+      "showings": [
         {
           "cinema": "CinDiag",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-06-14",
-          "time": "21:40",
-          "booking_url": "https://book",
-          "subtitle_lang": "es"
+          "starts_at": "2026-06-14T21:40+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://book"
         }
       ]
     },
     {
       "title": "Supergirl 2",
-      "tmdb_id": null,
       "imdb_id": "tt10",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [
+      "showings": [
         {
           "cinema": "CinDiag",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-06-14",
-          "time": "21:40",
+          "starts_at": "2026-06-14T21:40+02:00",
+          "version": "original",
           "premium_format": "imax"
         }
       ]

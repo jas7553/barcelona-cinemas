@@ -1,15 +1,12 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { z } from "zod";
 import type { Timer } from "./collect.ts";
 import type { Logger } from "./log.ts";
-import { replayFetcher } from "./recordings.ts";
+import { replay } from "./providers/testFetcher.ts";
 import { collectAndEnrich } from "./refresh.ts";
 import { parseRegistry } from "./registry.ts";
 import { liveSources, readReplayCase } from "./sources.ts";
-import { legacyEnglishOnly } from "./testing/legacy.ts";
-import { canonicalPython, toCanonicalPython } from "./testing/python.ts";
 import { TMDB_MATCH_VERSION, type PreviousEnrichment } from "./tmdb.ts";
 import type { PipelineContext, Provider, ProviderContext, ScrapedFilm } from "./types.ts";
 
@@ -297,27 +294,20 @@ describe("collectAndEnrich", () => {
 describe("collectAndEnrich: the live recording", () => {
   const dir = `${FIXTURES}recorded/live-2026-11-24`;
 
-  it("reproduces Python's reconciled set from the recorded sources, read as Python read them", async () => {
+  it("collects and reconciles the recorded sources", async () => {
     const { now, config } = readReplayCase(dir);
     const registry = parseRegistry(JSON.parse(readFileSync(`${FIXTURES}cinemas.json`, "utf8")));
 
-    const { films, providers } = await collectAndEnrich(
-      context({ fetcher: legacyEnglishOnly(replayFetcher(dir)), now, registry }),
-      { providers: liveSources.providers.map((build) => build(config)), timer },
-    );
+    const { fetcher, unrecorded } = replay(dir);
+    const { films, providers } = await collectAndEnrich(context({ fetcher, now, registry }), {
+      providers: liveSources.providers.map((build) => build(config)),
+      timer,
+    });
+    expect(unrecorded).toEqual([]);
 
-    expect(providers.map(({ provider, source }) => [provider, source])).toEqual([
-      ["english_cinema_bcn", "none"],
-      ["secondary", "none"],
-      ["verdi", "fresh"],
-      // Empty by design: see the parity test.
-      ["sensacine", "none"],
-    ]);
-    const golden = z
-      .array(z.unknown())
-      .parse(
-        JSON.parse(readFileSync(`${FIXTURES}goldens/live-2026-11-24/reconciled.json`, "utf8")),
-      );
-    expect(films.map(toCanonicalPython)).toEqual(golden.map(canonicalPython));
+    const sources = providers.map(({ provider, source }) => [provider, source]);
+    await expect(`${JSON.stringify({ sources, films }, null, 2)}\n`).toMatchFileSnapshot(
+      `${FIXTURES}snapshots/live-2026-11-24/collected.json`,
+    );
   });
 });

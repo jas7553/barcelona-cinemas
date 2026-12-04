@@ -1,0 +1,33 @@
+{
+  "error": {
+    "name": "PartialFetchError",
+    "message": "verdi lost 1 of 1 showtimes without a sala"
+  },
+  "requests": [
+    "https://barcelona.cines-verdi.com/cartellera",
+    "https://barcelona.cines-verdi.com/obsession",
+    "https://verdibcn.admit-one.eu/seats/300001/"
+  ],
+  "events": [
+    {
+      "level": "info",
+      "event": "verdi_sala_map_seeded",
+      "provider": "verdi",
+      "session_count": 0
+    },
+    {
+      "level": "warn",
+      "event": "verdi_sala_unrecognized",
+      "provider": "verdi",
+      "session": "300001"
+    },
+    {
+      "level": "warn",
+      "event": "provider_partial_failure",
+      "provider": "verdi",
+      "kind": "showtimes without a sala",
+      "failed_count": 1,
+      "total_count": 1
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "films": [
+    {
+      "title": "Dune: Part Two",
+      "imdb_id": "tt15239678",
+      "showings": []
+    }
+  ],
+  "events": [
+    {
+      "event": "reconcile_summary",
+      "stage": "post_enrichment",
+      "movies_in": 2,
+      "movies_out": 1,
+      "movies_merged": 1,
+      "showtimes_in": 0,
+      "showtimes_out": 0,
+      "showtimes_deduped": 0,
+      "cross_title_merge_count": 1,
+      "cross_title_merges": [
+        "Dune: Part Two ← Dune Part 2"
+      ]
+    }
+  ]
+}

@@ -33,5 +33,12 @@
     "status": 200,
     "contentType": "text/html; charset=utf-8",
     "file": "05-verdibcn-admit-one-eu-seats-100002.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://verdibcn.admit-one.eu/seats/100003/",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "file": "06-verdibcn-admit-one-eu-seats-100003.html"
   }
 ]

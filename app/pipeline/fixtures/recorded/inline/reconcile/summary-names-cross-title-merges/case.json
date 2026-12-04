@@ -7,27 +7,13 @@
   "movies": [
     {
       "title": "Dune: Part Two",
-      "tmdb_id": null,
       "imdb_id": "tt15239678",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     },
     {
       "title": "Dune Part 2",
-      "tmdb_id": null,
       "imdb_id": "tt15239678",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     }
   ],
   "stage": "post_enrichment"

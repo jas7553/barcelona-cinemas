@@ -1,9 +1,10 @@
 # Inline recordings
 
 Pages and payloads the old Python tests built inline, as recording sets in
-the recorded-HTTP format, with the Python output in `../../goldens/inline/`.
-The Python pipeline and its generator (`tests/parity/inline_cases.py`) are deleted,
-so these are fixed files: edit them only to match a deliberate change in behavior.
+the recorded-HTTP format. Each case is replayed by a test and its output held as a
+file snapshot in `../../snapshots/<kind>/<case>.json`. After a deliberate change in
+behavior, run `npx vitest run --config app/vitest.config.ts -u` and review the
+snapshot diff. With `CI` set, as in GitHub Actions, a missing snapshot fails rather than being written.
 
 Layout: `<kind>/<case>/` holds `manifest.json` (an array of
 `{method, url, status, contentType, file}`; match `url` exactly), the body
@@ -15,27 +16,19 @@ frozen instant) and, by kind:
 - `verdi`: optional `salaMap` ({session id: cinema key}, the cached map the provider is seeded with).
 - `sensacine`: `sensacine.ids` (cinema key to theatre id, in order) and
   `sensacine.daysAhead`: the theatres and days the provider is narrowed to.
-- `tmdb`: `movies` (input to enrichment), optional `cached` (previous refresh's movies),
-  optional `reconcileFirst` (reconcile `movies` at stage "collection" first).
+- `tmdb`: `movies` (provider films, input to enrichment), optional `cached` (the previous
+  refresh's enriched films), optional `reconcileFirst` (reconcile `movies` at stage
+  "collection" first).
 - `tmdb-rank`: `title`, `results`, optional `year`, `today`; or `details` (first-run window cases).
-- `reconcile`: `movies`, optional `stage`.
+- `reconcile`: `movies` (films), optional `stage`.
 
 All cases use the repo's `cinemas.json` (snapshot: `../../cinemas.json`).
 TMDb URLs are stored without the credential parameter, the others in request order.
 
-Goldens (`../../goldens/inline/<kind>/<case>.json`): provider kinds and `tmdb`/`reconcile`
-are objects with `result` (or `error` `{type, message}`), `requests` (URLs asked for; sorted
-except for `tmdb`, where the order is the behavior) and `events` (structured log events);
-`tmdb` has `enriched`, `reconciled`, `stats`, `requests`, `events` instead of `result`.
-`tmdb-matches.json` lists the chosen TMDb film per listed title, per case.
-
-Live sets (`../live-<date>/`, recorded with the old Python `tests/parity/record.py`) use the same manifest
-format; their `case.json` has `now`, `sensacine.{ids,daysAhead}` and `verdi.slugs`
-(the film pages the provider is narrowed to; the cartellera body is stored whole).
-Their goldens are plain arrays: `verdi.json`, `sensacine.json`, `reconciled.json`
-(`reconcile(verdi + sensacine, stage="collection")`), and `sensacine-by-version/<key>.json`:
-the SensaCine fetch with each page's `<key>` showtimes filed under `original` and the other
-versions removed, one file per version key that has showtimes.
+Live sets (`../live-<date>/`) use the same manifest format; their `case.json` has
+`now`, `sensacine.{ids,daysAhead}` and `verdi.slugs` (the film pages the provider is
+narrowed to; the cartellera body is stored whole). Their snapshot is
+`../../snapshots/live-<date>/collected.json`.
 
 ## Cases and the old Python tests they came from
 
@@ -60,7 +53,6 @@ versions removed, one file per version key that has showtimes.
 - `secondary/shops-payload-not-json`: test_secondary_provider.py (test_extract_shops_payload_raises_for_missing_blob (decode neighbour))
 - `sensacine/english-films-booking-and-formats`: test_sensacine_provider.py (test_fetch_returns_english_films_only, test_fetch_sets_booking_url_from_default_provider, test_fetch_sets_subtitle_lang_from_tags, test_fetch_sets_premium_format_from_tags, test_fetch_sets_audio_lang_english_for_english_film, test_fetch_uses_relay_url_when_no_default, test_fetch_fills_the_mooby_template_with_that_cinemas_theatre, test_fetch_dedupes_same_movie_across_dates, TestHelpers::test_booking_url_skips_a_template_it_cannot_fill)
 - `sensacine/every-page-fails`: test_sensacine_provider.py (test_fetch_fails_when_every_page_fails)
-- `sensacine/madrid-day-boundary`: test_sensacine_provider.py (TestFetchDates::test_picks_madrid_day_when_utc_still_on_previous_day)
 - `sensacine/page-failure-reported`: test_sensacine_provider.py (test_fetch_keeps_the_rest_when_a_few_pages_fail_and_reports_them)
 - `tmdb/cache-hit-by-localized-listing-title`: test_enricher.py (test_cache_hit_when_scraper_title_matches_cached_scraper_title)
 - `tmdb/cached-matches-with-different-titles-left-alone`: test_enricher.py (test_cached_matches_with_different_titles_are_left_alone)
@@ -72,7 +64,6 @@ versions removed, one file per version key that has showtimes.
 - `tmdb/fresh-cache-hit-makes-no-requests`: test_enricher.py (test_reuses_cached_metadata)
 - `tmdb/invalid-tmdb-fields-discarded`: test_enricher.py (test_invalid_tmdb_fields_are_safely_discarded, test_vote_count_absent_when_tmdb_omits_it, test_original_lang_absent_yields_none)
 - `tmdb/lone-short-still-matches`: test_enricher.py (test_a_lone_short_still_matches)
-- `tmdb/match-from-older-rules-is-looked-up-again`: test_enricher.py (test_a_match_from_older_rules_is_looked_up_again)
 - `tmdb/new-film-without-spanish-release-keeps-tmdb-rank`: test_enricher.py (test_a_new_film_missing_its_spanish_release_keeps_its_tmdb_rank)
 - `tmdb/new-title-full-metadata`: test_enricher.py (test_fetches_tmdb_for_new_title, test_fetches_director_and_cast_from_credits, test_an_english_title_that_matches_is_searched_once)
 - `tmdb/no-exact-title-top-result-stands-in`: test_enricher.py (test_without_an_exact_title_the_top_result_stands_in)

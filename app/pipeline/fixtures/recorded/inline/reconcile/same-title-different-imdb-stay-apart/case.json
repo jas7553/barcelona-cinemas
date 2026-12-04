@@ -9,51 +9,21 @@
   "movies": [
     {
       "title": "Nosferatu",
-      "tmdb_id": null,
       "imdb_id": "tt0013442",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     },
     {
       "title": "Nosferatu",
-      "tmdb_id": null,
       "imdb_id": "tt5040012",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     },
     {
       "title": "Dune",
-      "tmdb_id": null,
-      "imdb_id": null,
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     },
     {
       "title": "Oppenheimer",
-      "tmdb_id": null,
-      "imdb_id": null,
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     }
   ]
 }

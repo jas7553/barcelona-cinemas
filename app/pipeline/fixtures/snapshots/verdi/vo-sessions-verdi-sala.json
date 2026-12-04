@@ -1,0 +1,57 @@
+{
+  "films": [
+    {
+      "title": "Obsession",
+      "imdb_id": "tt12345678",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-28T18:30+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/100001/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          }
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-28T20:30+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/100002/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          }
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-28T16:00+02:00",
+          "version": "original",
+          "audio_lang": "other",
+          "spoken": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/100003/",
+          "labels": {
+            "version": "CASTELLÀ"
+          }
+        }
+      ]
+    }
+  ],
+  "requests": [
+    "https://barcelona.cines-verdi.com/cartellera",
+    "https://barcelona.cines-verdi.com/obsession",
+    "https://barcelona.cines-verdi.com/toy-story-5",
+    "https://verdibcn.admit-one.eu/seats/100001/",
+    "https://verdibcn.admit-one.eu/seats/100002/",
+    "https://verdibcn.admit-one.eu/seats/100003/"
+  ],
+  "events": [
+    {
+      "level": "info",
+      "event": "verdi_sala_map_seeded",
+      "provider": "verdi",
+      "session_count": 0
+    }
+  ]
+}

@@ -1,0 +1,1753 @@
+{
+  "sources": [
+    [
+      "english_cinema_bcn",
+      "none"
+    ],
+    [
+      "secondary",
+      "none"
+    ],
+    [
+      "verdi",
+      "fresh"
+    ],
+    [
+      "sensacine",
+      "fresh"
+    ]
+  ],
+  "films": [
+    {
+      "title": "Fatherland",
+      "showings": [
+        {
+          "cinema": "VP",
+          "starts_at": "2026-11-25T20:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222843/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T20:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222843",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH, FRENCH, GERMAN",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ],
+      "imdb_id": "tt37304295"
+    },
+    {
+      "title": "F. Espectador: Cartas de Estado",
+      "imdb_id": "tt32888226",
+      "showings": [
+        {
+          "cinema": "VP",
+          "starts_at": "2026-11-24T11:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222846/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T20:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222847/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          },
+          "sources": [
+            "verdi"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Canaletto y el arte de Venecia",
+      "showings": [
+        {
+          "cinema": "VP",
+          "starts_at": "2026-11-25T11:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222829/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T11:30+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222829",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T18:15+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222812/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "verdi",
+            "sensacine"
+          ],
+          "audio_lang": "en"
+        }
+      ],
+      "imdb_id": "tt7829440"
+    },
+    {
+      "title": "Adolescencia, sexo y muerte en Campamento Miasma",
+      "showings": [
+        {
+          "cinema": "VP",
+          "starts_at": "2026-11-24T22:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222729/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T22:30+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222729",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-11-25T22:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222784/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T22:30+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222784",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-11-26T22:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222808/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          },
+          "sources": [
+            "verdi"
+          ]
+        }
+      ],
+      "imdb_id": "tt35298123"
+    },
+    {
+      "title": "Diarios de Ozu",
+      "showings": [
+        {
+          "cinema": "VP",
+          "starts_at": "2026-11-24T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222734/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222734",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH, JAPANESE",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-11-25T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222841/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222841",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH, JAPANESE",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-11-26T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222803/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          },
+          "sources": [
+            "verdi"
+          ]
+        }
+      ],
+      "imdb_id": "tt18259698"
+    },
+    {
+      "title": "Los Juegos del Hambre: Amanecer en la cosecha",
+      "showings": [
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T15:50+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189172&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-24T15:55+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142491&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T17:00+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189852&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T18:00+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189174&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T18:20+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222713",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T19:00+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189173&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-24T19:05+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142488&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T20:10+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189851&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Aribau",
+          "starts_at": "2026-11-24T20:30+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-aribau.admit-one.eu/?p=tickets&perfCode=70200&language=ENG&theatre=BAL-ARIBAU",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-24T21:05+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=141995&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T21:20+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189175&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T21:20+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222714",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T15:50+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189176&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-25T15:55+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142520&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T17:00+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189882&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-25T17:45+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=141996&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T18:00+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189178&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Aribau",
+          "starts_at": "2026-11-25T18:10+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-aribau.admit-one.eu/?p=tickets&perfCode=69876&language=ENG&theatre=BAL-ARIBAU",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T18:20+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222788",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Aribau",
+          "starts_at": "2026-11-25T18:25+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-aribau.admit-one.eu/?p=tickets&perfCode=70230&language=ENG&theatre=BAL-ARIBAU",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T19:00+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189177&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T20:10+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189881&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-25T20:15+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142514&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-25T21:05+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=141997&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Aribau",
+          "starts_at": "2026-11-25T21:20+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-aribau.admit-one.eu/?p=tickets&perfCode=69877&language=ENG&theatre=BAL-ARIBAU",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T21:20+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189179&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T21:20+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222789",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Aribau",
+          "starts_at": "2026-11-25T21:25+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-aribau.admit-one.eu/?p=tickets&perfCode=70231&language=ENG&theatre=BAL-ARIBAU",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "El mal padre",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T16:00+01:00",
+          "version": "original",
+          "audio_lang": "other",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222814",
+          "labels": {
+            "version": "original_st",
+            "audio": "SPANISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T16:00+01:00",
+          "version": "original",
+          "audio_lang": "other",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222813",
+          "labels": {
+            "version": "original_st",
+            "audio": "SPANISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Rose",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T16:00+01:00",
+          "version": "original",
+          "audio_lang": "other",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222721",
+          "labels": {
+            "version": "original_st",
+            "audio": "GERMAN",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T18:50+01:00",
+          "version": "original",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189857&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "GERMAN",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T21:40+01:00",
+          "version": "original",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189872&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "GERMAN",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T16:00+01:00",
+          "version": "original",
+          "audio_lang": "other",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222838",
+          "labels": {
+            "version": "original_st",
+            "audio": "GERMAN",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T18:50+01:00",
+          "version": "original",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189887&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "GERMAN",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Wicker",
+      "showings": [
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T15:45+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189876&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T20:50+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189861&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T15:45+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189907&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T20:50+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189891&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Scrooge y los fantasmas de la Navidad",
+      "showings": [
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T15:55+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189862&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T18:25+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189863&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T15:55+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189892&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T18:25+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189893&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Wild Horse Nine",
+      "showings": [
+        {
+          "cinema": "Aribau",
+          "starts_at": "2026-11-24T16:00+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-aribau.admit-one.eu/?p=tickets&perfCode=70198&language=ENG&theatre=BAL-ARIBAU",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T16:00+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189870&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-24T16:00+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142496&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T16:00+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222700",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T18:10+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222701",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-24T18:30+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142493&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Aribau",
+          "starts_at": "2026-11-24T18:45+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-aribau.admit-one.eu/?p=tickets&perfCode=70205&language=ENG&theatre=BAL-ARIBAU",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T19:10+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189868&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T20:25+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222731",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Aribau",
+          "starts_at": "2026-11-24T21:00+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-aribau.admit-one.eu/?p=tickets&perfCode=70188&language=ENG&theatre=BAL-ARIBAU",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-24T21:30+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142494&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T21:40+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189869&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T22:35+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222732",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T11:30+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222830",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Aribau",
+          "starts_at": "2026-11-25T16:00+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-aribau.admit-one.eu/?p=tickets&perfCode=70147&language=ENG&theatre=BAL-ARIBAU",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T16:00+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189900&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-25T16:00+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142525&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T16:00+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222739",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T18:10+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222740",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T19:10+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189898&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-25T19:10+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142522&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T20:25+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222786",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Aribau",
+          "starts_at": "2026-11-25T21:30+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-aribau.admit-one.eu/?p=tickets&perfCode=70140&language=ENG&theatre=BAL-ARIBAU",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T21:40+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189899&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-25T21:40+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142523&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T22:35+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222785",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sentido y sensibilidad",
+      "showings": [
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T16:05+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189856&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T21:00+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189855&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T16:05+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189886&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Wildwood",
+      "showings": [
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-24T15:55+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142485&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T16:10+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189860&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T18:55+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189859&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-24T20:45+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142489&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-24T21:40+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189858&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-25T15:55+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142511&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-25T20:45+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142517&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "El gato con sombrero",
+      "showings": [
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-11-25T16:00+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-balmes.admit-one.eu/?p=tickets&perfCode=189908&language=ENG&theatre=BAL-BALMES",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-25T18:20+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142515&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tiempos de ilusión",
+      "showings": [
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-24T16:00+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142506&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "FRENCH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T16:00+01:00",
+          "version": "original",
+          "audio_lang": "other",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222704",
+          "labels": {
+            "version": "original_st",
+            "audio": "FRENCH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T18:00+01:00",
+          "version": "original",
+          "audio_lang": "other",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222716",
+          "labels": {
+            "version": "original_st",
+            "audio": "FRENCH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-24T19:00+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142505&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "FRENCH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T20:15+01:00",
+          "version": "original",
+          "audio_lang": "other",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222717",
+          "labels": {
+            "version": "original_st",
+            "audio": "FRENCH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "La invitación",
+      "showings": [
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-24T18:50+01:00",
+          "version": "dubbed",
+          "audio_lang": "other",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142504&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "dubbed",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Bosque",
+          "starts_at": "2026-11-25T18:50+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "booking_url": "https://moobycinemas-bosque.admit-one.eu/?p=tickets&perfCode=142508&language=ENG&theatre=BAL-BOSQUE",
+          "labels": {
+            "version": "local",
+            "audio": "ENGLISH",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Iron Boy",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T22:45+01:00",
+          "version": "original",
+          "audio_lang": "other",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222725",
+          "labels": {
+            "version": "original_st",
+            "audio": "FRENCH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T22:45+01:00",
+          "version": "original",
+          "audio_lang": "other",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222780",
+          "labels": {
+            "version": "original_st",
+            "audio": "FRENCH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    }
+  ]
+}

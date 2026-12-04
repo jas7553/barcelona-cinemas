@@ -7,21 +7,11 @@
   "movies": [
     {
       "title": "Sospecha",
-      "tmdb_id": null,
-      "imdb_id": null,
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [
+      "showings": [
         {
           "cinema": "Verdi",
-          "neighborhood": "Gràcia",
-          "address": "Carrer de Verdi, 32",
-          "date": "2026-10-22",
-          "time": "18:00"
+          "starts_at": "2026-10-22T18:00+02:00",
+          "version": "original"
         }
       ]
     }
@@ -30,17 +20,10 @@
     {
       "title": "Sospecha",
       "tmdb_id": 1520850,
-      "imdb_id": null,
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [],
+      "english_title": "Sofia's Suspicion",
       "enriched_at": "2026-10-20T07:00:00+00:00",
       "tmdb_match_version": 3,
-      "english_title": "Sofia's Suspicion"
+      "showings": []
     }
   ]
 }

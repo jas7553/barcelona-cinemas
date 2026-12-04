@@ -1,0 +1,33 @@
+{
+  "films": [
+    {
+      "title": "Supergirl",
+      "imdb_id": "tt9",
+      "showings": [
+        {
+          "cinema": "CinDiag",
+          "starts_at": "2026-06-14T21:40+02:00",
+          "version": "original",
+          "premium_format": "imax",
+          "booking_url": "https://book",
+          "subtitle_lang": "es"
+        }
+      ]
+    },
+    {
+      "title": "Supergirl 2",
+      "imdb_id": "tt10",
+      "showings": [
+        {
+          "cinema": "CinDiag",
+          "starts_at": "2026-06-14T21:40+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://book",
+          "premium_format": "imax"
+        }
+      ]
+    }
+  ],
+  "events": []
+}
