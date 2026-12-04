@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Cinema, Showing } from "../../shared/listings.ts";
 import type { Lang } from "../home/query.ts";
 import { DUBBED, NOW, TODAY, cinema, day, film, showing } from "../home/test-doc.ts";
-import { type Column, type FilmView, filmView, mapsUrl } from "./view.ts";
+import { type Column, type FilmView, filmView } from "./view.ts";
 
 const HOUR = 3_600_000;
 const COLUMNS: readonly Column[] = ["afternoon", "evening", "late"];
@@ -292,22 +292,6 @@ describe("booking link (brief, Data rules): the booking URL, else the cinema's s
     const [s] = viewOf([showing("verdi", day(1), "19:00", over)]).days[0]?.columns.evening ?? [];
     expect(s?.booking).toBe(booking);
     expect(s?.href).toBe(booking ? "https://verdi.example.com/book/1" : VERDI.website_url);
-  });
-});
-
-describe("maps link (brief, Film page; plan §3 #11): the cinema's Google Maps place page", () => {
-  it("searches for the name, pinned to the place id", () => {
-    const url = mapsUrl({ name: "Cinema Maldà & Co", place_id: "ChIJtestmalda00000000000" });
-    const [base, query = ""] = url.split("?");
-    const params = query
-      .split("&")
-      .map((pair) => pair.split("=").map((part) => decodeURIComponent(part.replaceAll("+", " "))));
-    expect(base).toBe("https://www.google.com/maps/search/");
-    expect(Object.fromEntries(params)).toEqual({
-      api: "1",
-      query: "Cinema Maldà & Co",
-      query_place_id: "ChIJtestmalda00000000000",
-    });
   });
 });
 

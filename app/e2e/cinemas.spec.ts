@@ -2,7 +2,8 @@
 // 2026-12-04 decisions). Every page × state check is in pages.spec.ts.
 import type { Locator, Page } from "@playwright/test";
 import { ENGLISH_ONLY, leadLine } from "../domain/cinemas/copy.ts";
-import { cinemasView, directionsUrl } from "../domain/cinemas/view.ts";
+import { cinemasView } from "../domain/cinemas/view.ts";
+import { directionsUrl } from "../domain/maps.ts";
 import { ALL_STALE } from "../domain/home/copy.ts";
 import type { Lang } from "../domain/home/query.ts";
 import { buildFixture } from "../fixture/build.ts";

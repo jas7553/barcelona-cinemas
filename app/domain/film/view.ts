@@ -106,8 +106,3 @@ export function filmView(film: Film, cinemas: readonly Cinema[], now: Date, lang
     }),
   };
 }
-
-/** The cinema's Google Maps place page. */
-export function mapsUrl(cinema: Pick<Cinema, "name" | "place_id">): string {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cinema.name)}&query_place_id=${encodeURIComponent(cinema.place_id)}`;
-}

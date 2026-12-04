@@ -1004,6 +1004,10 @@ main h1 {
   margin-block-start: var(--space-3);
 }
 
+.cinema-links a {
+  gap: var(--space-1);
+}
+
 .cinema-posters {
   display: flex;
   flex-wrap: wrap;

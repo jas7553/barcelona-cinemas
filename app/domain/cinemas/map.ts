@@ -9,20 +9,20 @@ interface Point {
   y: number;
 }
 
-interface Pin extends Point {
-  id: string;
+interface Pin<C> extends Point {
+  cinema: C;
   /** Where the cinema projects to, before nudging. */
   projected: Point;
 }
 
-export interface CinemaMap {
+export interface CinemaMap<C> {
   width: number;
   height: number;
   /** SVG path data. */
   sea: string;
   parks: string[];
   /** Centers of `pinSize` squares, one per cinema. */
-  pins: Pin[];
+  pins: Pin<C>[];
 }
 
 type LatLng = [lat: number, lng: number];
@@ -53,14 +53,18 @@ const PARKS: LatLng[][] = [
   ],
   [[41.391, 2.184], [41.389, 2.191], [41.386, 2.188], [41.388, 2.181]],
 ];
+/** Off Barceloneta and on Collserola's near edge: the frame takes them in with the pins, so the
+    sea runs along its bottom and the hills along its top. */
+const FRAMED: LatLng[] = [
+  [41.3725, 2.1975],
+  [41.433, 2.149],
+];
 
 const D2R = Math.PI / 180;
 const TILT = 42 * D2R;
 const LAT0 = 41.395;
 const LNG0 = 2.165;
 const R_EARTH = 6371;
-/** The smallest span the frame shows, in km. */
-const MIN_SPAN = 3;
 
 /** km east and north of the centre, turned so the coast is level. */
 function project([lat, lng]: LatLng): Point {
@@ -72,35 +76,36 @@ function project([lat, lng]: LatLng): Point {
   };
 }
 
-export function cinemaMap(
-  cinemas: readonly Pick<Cinema, "id" | "lat" | "lng">[],
+export function cinemaMap<C extends Pick<Cinema, "lat" | "lng">>(
+  cinemas: readonly C[],
   width: number,
   height: number,
   pinSize: number,
-): CinemaMap {
+): CinemaMap<C> {
   // Room for a pin and its nudge at every edge.
   const pad = pinSize * 1.5;
-  const km = cinemas.map((c) => project([c.lat, c.lng]));
+  const km = [...cinemas.map((c): LatLng => [c.lat, c.lng]), ...FRAMED].map(project);
   const xs = km.map((p) => p.x);
   const ys = km.map((p) => p.y);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
   const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   const scale = Math.min(
-    (width - 2 * pad) / Math.max(Math.max(...xs) - Math.min(...xs), MIN_SPAN),
-    (height - 2 * pad) / Math.max(Math.max(...ys) - Math.min(...ys), MIN_SPAN * (height / width)),
+    (width - 2 * pad) / (Math.max(...xs) - Math.min(...xs)),
+    (height - 2 * pad) / (Math.max(...ys) - Math.min(...ys)),
   );
   const toXY = (p: LatLng): Point => {
     const { x, y } = project(p);
     return { x: width / 2 + (x - cx) * scale, y: height / 2 - (y - cy) * scale };
   };
   const path = (points: LatLng[]) =>
-    `M${clip(points.map(toXY), width, height)
+    `M${points
+      .map(toXY)
       .map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`)
       .join("L")}Z`;
 
   const pins = cinemas.map((c) => {
     const projected = toXY([c.lat, c.lng]);
-    return { id: c.id, ...projected, projected };
+    return { cinema: c, ...projected, projected };
   });
   separate(pins, pinSize);
 
@@ -108,21 +113,22 @@ export function cinemaMap(
     width,
     height,
     sea: path([...COAST, ...SEA_FAR]),
-    parks: PARKS.map(path).filter((d) => d !== "MZ"),
+    parks: PARKS.map(path),
     pins,
   };
 }
 
-/** Pushes overlapping pins apart, each pair along the axis they overlap least on, until none do. */
-function separate(pins: Pin[], size: number): void {
+/** Pushes pins a hairline apart, each pair along the axis they're already farther apart on. */
+function separate(pins: Point[], size: number): void {
+  const apart = size + 2;
   for (let round = 0; round < 100; round++) {
     let moved = false;
     for (const [i, a] of pins.entries()) {
       for (const b of pins.slice(i + 1)) {
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        const overX = size - Math.abs(dx);
-        const overY = size - Math.abs(dy);
+        const overX = apart - Math.abs(dx);
+        const overY = apart - Math.abs(dy);
         if (overX <= 0 || overY <= 0) continue;
         moved = true;
         if (overX < overY) {
@@ -138,25 +144,4 @@ function separate(pins: Pin[], size: number): void {
     }
     if (!moved) return;
   }
-}
-
-/** The polygon cut to the frame (Sutherland–Hodgman), so no shape reaches past it, even hidden. */
-function clip(polygon: Point[], width: number, height: number): Point[] {
-  const edges: [inside: (p: Point) => boolean, cross: (a: Point, b: Point) => Point][] = [
-    [(p) => p.x >= 0, (a, b) => at(a, b, (0 - a.x) / (b.x - a.x))],
-    [(p) => p.x <= width, (a, b) => at(a, b, (width - a.x) / (b.x - a.x))],
-    [(p) => p.y >= 0, (a, b) => at(a, b, (0 - a.y) / (b.y - a.y))],
-    [(p) => p.y <= height, (a, b) => at(a, b, (height - a.y) / (b.y - a.y))],
-  ];
-  return edges.reduce((points, [inside, cross]) => {
-    return points.flatMap((b, i) => {
-      const a = points.at(i - 1) ?? b;
-      if (inside(b)) return inside(a) ? [b] : [cross(a, b), b];
-      return inside(a) ? [cross(a, b)] : [];
-    });
-  }, polygon);
-}
-
-function at(a: Point, b: Point, t: number): Point {
-  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }

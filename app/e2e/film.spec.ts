@@ -15,7 +15,8 @@ import {
   dayLabel,
   showingName,
 } from "../domain/film/copy.ts";
-import { filmView, mapsUrl } from "../domain/film/view.ts";
+import { filmView } from "../domain/film/view.ts";
+import { mapsUrl } from "../domain/maps.ts";
 import { buildFixture } from "../fixture/build.ts";
 import type { Cinema, Film } from "../shared/listings.ts";
 import { addDays } from "../shared/madrid.ts";

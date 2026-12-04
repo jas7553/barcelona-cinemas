@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Cinema, Film } from "../../shared/listings.ts";
 import type { Lang } from "../home/query.ts";
 import { DUBBED, NOW, TODAY, cinema, day, film, listings, showing } from "../home/test-doc.ts";
-import { type CinemasView, cinemasView, directionsUrl } from "./view.ts";
+import { type CinemasView, cinemasView } from "./view.ts";
 
 const HOUR = 3_600_000;
 const checkedHoursAgo = (hours: number) => ({
@@ -160,13 +160,5 @@ describe("all stale (brief, States: Showtimes are taking a break)", () => {
   it("isn't, while one cinema that lists something is fresh", () => {
     const view = viewOf([cinema("verdi"), cinema("balmes", checkedHoursAgo(40))], films);
     expect(view.allStale).toBe(false);
-  });
-});
-
-describe("Directions (brief, Cinemas page: Directions button)", () => {
-  it("opens Google Maps directions to the cinema's place", () => {
-    expect(directionsUrl({ name: "Cinema Maldà", place_id: "ChIJ0wRnB_2ipBIRfixture0000" })).toBe(
-      "https://www.google.com/maps/dir/?api=1&destination=Cinema%20Mald%C3%A0&destination_place_id=ChIJ0wRnB_2ipBIRfixture0000",
-    );
   });
 });

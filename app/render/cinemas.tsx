@@ -10,14 +10,15 @@ import {
   nothingListed,
 } from "../domain/cinemas/copy.ts";
 import { cinemaMap } from "../domain/cinemas/map.ts";
-import { cinemasView, directionsUrl } from "../domain/cinemas/view.ts";
+import { cinemasView } from "../domain/cinemas/view.ts";
 import { ALL_STALE } from "../domain/home/copy.ts";
 import type { Lang } from "../domain/home/query.ts";
+import { directionsUrl } from "../domain/maps.ts";
 import type { Updated } from "../domain/updated.ts";
 import type { Cinema, Film } from "../shared/listings.ts";
 import { Poster } from "./film-parts.tsx";
 import { parseHomeQuery } from "./home-query.ts";
-import { CinemaIcon } from "./icons.tsx";
+import { CinemaIcon, LineIcon } from "./icons.tsx";
 import { type Assets, renderDocument } from "./layout.tsx";
 import type { PageContext } from "./pages.tsx";
 
@@ -39,21 +40,23 @@ export function cinemasPage(
   return renderDocument(
     { title: "Cinemas", section: "cinemas", updated },
     assets,
-    <div class="cinemas">
+    <>
       <h1 class="home-lead">{view.allStale ? ALL_STALE : leadLine(view.count, lang)}</h1>
       <div class="cinemas-top">
         <CinemaMap cinemas={cinemas} />
         <nav aria-label={JUMP_TO}>
-          <ul class="cinema-names">
-            {cinemas.map((cinema) => (
-              <li key={cinema.id}>
-                <a href={`#${cinema.id}`}>
-                  <CinemaIcon chain={cinema.chain} code={cinema.code} size={NAME_ICON} />
-                  {cinema.short_name}
-                </a>
-              </li>
-            ))}
-          </ul>
+          {view.groups.map((group) => (
+            <ul key={group.chain} class="cinema-names">
+              {group.cinemas.map(({ cinema }) => (
+                <li key={cinema.id}>
+                  <a href={`#${cinema.id}`}>
+                    <CinemaIcon chain={cinema.chain} code={cinema.code} size={NAME_ICON} />
+                    {cinema.short_name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ))}
         </nav>
       </div>
       {view.groups.map((group) => (
@@ -62,17 +65,16 @@ export function cinemasPage(
             {chainHeading(group.chain)}
           </h2>
           {group.cinemas.map((entry) => (
-            <CinemaEntry key={entry.cinema.id} lang={lang} {...entry} />
+            <CinemaEntry key={entry.cinema.id} lang={lang} allStale={view.allStale} {...entry} />
           ))}
         </section>
       ))}
-    </div>,
+    </>,
   );
 }
 
 function CinemaMap({ cinemas }: { cinemas: Cinema[] }) {
   const map = cinemaMap(cinemas, MAP.width, MAP.height, MAP.pin);
-  const byId = new Map(cinemas.map((c) => [c.id, c]));
   return (
     <svg
       class="cinema-map"
@@ -87,12 +89,10 @@ function CinemaMap({ cinemas }: { cinemas: Cinema[] }) {
         <path key={d} class="map-park" d={d} />
       ))}
       <path class="map-sea" d={map.sea} />
-      {map.pins.map((pin) => {
-        const cinema = byId.get(pin.id);
-        if (cinema === undefined) return null;
+      {map.pins.map(({ cinema, x, y }) => {
         const corner = (n: number) => (n - MAP.pin / 2).toFixed(1);
         return (
-          <g key={pin.id} transform={`translate(${corner(pin.x)} ${corner(pin.y)})`}>
+          <g key={cinema.id} transform={`translate(${corner(x)} ${corner(y)})`}>
             <CinemaIcon chain={cinema.chain} code={cinema.code} size={MAP.pin} />
           </g>
         );
@@ -106,9 +106,10 @@ interface EntryProps {
   films: Film[];
   englishOnly: boolean;
   lang: Lang;
+  allStale: boolean;
 }
 
-function CinemaEntry({ cinema, films, englishOnly, lang }: EntryProps) {
+function CinemaEntry({ cinema, films, englishOnly, lang, allStale }: EntryProps) {
   const query = lang === "all" ? "?lang=all" : "";
   return (
     <article class="cinema" id={cinema.id}>
@@ -122,6 +123,7 @@ function CinemaEntry({ cinema, films, englishOnly, lang }: EntryProps) {
         {englishOnly && <p class="card-meta">{ENGLISH_ONLY}</p>}
         <p class="cinema-links">
           <a class="button" href={directionsUrl(cinema)}>
+            <LineIcon name="pin" />
             {DIRECTIONS} ↗
           </a>
           <a class="button" href={cinema.website_url}>
@@ -129,9 +131,7 @@ function CinemaEntry({ cinema, films, englishOnly, lang }: EntryProps) {
           </a>
         </p>
       </div>
-      {films.length === 0 ? (
-        <p class="quiet">{nothingListed(lang)}</p>
-      ) : (
+      {films.length > 0 ? (
         <ul class="cinema-posters">
           {films.map((film) => (
             <li key={film.id}>
@@ -141,6 +141,8 @@ function CinemaEntry({ cinema, films, englishOnly, lang }: EntryProps) {
             </li>
           ))}
         </ul>
+      ) : (
+        !allStale && <p class="quiet">{nothingListed(lang)}</p>
       )}
     </article>
   );

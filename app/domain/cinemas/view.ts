@@ -57,8 +57,3 @@ export function cinemasView(doc: Listings, now: Date, lang: Lang): CinemasView {
     groups,
   };
 }
-
-/** Google Maps directions to the cinema's place. */
-export function directionsUrl(cinema: Pick<Cinema, "name" | "place_id">): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(cinema.name)}&destination_place_id=${encodeURIComponent(cinema.place_id)}`;
-}
