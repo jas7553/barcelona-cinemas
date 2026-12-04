@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: Barcelona This Week — refresh Lambdas, and a render Lambda behind CloudFront
+Description: Barcelona This Week — a refresh Lambda, and a render Lambda behind CloudFront
 
 Parameters:
 
@@ -16,8 +16,6 @@ Globals:
     Runtime: nodejs24.x
     Architectures:
       - arm64    # Graviton2: ~20% cheaper, faster cold start than x86_64.
-    Timeout: 30
-    MemorySize: 1024
     # Environment variables are set on each function, not here, so that
     # any future functions don't inherit app-specific config by accident.
 
@@ -117,8 +115,8 @@ Resources:
       # enrichment ~40 s; the run stops starting TMDb lookups well before the
       # limit, so a slow TMDb can't run the clock out.
       Timeout: 300
-      # 1024 MB buys the CPU cheerio's
-      # parsing wants, and four short runs a day stay in the free tier.
+      # 1024 MB buys the CPU cheerio's parsing wants, and four short runs a day
+      # stay in the free tier.
       MemorySize: 1024
       # One run at a time: two would interleave their state and document writes.
       ReservedConcurrentExecutions: 1

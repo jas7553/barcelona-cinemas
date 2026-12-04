@@ -1,4 +1,4 @@
-# Only app/ and the new config files are formatted; everything else is legacy.
+# Only app/ and the config files are formatted.
 /*
 !/app
 !/eslint.app.config.js

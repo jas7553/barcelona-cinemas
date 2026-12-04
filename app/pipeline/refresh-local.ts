@@ -6,7 +6,7 @@
  * `sourceConfigFromEnv`); a recording's `case.json`, when it has one, supplies the instant and the
  * narrowing it was recorded with. Log events go to stderr, the summary to stdout.
  *
- *   npm run refresh:local [-- --replay <recording-dir>] [--out <file>] [--state-out <file>]
+ *   npm run refresh:local -- [--replay <recording-dir>] [--out <file>] [--state-out <file>]
  */
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

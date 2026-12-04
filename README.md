@@ -44,7 +44,7 @@ npm run serve
 Other commands:
 
 - `npm run fixture -- <out.json> [--now <ISO-8601>|late-night] [--state all-stale]` writes the fixture document.
-- `npm run refresh:local [-- --replay <recording-dir>] [--out <file>] [--state-out <file>]` runs the pipeline from a cold start and stores nothing. It reads `LISTINGS_FEED_URL`, `SECONDARY_LISTINGS_URL` and `TMDB_API_KEY` from the environment or from `.env`. With one unset, that source reports "not configured", or TMDb is skipped. Serve its output with `npm run serve -- --doc <file>`.
+- `npm run refresh:local -- [--replay <recording-dir>] [--out <file>] [--state-out <file>]` runs the pipeline from a cold start and stores nothing. It reads `LISTINGS_FEED_URL`, `SECONDARY_LISTINGS_URL` and `TMDB_API_KEY` from the environment or from `.env`. With one unset, that source reports "not configured", or TMDb is skipped; a replay needs `TMDB_API_KEY` set to any value to replay TMDb. Serve its output with `npm run serve -- --doc <file>`.
 - `npm run record -- [--max-lookups <n>] [<out-dir>]` records the live sources' HTTP for replay in tests. It reads the same variables.
 - `npm run ranking -- <doc>` prints Home's relevance ranking for a document.
 
@@ -60,9 +60,11 @@ Other commands:
 
 Layout and font checks only count on Linux. CI runs them in the Playwright container.
 
+The pre-commit hooks run `npm run check` and cfn-lint from `.venv`: `python3 -m venv .venv && .venv/bin/pip install pre-commit cfn-lint==1.56.1 && .venv/bin/pre-commit install`.
+
 ## Deployment
 
-The owner runs `./deploy.sh` (`./deploy.sh --guided` the first time). It needs AWS credentials and SAM. The sources' secrets and the TMDb key are in SSM Parameter Store under `/barcelona-movie-db/`. The script:
+The owner runs `./deploy.sh` (`./deploy.sh --guided` the first time). It needs AWS credentials, SAM, Node after `npm ci`, and Python 3.11 or later (it reads `samconfig.toml`). The sources' secrets and the TMDb key are in SSM Parameter Store under `/barcelona-movie-db/`. The script:
 
 - validates `template.yaml`, builds the assets and the error page, and packages both Lambdas;
 - uploads the hashed assets and error page to the site bucket, never deleting old assets;
