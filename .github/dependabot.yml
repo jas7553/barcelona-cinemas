@@ -3,15 +3,6 @@ version: 2
 # rewrite, so bumps to the old code don't churn the cutover merge. Security
 # updates still arrive. Restore the limits after the cutover.
 updates:
-  - package-ecosystem: pip
-    directory: "/"
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 0
-    groups:
-      python:
-        patterns: ["*"]
-
   - package-ecosystem: npm
     directory: "/"
     schedule:
