@@ -18,7 +18,8 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 
 ## Open questions
 
-(none)
+- **Slice 9: VoiceOver pass (needs you).** Plan §4 row 9 asks for one keyboard and VoiceOver pass of Home and a film page. The keyboard walk is automated (`app/e2e/checks/focus.ts`, every page at 390 and 1440); VoiceOver needs a person. Recommendation: do it on your iPhone during the cutover walk (plan §5 step 2) rather than block the slice.
+- **Slice 9: Lighthouse.** Running `npx lighthouse` was blocked in this session. Measured instead with Playwright Chromium under Lighthouse's slow-4G + 4× CPU settings on a real-listings document; the numbers are in the PR. If you want the literal Lighthouse figure: `! npx -y lighthouse@12 <url> --only-categories=performance` against `npm run serve`.
 
 ## Decided
 
@@ -56,3 +57,8 @@ Already in place from earlier slices: axe (WCAG 2.2 AA tags) and a keyboard walk
 | T4 | Triage `BACKLOG.md` (local only): drop items about deleted code or fixed issues, keep live ones with current paths | `BACKLOG.md` | Every remaining item names code that exists | Mechanical (Sonnet) | 0 | with T1 |
 
 Manual (user): VoiceOver pass of Home and a film page (plan §4 row 9).
+
+**Log.**
+- T1 (deletion) also removed six alarms on the Python `BarcelonaMovieDatabase` metrics; the TypeScript `Refresh*Alarm`, `RefreshV2HeartbeatAlarm` and `RenderErrorAlarm` replace them. Kept: `deploy.sh`'s `python3` snippets that read `samconfig.toml` (no TOML parser in Node without a dependency).
+- T3 checks found Home's first poster was the LCP at ~3.0 s (390 px, slow 4G + 4× CPU, real listings), because phones fetched w780 and every eager poster competed. Added T5 (Opus): accurate `sizes`, no w780 on Home, `fetchpriority="high"` on the first poster, 2 eager. Now 1.7–1.9 s at phone widths. Also added the two layout tests the checklist found missing: Home column counts at 5 widths, film side column at 820 and 1180.
+- Review: no must or should fix. Fixed the cheap edge and complexity findings (dead template Globals, cfn-lint pinned to 1.56.1, `.node-version` (Node 22) deleted, README setup and deploy prerequisites). Parked: `sizes` drift at 600–775 px and below 368 px; first card without a poster; font-swap CLS at 360 px; all-caps TMDb title.
