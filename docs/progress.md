@@ -16,9 +16,11 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 | 8 Cinemas page | — | done | #198 |
 | 9 Checking the build + cleanup | — | done | #199 |
 
+**Cutover (2026-12-04).** `redesign` merged into `main` (#201) and deployed; `pre-redesign` tags the old `main` for rollback (plan §5). The first scheduled refresh (22:00 Madrid) succeeded: 107 films, all four providers, every alarm OK.
+
 ## Open questions
 
-- **Slice 9: VoiceOver pass (needs you).** Plan §4 row 9 asks for one keyboard and VoiceOver pass of Home and a film page. The keyboard walk is automated (`app/e2e/checks/focus.ts`, every page at 390 and 1440); VoiceOver needs a person. Recommendation: do it on your iPhone during the cutover walk (plan §5 step 2) rather than block the slice.
+- **Slice 9: VoiceOver pass (needs you).** Plan §4 row 9 asks for one keyboard and VoiceOver pass of Home and a film page. The keyboard walk is automated (`app/e2e/checks/focus.ts`, every page at 390 and 1440); VoiceOver needs a person. Still to do on the live site.
 
 ## Decided
 
