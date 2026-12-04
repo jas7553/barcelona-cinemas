@@ -1,0 +1,91 @@
+{
+  "films": [
+    {
+      "title": "Supergirl",
+      "showings": [
+        {
+          "cinema": "CinDiag",
+          "starts_at": "2026-06-29T16:00+02:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://www.cinesa.es/compra/butacas/?showtimeId=012-51716",
+          "labels": {
+            "version": "original",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          }
+        },
+        {
+          "cinema": "Malda",
+          "starts_at": "2026-06-29T16:00+02:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://www.cinesa.es/compra/butacas/?showtimeId=012-51716",
+          "labels": {
+            "version": "original",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          }
+        },
+        {
+          "cinema": "CinDiag",
+          "starts_at": "2026-06-29T21:10+02:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "premium_format": "imax",
+          "booking_url": "https://www.cinesa.es/compra/butacas/?showtimeId=012-51718",
+          "labels": {
+            "version": "original",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Imax"
+          }
+        },
+        {
+          "cinema": "Malda",
+          "starts_at": "2026-06-29T21:10+02:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "premium_format": "imax",
+          "booking_url": "https://www.cinesa.es/compra/butacas/?showtimeId=012-51718",
+          "labels": {
+            "version": "original",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Imax"
+          }
+        }
+      ]
+    }
+  ],
+  "requests": [
+    "https://www.sensacine.com/_/showtimes/theater-E0381/d-2026-06-29/",
+    "https://www.sensacine.com/_/showtimes/theater-E0381/d-2026-06-30/",
+    "https://www.sensacine.com/_/showtimes/theater-E0682/d-2026-06-29/",
+    "https://www.sensacine.com/_/showtimes/theater-E0682/d-2026-06-30/"
+  ],
+  "events": [
+    {
+      "level": "warn",
+      "event": "sensacine_page_failed",
+      "provider": "sensacine",
+      "cinema": "CinDiag",
+      "date": "2026-06-29",
+      "error": "HttpError: HTTP 503 from https://www.sensacine.com/_/showtimes/theater-E0381/d-2026-06-29/"
+    },
+    {
+      "level": "warn",
+      "event": "provider_partial_failure",
+      "provider": "sensacine",
+      "kind": "pages",
+      "failed_count": 1,
+      "total_count": 4
+    }
+  ]
+}

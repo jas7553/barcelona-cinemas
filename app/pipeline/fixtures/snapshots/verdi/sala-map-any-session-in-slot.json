@@ -1,0 +1,42 @@
+{
+  "films": [
+    {
+      "title": "Obsession",
+      "imdb_id": "tt12345678",
+      "showings": [
+        {
+          "cinema": "VP",
+          "starts_at": "2026-06-28T20:30+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/800001/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          }
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-06-29T20:30+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/800002/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          }
+        }
+      ]
+    }
+  ],
+  "requests": [
+    "https://barcelona.cines-verdi.com/cartellera",
+    "https://barcelona.cines-verdi.com/obsession"
+  ],
+  "events": [
+    {
+      "level": "info",
+      "event": "verdi_sala_map_seeded",
+      "provider": "verdi",
+      "session_count": 1
+    }
+  ]
+}

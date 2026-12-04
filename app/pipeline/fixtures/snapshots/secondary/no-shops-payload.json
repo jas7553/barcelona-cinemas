@@ -1,0 +1,10 @@
+{
+  "error": {
+    "name": "ProviderParseError",
+    "message": "Could not find window.shops payload on listings page"
+  },
+  "requests": [
+    "https://secondary.example.test/listings"
+  ],
+  "events": []
+}

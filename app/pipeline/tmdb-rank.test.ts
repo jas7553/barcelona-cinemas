@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   backsStandIn,
@@ -23,18 +24,10 @@ interface RankCase {
   details?: unknown[];
 }
 
-describe("TMDb ranking parity with Python", () => {
+describe("TMDb ranking, replaying the recorded cases", () => {
   const cases = readdirSync(new URL("recorded/inline/tmdb-rank/", FIXTURES)).sort();
 
-  it("has a golden for every recorded case, and a case for every golden", () => {
-    const goldens = readdirSync(new URL("goldens/inline/tmdb-rank/", FIXTURES))
-      .map((file) => file.replace(/\.json$/, ""))
-      .sort();
-    expect(cases).toEqual(goldens);
-    expect(cases.length).toBeGreaterThan(0);
-  });
-
-  it.each(cases)("%s", (name) => {
+  it.each(cases)("%s", async (name) => {
     const { today, title, results, year, details } = readJson(
       `recorded/inline/tmdb-rank/${name}/case.json`,
     ) as RankCase;
@@ -49,7 +42,9 @@ describe("TMDb ranking parity with Python", () => {
     if (details !== undefined) {
       actual.inSpanishFirstRun = details.map((d) => inSpanishFirstRun(Detail.parse(d), today));
     }
-    expect(actual).toEqual(readJson(`goldens/inline/tmdb-rank/${name}.json`));
+    await expect(`${JSON.stringify(actual, null, 2)}\n`).toMatchFileSnapshot(
+      fileURLToPath(new URL(`snapshots/tmdb-rank/${name}.json`, FIXTURES)),
+    );
   });
 });
 

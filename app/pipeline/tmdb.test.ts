@@ -5,16 +5,11 @@ import { FetchError } from "./errors.ts";
 import type { Fetcher, FetchResponse } from "./http.ts";
 import type { Logger, LogFields } from "./log.ts";
 import { reconcile } from "./reconcile.ts";
-import { replayFetcher, stripCredentials } from "./recordings.ts";
+import { replay } from "./providers/testFetcher.ts";
+import { stripCredentials } from "./recordings.ts";
 import { parseRegistry } from "./registry.ts";
 import { liveSources } from "./sources.ts";
-import {
-  canonicalPython,
-  previousFromPython,
-  scrapedFromPython,
-  toCanonicalPython,
-} from "./testing/python.ts";
-import { enrich, TMDB_MATCH_VERSION, type EnrichedFilm, type PreviousEnrichment } from "./tmdb.ts";
+import { enrich, TMDB_MATCH_VERSION, type PreviousEnrichment } from "./tmdb.ts";
 import type { PipelineContext, ScrapedFilm } from "./types.ts";
 
 const FIXTURES = new URL("./fixtures/", import.meta.url);
@@ -51,120 +46,45 @@ function tracking(inner: Fetcher): { fetcher: Fetcher; requests: string[] } {
 
 interface TmdbCase {
   now: string;
-  movies: unknown[];
-  cached?: unknown[];
+  movies: ScrapedFilm[];
+  cached?: PreviousEnrichment[];
   reconcileFirst?: boolean;
 }
 
-interface TmdbGolden {
-  collected: unknown[] | null;
-  enriched: unknown[];
-  reconciled: unknown[];
-  stats: unknown;
-  requests: string[];
-  events: LogFields[];
-}
-
-type Match = Record<"title" | "tmdb_id" | "english_title" | "imdb_id" | "year", unknown>;
-
-function match(film: EnrichedFilm): Match {
-  return {
-    title: film.title,
-    tmdb_id: film.tmdb_id ?? null,
-    english_title: film.english_title ?? null,
-    imdb_id: film.imdb_id ?? null,
-    year: film.year ?? null,
-  };
-}
-
-/** A film without what Python never had: popularity, and the stamp on a miss. */
-function withoutTsOnly(film: EnrichedFilm): EnrichedFilm {
-  const legacy = { ...film };
-  delete legacy.popularity;
-  if (legacy.tmdb_id === undefined) {
-    delete legacy.enriched_at;
-    delete legacy.tmdb_match_version;
-  }
-  return legacy;
-}
-
-/** The match version Python stamps. */
-const PYTHON_MATCH_VERSION = 4;
-
-/**
- * A Python film with its match version read as the current one: the goldens hold rules the current
- * version kept, so a match Python made under its rules is current.
- */
-function current(raw: unknown): unknown {
-  const film = raw as Record<string, unknown>;
-  return film["tmdb_match_version"] === PYTHON_MATCH_VERSION
-    ? { ...film, tmdb_match_version: TMDB_MATCH_VERSION }
-    : film;
-}
-
-/** Counts Python never had, zero without a cap or a details refresh. */
-const TS_ONLY_STATS = { tmdb_deferred_count: 0, tmdb_details_refreshed_count: 0 };
-
-/** Cases whose rule the port has since changed on purpose, and where the new rule is tested. */
-const SUPERSEDED: Readonly<Record<string, string>> = {
-  "match-from-older-rules-is-looked-up-again":
-    "the source's imdb id now overrules a lone title match (slice 3): 'against the source's imdb id'",
-};
-
-describe("TMDb enrichment parity with Python", () => {
-  const recorded = readdirSync(new URL("recorded/inline/tmdb/", FIXTURES)).sort();
-  const cases = recorded.filter((name) => !(name in SUPERSEDED));
-
-  it("supersedes only recorded cases", () => {
-    for (const name of Object.keys(SUPERSEDED)) expect(recorded).toContain(name);
-  });
-  const matches = readJson("goldens/inline/tmdb-matches.json") as Record<string, Match[]>;
-
-  it("has a golden for every recorded case, and a case for every golden", () => {
-    const goldens = readdirSync(new URL("goldens/inline/tmdb/", FIXTURES))
-      .map((file) => file.replace(/\.json$/, ""))
-      .sort();
-    expect(recorded).toEqual(goldens);
-    expect(Object.keys(matches).sort()).toEqual(recorded);
-    expect(cases.length).toBeGreaterThan(0);
-  });
+describe("TMDb enrichment, replaying the recorded cases", () => {
+  const cases = readdirSync(new URL("recorded/inline/tmdb/", FIXTURES)).sort();
 
   it.each(cases)("%s", async (name) => {
     const dir = `recorded/inline/tmdb/${name}/`;
     const input = readJson(`${dir}case.json`) as TmdbCase;
-    const golden = readJson(`goldens/inline/tmdb/${name}.json`) as TmdbGolden;
-    const { fetcher, requests } = tracking(replayFetcher(fileURLToPath(new URL(dir, FIXTURES))));
-    // Python's warnings are plain log lines the goldens don't hold; its structured events are info.
-    const { log, events } = captureLog();
+    const replayed = replay(fileURLToPath(new URL(dir, FIXTURES)));
+    const { fetcher, requests } = tracking(replayed.fetcher);
+    const { log, events, warnings } = captureLog();
     const ctx: PipelineContext = { fetcher, now: new Date(input.now), registry, log };
 
-    let films = input.movies.map(scrapedFromPython);
-    if (input.reconcileFirst) {
-      films = reconcile(films, { stage: "collection", log });
-      expect(films.map(toCanonicalPython)).toEqual(golden.collected?.map(canonicalPython));
-    } else {
-      expect(golden.collected).toBeNull();
-    }
-    const result = await enrich(films, ctx, {
-      apiKey: "parity-test-key",
-      previous: (input.cached ?? []).map((raw) => previousFromPython(current(raw))),
-      // The goldens were made with Python's HTTP session replaced under its retry adapter.
+    const collected = input.reconcileFirst
+      ? reconcile(input.movies, { stage: "collection", log })
+      : undefined;
+    const result = await enrich(collected ?? input.movies, ctx, {
+      apiKey: "replay-test-key",
+      previous: input.cached ?? [],
       retry: { delaysMs: [] },
     });
     const reconciled = reconcile(result.films, { stage: "post_enrichment", log });
+    expect(replayed.unrecorded).toEqual([]);
 
-    expect(requests).toEqual(golden.requests);
-    const legacy = (films: EnrichedFilm[]) => films.map(withoutTsOnly).map(toCanonicalPython);
-    const expected = (films: unknown[]) => films.map((raw) => canonicalPython(current(raw)));
-    expect(legacy(result.films)).toEqual(expected(golden.enriched));
-    expect(legacy(reconciled)).toEqual(expected(golden.reconciled));
-    expect(result.stats).toEqual({ ...(golden.stats as object), ...TS_ONLY_STATS });
-    expect(events).toEqual(
-      golden.events.map((fields) =>
-        fields["event"] === "tmdb_enrichment_summary" ? { ...fields, ...TS_ONLY_STATS } : fields,
-      ),
+    const snapshot = {
+      ...(collected && { collected }),
+      enriched: result.films,
+      reconciled,
+      stats: result.stats,
+      requests,
+      events,
+      warnings,
+    };
+    await expect(`${JSON.stringify(snapshot, null, 2)}\n`).toMatchFileSnapshot(
+      fileURLToPath(new URL(`snapshots/tmdb/${name}.json`, FIXTURES)),
     );
-    expect(result.films.map(match)).toEqual(matches[name]);
   });
 });
 

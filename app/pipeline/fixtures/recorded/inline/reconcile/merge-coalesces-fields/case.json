@@ -13,112 +13,60 @@
   "movies": [
     {
       "title": "Dune",
-      "tmdb_id": null,
       "imdb_id": "tt1",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     },
     {
       "title": "Dune: Part One",
-      "tmdb_id": null,
       "imdb_id": "tt1",
       "year": 2021,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     },
     {
       "title": "Encuentros en la tercera fase",
-      "tmdb_id": null,
       "imdb_id": "tt0075860",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [],
-      "english_title": "Close Encounters of the Third Kind"
+      "english_title": "Close Encounters of the Third Kind",
+      "showings": []
     },
     {
       "title": "Encuentros en la tercera fase",
-      "tmdb_id": null,
       "imdb_id": "tt0075860",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     },
     {
       "title": "Rated Zero",
-      "tmdb_id": null,
       "imdb_id": "tt3",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": 0.0,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [],
+      "rating": 0,
       "vote_count": 0,
       "enriched_at": "2026-07-23T10:00:00+00:00",
-      "tmdb_match_version": 2
+      "tmdb_match_version": 2,
+      "showings": []
     },
     {
       "title": "Rated Zero Extended",
       "tmdb_id": 3,
       "imdb_id": "tt3",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": 7.0,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [],
+      "backdrop_url": "b",
+      "trailer_url": "t",
+      "tagline": "g",
+      "rating": 7,
       "vote_count": 50,
+      "original_lang": "en",
       "director": "D",
       "cast": [
         "A"
       ],
-      "backdrop_url": "b",
-      "trailer_url": "t",
-      "tagline": "g",
-      "original_lang": "en"
+      "showings": []
     },
     {
       "title": "Plain",
-      "tmdb_id": null,
       "imdb_id": "tt4",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     },
     {
       "title": "Plain",
-      "tmdb_id": null,
       "imdb_id": "tt4",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     }
   ]
 }

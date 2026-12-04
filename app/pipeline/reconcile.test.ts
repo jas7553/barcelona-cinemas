@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import type { Logger, LogFields } from "./log.ts";
 import { secondaryProvider } from "./providers/secondary.ts";
@@ -13,7 +14,6 @@ import {
   sameFilm,
   type ReconcileStage,
 } from "./reconcile.ts";
-import { canonicalPython, filmFromPython, toCanonicalPython } from "./testing/python.ts";
 import type { ScrapedFilm, ScrapedShowing } from "./types.ts";
 
 const FIXTURES = new URL("./fixtures/", import.meta.url);
@@ -33,54 +33,24 @@ function captureLog(): { log: Logger; events: LogFields[] } {
 }
 
 interface ReconcileCase {
-  movies: unknown[];
+  movies: ScrapedFilm[];
   stage?: ReconcileStage;
 }
 
-interface ReconcileGolden {
-  result: unknown[];
-  events: LogFields[];
-}
-
-describe("reconcile parity with Python", () => {
+describe("reconcile, replaying the recorded cases", () => {
   const cases = readdirSync(new URL("recorded/inline/reconcile/", FIXTURES)).sort();
 
-  it("has a golden for every recorded case, and a case for every golden", () => {
-    const goldens = readdirSync(new URL("goldens/inline/reconcile/", FIXTURES))
-      .map((file) => file.replace(/\.json$/, ""))
-      .sort();
-    expect(cases).toEqual(goldens);
-    expect(cases.length).toBeGreaterThan(0);
-  });
-
-  it.each(cases)("%s", (name) => {
+  it.each(cases)("%s", async (name) => {
     const { movies, stage } = readJson(
       `recorded/inline/reconcile/${name}/case.json`,
     ) as ReconcileCase;
-    const golden = readJson(`goldens/inline/reconcile/${name}.json`) as ReconcileGolden;
     const { log, events } = captureLog();
 
-    const result = reconcile(movies.map(filmFromPython), stage && { stage, log });
+    const films = reconcile(movies, stage && { stage, log });
 
-    expect(result.map(toCanonicalPython)).toEqual(golden.result.map(canonicalPython));
-    expect(events).toEqual(golden.events);
-  });
-
-  it("matches the live recording's collection-stage reconcile", () => {
-    const set = "goldens/live-2026-11-24";
-    const provided = [
-      ...(readJson(`${set}/verdi.json`) as unknown[]),
-      ...(readJson(`${set}/sensacine.json`) as unknown[]),
-    ];
-    const golden = readJson(`${set}/reconciled.json`) as unknown[];
-    expect(golden.length).toBeGreaterThan(0);
-
-    const result = reconcile(provided.map(filmFromPython), {
-      stage: "collection",
-      log: captureLog().log,
-    });
-
-    expect(result.map(toCanonicalPython)).toEqual(golden.map(canonicalPython));
+    await expect(`${JSON.stringify({ films, events }, null, 2)}\n`).toMatchFileSnapshot(
+      fileURLToPath(new URL(`snapshots/reconcile/${name}.json`, FIXTURES)),
+    );
   });
 });
 
@@ -98,7 +68,7 @@ const film = (title: string, fields: Partial<ScrapedFilm> = {}): ScrapedFilm => 
 });
 
 describe("normalizeTitle", () => {
-  it("folds case as Python's casefold does, beyond ASCII", () => {
+  it("folds case beyond ASCII", () => {
     expect(normalizeTitle("Die Weiße Rose")).toBe(normalizeTitle("DIE WEISSE ROSE"));
     expect(normalizeTitle("ΟΔΥΣΣΕΑΣ")).toBe("οδυσσεασ");
   });

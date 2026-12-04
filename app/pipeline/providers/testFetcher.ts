@@ -2,6 +2,7 @@
 import { FetchError } from "../errors.ts";
 import type { Fetcher, FetchResponse } from "../http.ts";
 import type { Logger } from "../log.ts";
+import { replayFetcher, UnrecordedRequestError } from "../recordings.ts";
 import { parseRegistry } from "../registry.ts";
 import type { ProviderContext } from "../types.ts";
 
@@ -80,5 +81,24 @@ export function context(
     log: recordingLogger().log,
     previousFilms: [],
     ...overrides,
+  };
+}
+
+/** `replayFetcher(dir)`, listing the URLs it has no recording for: the code under test may swallow the error. */
+export function replay(dir: string): { fetcher: Fetcher; unrecorded: string[] } {
+  const inner = replayFetcher(dir);
+  const unrecorded: string[] = [];
+  return {
+    unrecorded,
+    fetcher: {
+      async get(url, options) {
+        try {
+          return await inner.get(url, options);
+        } catch (error) {
+          if (error instanceof UnrecordedRequestError) unrecorded.push(url);
+          throw error;
+        }
+      },
+    },
   };
 }

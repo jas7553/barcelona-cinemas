@@ -1,0 +1,40 @@
+{
+  "films": [
+    {
+      "title": "Dune: Part One",
+      "imdb_id": "tt1",
+      "year": 2021,
+      "showings": []
+    },
+    {
+      "title": "Encuentros en la tercera fase",
+      "imdb_id": "tt0075860",
+      "showings": [],
+      "english_title": "Close Encounters of the Third Kind"
+    },
+    {
+      "title": "Rated Zero Extended",
+      "tmdb_id": 3,
+      "imdb_id": "tt3",
+      "backdrop_url": "b",
+      "trailer_url": "t",
+      "tagline": "g",
+      "rating": 0,
+      "vote_count": 0,
+      "original_lang": "en",
+      "director": "D",
+      "cast": [
+        "A"
+      ],
+      "showings": [],
+      "enriched_at": "2026-07-23T10:00:00+00:00",
+      "tmdb_match_version": 2
+    },
+    {
+      "title": "Plain",
+      "imdb_id": "tt4",
+      "showings": []
+    }
+  ],
+  "events": []
+}

@@ -1,0 +1,53 @@
+{
+  "films": [
+    {
+      "title": "Obsession",
+      "imdb_id": "tt12345678",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-28T18:00+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/320001/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLÀ"
+          }
+        }
+      ]
+    }
+  ],
+  "requests": [
+    "https://barcelona.cines-verdi.com/cartellera",
+    "https://barcelona.cines-verdi.com/four",
+    "https://barcelona.cines-verdi.com/obsession",
+    "https://barcelona.cines-verdi.com/three",
+    "https://barcelona.cines-verdi.com/two",
+    "https://verdibcn.admit-one.eu/seats/320001/",
+    "https://verdibcn.admit-one.eu/seats/320002/",
+    "https://verdibcn.admit-one.eu/seats/320003/"
+  ],
+  "events": [
+    {
+      "level": "info",
+      "event": "verdi_sala_map_seeded",
+      "provider": "verdi",
+      "session_count": 0
+    },
+    {
+      "level": "warn",
+      "event": "verdi_film_page_failed",
+      "provider": "verdi",
+      "slug": "/four",
+      "error": "HttpError: HTTP 500 from https://barcelona.cines-verdi.com/four"
+    },
+    {
+      "level": "warn",
+      "event": "provider_partial_failure",
+      "provider": "verdi",
+      "kind": "film pages",
+      "failed_count": 1,
+      "total_count": 4
+    }
+  ]
+}

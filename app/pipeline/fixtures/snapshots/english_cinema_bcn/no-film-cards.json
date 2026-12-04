@@ -1,0 +1,10 @@
+{
+  "error": {
+    "name": "ProviderParseError",
+    "message": "Could not find film listing cards on page"
+  },
+  "requests": [
+    "https://listings.example.test/films"
+  ],
+  "events": []
+}

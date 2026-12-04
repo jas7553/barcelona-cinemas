@@ -1,0 +1,73 @@
+{
+  "films": [
+    {
+      "title": "Project Hail Mary",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-03-28T18:00+01:00",
+          "version": "original"
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-03-28T18:00+01:00",
+          "version": "original"
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-03-29T20:30+02:00",
+          "version": "original",
+          "premium_format": "imax",
+          "labels": {
+            "format": "IMAX"
+          }
+        },
+        {
+          "cinema": "CinDiag",
+          "starts_at": "2026-03-28T21:00+01:00",
+          "version": "original",
+          "premium_format": "imax",
+          "labels": {
+            "format": "IMAX"
+          }
+        },
+        {
+          "cinema": "Sarrià",
+          "starts_at": "2026-03-30T19:15+02:00",
+          "version": "original"
+        }
+      ]
+    },
+    {
+      "title": "Dune: Part Three",
+      "showings": [
+        {
+          "cinema": "CinDiag",
+          "starts_at": "2026-03-31T17:45+02:00",
+          "version": "original"
+        },
+        {
+          "cinema": "Zumzeig",
+          "starts_at": "2026-03-31T22:30+02:00",
+          "version": "original"
+        }
+      ]
+    }
+  ],
+  "requests": [
+    "https://listings.example.test/films",
+    "https://listings.example.test/m/dune-part-three/in-english-in-barcelona",
+    "https://listings.example.test/m/ghost-film",
+    "https://listings.example.test/m/project-hail-mary/in-english-in-barcelona"
+  ],
+  "events": [
+    {
+      "level": "warn",
+      "event": "unrecognized_cinema_names",
+      "provider": "english_cinema_bcn",
+      "names": [
+        "Nonexistent Cinema"
+      ]
+    }
+  ]
+}

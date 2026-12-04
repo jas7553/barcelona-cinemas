@@ -1,0 +1,10 @@
+{
+  "error": {
+    "name": "ProviderParseError",
+    "message": "Could not decode shops payload"
+  },
+  "requests": [
+    "https://secondary.example.test/listings"
+  ],
+  "events": []
+}

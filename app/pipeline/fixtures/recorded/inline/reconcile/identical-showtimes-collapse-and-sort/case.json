@@ -8,81 +8,48 @@
   "movies": [
     {
       "title": "Dune",
-      "tmdb_id": null,
       "imdb_id": "tt1",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [
+      "showings": [
         {
           "cinema": "Verdi",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-06-14",
-          "time": "20:00",
-          "language": "vo"
+          "starts_at": "2026-06-14T20:00+02:00",
+          "version": "original"
         },
         {
           "cinema": "Verdi",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-06-14",
-          "time": "18:00",
-          "language": "dub"
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "dubbed"
         },
         {
           "cinema": "Malda",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-06-14",
-          "time": "18:00"
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original"
         }
       ]
     },
     {
       "title": "Dune",
-      "tmdb_id": null,
       "imdb_id": "tt1",
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": [
+      "showings": [
         {
           "cinema": "Verdi",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-06-14",
-          "time": "20:00"
+          "starts_at": "2026-06-14T20:00+02:00",
+          "version": "original"
         },
         {
           "cinema": "Verdi",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-06-14",
-          "time": "18:00",
-          "language": "vo"
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original"
         },
         {
           "cinema": "Malda",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-06-14",
-          "time": "18:00",
-          "language": "vo"
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original"
         },
         {
           "cinema": "Verdi",
-          "neighborhood": "N",
-          "address": "A",
-          "date": "2026-06-14",
-          "time": "18:00",
-          "language": "dub"
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "dubbed"
         }
       ]
     }

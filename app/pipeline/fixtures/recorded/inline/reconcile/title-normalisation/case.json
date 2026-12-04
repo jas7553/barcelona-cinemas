@@ -8,39 +8,15 @@
   "movies": [
     {
       "title": "  The   DUNE  ",
-      "tmdb_id": null,
-      "imdb_id": null,
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     },
     {
       "title": "“The Dune”!",
-      "tmdb_id": null,
-      "imdb_id": null,
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     },
     {
       "title": "the dune",
-      "tmdb_id": null,
-      "imdb_id": null,
-      "year": null,
-      "poster_url": null,
-      "synopsis": null,
-      "rating": null,
-      "runtime_mins": null,
-      "genres": null,
-      "showtimes": []
+      "showings": []
     }
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "error": {
+    "name": "HttpError",
+    "message": "HTTP 503 from https://barcelona.cines-verdi.com/cartellera"
+  },
+  "requests": [
+    "https://barcelona.cines-verdi.com/cartellera"
+  ],
+  "events": []
+}

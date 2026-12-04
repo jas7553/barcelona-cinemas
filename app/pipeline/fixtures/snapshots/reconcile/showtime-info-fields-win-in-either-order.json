@@ -1,0 +1,101 @@
+{
+  "films": [
+    {
+      "title": "booking_url rich-first",
+      "imdb_id": "tt-booking_url-rich-first",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original",
+          "booking_url": "https://book"
+        }
+      ]
+    },
+    {
+      "title": "booking_url plain-first",
+      "imdb_id": "tt-booking_url-plain-first",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original",
+          "booking_url": "https://book"
+        }
+      ]
+    },
+    {
+      "title": "subtitle_lang rich-first",
+      "imdb_id": "tt-subtitle_lang-rich-first",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original",
+          "subtitle_lang": "es"
+        }
+      ]
+    },
+    {
+      "title": "subtitle_lang plain-first",
+      "imdb_id": "tt-subtitle_lang-plain-first",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original",
+          "subtitle_lang": "es"
+        }
+      ]
+    },
+    {
+      "title": "audio_lang rich-first",
+      "imdb_id": "tt-audio_lang-rich-first",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original",
+          "audio_lang": "en"
+        }
+      ]
+    },
+    {
+      "title": "audio_lang plain-first",
+      "imdb_id": "tt-audio_lang-plain-first",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original",
+          "audio_lang": "en"
+        }
+      ]
+    },
+    {
+      "title": "premium_format rich-first",
+      "imdb_id": "tt-premium_format-rich-first",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original",
+          "premium_format": "imax"
+        }
+      ]
+    },
+    {
+      "title": "premium_format plain-first",
+      "imdb_id": "tt-premium_format-plain-first",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original",
+          "premium_format": "imax"
+        }
+      ]
+    }
+  ],
+  "events": []
+}

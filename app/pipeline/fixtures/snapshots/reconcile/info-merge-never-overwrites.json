@@ -1,0 +1,19 @@
+{
+  "films": [
+    {
+      "title": "Dune",
+      "imdb_id": "tt1",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-06-14T18:00+02:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://first",
+          "premium_format": "imax"
+        }
+      ]
+    }
+  ],
+  "events": []
+}

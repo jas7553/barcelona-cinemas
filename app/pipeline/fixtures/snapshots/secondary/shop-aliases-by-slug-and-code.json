@@ -1,0 +1,17 @@
+{
+  "films": [],
+  "requests": [
+    "https://secondary.example.test/listings"
+  ],
+  "events": [
+    {
+      "level": "warn",
+      "event": "version_unknown",
+      "provider": "secondary",
+      "showing_count": 1,
+      "labels": {
+        "{\"audio\":\"Anglès\"}": 1
+      }
+    }
+  ]
+}
