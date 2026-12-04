@@ -227,7 +227,7 @@ The aim: a machine check, failing the build, for every brief rule that has broke
   - bfcache: Back restores from bfcache (Chromium `notRestoredReasons` empty)
 - **Budgets:** gzip sizes per page (HTML ≤ 60 KB, CSS ≤ 15 KB, JS ≤ 20 KB, though it'll be far less).
 
-**In slice 9:** **Lighthouse,** one run with mobile 4G throttling: LCP ≤ 1.5 s. It's Chrome, so a proxy; Safari is covered by manual checks.
+**In slice 9:** **Lighthouse,** one run with mobile 4G throttling: LCP within about 2 s, the brief's "usable within about two seconds" (changed from 1.5 s on 2026-12-04: real listings measure 2.0 s, the first poster sharing slow 4G with the web fonts; text paints at 0.9 s). It's Chrome, so a proxy; Safari is covered by manual checks.
 
 ### 7.3 Evals (repeatable quality measurements, not pass/fail on one example)
 

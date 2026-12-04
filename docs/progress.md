@@ -19,10 +19,10 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 ## Open questions
 
 - **Slice 9: VoiceOver pass (needs you).** Plan §4 row 9 asks for one keyboard and VoiceOver pass of Home and a film page. The keyboard walk is automated (`app/e2e/checks/focus.ts`, every page at 390 and 1440); VoiceOver needs a person. Recommendation: do it on your iPhone during the cutover walk (plan §5 step 2) rather than block the slice.
-- **Slice 9: Lighthouse.** Running `npx lighthouse` was blocked in this session. Measured instead with Playwright Chromium under Lighthouse's slow-4G + 4× CPU settings on a real-listings document; the numbers are in the PR. If you want the literal Lighthouse figure: `! npx -y lighthouse@12 <url> --only-categories=performance` against `npm run serve`.
 
 ## Decided
 
+- **LCP target (2026-12-04, user; slice 9).** About 2 s, the brief's figure, not the plan's 1.5 s. Lighthouse 12 mobile on real listings: LCP 2.0 s (the first poster), FCP 0.9 s, CLS 0, score 99 (#199, #200).
 - **Cinemas page (2026-12-04, user + slice 8).** English by default, `?lang=all` too; "English showings only" only under `?lang=all`; every registry cinema keeps an entry (no posters when nothing is listed). The map isn't interactive (brief: "one static map"; the name list does the jumping); legacy projection without labels, roads or distances, two fixed points frame the sea and Collserola. `mapsUrl` and `directionsUrl` live in `app/domain/maps.ts`. Registry wording uses curly apostrophes (it's site text). Wording drafted in `app/domain/cinemas/copy.ts`.
 
 - **Film page wording and styling (2026-12-01, user; slice 7).** Merged as drafted; all in `app/domain/film/copy.ts`: "Hiding 21 showings not in English." / "Show every language"; under `?lang=all` "Showing every language." / "Show English only"; "More showings may be added"; "No longer showing in Barcelona."; "No showings to list right now."; "dubbed" and "after midnight" after the cinema name. "Showing at" on toggles keep the outline with a filled Ink tick (not filled Ink: every cinema starts on); cinema names in showtimes are Ink, times Accent.
