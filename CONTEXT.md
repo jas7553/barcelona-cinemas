@@ -1,101 +1,49 @@
-# Barcelona Movie Database — Context
+# Barcelona This Week: domain language
 
-Domain language for the listings pipeline: how raw cinema feeds become the
-deduplicated, enriched movie data the site is rendered from.
+The terms the code uses. Rules live in the file named with each term. The spec is `docs/brief.md`.
+
+## Listings
+
+- **Film.** One title with at least one showing in the window. A matched film's id is its TMDb id; an unmatched film's id is a slug of its title (`app/pipeline/film-id.ts`, schema in `app/shared/listings.ts`).
+- **Unmatched film.** A film TMDb gave no match for. It is still listed, with its listed title and no poster, rating or genres (`app/pipeline/tmdb.ts`, `app/pipeline/document.ts`).
+- **Showing.** One film at one cinema at one start time, with a version, an audio language and a booking link when the listing has one (`app/shared/listings.ts`).
+- **Cinema.** A venue in the registry `cinemas.json`: name, short name, chain, code, neighborhood, place on the map. Read by `app/pipeline/registry.ts`. Cinemas with no showings still get an entry on the Cinemas page (`app/domain/cinemas/view.ts`).
+- **Chain.** A group of cinemas that share an icon shape and color. Their order is in `app/shared/chains.ts`.
+- **Event.** An opera, ballet, concert or live relay. The site lists films only, so events are dropped before the document is built (`app/pipeline/events.ts`).
+- **Window.** From today through the cinema's latest listed day, as a rolling window. The document holds 21 cinema days (`app/pipeline/document.ts`).
+- **Ended film.** A film kept in the document for 30 days after its last showing. Its page says "No longer showing in Barcelona." (`app/pipeline/document.ts`).
 
 ## Language
 
-**Listings**:
-The cached top-level payload — `fetched_at`, `stale`, and a list of **Movies**.
+- **Version.** Each showing is `original` or `dubbed`. Some sources name only the language heard; `app/pipeline/versions.ts` settles those from the film's original language on TMDb.
+- **Audio.** The language heard in the showing.
+- **English OV.** English original version: version `original` and audio `en`. Subtitled foreign films are not English OV (`app/shared/english.ts`). It is the default language filter; `?lang=all` shows everything (`app/domain/home/showings.ts`).
 
-**Movie**:
-One film, identified across feeds by its **canonical key**, carrying its
-**Showtimes** plus enrichment metadata.
+## Freshness
 
-**Showtime**:
-One screening of a **Movie** at one **Cinema** on a date/time, in a language
-(`vo` | `dub`), optionally with a booking link and a **Subtitle version**.
+- **checked_at.** When any of a cinema's sources last answered (`app/shared/listings.ts`).
+- **Stale.** A cinema whose `checked_at` is 36 hours old or more, or missing. Its showings are hidden rather than shown (`isStale`, `app/domain/home/showings.ts`).
+- **Updated line.** The footer's "Updated …" time, from the latest `checked_at` (`app/domain/updated.ts`).
+- **published_through.** The last day of a cinema's full programme. For a cinema only the English feed lists, it is a lower bound. Isolated presale showings may come after it (`app/shared/listings.ts`).
+- **Partly published day.** A day after some cinemas' `published_through`. It gets the quiet note "More showings may be added", never a page-wide warning (`app/domain/film/view.ts`).
 
-**Subtitle version**:
-The viewing-language axis of a **Showtime**, modelled as a normalized
-(`audio_lang`, `subtitle_lang`) pair and surfaced on the site as one badge.
-- `audio_lang`: `en` | `other` | absent (unknown).
-- `subtitle_lang`: `en` | `es` | `ca` | absent (unknown).
+## Time
 
-Taxonomy decision (the HITL gate for this feature):
-- The sources do **not** speak clean VO/VOSE/VOSC; the secondary feed gives a
-  free-text (audio, subtitle) pair in mixed Catalan/Spanish/English (e.g.
-  "Anglès" / "Español"), and the primary feed carries **no** subtitle data at
-  all. So the model is the pair, not a single 3-value code.
-- Badge derivation, for an English speaker: English audio is the site's
-  norm and gets **no badge**. Non-English audio gets its subtitle language:
-  **"English subtitles"**, **"Spanish subtitles"** or **"Catalan subtitles"**; with unknown
-  subtitles, **no badge** (requirements 6).
-- Unknown is never guessed. Empty/unrecognized source values and every
-  primary-feed showtime stay unknown and show no badge — absence of a badge
-  means "we don't know," not "no subtitles."
-- When both feeds report the same screening, **Reconciliation** keeps the copy
-  with the known subtitle (see `_showtime_info_score`).
+- **Cinema day.** The day a showing belongs to. It ends at 06:00 Madrid, so a 00:30 showing belongs to the day before, and the site's "today" turns over at 06:00 (`cinemaDay`, `app/shared/madrid.ts`; `today`, `app/domain/today.ts`).
+- **Afternoon, Evening, Late.** Columns of a film page's day rows: before 17:00, 17:00 to 20:59, and 21:00 on, including after midnight (`app/domain/film/view.ts`).
+- **Started.** A showing whose start has passed. Hidden from today's lists (`hasStarted`, `app/domain/home/showings.ts`).
 
-**Ended film**:
-A **Movie** that has dropped out of the listings. Kept in the cache (`ended`)
-and published (`ended_movies`) for 30 days after its `last_showing`, with no
-**Showtimes**, so a shared film link keeps rendering "No more showings" instead
-of a 404. A film that comes back is listed again, not ended.
+## Home
 
-**Provider**:
-A source of raw **Movies** scraped from one upstream feed. Implements
-`ListingsSource.fetch`.
-_Avoid_: scraper, source adapter (when you mean the concept, say Provider).
+- **Now showing.** Every listed film not in Last chance or Starting soon.
+- **Last chance.** The film's last showing still to start is today or tomorrow, and every cinema with one has published at least two days past it. Beats Starting soon.
+- **Starting soon.** Nothing today; the first showing is after today.
+- All three are decided in `app/domain/home/sections.ts`; their card notes are in `app/domain/home/copy.ts`.
+- **Relevance.** The default sort: a weighted rating blended with popularity (`app/domain/home/sort.ts`, `npm run ranking`).
+- **Query.** Filters live in the URL: language, date, genre, sort, seen (`app/render/home-query.ts`, `app/domain/home/query.ts`).
 
-**Enrichment**:
-Filling a **Movie**'s metadata (poster, year, rating, runtime, genres) from
-TMDb. Runs after **Reconciliation**.
+## Seen
 
-**Reconciliation**:
-Collapsing many raw **Movies** into one per identity — picking the display
-title, coalescing non-null fields, and deduping **Showtimes** while preserving
-booking links. The single home for "are these the same film, and how do we
-merge them."
-_Avoid_: merge, dedup, combine (these name steps inside Reconciliation, not
-the concept).
-
-**Same-movie**:
-The identity test for Reconciliation, a pairwise predicate: two **Movies** are
-the same film if both carry an `imdb_id` and they are equal, otherwise if their
-normalized titles are equal. Not a single key — a **Movie** with an imdb still
-matches a same-title **Movie** that lacks one (different Providers disagree on
-imdb presence).
-
-**Cinema**:
-A venue in the registry (`cinemas.json`). Its registry key equals
-`Showtime.cinema`; its `id` is the public **Theater** identifier (1:1 with the
-key).
-_Avoid_: theater (internal), venue.
-
-## Relationships
-
-- A **Provider** emits raw **Movies**; **Reconciliation** collapses them by the
-  **same-movie** test into one **Movie** each.
-- **Reconciliation** runs *before* **Enrichment**, so it arbitrates only
-  provider-known fields (title, imdb_id) plus **Showtimes**.
-- A **Movie** has many **Showtimes**; each **Showtime** names one **Cinema**.
-- The public API renames **Cinema** → Theater via its `id`.
-
-## Example dialogue
-
-> **Dev:** "Two **Providers** both list Dune — when do we merge them?"
-> **Domain expert:** "At **Reconciliation**, by the **same-movie** test. Equal
-> `imdb_id` when both have one, else equal normalized title. We merge their
-> **Showtimes** and keep whichever copy has the booking link."
-> **Dev:** "And the TMDb poster?"
-> **Domain expert:** "That's **Enrichment**, and it runs after — so
-> Reconciliation never sees a poster to arbitrate."
-
-## Flagged ambiguities
-
-- "merge" was used for three distinct things — cross-Provider movie merge,
-  intra-feed accumulation, and output showtime dedup. Resolved: all three are
-  **Reconciliation**; the verbs (merge/dedup) name internal steps only.
-- "theater" vs "cinema" — resolved: **Cinema** internally, Theater only in the
-  public API shape.
+- **Seen IDs.** Film ids stored on the device under `btw-seen` in `localStorage`. They fade a film and can hide it (`app/shared/seen.ts`, `app/client/seen.ts`).
+- **previous_ids.** Earlier ids of a film whose id changed, such as an unmatched film that TMDb later matched, kept so it stays one film. A film is seen under its id or any previous id. The old film address redirects (301) to the current one (`app/shared/listings.ts`, `app/pipeline/document.ts`, `app/render/router.ts`).
+- **Unknown film address.** A `/film/<id>/` matching no current id or previous id gets a 302 to Home (`app/render/router.ts`).

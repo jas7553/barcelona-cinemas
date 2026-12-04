@@ -1,175 +1,75 @@
-# Barcelona Movie Database
+# Barcelona This Week
 
-Small weekend project for tracking English-language movie showings in Barcelona.
+A site listing what's showing in Barcelona's cinemas over the coming weeks. It is built for one person on an iPhone, in English first. There are no accounts and no analytics. Films the visitor has seen are kept on the device only.
 
-It aggregates local showtimes from tracked listings providers, enriches them with TMDb metadata, and serves the result as a pre-rendered static MPA (one HTML page per route on S3 + CloudFront). A headless Lambda refreshes the data on a timer; there is no runtime read API.
+The spec is [`docs/brief.md`](docs/brief.md); the plan and its decisions are [`docs/plan.md`](docs/plan.md). Domain terms are in [`CONTEXT.md`](CONTEXT.md).
 
-## What It Does
+## How it works
 
-- Aggregates showtimes for tracked cinemas.
-- Enriches movies with TMDb metadata such as runtime, genres, rating, and synopsis.
-- Serves cached data so normal page loads do not trigger live data fetching.
-- Shows an age banner when the pages are more than a day old, instead of refreshing in-band.
+1. **Refresh.** A scheduled Lambda (`app/pipeline/`) runs four times a day. It reads the cinema sources, matches films on TMDb, and writes one document, `v2/listings.json`, to S3. A failed run leaves the previous document in place.
+2. **Document.** The document is the only contract between the two halves. Its schema is in `app/shared/listings.ts`.
+3. **Renderer.** A Lambda behind CloudFront (`app/render/`) reads the document and renders each page per request, as HTML with no hydration. Pages are not cached at the edge. Hashed assets are served from S3.
+4. **Browser.** About 2 KB of script (`app/client/`) handles the filters and the seen toggle. Every page works without it.
 
-## Architecture
+## Layout of `app/`
 
-```text
-Scheduler (2×/day) -> ApiFunction (app.py) -> pipeline.py -> cache + data/listings.json (S3)
-                                             |- providers/listings_provider.py    |
-                                             |- enricher.py                       v
-                                             |- validation.py            SsgFunction (Node) re-renders
-                                             `- cache.py                 every HTML page + invalidates CF
+| Directory | Holds |
+| --- | --- |
+| `shared/` | Zod schemas for the document, chains, Madrid time helpers |
+| `domain/` | Pure rules: sections, filters, showtimes, the Cinemas map |
+| `pipeline/` | Providers, TMDb matching, reconcile, document builder, Refresh Lambda, evals |
+| `render/` | Router, pages, styles, fonts, build, Render Lambda |
+| `client/` | The browser script |
+| `fixture/` | Generates a sample document |
+| `e2e/` | Playwright tests, screenshots and size budgets |
+| `lint/` | Custom lint rules for the guardrails in plan section 7 |
+
+`cinemas.json` at the root is the registry of cinemas.
+
+## Local setup
+
+Node 24 (see `.nvmrc`), then:
+
+```sh
+npm ci
+npm run serve
 ```
 
-Refresh flow (no runtime read API — pages are pre-rendered):
+`npm run serve` builds the assets and serves the site on port 3000 (`E2E_PORT` or `PORT` change it). Flags go after `--`:
 
-- An EventBridge Scheduler schedule (twice a day, Madrid time) invokes the headless `ApiFunction`, which runs `pipeline.force_refresh()`.
-- The refresh writes the cache, publishes the public `data/listings.json` to the frontend bucket, and invokes `SsgFunction` to re-render every page and invalidate CloudFront.
-- Each page embeds its own data as inert JSON, so normal page loads never fetch — first paint shows real content.
-- A failed refresh leaves the previously rendered pages serving (stale-while-revalidate); pages more than a day old show an age banner, computed client-side from `generated_at`.
+- `--doc <listings.json>` serves a given document. The default is the fixture at the current time.
+- `--state default|all-stale` picks a fixture state. Not with `--doc`.
+- `--now <ISO-8601>|late-night` stops the clock.
 
-Production hardening:
+Other commands:
 
-- The frontend S3 bucket is private; only CloudFront (via OAC) can read it, and CloudFront stamps the security headers (CSP, HSTS, etc.).
-- `SsgFunction` is invoked only by the refresh path; there is no public origin that serves listings on demand.
+- `npm run fixture -- <out.json> [--now <ISO-8601>|late-night] [--state all-stale]` writes the fixture document.
+- `npm run refresh:local -- [--replay <recording-dir>] [--out <file>] [--state-out <file>]` runs the pipeline from a cold start and stores nothing. It reads `LISTINGS_FEED_URL`, `SECONDARY_LISTINGS_URL` and `TMDB_API_KEY` from the environment or from `.env`. With one unset, that source reports "not configured", or TMDb is skipped; a replay needs `TMDB_API_KEY` set to any value to replay TMDb. Serve its output with `npm run serve -- --doc <file>`.
+- `npm run record -- [--max-lookups <n>] [<out-dir>]` records the live sources' HTTP for replay in tests. It reads the same variables.
+- `npm run ranking -- <doc>` prints Home's relevance ranking for a document.
 
-## Local Setup
+## Checks
 
-Prerequisites:
+- `npm run check`: tsc per layer, ESLint, Stylelint, dependency-cruiser, knip, Prettier.
+- `npm test`: unit, property and guardrail tests.
+- `npm run evals`: the TMDb matching, event and version-label evals, with output.
+- `npm run evals:tmdb`: the TMDb eval from the command line.
+- `npm run e2e`: Playwright on every page and state: html-validate, axe, assertions, layout.
+- `npm run budgets`: gzip size budgets.
+- `npm run shots`: screenshots at five widths, written to `shots/`.
 
-- Python 3.12
-- Node.js 22.12 or newer
-- npm
+Layout and font checks only count on Linux. CI runs them in the Playwright container.
 
-Backend:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-pip install -r requirements-dev.txt
-```
-
-There is no backend server to run: `app.py` is the Lambda handler for the scheduled refresh. Locally the refresh is a script that fills the file cache:
-
-```bash
-npm run refresh-cache
-```
-
-This command loads local `.env` values automatically, fetches the providers, refreshes the file cache, and prints how many movies have poster URLs after the refresh.
-
-Frontend:
-
-```bash
-npm install
-npm run export-data   # cache/listings.json -> static/data/listings.json
-npm run dev
-```
-
-The Vite dev server runs on `http://localhost:5173` and renders each page on request from `static/data/listings.json`. The site renders empty if that file is missing or has no upcoming dates, so refresh the cache and export it first.
-
-To render the whole static site the way production does:
-
-```bash
-npm run build         # empties static/, so export after it
-npm run export-data
-TZ=Europe/Madrid node scripts/render.mjs
-```
-
-## Environment Variables
-
-Local development works without TMDb credentials, but enrichment is skipped and only raw listing data is returned.
-
-| Variable | Default | Notes |
-| --- | --- | --- |
-| `TMDB_API_KEY` | none | Optional locally; enables TMDb enrichment in development. |
-| `CACHE_BACKEND` | `file` | Use `file` locally and `s3` in AWS. |
-| `CACHE_DIR` | `./cache` | File cache directory for local use. |
-| `S3_BUCKET` | none | Required only when `CACHE_BACKEND=s3`. |
-| `S3_KEY` | `listings.json` | Required only when `CACHE_BACKEND=s3`. |
-| `TMDB_SSM_PARAMETER` | none | Optional parameter name for AWS-hosted deployments. |
-| `LISTINGS_FEED_URL` | none | Optional local override for the listings feed URL. |
-| `LISTINGS_FEED_SSM_PARAMETER` | none | Optional parameter name for the listings feed URL in AWS-hosted deployments. |
-| `SECONDARY_LISTINGS_URL` | none | Optional local override for the secondary listings feed URL. |
-| `SECONDARY_LISTINGS_SSM_PARAMETER` | none | Optional parameter name for the secondary listings feed URL in AWS-hosted deployments. |
-
-Example local `.env`:
-
-```bash
-CACHE_DIR=./cache
-LISTINGS_FEED_URL=https://example.com/listings-feed
-TMDB_API_KEY=your_tmdb_key
-```
-
-## Quality Checks
-
-Backend:
-
-```bash
-pytest tests/ -q
-ruff check .
-ruff format .
-mypy
-cfn-lint template.yaml
-```
-
-Frontend:
-
-```bash
-npm run test:run
-npm run typecheck
-npm run lint
-npm run build
-```
-
-## Favicons
-
-The favicon sources are [`public/favicon.svg`](public/favicon.svg) (tabs, bookmarks) and [`scripts/apple-touch-icon.svg`](scripts/apple-touch-icon.svg) (home screens, share previews).
-
-When the artwork changes, regenerate the PNG variants with:
-
-```bash
-npm run favicons
-```
-
-Then update [`public/safari-pinned-tab.svg`](public/safari-pinned-tab.svg) if the silhouette changed and bump the `?v=` params in `scripts/template.mjs` and `public/site.webmanifest`. Details are in [`scripts/README-favicons.md`](scripts/README-favicons.md).
+The pre-commit hooks run `npm run check` and cfn-lint from `.venv`: `python3 -m venv .venv && .venv/bin/pip install pre-commit cfn-lint==1.56.1 && .venv/bin/pre-commit install`.
 
 ## Deployment
 
-The AWS stack lives in [`template.yaml`](template.yaml) and the deployment flow is wrapped in [`deploy.sh`](deploy.sh).
+The owner runs `./deploy.sh` (`./deploy.sh --guided` the first time). It needs AWS credentials, SAM, Node after `npm ci`, and Python 3.11 or later (it reads `samconfig.toml`). The sources' secrets and the TMDb key are in SSM Parameter Store under `/barcelona-movie-db/`. The script:
 
-Requirements:
+- validates `template.yaml`, builds the assets and the error page, and packages both Lambdas;
+- uploads the hashed assets and error page to the site bucket, never deleting old assets;
+- seeds `v2/listings.json` with a local refresh if the cache bucket has none;
+- deploys the stack with `sam deploy`;
+- warms the renderer, then invokes a refresh and prints the app URL.
 
-- AWS CLI configured for the target account.
-- AWS SAM CLI installed.
-- A TMDb API key stored in AWS Systems Manager Parameter Store.
-
-Notes:
-
-- The template configures the Lambda to read its TMDb key from SSM at runtime instead of storing the secret in the repo.
-- The template also configures the listings feed URLs (primary and secondary) to come from SSM at runtime, while local development can set `LISTINGS_FEED_URL` / `SECONDARY_LISTINGS_URL` directly.
-- `deploy.sh` expects a `samconfig.toml` with a configured `stack_name`; if you are starting from a fresh clone, create that first with `sam deploy --guided`.
-- `NotificationEmail` is required and has no default: it is the address that receives CloudWatch alarm emails via SNS. Set it in `samconfig.toml` `parameter_overrides` (gitignored) — do not commit it. After the first deploy, AWS sends a subscription confirmation email that must be clicked before any alerts are delivered.
-- Avoid committing environment files, deployment config with secrets, or copied production values into the repository.
-
-First-time setup:
-
-```bash
-sam build
-sam deploy --guided
-```
-
-During the guided deploy, set `NotificationEmail`. SAM can save it into your local `samconfig.toml` for future non-guided deploys.
-
-Subsequent deploys:
-
-```bash
-./deploy.sh
-```
-
-## Notes
-
-- This repo is shared as a personal project, not as an official service or supported product.
-- It depends on external services that may change behavior or availability over time.
-- If you reuse or redeploy it, review the relevant usage requirements for yourself.
-- The MIT license in this repo applies to the code here, not to external data, trademarks, or services.
+There is no CloudFront invalidation: pages are never cached at the edge, and asset names change with their content.

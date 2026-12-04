@@ -11,65 +11,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  backend:
-    name: Backend (Python)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - name: Install deps
-        run: |
-          pip install -r requirements.txt -r requirements-dev.txt pytest-cov
-
-      - name: Ruff lint
-        run: ruff check .
-
-      - name: Ruff format
-        run: ruff format --check .
-
-      - name: mypy
-        run: mypy
-
-      - name: cfn-lint
-        run: cfn-lint template.yaml
-
-      - name: pytest
-        run: pytest tests/ --cov --cov-report=term-missing --cov-report=xml
-
-      - name: Upload coverage
-        uses: actions/upload-artifact@v7
-        with:
-          name: backend-coverage
-          path: coverage.xml
-
-  frontend:
-    name: Frontend (TS/React)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Install deps
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run legacy:typecheck
-
-      - name: ESLint
-        run: npm run legacy:lint
-
-      - name: Vitest + coverage
-        run: npm run legacy:test:coverage
-
   app:
     name: App (TypeScript)
     runs-on: ubuntu-latest
@@ -83,6 +24,15 @@ jobs:
 
       - name: Install deps
         run: npm ci
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: cfn-lint
+        run: |
+          pip install cfn-lint==1.56.1
+          cfn-lint template.yaml
 
       - name: Check
         run: npm run check
@@ -122,53 +72,4 @@ jobs:
         with:
           name: app-playwright-report
           path: app/e2e/playwright-report/
-          retention-days: 7
-
-  e2e:
-    name: E2E (Playwright)
-    runs-on: ubuntu-latest
-    # Browsers and their system libraries come baked into the image, so a slow
-    # apt mirror can't stall the job. Keep the tag in step with @playwright/test
-    # in package-lock.json (a mismatch makes Playwright look for missing browsers).
-    container:
-      image: mcr.microsoft.com/playwright:v1.65.0-noble
-      options: --ipc=host
-    steps:
-      - uses: actions/checkout@v7
-
-      # The image's python3 lacks the project's requirements and its pip is
-      # externally managed, so keep setup-python (fetched from GitHub, not apt).
-      # Pinned to 3.12.15: the 3.12.16 build (published 2026-10-26) has no ssl
-      # module inside this container, so pip can't reach PyPI. Try "3.12" again
-      # when a newer 3.12 build is out or the Playwright image changes.
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12.15"
-
-      # Pins the Node from .nvmrc rather than the image's own.
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Install deps
-        run: |
-          python3 -m ensurepip
-          python3 -m pip install -r requirements.txt
-          npm ci
-
-      # Playwright builds, renders and serves the static site itself
-      # (playwright.config.ts webServer), from the committed
-      # e2e/fixtures/listings.json — no provider or TMDb access needed.
-      # One browser per project in playwright.config.ts: mobile-chromium and
-      # mobile-webkit.
-      - name: Run e2e
-        run: npm run legacy:e2e
-
-      - name: Upload report on failure
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
           retention-days: 7

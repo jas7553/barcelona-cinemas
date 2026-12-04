@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: Barcelona This Week — refresh Lambdas, and a render Lambda behind CloudFront
+Description: Barcelona This Week — a refresh Lambda, and a render Lambda behind CloudFront
 
 Parameters:
 
@@ -13,14 +13,10 @@ Parameters:
 
 Globals:
   Function:
-    Runtime: python3.12
+    Runtime: nodejs24.x
     Architectures:
       - arm64    # Graviton2: ~20% cheaper, faster cold start than x86_64.
-                 # All deps are pure Python so no cross-compilation needed.
-                 # If a C extension is added later, use: sam build --use-container
-    Timeout: 30
-    MemorySize: 1024
-    # Environment variables are set on ApiFunction directly (not here) so that
+    # Environment variables are set on each function, not here, so that
     # any future functions don't inherit app-specific config by accident.
 
 Resources:
@@ -81,80 +77,7 @@ Resources:
                 AWS:SourceArn: !Sub >-
                   arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}
 
-  # ── Lambda ────────────────────────────────────────────────────────────────
-
-  # Explicit log group so retention is bounded (implicit Lambda log groups
-  # never expire). Custom name avoids a collision with the pre-existing
-  # implicit /aws/lambda/<function> group, which CloudFormation cannot adopt.
-  ApiFunctionLogGroup:
-    Type: AWS::Logs::LogGroup
-    Properties:
-      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-api"
-      RetentionInDays: 30
-
-  ApiFunction:
-    Type: AWS::Serverless::Function
-    Metadata:
-      BuildMethod: makefile
-    Properties:
-      Handler: app.handler
-      LoggingConfig:
-        LogGroup: !Ref ApiFunctionLogGroup
-      CodeUri: ./
-      Description: Barcelona Movie Database — legacy Python refresh (its own cache key only)
-      Timeout: 180    # Slowest provider plus one retry, then enrichment and publish
-      ReservedConcurrentExecutions: 5    # Guards against runaway invocations / bill spikes
-      Environment:
-        Variables:
-          TMDB_SSM_PARAMETER: /barcelona-movie-db/tmdb-api-key
-          LISTINGS_FEED_SSM_PARAMETER: /barcelona-movie-db/listings-feed-url
-          SECONDARY_LISTINGS_SSM_PARAMETER: /barcelona-movie-db/secondary-listings-url
-          CACHE_BACKEND: s3
-          S3_BUCKET: !Ref CacheBucket
-          S3_KEY: listings.json    # Explicit: must match the /listings.json key in IAM policy
-      Policies:
-        - Statement:
-            - Sid: CacheBucketReadWrite
-              Effect: Allow
-              Action:
-                - s3:GetObject
-                - s3:PutObject
-              Resource: !Sub "${CacheBucket.Arn}/listings.json"
-              # Least-privilege: DeleteObject and ListBucket are not needed
-            - Sid: SsmTmdbApiKey
-              Effect: Allow
-              Action:
-                - ssm:GetParameter
-              Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/tmdb-api-key"
-            - Sid: SsmListingsFeedUrl
-              Effect: Allow
-              Action:
-                - ssm:GetParameter
-              Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/listings-feed-url"
-            - Sid: SsmSecondaryListingsUrl
-              Effect: Allow
-              Action:
-                - ssm:GetParameter
-              Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/secondary-listings-url"
-            - Sid: KmsDecryptSsm
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-              Resource: !Sub "arn:aws:kms:${AWS::Region}:${AWS::AccountId}:alias/aws/ssm"
-      Events:
-        # Madrid time, so the early run picks up the day that just rolled into
-        # the 7-day horizon. Scheduler sends only Input, so it carries the
-        # source app.handler routes on.
-        RefreshSchedule:
-          Type: ScheduleV2
-          Properties:
-            ScheduleExpression: "cron(0 5,17 * * ? *)"
-            ScheduleExpressionTimezone: Europe/Madrid
-            Description: "Refresh listings and regenerate the static site"
-            Input: '{"source": "aws.events"}'
-            State: ENABLED
-
-  # ── TypeScript refresh Lambda (v2 document) ───────────────────────────────
+  # ── Refresh Lambda ────────────────────────────────────────────────────────
 
   RefreshFunctionLogGroup:
     Type: AWS::Logs::LogGroup
@@ -162,8 +85,7 @@ Resources:
       LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-refresh"
       RetentionInDays: 30
 
-  # Writes v2/state.json and v2/listings.json to the cache bucket. Runs
-  # beside the Python ApiFunction until the cutover and never writes its cache.
+  # Writes v2/state.json and v2/listings.json to the cache bucket.
   RefreshFunction:
     Type: AWS::Serverless::Function
     Metadata:
@@ -184,7 +106,6 @@ Resources:
         Banner:
           - js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
     Properties:
-      Runtime: nodejs24.x
       Handler: handler.handler
       CodeUri: ./
       Description: Barcelona This Week — refresh, writes the v2 listings document
@@ -194,8 +115,8 @@ Resources:
       # enrichment ~40 s; the run stops starting TMDb lookups well before the
       # limit, so a slow TMDb can't run the clock out.
       Timeout: 300
-      # The Python refresh peaks at ~160 MB; 1024 MB buys the CPU cheerio's
-      # parsing wants, and four short runs a day stay in the free tier.
+      # 1024 MB buys the CPU cheerio's parsing wants, and four short runs a day
+      # stay in the free tier.
       MemorySize: 1024
       # One run at a time: two would interleave their state and document writes.
       ReservedConcurrentExecutions: 1
@@ -283,7 +204,6 @@ Resources:
         Banner:
           - js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
     Properties:
-      Runtime: nodejs24.x
       Handler: handler.handler
       CodeUri: ./
       Description: Barcelona This Week — renders the site's pages
@@ -357,202 +277,6 @@ Resources:
       TopicArn: !Ref AlertTopic
       Protocol: email
       Endpoint: !Ref NotificationEmail
-
-  LambdaErrorAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmDescription: Lambda errors detected for the API function
-      AlarmActions:
-        - !Ref AlertTopic
-      OKActions:
-        - !Ref AlertTopic
-      Namespace: AWS/Lambda
-      MetricName: Errors
-      Dimensions:
-        - Name: FunctionName
-          Value: !Ref ApiFunction
-      Statistic: Sum
-      Period: 300
-      EvaluationPeriods: 1
-      Threshold: 1
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
-
-  RefreshFailureAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmDescription: Scheduled refresh failures detected
-      AlarmActions:
-        - !Ref AlertTopic
-      OKActions:
-        - !Ref AlertTopic
-      Namespace: BarcelonaMovieDatabase
-      MetricName: RefreshFailure
-      Dimensions:
-        - Name: Environment
-          Value: prod
-        - Name: Trigger
-          Value: schedule
-      Statistic: Sum
-      Period: 300
-      EvaluationPeriods: 1
-      Threshold: 1
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
-
-  # Heartbeat: absence-of-signal alarm. Every other alarm only fires when code
-  # runs; this one fires when nothing runs (schedule disabled, Lambda broken,
-  # EMF logging dead). TreatMissingData MUST stay "breaching" — missing data
-  # is the failure being detected.
-  RefreshHeartbeatAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmDescription: No successful scheduled refresh in 24h — pipeline may be dead
-      Namespace: BarcelonaMovieDatabase
-      MetricName: RefreshSuccess
-      Dimensions:
-        - Name: Environment
-          Value: prod
-        - Name: Trigger
-          Value: schedule
-      Statistic: Sum
-      Period: 86400
-      EvaluationPeriods: 1
-      Threshold: 1
-      ComparisonOperator: LessThanThreshold
-      TreatMissingData: breaching
-      AlarmActions:
-        - !Ref AlertTopic
-      OKActions:
-        - !Ref AlertTopic
-
-  # A single provider going dark — whether by raising (ProviderFailure) or by
-  # returning nothing usable (ProviderZeroResult, e.g. a fetch error swallowed
-  # inside the provider) — must alert within one refresh cycle, not after
-  # days of accumulated failures. Folding both metrics together via metric
-  # math is what makes that honest: before this change, a provider that
-  # returned an empty result after an upstream error counted as a "success"
-  # with zero movies and never contributed to the old ProviderFailure-only
-  # alarm at all.
-  #
-  # ProviderFailure counts only providers still failing after their retry;
-  # ProviderRetry deliberately does not page.
-  #
-  # Period=3600 (1h) comfortably bounds a single refresh's runtime (well under
-  # a minute normally) without spanning into the next scheduled run 12h away,
-  # so one bad run cannot get diluted by a neighboring good one the way a
-  # 24h/2-consecutive-day window did. EvaluationPeriods=1/Threshold=1 means
-  # any failed-or-zero-result provider in any single run pages immediately.
-  # TreatMissingData=notBreaching: most hours have no refresh running at all,
-  # which is expected and covered separately by RefreshHeartbeatAlarm.
-  ProviderDegradationAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmDescription: >-
-        A listings provider failed (after its one retry) or returned zero
-        results in the most recent scheduled refresh — coverage may be
-        degraded.
-      Metrics:
-        - Id: failures
-          MetricStat:
-            Metric:
-              Namespace: BarcelonaMovieDatabase
-              MetricName: ProviderFailure
-              Dimensions:
-                - Name: Environment
-                  Value: prod
-                - Name: Trigger
-                  Value: schedule
-            Period: 3600
-            Stat: Sum
-          ReturnData: false
-        - Id: zero_results
-          MetricStat:
-            Metric:
-              Namespace: BarcelonaMovieDatabase
-              MetricName: ProviderZeroResult
-              Dimensions:
-                - Name: Environment
-                  Value: prod
-                - Name: Trigger
-                  Value: schedule
-            Period: 3600
-            Stat: Sum
-          ReturnData: false
-        - Id: degraded_providers
-          Expression: "FILL(failures, 0) + FILL(zero_results, 0)"
-          Label: Degraded providers (failed or zero-result) per hour
-          ReturnData: true
-      EvaluationPeriods: 1
-      DatapointsToAlarm: 1
-      Threshold: 1
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
-      AlarmActions:
-        - !Ref AlertTopic
-      OKActions:
-        - !Ref AlertTopic
-
-  # A provider that answers but comes back short: failed SensaCine pages, Verdi
-  # film pages, or Verdi showtimes whose sala lookup failed. The refresh still
-  # succeeds and the provider still returns movies, so no other alarm sees it.
-  # One or two lost requests in a run is ordinary (a stray timeout); five in an
-  # hour is a run that lost a visible part of a cinema's week. Past a quarter
-  # of a fetch the provider fails outright and ProviderDegradationAlarm fires.
-  ProviderPartialFailureAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmDescription: A listings provider answered but left out part of its listings (failed pages or sala lookups) — coverage may be short
-      Namespace: BarcelonaMovieDatabase
-      MetricName: ProviderPartialFailure
-      Dimensions:
-        - Name: Environment
-          Value: prod
-        - Name: Trigger
-          Value: schedule
-      Statistic: Sum
-      Period: 3600
-      EvaluationPeriods: 1
-      Threshold: 5
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
-      AlarmActions:
-        - !Ref AlertTopic
-      OKActions:
-        - !Ref AlertTopic
-
-  # Backstop for coverage collapsing without any single provider reporting
-  # failure or zero-result — e.g. every provider partially degrades at once,
-  # or a downstream bug (enrichment, English filter, reconciliation) drops
-  # movies after collection. Published movie counts normally sit in the
-  # 40-66 range; 30 sits below that whole normal band so ordinary week-to-week
-  # variation (fewer films some weeks) won't false-positive, while still
-  # catching a collapse a per-provider alarm might miss. Kept as a simple
-  # static floor rather than anomaly detection, which costs more for no real
-  # benefit on a dataset this small and slow-moving.
-  CoverageDropAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmDescription: Published movie count fell below the expected floor (normal range 40-66) — listings coverage may have collapsed
-      Namespace: BarcelonaMovieDatabase
-      MetricName: MoviesPublished
-      Dimensions:
-        - Name: Environment
-          Value: prod
-        - Name: Trigger
-          Value: schedule
-      Statistic: Minimum
-      Period: 3600
-      EvaluationPeriods: 1
-      Threshold: 30
-      ComparisonOperator: LessThanThreshold
-      # Missing data means no refresh ran this hour, which is normal and
-      # already covered by RefreshHeartbeatAlarm — don't double-alert on it.
-      TreatMissingData: notBreaching
-      AlarmActions:
-        - !Ref AlertTopic
-      OKActions:
-        - !Ref AlertTopic
 
   # ── Alarms: TypeScript refresh (namespace BarcelonaThisWeek) ──────────────
   #
@@ -628,9 +352,8 @@ Resources:
       OKActions:
         - !Ref AlertTopic
 
-  # Pages or lookups a provider lost while still answering. The Python
-  # alarm's 5 was for 7 days of English showings; 21 days of every language
-  # is about three times the requests, so about three times the stray losses.
+  # Pages or lookups a provider lost while still answering. 21 days of every
+  # language is a lot of requests, so a few stray losses are expected.
   RefreshPartialFailureAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:

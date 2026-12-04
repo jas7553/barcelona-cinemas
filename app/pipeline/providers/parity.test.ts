@@ -1,8 +1,9 @@
 /**
- * Output parity with the legacy Python providers: every recording under `fixtures/recorded` is
- * replayed through the TS provider, projected to the Python shape and compared with the golden
- * Python produced from the same recording, requests and failure included. The replay answers as
- * the legacy English-only steps read the recording (`testing/legacy.ts`): Python kept nothing else.
+ * Output parity with the old Python providers, now deleted: every recording under
+ * `fixtures/recorded` is replayed through the TS provider, projected to the Python shape and
+ * compared with the golden file the Python pipeline produced from the same recording, requests and
+ * failure included. The replay answers as the old English-only steps read the recording
+ * (`testing/legacy.ts`): Python kept nothing else.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -264,9 +265,9 @@ describe("parity with Python: the live recording", () => {
       expect(canonical(outcome.films ?? [])).toEqual(canonicalGolden(golden("verdi")));
     });
 
-    // The legacy code reads only showtimes["original"], and the API now files them under
-    // original_st, local, dubbed and so on, so Python's golden is empty. The port reproduces that.
-    it("sensacine is [] by design: the legacy step keeps only the `original` version", async () => {
+    // The old Python code read only showtimes["original"], and the API now files them under
+    // original_st, local, dubbed and so on, so the golden is empty. The port reproduces that.
+    it("sensacine is [] by design: the old step keeps only the `original` version", async () => {
       const outcome = await run("sensacine", dir);
       expect(outcome.error).toBeUndefined();
       expect(outcome.gaps).toEqual([]);

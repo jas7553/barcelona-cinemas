@@ -124,11 +124,6 @@ git diff --quiet HEAD -- app/render/assets.json \
 echo "==> 2/7 SAM build (package Lambdas)"
 sam build
 
-# Smoke-test the built packages before deploying: a missing module in the
-# Makefile copy list breaks `import app` at runtime and takes the Lambda down.
-echo "    verifying built package imports app..."
-( cd .aws-sam/build/ApiFunction && python -c "import app" ) \
-  || { echo "ERROR: built Lambda package cannot import app — check Makefile copy list"; exit 1; }
 for function in RenderFunction RefreshFunction; do
   [ -f ".aws-sam/build/$function/handler.mjs" ] \
     || { echo "ERROR: $function package has no handler.mjs — check its esbuild Metadata"; exit 1; }
