@@ -15,11 +15,15 @@ interface PosterProps {
   film: Film;
   /** The `sizes` of the column it fills. */
   sizes: string;
+  /** Fewer widths than TMDb's, where the column never needs the largest. */
+  widths?: readonly number[];
   /** "lazy" loads it as it nears the screen; "high" is the page's LCP. */
-  load?: "lazy" | "high" | undefined;
+  load?: PosterLoad;
 }
 
-export function Poster({ film, sizes, load }: PosterProps) {
+export type PosterLoad = "lazy" | "high" | undefined;
+
+export function Poster({ film, sizes, widths = POSTER_WIDTHS, load }: PosterProps) {
   if (film.poster_path === undefined) {
     // The title is drawn where the poster would be, so the layout holds; a heading names it.
     return (
@@ -32,7 +36,7 @@ export function Poster({ film, sizes, load }: PosterProps) {
   return (
     <img
       src={url(342)}
-      srcset={POSTER_WIDTHS.map((w) => `${url(w)} ${w}w`).join(", ")}
+      srcset={widths.map((w) => `${url(w)} ${w}w`).join(", ")}
       sizes={sizes}
       width={342}
       height={513}

@@ -446,6 +446,8 @@ test.describe("without JavaScript (brief, States: only the filters and the seen 
 test.describe("layout (brief, Layout: a poster column only when the main column gets about 600px)", () => {
   for (const [width, beside] of [
     [390, false],
+    [820, false],
+    [1180, true],
     [1440, true],
   ] as const) {
     const viewport = VIEWPORTS.find((v) => v.width === width);
