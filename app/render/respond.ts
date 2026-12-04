@@ -3,15 +3,9 @@ import { type Updated, describeUpdated, latestCheckedAt } from "../domain/update
 import type { Listings } from "../shared/listings.ts";
 import assets from "./assets.json" with { type: "json" };
 import type { Assets } from "./layout.tsx";
-import {
-  aboutPage,
-  cinemasPage,
-  errorPage,
-  notFoundPage,
-  type PageContext,
-  privacyPage,
-} from "./pages.tsx";
+import { aboutPage, errorPage, notFoundPage, type PageContext, privacyPage } from "./pages.tsx";
 import { type Route, route } from "./router.ts";
+import { cinemasPage } from "./cinemas.tsx";
 import { filmPage } from "./film.tsx";
 import { homePage } from "./home.tsx";
 

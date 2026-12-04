@@ -94,8 +94,7 @@ export function cinemaMap(
     return { x: width / 2 + (x - cx) * scale, y: height / 2 - (y - cy) * scale };
   };
   const path = (points: LatLng[]) =>
-    `M${points
-      .map(toXY)
+    `M${clip(points.map(toXY), width, height)
       .map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`)
       .join("L")}Z`;
 
@@ -109,7 +108,7 @@ export function cinemaMap(
     width,
     height,
     sea: path([...COAST, ...SEA_FAR]),
-    parks: PARKS.map(path),
+    parks: PARKS.map(path).filter((d) => d !== "MZ"),
     pins,
   };
 }
@@ -139,4 +138,25 @@ function separate(pins: Pin[], size: number): void {
     }
     if (!moved) return;
   }
+}
+
+/** The polygon cut to the frame (Sutherland–Hodgman), so no shape reaches past it, even hidden. */
+function clip(polygon: Point[], width: number, height: number): Point[] {
+  const edges: [inside: (p: Point) => boolean, cross: (a: Point, b: Point) => Point][] = [
+    [(p) => p.x >= 0, (a, b) => at(a, b, (0 - a.x) / (b.x - a.x))],
+    [(p) => p.x <= width, (a, b) => at(a, b, (width - a.x) / (b.x - a.x))],
+    [(p) => p.y >= 0, (a, b) => at(a, b, (0 - a.y) / (b.y - a.y))],
+    [(p) => p.y <= height, (a, b) => at(a, b, (height - a.y) / (b.y - a.y))],
+  ];
+  return edges.reduce((points, [inside, cross]) => {
+    return points.flatMap((b, i) => {
+      const a = points.at(i - 1) ?? b;
+      if (inside(b)) return inside(a) ? [b] : [cross(a, b), b];
+      return inside(a) ? [cross(a, b)] : [];
+    });
+  }, polygon);
+}
+
+function at(a: Point, b: Point, t: number): Point {
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
