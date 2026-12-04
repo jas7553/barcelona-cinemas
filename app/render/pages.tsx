@@ -17,23 +17,6 @@ const TMDB_NOTICE = "This product uses the TMDB API but is not endorsed or certi
 /** The TMDb logo's own aspect ratio, at a height well under the site's logo. */
 const TMDB_LOGO = { width: 100, height: 13 };
 
-export function cinemasPage({ doc }: PageContext, assets: Assets, updated: MaybeUpdated): string {
-  return renderDocument(
-    { title: "Cinemas", section: "cinemas", updated },
-    assets,
-    <>
-      <h1>Cinemas</h1>
-      <ul>
-        {doc.cinemas.map((cinema) => (
-          <li key={cinema.id} id={cinema.id}>
-            {cinema.name}
-          </li>
-        ))}
-      </ul>
-    </>,
-  );
-}
-
 export function aboutPage(assets: Assets, updated: MaybeUpdated): string {
   return renderDocument(
     { title: "About", section: "about", updated },

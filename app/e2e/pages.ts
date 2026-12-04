@@ -199,6 +199,24 @@ export const PAGES: readonly PageEntry[] = [
     noJs: BARE,
     serifTitle: false,
   },
+  // Every language: La Maquinista and Filmoteca say they list English showings only.
+  {
+    page: "cinemas",
+    state: "lang-all",
+    path: "/cinemas/?lang=all",
+    status: 200,
+    noJs: BARE,
+    serifTitle: false,
+  },
+  {
+    page: "cinemas",
+    state: "all-stale",
+    path: "/cinemas/",
+    status: 200,
+    noJs: BARE,
+    serifTitle: false,
+    server: "all-stale",
+  },
   { page: "about", state: "default", path: "/about/", status: 200, noJs: BARE, serifTitle: false },
   {
     page: "privacy",

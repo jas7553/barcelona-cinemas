@@ -20,7 +20,7 @@ for (const entry of PAGES) {
 test("the header and footer links go to their pages", async ({ page }) => {
   await page.goto("/");
   for (const [name, heading] of [
-    ["Cinemas", "Cinemas"],
+    ["Cinemas", /^\d+ cinemas? showing/],
     ["About", "About"],
     ["Privacy", "Privacy"],
     ["Films", /^\d+ films? showing/],

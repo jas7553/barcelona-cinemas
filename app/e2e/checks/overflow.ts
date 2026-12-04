@@ -4,7 +4,8 @@ import type { Page } from "@playwright/test";
  * Nothing scrolls sideways (brief): not the page, and not any element of its
  * own, so an `overflow-x: auto|scroll` box wider inside than out fails. No
  * element pokes past the viewport's edges either, so `overflow-x: hidden` on
- * the root or on a scroller can't hide a too-wide element.
+ * the root or on a scroller can't hide a too-wide element. Drawing inside an
+ * `<svg>` is exempt: the outer `<svg>` clips it to its own box.
  */
 export async function checkNoOverflow(page: Page): Promise<void> {
   const problems = await page.evaluate(() => {
@@ -22,6 +23,7 @@ export async function checkNoOverflow(page: Page): Promise<void> {
         const tag = el.outerHTML.slice(0, el.outerHTML.indexOf(">") + 1).slice(0, 80);
         found.push(`${tag} scrolls sideways: ${el.scrollWidth}px in ${el.clientWidth}px`);
       }
+      if (el.parentElement?.closest("svg")) continue;
       const box = el.getBoundingClientRect();
       if (box.width <= 1 || box.height <= 1) continue;
       const left = box.left + scrollX;

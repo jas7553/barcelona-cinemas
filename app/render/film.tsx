@@ -16,7 +16,8 @@ import {
   hidingNote,
   showingName,
 } from "../domain/film/copy.ts";
-import { type FilmView, filmView, mapsUrl } from "../domain/film/view.ts";
+import { type FilmView, filmView } from "../domain/film/view.ts";
+import { mapsUrl } from "../domain/maps.ts";
 import { ALL_STALE } from "../domain/home/copy.ts";
 import { DEFAULT_QUERY, homeHref } from "../domain/home/query.ts";
 import { allStale } from "../domain/home/showings.ts";
