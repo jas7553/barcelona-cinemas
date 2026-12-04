@@ -12,7 +12,7 @@ export interface Store {
   write(key: string, body: string): Promise<void>;
 }
 
-/** Writes only under `v2/`, so the Python pipeline's keys stay its own. */
+/** Writes only under `v2/`, so the old Python pipeline's keys in the bucket are left alone. */
 export function s3Store(client: Pick<S3Client, "send">, bucket: string): Store {
   return {
     async read(key) {

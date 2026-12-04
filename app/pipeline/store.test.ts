@@ -54,7 +54,7 @@ describe("s3Store", () => {
     });
   });
 
-  it("refuses to write the Python pipeline's cache, or anything outside v2/", async () => {
+  it("refuses to write the old Python pipeline's cache, or anything outside v2/", async () => {
     const { client, send } = fakeS3(() => ({}));
     const store = s3Store(client, "cache");
     await expect(store.write("listings.json", "{}")).rejects.toThrow(/refusing/);
