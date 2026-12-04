@@ -1,38 +1,18 @@
 /**
- * Writes the site's icons beside this file from the logo's geometry (icons.tsx) and the tokens:
- * favicon.svg; apple-touch-icon.png; favicon.ico, PNGs at 16, 32 and 48 px. Chromium (Playwright,
- * a dev dependency) rasterizes the SVGs. The outputs are committed; run this after changing the
- * logo or the tokens:
+ * Rasterizes the site's icons beside this file from two hand-made SVGs, which are the sources:
+ * favicon.svg (one Eixample block with a "B", for tabs) gives favicon.ico at 16, 32 and 48 px;
+ * apple-touch-icon.svg (the block among its neighbours, square and opaque because iOS masks the
+ * corners and fills transparency with black) gives apple-touch-icon.png at 180 px. Chromium
+ * (Playwright, a dev dependency) renders them. The outputs are committed; run this after editing
+ * either SVG:
  *
  *   npx tsx --tsconfig app/render/tsconfig.json app/render/images/generate.ts
  */
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
-import { octagonPoints, playPoints } from "../icons.tsx";
 
 const HERE = import.meta.dirname;
-const TOKENS = await readFile(path.join(HERE, "../styles/tokens.css"), "utf8");
-
-function token(name: string): string {
-  const value = new RegExp(`${name}:\\s*(#[0-9a-f]+);`, "i").exec(TOKENS)?.[1];
-  if (value === undefined) throw new Error(`${name} isn't a hex color in tokens.css`);
-  return value;
-}
-
-/** The logo: an Accent octagon and a white play triangle, `size` px square, on `background`. */
-function logoSvg(size: number, octagon: number, background?: string): string {
-  const offset = (size - octagon) / 2;
-  const fill = background ? `<rect width="${size}" height="${size}" fill="${background}"/>` : "";
-  return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">`,
-    fill,
-    `<g transform="translate(${offset} ${offset})">`,
-    `<polygon fill="${token("--accent")}" points="${octagonPoints(octagon)}"/>`,
-    `<polygon fill="${token("--on-fill")}" points="${playPoints(octagon)}"/>`,
-    `</g></svg>`,
-  ].join("");
-}
 
 /** An ICO holding PNGs (Windows Vista and every current browser read these). */
 function ico(images: { size: number; png: Buffer }[]): Buffer {
@@ -53,6 +33,9 @@ function ico(images: { size: number; png: Buffer }[]): Buffer {
   return Buffer.concat([header, ...images.map((image) => image.png)]);
 }
 
+const favicon = await readFile(path.join(HERE, "favicon.svg"), "utf8");
+const touchIcon = await readFile(path.join(HERE, "apple-touch-icon.svg"), "utf8");
+
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
@@ -64,16 +47,9 @@ try {
     return page.screenshot({ omitBackground: true });
   };
 
-  const favicon = logoSvg(32, 32);
-  await writeFile(path.join(HERE, "favicon.svg"), `${favicon}\n`);
-  // A home screen icon is a full square that iOS rounds: the octagon sits on Page.
-  await writeFile(
-    path.join(HERE, "apple-touch-icon.png"),
-    await rasterize(logoSvg(180, 124, token("--page")), 180),
-  );
+  await writeFile(path.join(HERE, "apple-touch-icon.png"), await rasterize(touchIcon, 180));
   const pngs: { size: number; png: Buffer }[] = [];
-  for (const size of [16, 32, 48])
-    pngs.push({ size, png: await rasterize(logoSvg(size, size), size) });
+  for (const size of [16, 32, 48]) pngs.push({ size, png: await rasterize(favicon, size) });
   await writeFile(path.join(HERE, "favicon.ico"), ico(pngs));
 } finally {
   await browser.close();
