@@ -6,7 +6,15 @@ import { type Card, type HomeView, homeView } from "../domain/home/view.ts";
 import type { Updated } from "../domain/updated.ts";
 import { SEEN_SCRIPT } from "../shared/seen.ts";
 import { parseHomeQuery } from "./home-query.ts";
-import { ExternalLinks, Facts, Poster, nameList, seenIds, spaced } from "./film-parts.tsx";
+import {
+  ExternalLinks,
+  Facts,
+  Poster,
+  type PosterLoad,
+  nameList,
+  seenIds,
+  spaced,
+} from "./film-parts.tsx";
 import { Octagon } from "./icons.tsx";
 import { type Assets, renderDocument } from "./layout.tsx";
 import type { PageContext } from "./pages.tsx";
@@ -24,10 +32,13 @@ const PICKER_NAMES: Readonly<Record<Picker["name"], string>> = {
 };
 const SUBMIT = "Show films";
 
-/** About a column's width: two columns on a phone, three to five above. */
-const POSTER_SIZES = "(min-width: 60em) 13.5rem, (min-width: 34em) 33vw, 50vw";
-/** The first row loads at once; the rest as it nears the screen. */
-const EAGER_POSTERS = 5;
+/** A column's width: must follow .grid's columns, gaps and gutters in site.css. */
+const POSTER_SIZES =
+  "(min-width: 74em) 12.8rem, (min-width: 60em) calc(20vw - 2rem), (min-width: 48.5em) calc(25vw - 2.125rem), (min-width: 34em) calc(33.4vw - 1.4rem), calc(50vw - 1.5rem)";
+/** No w780: w500 covers a phone's column at 3×. */
+const POSTER_WIDTHS = [185, 342, 500];
+/** The posters a phone shows before scrolling; the first is the LCP. */
+const EAGER_POSTERS = 2;
 
 export function homePage(
   { now, query, doc }: PageContext,
@@ -37,7 +48,10 @@ export function homePage(
   const view = homeView(doc, now, parseHomeQuery(query));
   const hide = view.query.seen === "hide" ? "" : undefined;
   let posters = 0;
-  const eager = () => posters++ < EAGER_POSTERS;
+  const load = (): PosterLoad => {
+    const n = posters++;
+    return n === 0 ? "high" : n < EAGER_POSTERS ? undefined : "lazy";
+  };
   return renderDocument(
     { section: "films", updated, inlineScript: SEEN_SCRIPT },
     assets,
@@ -48,7 +62,7 @@ export function homePage(
       {view.empty?.kind === "stale" ? null : <Filters pickers={view.pickers} />}
       <div class="home-results" data-home-results="" data-href={view.href} data-hide-seen={hide}>
         {view.sections.map((section) => (
-          <HomeSection key={section.id} section={section} lang={view.query.lang} eager={eager} />
+          <HomeSection key={section.id} section={section} lang={view.query.lang} load={load} />
         ))}
       </div>
     </>,
@@ -125,10 +139,10 @@ function Filters({ pickers }: { pickers: readonly Picker[] }) {
 interface SectionProps {
   section: Section;
   lang: HomeView["query"]["lang"];
-  eager: () => boolean;
+  load: () => PosterLoad;
 }
 
-function HomeSection({ section, lang, eager }: SectionProps) {
+function HomeSection({ section, lang, load }: SectionProps) {
   return (
     <section
       class="home-section"
@@ -140,7 +154,7 @@ function HomeSection({ section, lang, eager }: SectionProps) {
       </h2>
       <ul class="grid">
         {section.cards.map((card) => (
-          <FilmCard key={card.film.id} card={card} lang={lang} eager={eager()} />
+          <FilmCard key={card.film.id} card={card} lang={lang} load={load()} />
         ))}
       </ul>
     </section>
@@ -150,17 +164,17 @@ function HomeSection({ section, lang, eager }: SectionProps) {
 interface CardProps {
   card: Card;
   lang: HomeView["query"]["lang"];
-  eager: boolean;
+  load: PosterLoad;
 }
 
-function FilmCard({ card, lang, eager }: CardProps) {
+function FilmCard({ card, lang, load }: CardProps) {
   const { film, note, year } = card;
   const href = `/film/${film.id}/${lang === "all" ? "?lang=all" : ""}`;
   return (
     <li class="card" data-film-card={film.id} data-ids={seenIds(film)}>
       {spaced(
         <div class="poster">
-          <Poster film={film} sizes={POSTER_SIZES} load={eager ? undefined : "lazy"} />
+          <Poster film={film} sizes={POSTER_SIZES} widths={POSTER_WIDTHS} load={load} />
           {/* Shown by the pre-paint script: without JavaScript nothing could keep its state. */}
           <button
             type="button"

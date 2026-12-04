@@ -14,6 +14,7 @@ import { addDays } from "../shared/madrid.ts";
 import { expect, test } from "./fixtures.ts";
 import { FILM_CARD } from "./markers.ts";
 import { FIXTURE_FILM_IDS, LATE_NIGHT_TODAY, PAGES, TODAY, serverFor } from "./pages.ts";
+import { VIEWPORTS } from "./viewports.ts";
 
 const BRIEF_SENTENCE =
   "Showing films in English, on any date, in all genres, most relevant first, including films I’ve seen.";
@@ -304,6 +305,22 @@ test.describe("sections", () => {
     }
     await expect(lead(page)).toHaveText("1 film showing in English");
   });
+});
+
+test("the grid has 2 columns on phone, 4 on iPad portrait, 5 from iPad landscape up (brief, Layout)", async ({
+  page,
+}) => {
+  const columns: Readonly<Record<number, number>> = { 390: 2, 820: 4, 1180: 5, 1440: 5, 2560: 5 };
+  await page.goto("/");
+  const grid = page
+    .getByRole("region", { name: SECTION_HEADINGS["now-showing"] })
+    .getByRole("list")
+    .first();
+  for (const { width, height } of VIEWPORTS) {
+    await page.setViewportSize({ width, height });
+    const tracks = await grid.evaluate((e) => getComputedStyle(e).gridTemplateColumns);
+    expect(tracks.split(" "), `at ${width}`).toHaveLength(columns[width] ?? 0);
+  }
 });
 
 test.describe("a picker change", () => {
