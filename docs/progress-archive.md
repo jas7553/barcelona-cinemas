@@ -2,6 +2,31 @@
 
 Logs of merged slices, moved here from `docs/progress.md` so the orchestrator's state stays short. Newest first. Decisions later slices rely on are also in `progress.md` under "Decided".
 
+### Slice 8: Cinemas page
+
+Branch `slice/8-cinemas`.
+
+**Approach.** A pure `cinemasView(doc, now, lang)` in `app/domain/cinemas/`: every registry cinema, grouped by chain (`CHAINS` order), alphabetical by name within; each with the films that have a listed showing there (`listedShowings`: not stale, not started, in the language), in Home's relevance order. Lead line counts cinemas with at least one listed film. Map: port the legacy projection (`src/domain/map.ts`: 42° tilt, coast, sea, parks) without labels, roads, areas, home, rings or distances; pins are the cinema icons, nudged apart so none overlap. The page: lead line, map, name list (links to `#<id>`), chain groups, entries (icon, name, neighborhood, description, Directions ↗ and Website ↗, posters linking to the film page). `?lang=all` lists every language; only there do La Maquinista and Filmoteca carry "English showings only".
+
+**Tasks**
+
+| # | Task | Role | Size | Runs |
+|---|---|---|---|---|
+| T0 | Tests from the brief and plan: `cinemasView` table tests (grouping and order, stale and started hidden, language, count, cinema with nothing listed, English-only note only under `lang=all`, all stale); map placement tests ported (every pin inside the frame, no two pins overlap, each pin near its true position, sea below land); e2e: cinemas states in `pages.ts` (default, `lang=all`), name list and anchors, legacy `/cinema/<id>/` redirect lands on the entry, poster links. Typed stubs. Accept: compile, fail for the right reason. | Test writer | stubs ~40 | first |
+| T1 | Domain: `cinemasView` + map geometry. Accept: T0 domain tests green. | Subtle builder | ~200 | after T0 |
+| T2 | Page UI: `app/render/cinemas.tsx`, map SVG, styles, copy file. Accept: T0 e2e green; `check`, `test`, `e2e`, `budgets`, `shots`. | Subtle builder | ~300 | after T1 |
+| T3 | Verify, code + visual review, `slice-done`, PR. | Orchestrator | — | last |
+
+**Decisions**
+- **Language (2026-12-04, user).** English by default, `?lang=all` too; the "English showings only" note only under `?lang=all`; a cinema with nothing listed keeps its entry, without posters.
+- **Map pins aren't links** (brief wins over plan: "one static map", and the name list does the jumping). 19 pins can't each get a 44 px target on a phone-width map. The map is one labelled image.
+- Wording drafted by the builders in one copy file, shown to the user at merge (as slices 6–7). No "·" separators (brief rule), unlike the mock.
+- T0 done (eefd2b2): stubs `cinemasView`, `directionsUrl` (`app/domain/cinemas/view.ts`), `cinemaMap` (`map.ts`, pins as `pinSize` squares with their `projected` point), `leadLine` and `ENGLISH_ONLY` in `copy.ts`; 29 failing unit tests, `cinemas.spec.ts`, cinemas states `lang-all` and `all-stale` (the only way to show the all-stale wording). Relevance ties and chain headings left to the builder. T1 and T2 go to one builder, two commits.
+- T1 done (00b6bea, ~147 lines): one relevance sort of all films (Home's `sortCards`), then filtered per cinema; map pins pushed apart along the smaller overlap, ≤ 100 rounds (max nudge ~12 px of 20). T2 done (80fa09f, ~270 lines): `app/render/cinemas.tsx`; the lead line is the h1 (as Home), so `no-js.spec.ts`'s expected "Cinemas" heading changed; one SVG map (viewBox 358×240, capped 36rem); registry apostrophes made curly (`shell.test.ts` requires it). No client JS, no CSP change.
+- Orchestrator check: `check`, `test` (1773), cinemas/pages/no-js e2e (144) green; shots read at 390 and 1440. Phone shots over 16,384 px wrap to the top: a WebKit screenshot limit, not the page.
+- **Review round 1** (code + visual). Fix: Directions gets the brief's pin icon (must-fix; ↗ kept, it's external); map bounds include the sea and Collserola so it reads as Barcelona; pins separated with a gap; name list one row per chain; no per-entry empty line when all stale. Complexity: path clipping replaced by the overflow check skipping SVG internals; `MIN_SPAN` dropped; pins carry their cinema; `directionsUrl` and `mapsUrl` in one module; unstyled wrapper; the map's "one scale" test (pins more than the brief). **Parked** (BACKLOG): long title on a placeholder thumbnail. **Rejected:** e2e using `cinemasView` as its oracle (it checks the page renders the view; the unit tests cover the rules). Re-review: the pin icon only.
+- **Merged 2026-12-04 (#198, squash).** CI green after one fix: a legacy parity golden embedded the registry's straight apostrophe. Wording shown to the user at merge.
+
 ### Slice 7: Film page
 
 Branch `slice/7-film`.
