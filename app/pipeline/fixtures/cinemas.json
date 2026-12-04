@@ -1,0 +1,430 @@
+{
+  "Verdi": {
+    "id": "verdi",
+    "name": "Cines Verdi",
+    "short_name": "Verdi",
+    "chain": "Verdi",
+    "code": "Ve",
+    "neighborhood": "Gràcia",
+    "description": "Arthouse, original version since 1987",
+    "address": "Carrer de Verdi, 32",
+    "website_url": "https://barcelona.cines-verdi.com",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Cines+Verdi,+Carrer+de+Verdi+32,+Barcelona",
+    "lat": 41.40401,
+    "lng": 2.15688,
+    "aliases": {
+      "english_cinema_bcn": [
+        "Verdi",
+        "Cinemes Verdi"
+      ]
+    },
+    "place_id": "ChIJEyeo2b2ipBIReRDeiQuIX9I"
+  },
+  "VP": {
+    "id": "verdi-park",
+    "name": "Verdi Park",
+    "short_name": "Verdi Park",
+    "chain": "Verdi",
+    "code": "Vp",
+    "neighborhood": "Gràcia",
+    "description": "Verdi’s sister, around the corner",
+    "address": "Carrer de Torrijos, 49",
+    "website_url": "https://barcelona.cines-verdi.com",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Verdi+Park,+Carrer+de+Torrijos+49,+Barcelona",
+    "lat": 41.40443,
+    "lng": 2.15772,
+    "aliases": {
+      "english_cinema_bcn": [
+        "VP"
+      ]
+    },
+    "place_id": "ChIJv0y9W7yipBIRjlgDLSTbrzg"
+  },
+  "Malda": {
+    "id": "malda",
+    "name": "Cinema Maldà",
+    "short_name": "Maldà",
+    "chain": "Independent",
+    "code": "Ma",
+    "neighborhood": "Gòtic",
+    "description": "Tiny indie in an old arcade",
+    "address": "Carrer del Pi, 5",
+    "website_url": "https://www.cinemamalda.com",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Cinema+Maldà,+Carrer+del+Pi+5,+Barcelona",
+    "lat": 41.38325,
+    "lng": 2.17391,
+    "aliases": {
+      "english_cinema_bcn": [
+        "Malda"
+      ]
+    },
+    "place_id": "ChIJZ_KWgveipBIRTyENbMqDUEg"
+  },
+  "FdC": {
+    "id": "filmoteca",
+    "name": "Filmoteca de Catalunya",
+    "short_name": "Filmoteca",
+    "chain": "Independent",
+    "code": "Fi",
+    "neighborhood": "El Raval",
+    "description": "Catalonia’s film archive: seasons and restorations",
+    "address": "Plaça de Salvador Seguí, 1-9",
+    "website_url": "https://www.filmoteca.cat/web/en/",
+    "coverage": "english_only",
+    "maps_url": "https://maps.google.com/?q=Filmoteca+de+Catalunya,+Plaça+de+Salvador+Seguí+1,+Barcelona",
+    "lat": 41.37842,
+    "lng": 2.17123,
+    "aliases": {
+      "english_cinema_bcn": [
+        "FdC"
+      ]
+    },
+    "place_id": "ChIJJysg51iipBIRSso7Q1Y9nd4"
+  },
+  "CinDiag": {
+    "id": "diagonal",
+    "name": "Cinesa Diagonal",
+    "short_name": "Diagonal",
+    "chain": "Cinesa",
+    "code": "Di",
+    "neighborhood": "Les Corts",
+    "description": "Multiplex",
+    "address": "Carrer de Santa Fe de Nou Mèxic, s/n",
+    "website_url": "https://www.cinesa.es/cines/diagonal/",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Cinesa+Diagonal,+Carrer+de+Santa+Fe+de+Nou+Mèxic,+Barcelona",
+    "lat": 41.39381,
+    "lng": 2.13624,
+    "aliases": {
+      "english_cinema_bcn": [
+        "Cin Diag",
+        "Cinesa Diagonal"
+      ]
+    },
+    "place_id": "ChIJkTGOkkqZpBIRemdjlIjLgUQ"
+  },
+  "CinDigMar": {
+    "id": "diagonal-mar",
+    "name": "Cinesa Diagonal Mar",
+    "short_name": "Diagonal Mar",
+    "chain": "Cinesa",
+    "code": "Dm",
+    "neighborhood": "Diagonal Mar",
+    "description": "Mall multiplex",
+    "address": "Avinguda Diagonal, 3",
+    "website_url": "https://www.cinesa.es/cines/diagonal-mar/",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Cinesa+Diagonal+Mar,+Avinguda+Diagonal+3,+Barcelona",
+    "lat": 41.41027,
+    "lng": 2.21651,
+    "aliases": {
+      "english_cinema_bcn": [
+        "CinDigMar",
+        "Cinesa Diagonal Mar"
+      ]
+    },
+    "place_id": "ChIJQ5WONVejpBIRBHgaGg2ts6E"
+  },
+  "SOM": {
+    "id": "som-multiespai",
+    "name": "Cinesa SOM Multiespai",
+    "short_name": "SOM",
+    "chain": "Cinesa",
+    "code": "So",
+    "neighborhood": "Nou Barris",
+    "description": "Mall multiplex",
+    "address": "Avinguda de Rio de Janeiro, 42",
+    "website_url": "https://www.cinesa.es/cines/som-multiespai/",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Cinesa+SOM+Multiespai,+Avinguda+de+Rio+de+Janeiro+42,+Barcelona",
+    "lat": 41.43542,
+    "lng": 2.18078,
+    "aliases": {
+      "english_cinema_bcn": [
+        "Cinesa SOM",
+        "SOM",
+        "Cinesa SOM Multiespai"
+      ]
+    },
+    "place_id": "ChIJzadz3ia9pBIRI9y-wxC8RiI"
+  },
+  "Glòries": {
+    "id": "glories",
+    "name": "Mooby Glòries",
+    "short_name": "Glòries",
+    "chain": "Mooby",
+    "code": "Gl",
+    "neighborhood": "Poblenou",
+    "description": "Mall multiplex",
+    "address": "Avinguda Diagonal, 208",
+    "website_url": "https://www.moobycinemas.com/glories?setLang=en",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Glòries+Multicines,+Avinguda+Diagonal+208,+Barcelona",
+    "lat": 41.40528,
+    "lng": 2.19268,
+    "aliases": {
+      "secondary": [
+        "GLORIES",
+        "GLÒRIES",
+        "/glories",
+        "BAL-GLORIAS"
+      ]
+    },
+    "place_id": "ChIJ3XVPnSSjpBIRZZkGrlmBDZg"
+  },
+  "Aribau": {
+    "id": "aribau",
+    "name": "Mooby Aribau",
+    "short_name": "Aribau",
+    "chain": "Mooby",
+    "code": "Ri",
+    "neighborhood": "Eixample",
+    "description": "Multiplex off Plaça Universitat",
+    "address": "Carrer d'Aribau, 8-10",
+    "website_url": "https://www.moobycinemas.com/aribau?setLang=en",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Aribau+Multicines,+Carrer+d'Aribau+8,+Barcelona",
+    "lat": 41.38612,
+    "lng": 2.16259,
+    "aliases": {
+      "secondary": [
+        "ARIBAU",
+        "/aribau",
+        "BAL-ARIBAU"
+      ]
+    },
+    "place_id": "ChIJ74nVg4yipBIRxNcmb8HE_Ng"
+  },
+  "Arenas": {
+    "id": "arenas",
+    "name": "Mooby Arenas",
+    "short_name": "Arenas",
+    "chain": "Mooby",
+    "code": "Ar",
+    "neighborhood": "Plaça d’Espanya",
+    "description": "Multiplex in the old bullring",
+    "address": "Gran Via de les Corts Catalanes, 385",
+    "website_url": "https://www.moobycinemas.com/arenas?setLang=en",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Mooby+Arenas,+Gran+Via+de+les+Corts+Catalanes+385,+Barcelona",
+    "lat": 41.37642,
+    "lng": 2.14925,
+    "aliases": {
+      "secondary": [
+        "ARENAS",
+        "/arenas",
+        "BAL-ARENAS"
+      ],
+      "english_cinema_bcn": [
+        "Arenas de Barcelona Multicines"
+      ]
+    },
+    "place_id": "ChIJa35OUnmipBIRe19YI4mMMjs"
+  },
+  "Balmes": {
+    "id": "balmes",
+    "name": "Mooby Balmes",
+    "short_name": "Balmes",
+    "chain": "Mooby",
+    "code": "Ba",
+    "neighborhood": "Sant Gervasi",
+    "description": "Multiplex",
+    "address": "Carrer de Balmes, 422-424",
+    "website_url": "https://www.moobycinemas.com/balmes?setLang=en",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Mooby+Balmes,+Carrer+de+Balmes+422,+Barcelona",
+    "lat": 41.40722,
+    "lng": 2.13861,
+    "aliases": {
+      "secondary": [
+        "BALMES",
+        "/balmes",
+        "BAL-BALMES"
+      ]
+    },
+    "place_id": "ChIJl2Qulw6YpBIRXqM8cEs0VC4"
+  },
+  "Bosque": {
+    "id": "bosque",
+    "name": "Mooby Bosque",
+    "short_name": "Bosque",
+    "chain": "Mooby",
+    "code": "Bo",
+    "neighborhood": "Gràcia",
+    "description": "Multiplex",
+    "address": "Rambla de Prat, 16",
+    "website_url": "https://www.moobycinemas.com/bosque?setLang=en",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Mooby+Bosque,+Rambla+de+Prat+16,+Barcelona",
+    "lat": 41.40149,
+    "lng": 2.15187,
+    "aliases": {
+      "secondary": [
+        "BOSQUE",
+        "/bosque",
+        "BAL-BOSQUE"
+      ]
+    },
+    "place_id": "ChIJg_RkeaKipBIRL2cu-hiaY3o"
+  },
+  "Girona": {
+    "id": "girona",
+    "name": "Cinemes Girona",
+    "short_name": "Girona",
+    "chain": "Independent",
+    "code": "Gi",
+    "neighborhood": "Eixample",
+    "description": "Neighborhood indie",
+    "address": "Carrer de Girona, 175",
+    "website_url": "https://www.cinemesgirona.cat",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Cinemes+Girona,+Carrer+de+Girona+175,+Barcelona",
+    "lat": 41.39966,
+    "lng": 2.16456,
+    "aliases": {
+      "english_cinema_bcn": [
+        "Girona",
+        "Cinemes Girona"
+      ]
+    },
+    "place_id": "ChIJMy0hy-qipBIRTUFnIWDq0a8"
+  },
+  "RenFlo": {
+    "id": "renoir-floridablanca",
+    "name": "Renoir Floridablanca",
+    "short_name": "Floridablanca",
+    "chain": "Renoir",
+    "code": "Fb",
+    "neighborhood": "Sant Antoni",
+    "description": "Arthouse",
+    "address": "Carrer de Floridablanca, 135",
+    "website_url": "https://www.cinesrenoir.com/cine/renoir-floridablanca/cartelera/",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Renoir+Floridablanca,+Carrer+de+Floridablanca+135,+Barcelona",
+    "lat": 41.3817,
+    "lng": 2.16255,
+    "aliases": {
+      "english_cinema_bcn": [
+        "RenFlo",
+        "Renoir Floridablanca"
+      ]
+    },
+    "place_id": "ChIJc5lJj4qipBIRvXN5n6bk_so"
+  },
+  "EspaiTexas": {
+    "id": "espai-texas",
+    "name": "Espai Texas",
+    "short_name": "Texas",
+    "chain": "Independent",
+    "code": "Tx",
+    "neighborhood": "Gràcia",
+    "description": "Neighborhood cinema and theater",
+    "address": "Carrer de Bailèn, 205",
+    "website_url": "https://espaitexas.cat/",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Espai+Texas,+Carrer+de+Bailèn+205,+Barcelona",
+    "lat": 41.40204,
+    "lng": 2.16368,
+    "aliases": {
+      "english_cinema_bcn": [
+        "EspaiTex",
+        "Espai Texas"
+      ]
+    },
+    "place_id": "ChIJcTYJOK6jpBIRFHx2lxpfVx0"
+  },
+  "Maquinista": {
+    "id": "maquinista",
+    "name": "Yelmo La Maquinista",
+    "short_name": "La Maquinista",
+    "chain": "Yelmo",
+    "code": "Mq",
+    "neighborhood": "Sant Andreu",
+    "description": "Mall multiplex",
+    "address": "Passeig de Potosí, 2",
+    "website_url": "https://www.yelmocines.es/en/cartelera/barcelona/westfield-la-maquinista",
+    "coverage": "english_only",
+    "maps_url": "https://maps.google.com/?q=Yelmo+Westfield+La+Maquinista,+Passeig+de+Potosí+2,+Barcelona",
+    "lat": 41.43958,
+    "lng": 2.19835,
+    "aliases": {
+      "english_cinema_bcn": [
+        "Maquinista",
+        "Yelmo Westfield La Maquinista"
+      ]
+    },
+    "place_id": "ChIJvzQ5Neq8pBIRfUoQLf4vaD4"
+  },
+  "Sarrià": {
+    "id": "sarria",
+    "name": "Mooby Sarrià",
+    "short_name": "Sarrià",
+    "chain": "Mooby",
+    "code": "Sa",
+    "neighborhood": "Les Tres Torres",
+    "description": "Multiplex",
+    "address": "Ronda del General Mitre, 38-44",
+    "website_url": "https://www.moobycinemas.com/sarria?setLang=en",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Mooby+Sarri%C3%A0,+Ronda+del+General+Mitre+38,+Barcelona",
+    "lat": 41.39483,
+    "lng": 2.13401,
+    "aliases": {
+      "secondary": [
+        "SARRIA",
+        "SARRIÀ",
+        "/sarria",
+        "BAL-SARRIA"
+      ],
+      "english_cinema_bcn": [
+        "Gr.Sarrià",
+        "Gr. Sarrià",
+        "Gran Sarrià",
+        "Sarrià",
+        "Mooby Gran Sarrià"
+      ]
+    },
+    "place_id": "ChIJ7cUpUG6YpBIRaFGYvFHZgNI"
+  },
+  "Zumzeig": {
+    "id": "zumzeig",
+    "name": "Zumzeig Cinecooperativa",
+    "short_name": "Zumzeig",
+    "chain": "Independent",
+    "code": "Zu",
+    "neighborhood": "Hostafrancs",
+    "description": "Cooperative indie",
+    "address": "Carrer de Béjar, 53",
+    "website_url": "https://zumzeigcine.coop",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Zumzeig+Cinecooperativa,+Carrer+de+Béjar+53,+Barcelona",
+    "lat": 41.37735,
+    "lng": 2.14507,
+    "aliases": {
+      "english_cinema_bcn": [
+        "Zumzeig",
+        "Zumzeig Cinema"
+      ]
+    },
+    "place_id": "ChIJi03O4YGYpBIRWDOtE2Sa7eE"
+  },
+  "Phenomena": {
+    "id": "phenomena",
+    "name": "Phenomena",
+    "short_name": "Phenomena",
+    "chain": "Independent",
+    "code": "Ph",
+    "neighborhood": "Sagrada Família",
+    "description": "Cult films and classics on one big screen",
+    "address": "Carrer de Sant Antoni Maria Claret, 168",
+    "website_url": "https://phenomena-experience.com",
+    "coverage": "full",
+    "maps_url": "https://maps.google.com/?q=Sala+Phenomena+Experience,+Carrer+de+Sant+Antoni+Maria+Claret+168,+Barcelona",
+    "lat": 41.40909,
+    "lng": 2.17181,
+    "place_id": "ChIJJ0AB4M-ipBIRM07KK-oSTPY"
+  }
+}

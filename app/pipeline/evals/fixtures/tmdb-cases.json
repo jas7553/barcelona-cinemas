@@ -1,0 +1,1318 @@
+[
+  {
+    "title": "A Mouse Hunt for Christmas",
+    "imdb_id": "tt35727399",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1427833
+    },
+    "tags": ["english-title", "new-release", "animation"]
+  },
+  {
+    "title": "A Streetcar Named Desire",
+    "imdb_id": "tt0044081",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 702
+    },
+    "tags": ["english-title", "repertory", "namesake"]
+  },
+  {
+    "title": "Adolescencia, sexo y muerte en Campamento Miasma",
+    "imdb_id": "tt35298123",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1240889
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Ahora los suegros son ellos",
+    "imdb_id": "tt34966140",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1400336
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Alien",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 348
+    },
+    "tags": ["english-title", "repertory", "namesake"],
+    "note": "The English feed's page: 1979, Ridley Scott, 1h57, tt0078748 = TMDb 348. The search also has the sequels and Alien: Romulus."
+  },
+  {
+    "title": "Amy (La chica de trás del nombre)",
+    "imdb_id": "tt2870648",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 331781
+    },
+    "tags": ["spanish-title", "repertory", "documentary"],
+    "note": "Verdi gives tt2870648: Asif Kapadia's 2015 documentary, 128 min. TMDb's /find gives 331781 'Amy' (2015, 128 min, tt2870648); its search for the listed title finds nothing."
+  },
+  {
+    "title": "Arriba Tutto",
+    "imdb_id": "tt37676022",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1518395
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Avengers: Doomsday",
+    "imdb_id": "tt21357150",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1003596
+    },
+    "tags": ["english-title", "new-release"]
+  },
+  {
+    "title": "Between Borders",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1310171
+    },
+    "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Black Swan",
+    "imdb_id": "tt0947798",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 44214
+    },
+    "tags": ["english-title", "repertory", "namesake"]
+  },
+  {
+    "title": "Bonnie and Clyde",
+    "imdb_id": "tt0061418",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 475
+    },
+    "tags": ["english-title", "repertory"]
+  },
+  {
+    "title": "Bram Stoker's Dracula",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 6114
+    },
+    "tags": ["english-title", "repertory"]
+  },
+  {
+    "title": "Cabaret",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 10784
+    },
+    "tags": ["english-title", "repertory", "namesake"]
+  },
+  {
+    "title": "Camino de Oregón",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 42703
+    },
+    "tags": ["spanish-title", "repertory", "namesake"],
+    "note": "SensaCine: 'The Way West', 1967, Andrew V. McLaglen = TMDb 42703. The search also has two 'The Oregon Trail's."
+  },
+  {
+    "title": "Canaletto & the Art of Venice",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 470671
+    },
+    "tags": ["english-title", "repertory", "documentary"]
+  },
+  {
+    "title": "Canaletto y el arte de Venecia",
+    "imdb_id": "tt7829440",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 470671
+    },
+    "tags": ["spanish-title", "repertory", "documentary"]
+  },
+  {
+    "title": "Celia",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 69141
+    },
+    "tags": ["english-title", "repertory", "namesake"],
+    "note": "The English feed gives tt0094849 (Ann Turner, 1989) for this Filmoteca screening."
+  },
+  {
+    "title": "Chopin",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1299799
+    },
+    "tags": ["spanish-title", "new-release", "namesake"],
+    "note": "SensaCine: 'Chopin, Chopin!', Michal Kwiecinski, 2025, released 2026-10-16 = TMDb 1299799 (tt33305572, Mooby's id for 'Chopin, Chopin!'; Spanish release 2026-10-16). The search also has a 2026 Chinese 'Chopin' and older ones."
+  },
+  {
+    "title": "Chopin, Chopin!",
+    "imdb_id": "tt33305572",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1299799
+    },
+    "tags": ["original-title", "new-release"]
+  },
+  {
+    "title": "Chungking Express",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 11104
+    },
+    "tags": ["english-title", "repertory"],
+    "note": "SensaCine: 'Chung Hing sam lam', 1994, Wong Kar-Wai = TMDb 11104."
+  },
+  {
+    "title": "Citas",
+    "imdb_id": "tt40185366",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1732872
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Citas: La película",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1732872
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "SensaCine: Gemma Ferraté, 2026, 1h27, released 2026-11-20 = TMDb 1732872 (87 min, same release)."
+  },
+  {
+    "title": "Clayface",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1400940
+    },
+    "tags": ["english-title", "new-release"]
+  },
+  {
+    "title": "Club Kid",
+    "imdb_id": "tt38058097",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1585239
+    },
+    "tags": ["english-title", "new-release"]
+  },
+  {
+    "title": "Cómo robar un banco",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1437511
+    },
+    "tags": ["spanish-title", "new-release", "namesake"],
+    "note": "SensaCine: 'How To Rob A Bank', David Leitch, 2h01, released 2026-11-13 = TMDb 1437511 (Spanish release 2026-11-13). The matcher took the 2024 Netflix documentary."
+  },
+  {
+    "title": "Con la muerte en los talones",
+    "imdb_id": "tt0053125",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 213
+    },
+    "tags": ["spanish-title", "repertory"]
+  },
+  {
+    "title": "Cool Hand Luke",
+    "imdb_id": "tt0061512",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 903
+    },
+    "tags": ["english-title", "repertory"]
+  },
+  {
+    "title": "Corren las liebres",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1461893
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "SensaCine: Lorena Ros, Spain, 1h11. TMDb 1461893 is the only 'Corren las liebres': Spanish, 70 min, premiered 2025-05-13."
+  },
+  {
+    "title": "Detective Conan: The Counterfeit Case of Ultra 30",
+    "imdb_id": "tt46656123",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1777750
+    },
+    "tags": ["english-title", "new-release", "animation"]
+  },
+  {
+    "title": "Diarios de Ozu",
+    "imdb_id": "tt18259698",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1423984
+    },
+    "tags": ["spanish-title", "new-release", "documentary"]
+  },
+  {
+    "title": "Digger",
+    "imdb_id": "tt31450459",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1248832
+    },
+    "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Drácula de Bram Stoker",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 6114
+    },
+    "tags": ["spanish-title", "repertory"]
+  },
+  {
+    "title": "Dune",
+    "imdb_id": "tt0087182",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 841
+    },
+    "tags": ["english-title", "repertory", "namesake"],
+    "note": "Lynch's 1984 film: the English feed and Mooby give tt0087182 and 1984-12-14 for this Aribau screening; TMDb's top 'Dune' is Villeneuve's 2021 film."
+  },
+  {
+    "title": "Dune: Part Three",
+    "imdb_id": "tt31378509",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1170608
+    },
+    "tags": ["english-title", "new-release"]
+  },
+  {
+    "title": "Dune: Parte dos",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 693134
+    },
+    "tags": ["spanish-title", "repertory"],
+    "note": "SensaCine: 'Dune: Part Two', 2024, Denis Villeneuve = TMDb 693134."
+  },
+  {
+    "title": "Dune: Parte Tres",
+    "imdb_id": "tt31378509",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1170608
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Ebenezer",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1567605
+    },
+    "tags": ["english-title", "new-release"]
+  },
+  {
+    "title": "Ebenezer: A Christmas Carol",
+    "imdb_id": "tt38773219",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1567605
+    },
+    "tags": ["english-title", "new-release", "namesake"],
+    "note": "Mooby gives tt38773219; TMDb's /find gives 1567605, Ti West's 'Ebenezer' (Spanish release 2026-11-13, as Mooby's); TMDb's top result is a different 2026 horror take."
+  },
+  {
+    "title": "El Aviador",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 2567
+    },
+    "tags": ["spanish-title", "repertory"],
+    "note": "SensaCine's metadata says George Miller's 1985 'The Aviator', but its showing is the English feed's 'The Aviator' (tt0338751, Scorsese) at Phenomena, 2026-11-28 15:25."
+  },
+  {
+    "title": "El cielo es para siempre",
+    "imdb_id": "tt116868",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1831171
+    },
+    "tags": ["spanish-title", "repertory"],
+    "note": "SensaCine: Ricardo del Pozo, released 2026-11-13; TMDb 1831171 has the same director. Mooby's tt116868 is a placeholder."
+  },
+  {
+    "title": "El día que ella volvió",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1498915
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "SensaCine: 'Geunyeoga doraon nal', Hong Sang-soo, 1h25, released 2026-12-11 = TMDb 1498915 (85 min, Spanish release 2026-12-11)."
+  },
+  {
+    "title": "El Director",
+    "imdb_id": "tt38454494",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1550356
+    },
+    "tags": ["spanish-title", "new-release", "namesake"]
+  },
+  {
+    "title": "El gato con sombrero",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1117898
+    },
+    "tags": ["spanish-title", "new-release", "animation"],
+    "note": "SensaCine: 'The Cat In The Hat', 2026, released 2026-11-06 = TMDb 1117898 (Spanish release 2026-11-06)."
+  },
+  {
+    "title": "El mal padre",
+    "imdb_id": "tt43662678",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1736705
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "El ser querido",
+    "imdb_id": "tt33451014",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1074074
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "Verdi gives tt33451014 (Rodrigo Sorogoyen, 135 min) = TMDb 1074074 (136 min)."
+  },
+  {
+    "title": "El tren fluvial",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1574074
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "SensaCine: Lorenzo Ferro and Lucas Vignale, Argentina, released 2026-11-13 = TMDb 1574074 ('The River Train', released 2026-11-13). TMDb also has an undated duplicate, 1821719."
+  },
+  {
+    "title": "En el Adamant",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1070449
+    },
+    "tags": ["spanish-title", "repertory", "documentary"],
+    "note": "SensaCine: 'Sur l'Adamant', Nicolas Philibert, 2023, 1h49 = TMDb 1070449 (109 min)."
+  },
+  {
+    "title": "En el corazón de la bestia",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1263337
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "SensaCine: 'Heart Of The Beast', David Ayer, 2026 = TMDb 1263337 (Spanish release 2026-09-25 as SensaCine's)."
+  },
+  {
+    "title": "Entre fronteras",
+    "imdb_id": "tt31123933",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1310171
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Fatherland",
+    "imdb_id": "tt37304295",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1437696
+    },
+    "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Focker In-Law",
+    "imdb_id": "tt34966140",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1400336
+    },
+    "tags": ["english-title", "new-release"]
+  },
+  {
+    "title": "Forbidden Zone",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 16127
+    },
+    "tags": ["english-title", "repertory", "namesake"],
+    "note": "The English feed's page: 1982, Richard Elfman, 1h14, tt0080752 = TMDb 16127. The search has five other 'Forbidden Zone's."
+  },
+  {
+    "title": "Gandhi",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 783
+    },
+    "tags": ["english-title", "repertory", "namesake"],
+    "note": "SensaCine: 1982, Richard Attenborough, 3h10 = TMDb 783. The search has many other 'Gandhi ...' titles."
+  },
+  {
+    "title": "Ghost in the Shell 2: Innocence",
+    "imdb_id": "tt0347246",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 12140
+    },
+    "tags": ["english-title", "repertory", "animation"],
+    "note": "Verdi gives tt0347246 (Mamoru Oshii) = TMDb 12140."
+  },
+  {
+    "title": "Heart of the Beast",
+    "imdb_id": "tt7526136",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1263337
+    },
+    "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Hechizo: Bienvenidos a Hexe",
+    "imdb_id": "tt38077943",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1538497
+    },
+    "tags": ["spanish-title", "new-release", "animation"]
+  },
+  {
+    "title": "Hermanas",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1556887
+    },
+    "tags": ["spanish-title", "new-release", "namesake"],
+    "note": "SensaCine: Ione Hernández, Spain, 2026, 1h42, released 2026-11-27 = TMDb 1556887 ('Sisters', original 'Hermanas', Spanish, released 2026-11-27; its themoviedb.org page names Ione Hernández, 1h41). Not 1690387, a 2026 'Hermanas' that its page gives as Jesús González's 20-minute short."
+  },
+  {
+    "title": "Hexed",
+    "imdb_id": "tt38077943",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1538497
+    },
+    "tags": ["english-title", "new-release", "animation", "namesake"]
+  },
+  {
+    "title": "Highlander",
+    "imdb_id": "tt0091203",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 8009
+    },
+    "tags": ["english-title", "repertory", "namesake"]
+  },
+  {
+    "title": "Hope",
+    "imdb_id": "tt27369017",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1058424
+    },
+    "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Hora y veinte",
+    "imdb_id": "tt30811432",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1228569
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Ink",
+    "imdb_id": "tt37967547",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1532610
+    },
+    "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Inside the Uffizi",
+    "imdb_id": "tt15583714",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 875298
+    },
+    "tags": ["english-title", "documentary"],
+    "note": "Verdi gives tt15583714 (Corinna Belz, Enrique Sánchez Lansch, 96 min) = TMDb 875298 ('In den Uffizien', 96 min)."
+  },
+  {
+    "title": "Iron Boy",
+    "imdb_id": "tt36639956",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 947493
+    },
+    "tags": ["english-title", "new-release", "animation"]
+  },
+  {
+    "title": "It's a Wonderful Life",
+    "imdb_id": "tt0038650",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1585
+    },
+    "tags": ["english-title", "repertory", "namesake"]
+  },
+  {
+    "title": "Jaleos",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1736729
+    },
+    "tags": ["spanish-title", "new-release", "documentary"],
+    "note": "SensaCine: Isaki Lacuesta's documentary, Spain, 2026, 1h19. TMDb 1736729 is the only 'Jaleos': Spanish, 2026, 80 min."
+  },
+  {
+    "title": "Johnny Mnemonic",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 9886
+    },
+    "tags": ["english-title", "repertory"]
+  },
+  {
+    "title": "Journey to Italy",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 2748
+    },
+    "tags": ["english-title", "repertory"]
+  },
+  {
+    "title": "Ken Russell's The Devils",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 31767
+    },
+    "tags": ["spanish-title", "repertory"]
+  },
+  {
+    "title": "Kotodama, el camino del espejo",
+    "imdb_id": "tt48783320",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1752136
+    },
+    "tags": ["spanish-title", "new-release", "documentary"],
+    "note": "SensaCine's directors (Carla Cañellas, Eugenio Tardón) and release 2026-11-27 match TMDb 1752136, which has no IMDb id."
+  },
+  {
+    "title": "L.A. Confidential",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 2118
+    },
+    "tags": ["english-title", "repertory", "namesake"]
+  },
+  {
+    "title": "La bola negra",
+    "imdb_id": "tt35511966",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1422041
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "La Bola Negra",
+    "imdb_id": "tt2870648",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1422041
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "Constructed: SensaCine's 'La Bola Negra' with Amy's tt2870648 as a wrong source id. Mooby lists it with tt35511966 = TMDb 1422041 (Los Javis, 2026), in its Spanish first run, so the title's film stands."
+  },
+  {
+    "title": "La invitación",
+    "imdb_id": "tt14173636",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 950028
+    },
+    "tags": ["spanish-title", "new-release", "namesake"],
+    "note": "Verdi gives tt14173636 and SensaCine 'The Invite' by Olivia Wilde; TMDb's /find gives 950028. The search also has a 1982 Argentine 'La Invitación'."
+  },
+  {
+    "title": "La La Land",
+    "imdb_id": "tt3783958",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 313369
+    },
+    "tags": ["english-title", "repertory", "namesake"]
+  },
+  {
+    "title": "La libertad doble",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1387981
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "SensaCine: Lisandro Alonso, 2026, 1h40, released 2026-11-27 = TMDb 1387981 ('Double Freedom', 100 min, Spanish release 2026-11-27)."
+  },
+  {
+    "title": "La Odisea",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1368337
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "La oveja Shaun: Misión calabaza",
+    "imdb_id": "tt36841161",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1477104
+    },
+    "tags": ["spanish-title", "new-release", "animation"],
+    "note": "Verdi gives tt36841161 = TMDb 1477104 ('Shaun the Sheep: The Beast of Mossy Bottom')."
+  },
+  {
+    "title": "La Pieta",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1648662
+    },
+    "tags": ["original-title", "new-release", "documentary", "namesake"],
+    "note": "SensaCine: Pepe Andreu and Rafael Moles, Iceland/Lithuania/Spain, 2026, 1h22, English and Icelandic, a portrait of the Vatnajökull glacier = TMDb 1648662 ('La Pietà', Icelandic, 2026, 82 min). The search also has an undated English 'La Pietà' and 'La pietà di novembre'."
+  },
+  {
+    "title": "La princesa Mononoke",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 128
+    },
+    "tags": ["spanish-title", "repertory", "animation"],
+    "note": "SensaCine: 'Mononoke-Hime', 1997, Hayao Miyazaki = TMDb 128."
+  },
+  {
+    "title": "Las nuevas desventuras de Cliff Booth",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1457866
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Lejos de los árboles",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1025391
+    },
+    "tags": ["spanish-title", "new-release", "namesake"],
+    "note": "SensaCine: Meritxell Colell, 2026, 1h57, released 2026-12-11 = TMDb 1025391 (117 min, Spanish release 2026-12-11). Not Jacinto Esteva's 1972 film of the same title, TMDb 256804."
+  },
+  {
+    "title": "Leviticus",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1564614
+    },
+    "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Lisboa story",
+    "imdb_id": "tt2870648",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 390
+    },
+    "tags": ["spanish-title", "repertory"],
+    "note": "Constructed: SensaCine's 'Lisboa story' (original title 'Lisbon Story', 1h 40min) with Amy's tt2870648 as a wrong source id. Verdi lists the same film with tt0110361 (Wenders, 1994) = TMDb 390. TMDb's /find gives 331781 'Amy', which nothing ties to the listing."
+  },
+  {
+    "title": "Lisboa Story",
+    "imdb_id": "tt0110361",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 390
+    },
+    "tags": ["spanish-title", "repertory"],
+    "note": "Verdi gives tt0110361 (Wim Wenders, 1994) = TMDb 390 ('Lisbon Story')."
+  },
+  {
+    "title": "Los cangrejos",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1576961
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "SensaCine: Rubén Seca, Spain, 1h04, released 2026-11-27 = TMDb 1576961 (64 min, Spanish release 2026-11-27)."
+  },
+  {
+    "title": "Los Inmortales",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 8009
+    },
+    "tags": ["spanish-title", "repertory", "namesake"],
+    "note": "SensaCine: 'Highlander', 1986, Russell Mulcahy = TMDb 8009. TMDb's top result is 2011's 'Immortals', then the Highlander sequels."
+  },
+  {
+    "title": "Los juegos del hambre: Amanecer en la cosecha",
+    "imdb_id": "tt32558705",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1300968
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "Verdi gives tt32558705 (Francis Lawrence) = TMDb 1300968."
+  },
+  {
+    "title": "Los Juegos del Hambre: Amanecer en la cosecha",
+    "imdb_id": "tt32558705",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1300968
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Love Actually",
+    "imdb_id": "tt0314331",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 508
+    },
+    "tags": ["english-title", "repertory"]
+  },
+  {
+    "title": "Meditar",
+    "imdb_id": "tt43698488",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1651199
+    },
+    "tags": ["spanish-title", "new-release", "documentary"],
+    "note": "Verdi gives tt43698488: Sara G. Cortijo's 83-minute documentary on Pablo d'Ors's Amigos del Desierto. TMDb 1651199 'Meditar' (Spanish, 2026) has no IMDb id; its page on themoviedb.org gives the same director, runtime and synopsis."
+  },
+  {
+    "title": "Naza",
+    "imdb_id": "tt44766123",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1755291
+    },
+    "tags": ["english-title", "new-release", "documentary"]
+  },
+  {
+    "title": "Noche y día, de Virginia Woolf",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1291375
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "SensaCine: 'Night & Day', Tina Gharavi, 1h35, released 2026-11-20 = TMDb 1291375 ('Virginia Woolf's Night & Day', 95 min, Spanish release 2026-11-20)."
+  },
+  {
+    "title": "North by Northwest",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 213
+    },
+    "tags": ["english-title", "repertory"]
+  },
+  {
+    "title": "Oro sin ley",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1433583
+    },
+    "tags": ["spanish-title", "new-release", "namesake"],
+    "note": "SensaCine: 'The Weight', Padraic McKinley, 2026, released 2026-11-27 = TMDb 1433583 (Spanish release 2026-11-27). The search also has 1939's 'Dodge City' ('Dodge, ciudad sin ley')."
+  },
+  {
+    "title": "Palestina 36",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1432596
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "SensaCine: 'Palestine 36', Annemarie Jacir, 2025, released 2026-08-14 = TMDb 1432596 (same Spanish release)."
+  },
+  {
+    "title": "Para vivir: El implacable tiempo de Pablo Milanés",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1339284
+    },
+    "tags": ["spanish-title", "new-release", "documentary"],
+    "note": "SensaCine: Fabien Pisani's documentary, 1h46, released 2026-11-20 = TMDb 1339284 (106 min, original 'Para vivir. El implacable tiempo de Pablo Milanés')."
+  },
+  {
+    "title": "Porco Rosso",
+    "imdb_id": "tt0104652",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 11621
+    },
+    "tags": ["english-title", "repertory", "animation"]
+  },
+  {
+    "title": "Pray for Us",
+    "imdb_id": "tt37729109",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1522071
+    },
+    "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Primavera",
+    "imdb_id": "tt33586629",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1365683
+    },
+    "tags": ["original-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Puedes verlo todo",
+    "imdb_id": "tt45368240",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1765072
+    },
+    "tags": ["spanish-title", "new-release", "documentary"]
+  },
+  {
+    "title": "Ramayana",
+    "imdb_id": "tt27988879",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 656908
+    },
+    "tags": ["original-title", "new-release", "namesake"],
+    "note": "Mooby: tt27988879, Hindi, released 2026-11-06, Spanish title 'Ramayana: El nacimiento de una leyenda'; TMDb's /find gives 656908 (Nitesh Tiwari, 2026). The search also has a 1976 Soviet 'Ramayana'."
+  },
+  {
+    "title": "Ramayana: El nacimiento de una leyenda",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 656908
+    },
+    "tags": ["spanish-title", "new-release"],
+    "note": "SensaCine: 'Ramayana: Rise Of A Legend', Nitesh Tiwari, Hindi, 3h15, released 2026-11-06 = TMDb 656908 (195 min, same Spanish release)."
+  },
+  {
+    "title": "Ratones al ataque: Operación Navidad",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1427833
+    },
+    "tags": ["spanish-title", "new-release", "animation"],
+    "note": "SensaCine: 'Hvis Ingen Går I Fella', Norway, 2025, Henrik Martin Dahlsbakken, 1h20 = TMDb 1427833 (80 min, Spanish release 2026-11-13 as SensaCine's)."
+  },
+  {
+    "title": "Resident Evil",
+    "imdb_id": "tt35538033",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1423191
+    },
+    "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Rose",
+    "imdb_id": "tt25399154",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1176962
+    },
+    "tags": ["original-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Ruega por nosotras",
+    "imdb_id": "tt37729109",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1522071
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Sacamantecas",
+    "imdb_id": "tt33296229",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1371661
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Sanguine",
+    "imdb_id": "tt37799273",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1468846
+    },
+    "tags": ["original-title", "new-release", "namesake"],
+    "note": "Mooby: tt37799273, released 2026-11-27; SensaCine lists it as 'Sanguine (Spieces)': Marion Le Corroller, France, 1h43. TMDb's /find gives 1468846 ('Species', original 'Sanguine', 103 min). The search also has an 11-minute 2023 short."
+  },
+  {
+    "title": "Sanguine (Spieces)",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1468846
+    },
+    "tags": ["original-title", "new-release", "namesake"],
+    "note": "SensaCine: original 'Sanguine', Marion Le Corroller, France/Belgium, 2026, 1h43 = TMDb 1468846 ('Species', original 'Sanguine', 103 min), which Mooby's tt37799273 finds. TMDb's search for the listed title finds nothing."
+  },
+  {
+    "title": "Scrooge y los fantasmas de la Navidad",
+    "imdb_id": "tt38773219",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1567605
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Sense and Sensibility",
+    "imdb_id": "tt13609648",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1503762
+    },
+    "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Sentido y sensibilidad",
+    "imdb_id": "tt13609648",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1503762
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Shaun the Sheep: The Beast of Mossy Bottom",
+    "imdb_id": "tt36841161",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1477104
+    },
+    "tags": ["english-title", "new-release", "animation"]
+  },
+  {
+    "title": "Sisters",
+    "imdb_id": "tt38584018",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1556887
+    },
+    "tags": ["english-title", "new-release", "namesake"],
+    "note": "Mooby: tt38584018, shown as 'Hermanas' in Spanish, released 2026-11-27; SensaCine's 'Hermanas': Ione Hernández, released 2026-11-27. TMDb's /find has nothing for tt38584018; its search has 1556887 ('Sisters', original 'Hermanas', released 2026-11-27; its themoviedb.org page names Ione Hernández). Not the 2015 US comedy."
+  },
+  {
+    "title": "Snowpiercer",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 110415
+    },
+    "tags": ["english-title", "repertory"]
+  },
+  {
+    "title": "Sospechosos habituales",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 629
+    },
+    "tags": ["spanish-title", "repertory"]
+  },
+  {
+    "title": "Sunset Boulevard",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 599
+    },
+    "tags": ["english-title", "repertory", "namesake"]
+  },
+  {
+    "title": "T2 Trainspotting",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 180863
+    },
+    "tags": ["english-title", "repertory"]
+  },
+  {
+    "title": "Talento para matar",
+    "imdb_id": "tt14129116",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1084409
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Teenage Sex and Death at Camp Miasma",
+    "imdb_id": "tt35298123",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1240889
+    },
+    "tags": ["english-title", "new-release"]
+  },
+  {
+    "title": "Terciopelo azul",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 793
+    },
+    "tags": ["spanish-title", "repertory"]
+  },
+  {
+    "title": "The Aviator",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 2567
+    },
+    "tags": ["english-title", "repertory", "namesake"]
+  },
+  {
+    "title": "The Black Ball",
+    "imdb_id": "tt35511966",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 1422041
+    },
+    "tags": ["english-title", "new-release", "namesake"],
+    "note": "Mooby: tt35511966, shown as 'La bola negra' (Los Javis, 2026); TMDb's /find gives 1422041. The search also has a 1913 German short."
+  },
+  {
+    "title": "The Bridge on the River Kwai",
+    "imdb_id": "tt0050212",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 826
+    },
+    "tags": ["english-title", "repertory"]
+  },
+  {
+    "title": "The Cat in the Hat",
+    "imdb_id": "tt2321555",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1117898
+    },
+    "tags": ["english-title", "new-release", "animation", "namesake"]
+  },
+  {
+    "title": "The Devils",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 31767
+    },
+    "tags": ["english-title", "repertory", "namesake"]
+  },
+  {
+    "title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1457866
+    },
+    "tags": ["english-title", "new-release"]
+  },
+  {
+    "title": "The Graduate",
+    "imdb_id": "tt0061722",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 37247
+    },
+    "tags": ["english-title", "repertory", "namesake"]
+  },
+  {
+    "title": "The Hunger Games: Sunrise on the Reaping",
+    "imdb_id": "tt32558705",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1300968
+    },
+    "tags": ["english-title", "new-release"]
+  },
+  {
+    "title": "The Invite",
+    "imdb_id": "tt14173636",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 950028
+    },
+    "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "The Odyssey",
+    "imdb_id": "tt33764258",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1368337
+    },
+    "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "The Rocky Horror Picture Show",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 36685
+    },
+    "tags": ["english-title", "repertory"]
+  },
+  {
+    "title": "The Social Reckoning",
+    "imdb_id": "tt37510326",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1281331
+    },
+    "tags": ["english-title", "new-release"]
+  },
+  {
+    "title": "The Straight Story",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 404
+    },
+    "tags": ["english-title", "repertory"],
+    "note": "The English feed's page: 1999, David Lynch, 1h52, tt0166896 = TMDb 404."
+  },
+  {
+    "title": "The Weight",
+    "imdb_id": "tt10794054",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1433583
+    },
+    "tags": ["english-title", "new-release", "namesake"]
+  },
+  {
+    "title": "Tiempos de ilusión",
+    "imdb_id": "tt36842933",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1404684
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Tokyo Godfathers",
+    "now": "2026-11-28T20:24:32.559Z",
+    "truth": {
+      "tmdb_id": 13398
+    },
+    "tags": ["english-title", "repertory", "animation"],
+    "note": "SensaCine: 2003, Satoshi Kon = TMDb 13398."
+  },
+  {
+    "title": "Two for the Road",
+    "imdb_id": "tt0062407",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 5767
+    },
+    "tags": ["english-title", "repertory", "namesake"]
+  },
+  {
+    "title": "Un hombre en un puente",
+    "imdb_id": "tt16115226",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1740884
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Virginia Woolf's Night & Day",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1291375
+    },
+    "tags": ["english-title", "new-release"]
+  },
+  {
+    "title": "Washington. El origen de un líder",
+    "imdb_id": "tt32104007",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1308767
+    },
+    "tags": ["spanish-title", "new-release"]
+  },
+  {
+    "title": "Wicker",
+    "imdb_id": "tt29611136",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1195803
+    },
+    "tags": ["english-title", "new-release"]
+  },
+  {
+    "title": "Wild Horse Nine",
+    "imdb_id": "tt15799564",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 891621
+    },
+    "tags": ["english-title", "new-release"]
+  },
+  {
+    "title": "Wildwood",
+    "imdb_id": "tt2056785",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 791523
+    },
+    "tags": ["english-title", "new-release", "animation", "namesake"]
+  },
+  {
+    "title": "You Can See Everything",
+    "imdb_id": "tt45368240",
+    "now": "2026-11-27T18:45:19.562Z",
+    "truth": {
+      "tmdb_id": 1765072
+    },
+    "tags": ["english-title", "new-release", "documentary"]
+  },
+  {
+    "title": "Young Washington",
+    "now": "2026-11-24T22:03:46.782Z",
+    "truth": {
+      "tmdb_id": 1308767
+    },
+    "tags": ["english-title", "new-release"]
+  }
+]

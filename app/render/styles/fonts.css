@@ -1,0 +1,139 @@
+/* Fallback faces are sized to the web fonts; metrics.py computes the overrides.
+   Georgia is tried first (iOS, macOS); Times New Roman and its Liberation twin
+   cover Linux and Android. Each local() source gets its own family because the
+   overrides are relative to that font.
+   Chromium matches local() by a face's full name ("Liberation Sans Bold"), but
+   WebKit on Linux only by its family, picking the face by this rule's weight and
+   style. So a bold or italic face ends with the bare family names: Chromium has
+   matched the full name before it gets there. */
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("../fonts/newsreader-roman.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+013F-0140, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+20AC;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("../fonts/newsreader-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+013F-0140, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+20AC;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+013F-0140, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+20AC;
+}
+
+@font-face {
+  font-family: "Newsreader Fallback";
+  src: local("Georgia");
+  font-weight: 400;
+  font-style: normal;
+  size-adjust: 95.82%;
+  ascent-override: 76.71%;
+  descent-override: 27.66%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Newsreader Fallback";
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  font-weight: 600 700;
+  font-style: normal;
+  size-adjust: 87.21%;
+  ascent-override: 84.28%;
+  descent-override: 30.39%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Newsreader Fallback";
+  src: local("Georgia Italic"), local("Georgia-Italic");
+  font-weight: 400;
+  font-style: italic;
+  size-adjust: 88.02%;
+  ascent-override: 83.51%;
+  descent-override: 30.11%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Newsreader Fallback Times";
+  src:
+    local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("Tinos");
+  font-weight: 400;
+  font-style: normal;
+  size-adjust: 104.83%;
+  ascent-override: 70.11%;
+  descent-override: 25.28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Newsreader Fallback Times";
+  src:
+    local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"),
+    local("Tinos Bold"), local("Liberation Serif"), local("Tinos");
+  font-weight: 600 700;
+  font-style: normal;
+  size-adjust: 104.46%;
+  ascent-override: 70.36%;
+  descent-override: 25.37%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Newsreader Fallback Times";
+  src:
+    local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"),
+    local("Liberation Serif Italic"), local("Tinos Italic"), local("Liberation Serif"),
+    local("Tinos");
+  font-weight: 400;
+  font-style: italic;
+  size-adjust: 97.34%;
+  ascent-override: 75.51%;
+  descent-override: 27.22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
+  font-weight: 400;
+  font-style: normal;
+  size-adjust: 104.78%;
+  ascent-override: 93.2%;
+  descent-override: 24.61%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk Fallback";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"),
+    local("Liberation Sans"), local("Arimo");
+  font-weight: 600 700;
+  font-style: normal;
+  size-adjust: 100.77%;
+  ascent-override: 96.91%;
+  descent-override: 25.58%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --font-serif: "Newsreader", "Newsreader Fallback", "Newsreader Fallback Times", serif;
+  --font-sans: "Schibsted Grotesk", "Schibsted Grotesk Fallback", sans-serif;
+}

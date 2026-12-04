@@ -1,24 +1,8 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: Barcelona Movie Database — headless refresh Lambda + Node SSG renderer + static MPA on CloudFront
+Description: Barcelona This Week — a refresh Lambda, and a render Lambda behind CloudFront
 
 Parameters:
-
-  CloudFrontDistributionId:
-    Type: String
-    Default: ""
-    Description: >
-      CloudFront distribution ID injected into Lambda for post-refresh invalidation.
-      Automatically populated by deploy.sh from stack Outputs on re-deploys.
-      Leave blank on first deploy.
-
-  CloudFrontDomainName:
-    Type: String
-    Default: ""
-    Description: >
-      CloudFront domain name (e.g. d1234abcdef.cloudfront.net) injected into Lambda
-      for post-refresh pre-warming. Automatically populated by deploy.sh from stack
-      Outputs on re-deploys. Leave blank on first deploy.
 
   NotificationEmail:
     Type: String
@@ -27,19 +11,12 @@ Parameters:
       purpose — set it in samconfig.toml parameter_overrides (gitignored)
       so the address is never committed.
 
-Conditions:
-  HasCloudFrontDistributionId: !Not [!Equals [!Ref CloudFrontDistributionId, ""]]
-
 Globals:
   Function:
-    Runtime: python3.12
+    Runtime: nodejs24.x
     Architectures:
       - arm64    # Graviton2: ~20% cheaper, faster cold start than x86_64.
-                 # All deps are pure Python so no cross-compilation needed.
-                 # If a C extension is added later, use: sam build --use-container
-    Timeout: 30
-    MemorySize: 1024
-    # Environment variables are set on ApiFunction directly (not here) so that
+    # Environment variables are set on each function, not here, so that
     # any future functions don't inherit app-specific config by accident.
 
 Resources:
@@ -100,212 +77,192 @@ Resources:
                 AWS:SourceArn: !Sub >-
                   arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}
 
-  # ── Lambda ────────────────────────────────────────────────────────────────
+  # ── Refresh Lambda ────────────────────────────────────────────────────────
 
-  # Explicit log group so retention is bounded (implicit Lambda log groups
-  # never expire). Custom name avoids a collision with the pre-existing
-  # implicit /aws/lambda/<function> group, which CloudFormation cannot adopt.
-  ApiFunctionLogGroup:
+  RefreshFunctionLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-api"
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-refresh"
       RetentionInDays: 30
 
-  ApiFunction:
+  # Writes v2/state.json and v2/listings.json to the cache bucket.
+  RefreshFunction:
     Type: AWS::Serverless::Function
     Metadata:
-      BuildMethod: makefile
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - app/pipeline/handler.ts
+        Format: esm
+        OutExtension:
+          - .js=.mjs
+        Target: node24
+        Sourcemap: true
+        # The nodejs24.x runtime ships AWS SDK v3.
+        External:
+          - "@aws-sdk/*"
+        # Bundled CommonJS dependencies require() Node built-ins, which an ES
+        # module bundle can't do without this.
+        Banner:
+          - js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
     Properties:
-      Handler: app.handler
-      LoggingConfig:
-        LogGroup: !Ref ApiFunctionLogGroup
+      Handler: handler.handler
       CodeUri: ./
-      Description: Barcelona Movie Database — headless EventBridge refresh + SSG trigger
-      Timeout: 180    # Slowest provider plus one retry, then enrichment and publish
-      ReservedConcurrentExecutions: 5    # Guards against runaway invocations / bill spikes
+      Description: Barcelona This Week — refresh, writes the v2 listings document
+      LoggingConfig:
+        LogGroup: !Ref RefreshFunctionLogGroup
+      # Collection with a provider's retry takes up to ~2 min and capped
+      # enrichment ~40 s; the run stops starting TMDb lookups well before the
+      # limit, so a slow TMDb can't run the clock out.
+      Timeout: 300
+      # 1024 MB buys the CPU cheerio's parsing wants, and four short runs a day
+      # stay in the free tier.
+      MemorySize: 1024
+      # One run at a time: two would interleave their state and document writes.
+      ReservedConcurrentExecutions: 1
+      EventInvokeConfig:
+        # A failed run alarms; the next scheduled run is at most 8 h away, and
+        # an immediate retry would hit hosts that may be blocking us again.
+        MaximumRetryAttempts: 0
       Environment:
         Variables:
+          NODE_OPTIONS: --enable-source-maps
+          CACHE_BUCKET: !Ref CacheBucket
           TMDB_SSM_PARAMETER: /barcelona-movie-db/tmdb-api-key
           LISTINGS_FEED_SSM_PARAMETER: /barcelona-movie-db/listings-feed-url
           SECONDARY_LISTINGS_SSM_PARAMETER: /barcelona-movie-db/secondary-listings-url
-          CACHE_BACKEND: s3
-          S3_BUCKET: !Ref CacheBucket
-          S3_KEY: listings.json    # Explicit: must match the /listings.json key in IAM policy
-          # After a refresh, publish the public listings JSON here and invoke the
-          # Node SSG renderer to regenerate the static site.
-          FRONTEND_BUCKET: !Ref FrontendBucket
-          SSG_FUNCTION_NAME: !Ref SsgFunction
       Policies:
         - Statement:
-            - Sid: CacheBucketReadWrite
+            - Sid: ReadCache
               Effect: Allow
               Action:
                 - s3:GetObject
-                - s3:PutObject
-              Resource: !Sub "${CacheBucket.Arn}/listings.json"
-              # Least-privilege: DeleteObject and ListBucket are not needed
-            - Sid: PublishPublicListings
+              Resource:
+                - !Sub "${CacheBucket.Arn}/v2/*"
+            - Sid: WriteV2Cache
               Effect: Allow
               Action:
                 - s3:PutObject
-              Resource: !Sub "${FrontendBucket.Arn}/data/listings.json"
-            - Sid: InvokeSsgRenderer
+              Resource:
+                - !Sub "${CacheBucket.Arn}/v2/listings.json"
+                - !Sub "${CacheBucket.Arn}/v2/state.json"
+            # Without it a missing key answers 403 instead of 404, and a cold
+            # start can't be told from a permissions fault.
+            - Sid: ListCache
               Effect: Allow
               Action:
-                - lambda:InvokeFunction
-              Resource: !GetAtt SsgFunction.Arn
-            - Sid: SsmTmdbApiKey
+                - s3:ListBucket
+              Resource: !GetAtt CacheBucket.Arn
+            - Sid: SsmSecrets
               Effect: Allow
               Action:
-                - ssm:GetParameter
-              Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/tmdb-api-key"
-            - Sid: SsmListingsFeedUrl
-              Effect: Allow
-              Action:
-                - ssm:GetParameter
-              Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/listings-feed-url"
-            - Sid: SsmSecondaryListingsUrl
-              Effect: Allow
-              Action:
-                - ssm:GetParameter
-              Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/secondary-listings-url"
+                - ssm:GetParameters
+              Resource:
+                - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/tmdb-api-key"
+                - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/listings-feed-url"
+                - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/secondary-listings-url"
             - Sid: KmsDecryptSsm
               Effect: Allow
               Action:
                 - kms:Decrypt
               Resource: !Sub "arn:aws:kms:${AWS::Region}:${AWS::AccountId}:alias/aws/ssm"
       Events:
-        # Madrid time, so the early run picks up the day that just rolled into
-        # the 7-day horizon. Scheduler sends only Input, so it carries the
-        # source app.handler routes on.
         RefreshSchedule:
           Type: ScheduleV2
           Properties:
-            ScheduleExpression: "cron(0 5,17 * * ? *)"
+            ScheduleExpression: "cron(0 6,12,17,22 * * ? *)"
             ScheduleExpressionTimezone: Europe/Madrid
-            Description: "Refresh listings and regenerate the static site"
-            Input: '{"source": "aws.events"}'
+            Description: "Refresh the v2 listings document"
+            # Metered as Trigger=schedule; any other event is a manual run.
+            Input: '{"source": "schedule"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 0
             State: ENABLED
 
-  # ── Node SSG renderer Lambda ──────────────────────────────────────────────
+  # ── TypeScript render Lambda (every HTML page) ────────────────────────────
 
-  SsgFunctionLogGroup:
+  RenderFunctionLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-ssg"
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-render"
       RetentionInDays: 30
 
-  # Headless Node renderer. Invoked (async) by ApiFunction after each refresh:
-  # reads data/listings.json from the frontend bucket, re-renders every page +
-  # per-film JSON back into the bucket, then invalidates CloudFront. Built files
-  # (entry-server.js, render-core.mjs, template.mjs, manifest.json) are copied
-  # into ssg-lambda/ by deploy.sh after `npm run build` — see its Makefile.
-  SsgFunction:
+  RenderFunction:
     Type: AWS::Serverless::Function
     Metadata:
-      BuildMethod: makefile
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - app/render/handler.ts
+        Format: esm
+        OutExtension:
+          - .js=.mjs
+        Target: node24
+        Sourcemap: true
+        External:
+          - "@aws-sdk/*"
+        Banner:
+          - js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
     Properties:
-      Runtime: nodejs24.x
-      Handler: index.handler
-      CodeUri: ssg-lambda/
-      Description: Barcelona Movie Database — Node SSG renderer (regenerates static pages)
+      Handler: handler.handler
+      CodeUri: ./
+      Description: Barcelona This Week — renders the site's pages
       LoggingConfig:
-        LogGroup: !Ref SsgFunctionLogGroup
-      Timeout: 120    # Render all pages + S3 puts + CloudFront invalidation
-      MemorySize: 512    # Max observed: ~200 MB; 512 has headroom without waste
-      ReservedConcurrentExecutions: 2
+        LogGroup: !Ref RenderFunctionLogGroup
+      MemorySize: 1024
+      # A page needs one S3 read at most: near 10 s it is stuck.
+      Timeout: 10
+      # Caps runaway concurrency (and the bill) far above one user's needs.
+      ReservedConcurrentExecutions: 10
+      FunctionUrlConfig:
+        # Only CloudFront, signing through RenderOAC, may call the URL.
+        AuthType: AWS_IAM
       Environment:
         Variables:
-          # Must equal SITE_TIMEZONE in scripts/site-constants.mjs — the handler
-          # asserts it at run time and scripts/site-constants.test.mjs asserts
-          # this literal. ApiFunction is deliberately left on UTC (see the
-          # Python side, which assumes UTC internally).
-          TZ: Europe/Madrid
-          FRONTEND_BUCKET: !Ref FrontendBucket
-          CLOUDFRONT_DISTRIBUTION_ID: !Ref CloudFrontDistributionId
-          SITE_URL: !Sub "https://${CloudFrontDomainName}"
+          NODE_OPTIONS: --enable-source-maps
+          CACHE_BUCKET: !Ref CacheBucket
       Policies:
         - Statement:
-            - Sid: ReadWriteFrontendBucket
+            - Sid: ReadListings
               Effect: Allow
               Action:
                 - s3:GetObject
-                - s3:PutObject
-              Resource: !Sub "${FrontendBucket.Arn}/*"
-            # Prune stale output: list film/, day/ and cinema/ to
-            # find pages whose movie left the listings or whose day has passed,
-            # then delete them. Delete is scoped to those prefixes only — the renderer must
-            # stay unable to remove data/listings.json, the hashed assets, or
-            # the root documents, so do not widen this to the whole bucket.
-            # The globs below must match PRUNE_PREFIXES in
-            # scripts/site-constants.mjs; site-constants.test.mjs asserts it.
-            - Sid: ListFrontendBucket
+              Resource: !Sub "${CacheBucket.Arn}/v2/listings.json"
+            # So a missing document answers NoSuchKey, and a 403 is a real fault. No
+            # s3:prefix condition: S3's missing-key check may not carry that context.
+            - Sid: ListListings
               Effect: Allow
               Action:
                 - s3:ListBucket
-              Resource: !GetAtt FrontendBucket.Arn
-            - Sid: PruneStaleFilmObjects
-              Effect: Allow
-              Action:
-                - s3:DeleteObject
-              Resource:
-                - !Sub "${FrontendBucket.Arn}/film/*"
-                - !Sub "${FrontendBucket.Arn}/day/*"
-                - !Sub "${FrontendBucket.Arn}/cinema/*"
-            - Sid: CloudFrontInvalidate
-              Effect: Allow
-              Action:
-                - cloudfront:CreateInvalidation
-              Resource: !If
-                - HasCloudFrontDistributionId
-                - !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistributionId}"
-                - !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
+              Resource: !GetAtt CacheBucket.Arn
+      Events:
+        KeepWarm:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: "rate(5 minutes)"
+            Description: "Keep the renderer warm"
+            Input: '{"source": "warm"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 0
+            State: ENABLED
 
-  # ── CloudFront Function: clean URLs (free tier, not Lambda@Edge) ───────────
-
-  UrlRewriteFunction:
-    Type: AWS::CloudFront::Function
+  # Function URLs created since October 2025 need both actions granted. The
+  # SourceArn ties both to this distribution.
+  RenderFunctionUrlPermission:
+    Type: AWS::Lambda::Permission
     Properties:
-      Name: !Sub "${AWS::StackName}-url-rewrite"
-      AutoPublish: true
-      FunctionConfig:
-        Comment: "301 expired dated and slashless URLs; map clean URLs to .html keys (/film/<id>/ -> /film/<id>.html)"
-        Runtime: cloudfront-js-2.0
-      FunctionCode: |
-        function handler(event) {
-          var request = event.request;
-          var uri = request.uri;
-          var location = redirectFor(uri, Date.now());
-          if (location) {
-            return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: location } } };
-          }
-          if (uri === '/' || uri === '') {
-            request.uri = '/index.html';
-            return request;
-          }
-          // Map any extensionless clean URL to its static .html key:
-          // /privacy -> /privacy.html, /film/<id> -> /film/<id>.html. Requests
-          // that already name a file (.html/.js/.css/.json/.xml/.png/.woff2/…)
-          // pass through untouched, as does the SPA-style 404 fallthrough.
-          var clean = uri.replace(/\/$/, '');
-          var lastSegment = clean.substring(clean.lastIndexOf('/') + 1);
-          if (lastSegment.indexOf('.') === -1) {
-            request.uri = clean + '.html';
-          }
-          return request;
-        }
-        // One canonical form per page. A dated page from before yesterday (UTC,
-        // so never ahead of Madrid) has been pruned: send it to its undated
-        // page rather than a 404. An extensionless path gets its trailing slash.
-        function redirectFor(uri, now) {
-          var dated = uri.match(/^\/(day|film\/[^\/]+|cinema\/[^\/]+)\/(\d{4}-\d{2}-\d{2})\/?$/);
-          if (dated && dated[2] < new Date(now - 86400000).toISOString().slice(0, 10)) {
-            return dated[1] === 'day' ? '/' : '/' + dated[1] + '/';
-          }
-          if (uri === '/' || uri === '' || uri.charAt(uri.length - 1) === '/') return null;
-          if (uri.substring(uri.lastIndexOf('/') + 1).indexOf('.') !== -1) return null;
-          return uri + '/';
-        }
+      Action: lambda:InvokeFunctionUrl
+      FunctionName: !Ref RenderFunction
+      Principal: cloudfront.amazonaws.com
+      SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}"
+
+  RenderFunctionInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref RenderFunction
+      Principal: cloudfront.amazonaws.com
+      SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}"
 
   # ── Alerting: SNS topic + email subscription ──────────────────────────────
 
@@ -321,10 +278,18 @@ Resources:
       Protocol: email
       Endpoint: !Ref NotificationEmail
 
-  LambdaErrorAlarm:
+  # ── Alarms: TypeScript refresh (namespace BarcelonaThisWeek) ──────────────
+  #
+  # Metrics come from one EMF log line per run, dimension Trigger. Period
+  # 3600 holds exactly one scheduled run (they are 5-8 h apart); missing data
+  # is an hour with no run, covered by the heartbeat.
+
+  # Every failure: the handler rethrows after metering RefreshFailure, and
+  # Errors also counts timeouts and init crashes, which never meter anything.
+  RefreshErrorAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
-      AlarmDescription: Lambda errors detected for the API function
+      AlarmDescription: The v2 refresh failed; the previous document stays published
       AlarmActions:
         - !Ref AlertTopic
       OKActions:
@@ -333,7 +298,7 @@ Resources:
       MetricName: Errors
       Dimensions:
         - Name: FunctionName
-          Value: !Ref ApiFunction
+          Value: !Ref RefreshFunction
       Statistic: Sum
       Period: 300
       EvaluationPeriods: 1
@@ -341,65 +306,20 @@ Resources:
       ComparisonOperator: GreaterThanOrEqualToThreshold
       TreatMissingData: notBreaching
 
-  SsgErrorAlarm:
+  # The longest gap between runs is 8 h (22:00-06:00), so every 12 h period
+  # holds at least one: an empty one means two or more runs in a row failed or
+  # never ran. Missing data is the failure, so it breaches.
+  RefreshV2HeartbeatAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
-      AlarmDescription: Node SSG renderer errors detected — static site may be stale
-      AlarmActions:
-        - !Ref AlertTopic
-      OKActions:
-        - !Ref AlertTopic
-      Namespace: AWS/Lambda
-      MetricName: Errors
-      Dimensions:
-        - Name: FunctionName
-          Value: !Ref SsgFunction
-      Statistic: Sum
-      Period: 300
-      EvaluationPeriods: 1
-      Threshold: 1
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
-
-  RefreshFailureAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmDescription: Scheduled refresh failures detected
-      AlarmActions:
-        - !Ref AlertTopic
-      OKActions:
-        - !Ref AlertTopic
-      Namespace: BarcelonaMovieDatabase
-      MetricName: RefreshFailure
-      Dimensions:
-        - Name: Environment
-          Value: prod
-        - Name: Trigger
-          Value: schedule
-      Statistic: Sum
-      Period: 300
-      EvaluationPeriods: 1
-      Threshold: 1
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
-
-  # Heartbeat: absence-of-signal alarm. Every other alarm only fires when code
-  # runs; this one fires when nothing runs (schedule disabled, Lambda broken,
-  # EMF logging dead). TreatMissingData MUST stay "breaching" — missing data
-  # is the failure being detected.
-  RefreshHeartbeatAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Properties:
-      AlarmDescription: No successful scheduled refresh in 24h — pipeline may be dead
-      Namespace: BarcelonaMovieDatabase
+      AlarmDescription: No successful scheduled v2 refresh in 12 h; the document is going stale
+      Namespace: BarcelonaThisWeek
       MetricName: RefreshSuccess
       Dimensions:
-        - Name: Environment
-          Value: prod
         - Name: Trigger
           Value: schedule
       Statistic: Sum
-      Period: 86400
+      Period: 43200
       EvaluationPeriods: 1
       Threshold: 1
       ComparisonOperator: LessThanThreshold
@@ -409,65 +329,21 @@ Resources:
       OKActions:
         - !Ref AlertTopic
 
-  # A single provider going dark — whether by raising (ProviderFailure) or by
-  # returning nothing usable (ProviderZeroResult, e.g. a fetch error swallowed
-  # inside the provider) — must alert within one refresh cycle, not after
-  # days of accumulated failures. Folding both metrics together via metric
-  # math is what makes that honest: before this change, a provider that
-  # returned an empty result after an upstream error counted as a "success"
-  # with zero movies and never contributed to the old ProviderFailure-only
-  # alarm at all.
-  #
-  # ProviderFailure counts only providers still failing after their retry;
-  # ProviderRetry deliberately does not page.
-  #
-  # Period=3600 (1h) comfortably bounds a single refresh's runtime (well under
-  # a minute normally) without spanning into the next scheduled run 12h away,
-  # so one bad run cannot get diluted by a neighboring good one the way a
-  # 24h/2-consecutive-day window did. EvaluationPeriods=1/Threshold=1 means
-  # any failed-or-zero-result provider in any single run pages immediately.
-  # TreatMissingData=notBreaching: most hours have no refresh running at all,
-  # which is expected and covered separately by RefreshHeartbeatAlarm.
-  ProviderDegradationAlarm:
+  # A provider that failed after its retry or answered with nothing, whether
+  # or not its snapshot stood in. The run's upstream_diagnostics event has the
+  # egress IP and the failing hosts' IPs.
+  RefreshProviderDegradedAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
-      AlarmDescription: >-
-        A listings provider failed (after its one retry) or returned zero
-        results in the most recent scheduled refresh — coverage may be
-        degraded.
-      Metrics:
-        - Id: failures
-          MetricStat:
-            Metric:
-              Namespace: BarcelonaMovieDatabase
-              MetricName: ProviderFailure
-              Dimensions:
-                - Name: Environment
-                  Value: prod
-                - Name: Trigger
-                  Value: schedule
-            Period: 3600
-            Stat: Sum
-          ReturnData: false
-        - Id: zero_results
-          MetricStat:
-            Metric:
-              Namespace: BarcelonaMovieDatabase
-              MetricName: ProviderZeroResult
-              Dimensions:
-                - Name: Environment
-                  Value: prod
-                - Name: Trigger
-                  Value: schedule
-            Period: 3600
-            Stat: Sum
-          ReturnData: false
-        - Id: degraded_providers
-          Expression: "FILL(failures, 0) + FILL(zero_results, 0)"
-          Label: Degraded providers (failed or zero-result) per hour
-          ReturnData: true
+      AlarmDescription: A listings provider failed or returned nothing in the last v2 refresh
+      Namespace: BarcelonaThisWeek
+      MetricName: ProviderDegraded
+      Dimensions:
+        - Name: Trigger
+          Value: schedule
+      Statistic: Sum
+      Period: 3600
       EvaluationPeriods: 1
-      DatapointsToAlarm: 1
       Threshold: 1
       ComparisonOperator: GreaterThanOrEqualToThreshold
       TreatMissingData: notBreaching
@@ -476,27 +352,21 @@ Resources:
       OKActions:
         - !Ref AlertTopic
 
-  # A provider that answers but comes back short: failed SensaCine pages, Verdi
-  # film pages, or Verdi showtimes whose sala lookup failed. The refresh still
-  # succeeds and the provider still returns movies, so no other alarm sees it.
-  # One or two lost requests in a run is ordinary (a stray timeout); five in an
-  # hour is a run that lost a visible part of a cinema's week. Past a quarter
-  # of a fetch the provider fails outright and ProviderDegradationAlarm fires.
-  ProviderPartialFailureAlarm:
+  # Pages or lookups a provider lost while still answering. 21 days of every
+  # language is a lot of requests, so a few stray losses are expected.
+  RefreshPartialFailureAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
-      AlarmDescription: A listings provider answered but left out part of its listings (failed pages or sala lookups) — coverage may be short
-      Namespace: BarcelonaMovieDatabase
+      AlarmDescription: A provider answered but lost part of its listings in the last v2 refresh
+      Namespace: BarcelonaThisWeek
       MetricName: ProviderPartialFailure
       Dimensions:
-        - Name: Environment
-          Value: prod
         - Name: Trigger
           Value: schedule
       Statistic: Sum
       Period: 3600
       EvaluationPeriods: 1
-      Threshold: 5
+      Threshold: 15
       ComparisonOperator: GreaterThanOrEqualToThreshold
       TreatMissingData: notBreaching
       AlarmActions:
@@ -504,24 +374,23 @@ Resources:
       OKActions:
         - !Ref AlertTopic
 
-  # Backstop for coverage collapsing without any single provider reporting
-  # failure or zero-result — e.g. every provider partially degrades at once,
-  # or a downstream bug (enrichment, English filter, reconciliation) drops
-  # movies after collection. Published movie counts normally sit in the
-  # 40-66 range; 30 sits below that whole normal band so ordinary week-to-week
-  # variation (fewer films some weeks) won't false-positive, while still
-  # catching a collapse a per-provider alarm might miss. Kept as a simple
-  # static floor rather than anomaly detection, which costs more for no real
-  # benefit on a dataset this small and slow-moving.
-  CoverageDropAlarm:
+  # Films with showings. Most cinemas publish only through Thursday, so the
+  # count is lowest midweek: a Friday replay (2026-11-27) listed 87, of which
+  # 59 still showed from the next Wednesday morning (57 from Thursday's).
+  # 30 is about half of that: below the weekly low, above a collapse.
+  #
+  # No showings floor: by Wednesday the same replay's showings fell from 2,185
+  # to 722 (1,009 from Tuesday), so a floor that stays quiet midweek is too
+  # low to catch a provider halving on other days. A provider lost outright
+  # trips RefreshProviderDegradedAlarm, a cinema emptied by parser drift
+  # RefreshCinemaEmptiedAlarm.
+  RefreshFilmsFloorAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
-      AlarmDescription: Published movie count fell below the expected floor (normal range 40-66) — listings coverage may have collapsed
-      Namespace: BarcelonaMovieDatabase
-      MetricName: MoviesPublished
+      AlarmDescription: The v2 document lists fewer than 30 films showing; coverage may have collapsed
+      Namespace: BarcelonaThisWeek
+      MetricName: FilmsPublished
       Dimensions:
-        - Name: Environment
-          Value: prod
         - Name: Trigger
           Value: schedule
       Statistic: Minimum
@@ -529,35 +398,94 @@ Resources:
       EvaluationPeriods: 1
       Threshold: 30
       ComparisonOperator: LessThanThreshold
-      # Missing data means no refresh ran this hour, which is normal and
-      # already covered by RefreshHeartbeatAlarm — don't double-alert on it.
       TreatMissingData: notBreaching
       AlarmActions:
         - !Ref AlertTopic
       OKActions:
         - !Ref AlertTopic
 
-  # ── CloudFront response headers: browser hardening for the static MPA ─────
+  # Parser drift: a cinema whose sources answered this run lists no showings
+  # where the previous document had some. The data_diff event names it.
+  RefreshCinemaEmptiedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: A cinema lost all its showings while its sources answered (parser drift?)
+      Namespace: BarcelonaThisWeek
+      MetricName: CinemasEmptied
+      Dimensions:
+        - Name: Trigger
+          Value: schedule
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  # A matched film moved to another TMDb id: one of the two matches is wrong.
+  # The data_diff event names the film and both ids.
+  RefreshTmdbIdChangedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: A film's TMDb match changed in the last v2 refresh; check which match is right
+      Namespace: BarcelonaThisWeek
+      MetricName: TmdbIdChanged
+      Dimensions:
+        - Name: Trigger
+          Value: schedule
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  # ── Alarms: renderer ─────────────────────────────────────────────────────
+
+  # Uncaught errors, timeouts and init crashes. A keep-warm ping fails when its
+  # document read fails, so a broken deploy or a document the renderer can no
+  # longer read alarms without a visitor.
+  RenderErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The renderer failed, or can't read the listings document and serves its last good one
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref RenderFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  # ── CloudFront response headers: browser hardening ───────────────────────
+  #
+  # Every policy carries the security headers in app/render/csp.ts;
+  # csp.test.ts fails when one drifts from it.
 
   SecurityHeadersPolicy:
     Type: AWS::CloudFront::ResponseHeadersPolicy
     Properties:
       ResponseHeadersPolicyConfig:
         Name: !Sub "${AWS::StackName}-security-headers"
-        Comment: "Security headers for the static MPA (CSP: same-origin only)."
+        Comment: "Security headers for the rendered pages."
         SecurityHeadersConfig:
           ContentSecurityPolicy:
-            # script-src allows: bundled JS ('self'); the inline pre-paint prefs
-            # script; the 404 page's expired-page redirect; the speculation
-            # rules. The hydration payload and any ld+json are inert data
-            # blocks, so they need no allowance.
-            #
-            # Every sha256 value below is DERIVED from the script bodies in
-            # scripts/template.mjs (INLINE_SCRIPTS) — that module is the single
-            # owner. Change a body and scripts/template.test.mjs fails with the
-            # replacement hashes to paste here. Do not hand-edit these without
-            # running that test:
-            # a stale hash is invisible in dev (no CSP) and only breaks in prod.
             ContentSecurityPolicy: >-
               default-src 'self';
               base-uri 'self';
@@ -565,10 +493,10 @@ Resources:
               font-src 'self';
               form-action 'self';
               frame-ancestors 'none';
-              img-src 'self' data: https:;
+              img-src 'self' https://image.tmdb.org;
               manifest-src 'self';
               object-src 'none';
-              script-src 'self' 'sha256-DdMgnjPa6F4EKcirirlMQPQ076QyJzopJLJwA/gY+/4=' 'sha256-jvbycYf2cg443+kgB11LriLmCdsg3n7gQZPkkBv5fCI=' 'sha256-fvF722QusUuBYf8/nVfTwurnDWm/YHrPO+nPGqoQ55g=' 'sha256-D2wJX2Hfm7kD6Lt91Ykdhkw2v3Gl/UAG9kw+zYZ5lLA=' 'sha256-lZ7161Ab82oMDpO1XhiIYgwIn5XpsgioViGs2XdX30I=';
+              script-src 'self' 'sha256-Wa+zYDSf6SB7iK+sPR9M/qrDgQrieZqqbLhrsYSJQxA=';
               style-src 'self';
               upgrade-insecure-requests
             Override: true
@@ -586,17 +514,14 @@ Resources:
             Preload: true
             Override: true
 
-  # Same security headers as above, plus an immutable Cache-Control for the
-  # content-hashed bundles (/assets/*) and frozen font files (/fonts/*).
-  # Override: true so CloudFront stamps the header even though S3 objects may
-  # predate the deploy.sh metadata change. The shared *securityHeaders anchor
-  # keeps the hardening block from drifting between the two policies.
+  # Content-hashed assets carry their immutable Cache-Control from deploy.sh's
+  # upload, so a 403 or 404 for a missing asset isn't stamped immutable.
   StaticAssetsHeadersPolicy:
     Type: AWS::CloudFront::ResponseHeadersPolicy
     Properties:
       ResponseHeadersPolicyConfig:
         Name: !Sub "${AWS::StackName}-static-assets-headers"
-        Comment: "Security headers + immutable Cache-Control for content-hashed assets."
+        Comment: "Security headers for content-hashed assets."
         SecurityHeadersConfig:
           ContentSecurityPolicy:
             ContentSecurityPolicy: >-
@@ -606,10 +531,48 @@ Resources:
               font-src 'self';
               form-action 'self';
               frame-ancestors 'none';
-              img-src 'self' data: https:;
+              img-src 'self' https://image.tmdb.org;
               manifest-src 'self';
               object-src 'none';
-              script-src 'self' 'sha256-DdMgnjPa6F4EKcirirlMQPQ076QyJzopJLJwA/gY+/4=' 'sha256-jvbycYf2cg443+kgB11LriLmCdsg3n7gQZPkkBv5fCI=' 'sha256-fvF722QusUuBYf8/nVfTwurnDWm/YHrPO+nPGqoQ55g=' 'sha256-D2wJX2Hfm7kD6Lt91Ykdhkw2v3Gl/UAG9kw+zYZ5lLA=' 'sha256-lZ7161Ab82oMDpO1XhiIYgwIn5XpsgioViGs2XdX30I=';
+              script-src 'self' 'sha256-Wa+zYDSf6SB7iK+sPR9M/qrDgQrieZqqbLhrsYSJQxA=';
+              style-src 'self';
+              upgrade-insecure-requests
+            Override: true
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: strict-origin-when-cross-origin
+            Override: true
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 31536000
+            IncludeSubdomains: true
+            Preload: true
+            Override: true
+
+  # The 5xx page stands in for whichever page failed: the browser mustn't
+  # keep it as that page.
+  ErrorPageHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub "${AWS::StackName}-error-page-headers"
+        Comment: "Security headers + no-store for the static error page."
+        SecurityHeadersConfig:
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: >-
+              default-src 'self';
+              base-uri 'self';
+              connect-src 'self';
+              font-src 'self';
+              form-action 'self';
+              frame-ancestors 'none';
+              img-src 'self' https://image.tmdb.org;
+              manifest-src 'self';
+              object-src 'none';
+              script-src 'self' 'sha256-Wa+zYDSf6SB7iK+sPR9M/qrDgQrieZqqbLhrsYSJQxA=';
               style-src 'self';
               upgrade-insecure-requests
             Override: true
@@ -629,7 +592,7 @@ Resources:
         CustomHeadersConfig:
           Items:
             - Header: Cache-Control
-              Value: "public, max-age=31536000, immutable"
+              Value: no-store
               Override: true
 
   # ── CloudFront OAC ────────────────────────────────────────────────────────
@@ -643,6 +606,15 @@ Resources:
         SigningBehavior: always
         SigningProtocol: sigv4
 
+  RenderOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-render-oac"
+        OriginAccessControlOriginType: lambda
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
   # ── CloudFront distribution ───────────────────────────────────────────────
 
   CloudFrontDistribution:
@@ -650,8 +622,7 @@ Resources:
     Properties:
       DistributionConfig:
         Enabled: true
-        Comment: !Sub "${AWS::StackName} — static MPA"
-        DefaultRootObject: index.html
+        Comment: !Sub "${AWS::StackName} — rendered pages, static assets"
         HttpVersion: http2and3
         PriceClass: PriceClass_100    # US/EU/CA only — appropriate for Barcelona audience
 
@@ -661,57 +632,69 @@ Resources:
             S3OriginConfig:
               OriginAccessIdentity: ""    # Required by CFN schema even when using OAC
             OriginAccessControlId: !GetAtt CloudFrontOAC.Id
+          - Id: RenderLambda
+            # The URL's host: https://<id>.lambda-url.<region>.on.aws/
+            DomainName: !Select [2, !Split ["/", !GetAtt RenderFunctionUrl.FunctionUrl]]
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols:
+                - TLSv1.2
+            OriginAccessControlId: !GetAtt RenderOAC.Id
 
-        # Default: serve the static pages from S3. The CloudFront Function rewrites
-        # clean URLs (/ → /index.html, any extensionless path → <path>.html) at the edge.
+        # Every page, rendered fresh: an edge copy would show started showings
+        # or the wrong day.
         DefaultCacheBehavior:
-          TargetOriginId: FrontendS3
+          TargetOriginId: RenderLambda
           ViewerProtocolPolicy: redirect-to-https
-          Compress: true
-          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6    # AWS managed: CachingOptimized
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad    # AWS managed: CachingDisabled
+          # A function URL rejects a forwarded viewer Host.
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac    # AWS managed: AllViewerExceptHostHeader
           ResponseHeadersPolicyId: !Ref SecurityHeadersPolicy
-          FunctionAssociations:
-            - EventType: viewer-request
-              FunctionARN: !GetAtt UrlRewriteFunction.FunctionMetadata.FunctionARN
           AllowedMethods:
             - GET
             - HEAD
 
         CacheBehaviors:
-          # Content-hashed bundles and frozen fonts — immutable, cache for a year
-          # in the browser and at the edge. Filenames change when content changes
-          # (assets); fonts must be renamed if ever swapped (see deploy.sh).
           - PathPattern: /assets/*
             TargetOriginId: FrontendS3
             ViewerProtocolPolicy: redirect-to-https
             Compress: true
-            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6    # CachingOptimized
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6    # AWS managed: CachingOptimized
             ResponseHeadersPolicyId: !Ref StaticAssetsHeadersPolicy
             AllowedMethods:
               - GET
               - HEAD
 
-          - PathPattern: /fonts/*
+          - PathPattern: /errors/*
             TargetOriginId: FrontendS3
             ViewerProtocolPolicy: redirect-to-https
             Compress: true
-            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6    # CachingOptimized
-            ResponseHeadersPolicyId: !Ref StaticAssetsHeadersPolicy
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6    # AWS managed: CachingOptimized
+            ResponseHeadersPolicyId: !Ref ErrorPageHeadersPolicy
             AllowedMethods:
               - GET
               - HEAD
 
-        # S3 returns 403 (not 404) for missing objects behind OAC. Map both to
-        # /404.html with a 404 response so users get a useful error page.
+        # Renderer failures (502 for an uncaught error or a timeout). TTL 0 so
+        # the next request tries the renderer again. No 4xx mappings: they
+        # would replace the renderer's own 404 page.
         CustomErrorResponses:
-          - ErrorCode: 403
-            ResponseCode: 404
-            ResponsePagePath: /404.html
-            ErrorCachingMinTTL: 300
-          - ErrorCode: 404
-            ResponseCode: 404
-            ResponsePagePath: /404.html
-            ErrorCachingMinTTL: 300
+          - ErrorCode: 500
+            ResponseCode: 500
+            ResponsePagePath: /errors/5xx.html
+            ErrorCachingMinTTL: 0
+          - ErrorCode: 502
+            ResponseCode: 502
+            ResponsePagePath: /errors/5xx.html
+            ErrorCachingMinTTL: 0
+          - ErrorCode: 503
+            ResponseCode: 503
+            ResponsePagePath: /errors/5xx.html
+            ErrorCachingMinTTL: 0
+          - ErrorCode: 504
+            ResponseCode: 504
+            ResponsePagePath: /errors/5xx.html
+            ErrorCachingMinTTL: 0
 
 Outputs:
   AppUrl:
@@ -719,13 +702,13 @@ Outputs:
     Value: !Sub "https://${CloudFrontDistribution.DomainName}"
 
   DistributionId:
-    Description: CloudFront distribution ID (for cache invalidations)
+    Description: CloudFront distribution ID
     Value: !Ref CloudFrontDistribution
 
   FrontendBucketName:
-    Description: S3 bucket for Vite build output (use with aws s3 sync)
+    Description: S3 bucket for the hashed assets and the error page
     Value: !Ref FrontendBucket
 
   CacheBucketName:
-    Description: S3 bucket for listings.json
+    Description: S3 bucket for the listings documents
     Value: !Ref CacheBucket

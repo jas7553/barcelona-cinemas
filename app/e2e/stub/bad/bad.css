@@ -1,0 +1,57 @@
+/* Each rule breaks one check, on the bad page that uses it. */
+
+.too-wide {
+  inline-size: 40rem;
+}
+
+.scroller,
+.small-scroller {
+  overflow-x: auto;
+}
+
+.small-scroller {
+  inline-size: 10rem;
+}
+
+.wider {
+  inline-size: 15rem;
+}
+
+.no-ring:focus-visible {
+  outline: none;
+}
+
+.tiny {
+  font-size: 0.75rem;
+}
+
+.faint {
+  color: #ccc;
+}
+
+/* Tokens set, then not used: a white page, a grey header, an Accent focus ring, Georgia. */
+.off-token {
+  --ink: #1c2126;
+  --page: #f4f3ef;
+  --surface: #fff;
+
+  font-family: Georgia, serif;
+}
+
+.off-token body {
+  background: #fff;
+}
+
+.off-token header {
+  background: #eee;
+}
+
+.off-token a:focus-visible {
+  outline: 3px solid #b03c27;
+}
+
+/* Links at the page's top-left corner, touching each other. */
+.flush {
+  display: flex;
+  margin: 0;
+}

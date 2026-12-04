@@ -1,0 +1,1027 @@
+@import "./tokens.css";
+@import "./fonts.css";
+
+/* Base */
+
+html {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100svh;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+/* Links: Accent, underlined on hover; underlined always in running text. Every target is at
+   least 44×44 (Apple HIG) except a link inside a sentence. */
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 0.15em;
+}
+
+@media (hover: hover) {
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+a:not(.prose section p a) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  overflow-wrap: anywhere;
+}
+
+.prose section p a {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* The column every page shares: header, main and footer line up on it. */
+
+.bar,
+main {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(var(--column) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+main {
+  flex: 1;
+  padding-block: var(--space-6) var(--space-7);
+}
+
+/* Header and footer */
+
+body > header,
+body > footer {
+  background: var(--surface);
+}
+
+body > header {
+  border-block-end: var(--hairline) solid var(--rule);
+}
+
+body > footer {
+  border-block-start: var(--hairline) solid var(--rule);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* Every gap around a header or footer link is wider than its focus ring's reach (outline plus
+   offset), so the ring never touches a neighbour or the page's edge. */
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.links a {
+  padding-inline: var(--space-1);
+}
+
+.links li:first-child a {
+  margin-inline-start: calc(-1 * var(--space-1));
+}
+
+.links [aria-current] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.logo {
+  gap: var(--space-2);
+  color: var(--ink);
+  font-size: var(--size-logo);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.logo .octagon {
+  flex: none;
+  inline-size: var(--size-logo-mark);
+  block-size: var(--size-logo-mark);
+  color: var(--accent);
+}
+
+body > header .bar {
+  padding-block: var(--space-2);
+}
+
+body > header .links {
+  margin-inline-end: calc(-1 * var(--space-1));
+}
+
+body > footer .bar {
+  align-items: baseline;
+  padding-block: var(--space-3) var(--space-5);
+}
+
+.meta {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+/* Type */
+
+main h1 {
+  font-size: var(--size-title);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.film-title {
+  font-family: var(--font-serif);
+}
+
+.lead {
+  margin-block-start: var(--space-4);
+  color: var(--secondary);
+  font-size: var(--size-lead);
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.label {
+  padding-block-end: var(--space-2);
+  border-block-end: var(--hairline) solid var(--rule);
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Prose */
+
+.prose {
+  max-inline-size: var(--measure);
+  margin-inline: auto;
+}
+
+.prose > p {
+  margin-block-start: var(--space-5);
+}
+
+.prose section {
+  margin-block-start: var(--space-7);
+}
+
+.prose section > * + * {
+  margin-block-start: var(--space-4);
+}
+
+.prose section p,
+.prose section li {
+  font-size: var(--step-1);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.prose ol {
+  padding-inline-start: var(--space-5);
+}
+
+/* Browsers set list numbers in tabular figures, which in Schibsted Grotesk space the period off
+   ("1 ."). */
+.prose li::marker {
+  font-variant-numeric: normal;
+}
+
+.prose li + li {
+  margin-block-start: var(--space-2);
+}
+
+.prose .credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  color: var(--muted);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+/* Buttons: a chamfered outline drawn by two clipped layers, so the focus ring, an outline on the
+   button itself, is never clipped. */
+
+.button {
+  isolation: isolate;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.button::before,
+.button::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  clip-path: polygon(
+    var(--chamfer) 0,
+    calc(100% - var(--chamfer)) 0,
+    100% var(--chamfer),
+    100% calc(100% - var(--chamfer)),
+    calc(100% - var(--chamfer)) 100%,
+    var(--chamfer) 100%,
+    0 calc(100% - var(--chamfer)),
+    0 var(--chamfer)
+  );
+}
+
+.button::before {
+  --chamfer: var(--chamfer-button);
+
+  inset: 0;
+  background: var(--outline);
+}
+
+.button::after {
+  --chamfer: var(--chamfer-button-inner);
+
+  inset: var(--hairline);
+  background: var(--surface);
+}
+
+@media (hover: hover) {
+  .button:hover::before {
+    background: var(--secondary);
+  }
+}
+
+.button[aria-pressed="true"] {
+  color: var(--on-fill);
+}
+
+.button[aria-pressed="true"]::before {
+  background: var(--ink);
+}
+
+.button[aria-pressed="true"]::after {
+  background: var(--ink);
+}
+
+.button[aria-pressed="true"] .octagon-outlined {
+  color: var(--on-fill);
+}
+
+.button[hidden] {
+  display: none;
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  color: var(--muted);
+  cursor: default;
+}
+
+.button:disabled::before,
+.button[aria-disabled="true"]::before {
+  background: var(--rule);
+}
+
+/* The status line is reserved even when empty, so it counts toward the gap to the next section. */
+
+.prose .status {
+  min-block-size: 1lh;
+  margin-block-start: var(--space-2);
+  color: var(--secondary);
+  font-size: var(--step-0);
+}
+
+.prose section:has(> .status:last-child) + section {
+  margin-block-start: var(--space-6);
+}
+
+/* Icons */
+
+.octagon-filled .octagon-shape {
+  fill: currentcolor;
+}
+
+.octagon-outlined {
+  color: var(--outline);
+}
+
+.octagon-outlined .octagon-shape {
+  fill: none;
+  stroke: currentcolor;
+}
+
+.octagon-glyph {
+  fill: var(--on-fill);
+}
+
+.octagon-tick {
+  stroke: var(--on-fill);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.octagon-outlined .octagon-tick {
+  stroke: currentcolor;
+}
+
+.octagon-outlined .octagon-glyph {
+  fill: currentcolor;
+}
+
+.line-icon {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vertical-align: -0.125em;
+}
+
+.cinema-icon {
+  flex: none;
+}
+
+.cinema-icon text {
+  fill: var(--on-fill);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+
+.chain-mooby {
+  fill: var(--chain-mooby);
+}
+
+.chain-cinesa {
+  fill: var(--chain-cinesa);
+}
+
+.chain-yelmo {
+  fill: var(--chain-yelmo);
+}
+
+.chain-verdi {
+  fill: var(--chain-verdi);
+}
+
+.chain-renoir {
+  fill: var(--chain-renoir);
+}
+
+.chain-independent {
+  fill: var(--chain-independent);
+}
+
+/* Home: the lead line, the filter sentence, then the sections of film cards. */
+
+.home-lead {
+  font-size: var(--size-lead);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.home-fix {
+  margin-block-start: var(--space-1);
+}
+
+/* The filter sentence. Each choice is a native picker sized to its word, underlined, its target
+   44px tall: the extra height is below the word, and a negative margin keeps it out of the line's
+   height, so it overlaps the next line rather than spreading the sentence. */
+
+.filters {
+  margin-block-start: var(--space-2);
+}
+
+.sentence {
+  color: var(--secondary);
+  font-size: var(--step-1);
+}
+
+.choice {
+  white-space: nowrap;
+}
+
+.sentence select {
+  field-sizing: content;
+  max-inline-size: 100%;
+  margin-block-end: calc(-1 * var(--target-reach));
+  padding: 0 0 var(--target-reach);
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  /* A hair tight: the fallback font sets these words a little wider, and a picker that moves to
+     the next line when the web font arrives shifts everything below it. */
+  letter-spacing: -0.01em;
+  text-decoration: underline 2px var(--outline);
+  text-decoration-skip-ink: none;
+  text-underline-offset: var(--space-1);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .sentence select:hover {
+    text-decoration-color: var(--ink);
+  }
+}
+
+.filters noscript .button {
+  margin-block-start: var(--space-2);
+}
+
+/* Sections and the grid: posters at least --poster-min wide, up to five columns; rows sit
+   further apart than columns, so each poster and its details read as one. */
+
+.home-results {
+  --grid-gap: var(--space-5);
+}
+
+.home-section {
+  margin-block-start: var(--space-7);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(var(--poster-min), calc((100% - 4 * var(--grid-gap)) / 5)), 1fr)
+  );
+  align-items: start;
+  gap: var(--space-7) var(--grid-gap);
+  margin-block-start: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+@media (width < 37.5em) {
+  .home-results {
+    --grid-gap: var(--space-4);
+  }
+}
+
+/* A card. Its title link also covers the poster, under the seen toggle. Its parts stay in normal
+   flow, so the `hidden` attribute hides any of them. */
+
+.card {
+  position: relative;
+  /* A seen film's poster, as the pre-paint script's stylesheet fades it (shared/seen.ts). */
+  --seen-opacity: 0.35;
+}
+
+.poster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+}
+
+.poster img,
+.poster-none {
+  box-sizing: border-box;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: var(--hairline) solid var(--edge);
+  border-radius: var(--radius-poster);
+  background: var(--placeholder);
+}
+
+.poster img {
+  object-fit: cover;
+}
+
+.poster-none {
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  color: var(--secondary);
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.card-note {
+  margin-block-start: var(--space-3);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.card-title {
+  margin-block-start: var(--space-2);
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.card-note + .card-title {
+  margin-block-start: 0;
+}
+
+/* The link's 44px target is padding that a negative margin keeps out of the layout, so the
+   title's lines sit the same however many there are. */
+.card .card-title a {
+  min-block-size: 0;
+  margin-block: calc(-1 * var(--space-3));
+  padding-block: var(--space-3);
+  color: var(--ink);
+}
+
+.card-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 2 / 3;
+}
+
+.card-year {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  font-weight: 400;
+}
+
+.card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin-block-start: var(--space-1);
+  color: var(--secondary);
+  font-size: var(--step--1);
+}
+
+.fact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.card-meta {
+  margin-block-start: var(--space-1);
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.card-tagline {
+  margin-block-start: var(--space-1);
+  color: var(--secondary);
+  font-family: var(--font-serif);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+}
+
+.card-links a {
+  gap: var(--space-1);
+}
+
+/* The seen toggle, in the poster's corner. A tap presses it in and pops it back past its size. */
+
+.seen-toggle {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.seen-toggle .octagon {
+  vertical-align: middle;
+}
+
+.seen-toggle .octagon-shape {
+  fill: var(--smoke);
+  stroke: var(--on-fill);
+}
+
+.seen-toggle .octagon-tick {
+  stroke: var(--on-fill);
+}
+
+.seen-toggle[aria-pressed="true"] .octagon-shape {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+@keyframes seen-pop {
+  35% {
+    scale: 0.8;
+  }
+
+  70% {
+    scale: 1.12;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .seen-toggle[data-pop] .octagon {
+    animation: seen-pop 0.32s ease-out;
+  }
+}
+
+/* The film page. Its side column (poster, links, Seen it?, Showing at) sits beside the details and
+   showtimes only while they still get about 600px: 37.5rem plus the side column and its gap.
+   Otherwise everything stacks. */
+
+.film {
+  container: film / inline-size;
+  display: flow-root;
+}
+
+.film-poster {
+  inline-size: 12rem;
+  margin-block-end: var(--space-5);
+}
+
+.film-head > * + * {
+  margin-block-start: var(--space-2);
+}
+
+.film-head > p {
+  max-inline-size: var(--measure);
+}
+
+.film-head > .film-tagline,
+.film-head > .film-synopsis,
+.film-head > .film-synopsis + p {
+  margin-block-start: var(--space-4);
+}
+
+.film-tagline {
+  color: var(--secondary);
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.film-synopsis {
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.film-actions,
+.showing-at,
+.showtimes {
+  clear: both;
+}
+
+.film-actions {
+  padding-block-start: var(--space-4);
+}
+
+.seen-it {
+  justify-content: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  margin-block-start: var(--space-2);
+}
+
+.showing-at {
+  margin-block-start: var(--space-6);
+}
+
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+/* An "on" toggle keeps its outline and fills its tick, so a row that starts all on isn't a wall of
+   Ink; an "off" one goes quiet. */
+.toggles .button {
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
+}
+
+.toggles .button[aria-pressed] {
+  color: var(--ink);
+}
+
+.toggles .button[aria-pressed="false"] {
+  color: var(--muted);
+}
+
+.toggles .button[aria-pressed]::before {
+  background: var(--outline);
+}
+
+.toggles .button[aria-pressed]::after {
+  background: var(--surface);
+}
+
+@media (hover: hover) {
+  .toggles .button:hover::before {
+    background: var(--secondary);
+  }
+}
+
+.toggles [aria-pressed="true"] .octagon {
+  color: var(--ink);
+}
+
+.toggles [aria-pressed="true"] .octagon-shape {
+  fill: currentcolor;
+}
+
+.toggles [aria-pressed="true"] .octagon-tick {
+  stroke: var(--on-fill);
+}
+
+.showing-at > .button {
+  margin-block-start: var(--space-3);
+}
+
+@container film (width >= 54.5rem) {
+  .film-poster,
+  .film-actions,
+  .showing-at {
+    float: inline-start;
+    inline-size: var(--film-side);
+  }
+
+  .film-poster {
+    margin-block-end: 0;
+  }
+
+  .film-actions .card-links {
+    flex-direction: column;
+  }
+
+  .film-head,
+  .showtimes {
+    clear: none;
+    margin-inline-start: var(--film-main-start);
+  }
+}
+
+/* Showtimes: a row per day, its name above its Afternoon, Evening and Late columns. Each showing
+   is one line, so the columns sit side by side only where three such lines fit; else they stack,
+   each under its own label, and one with nothing to show isn't drawn. */
+
+.showtimes {
+  container: showtimes / inline-size;
+  padding-block-start: var(--space-7);
+}
+
+.quiet {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.film-note {
+  margin-block-start: var(--space-3);
+  color: var(--secondary);
+}
+
+.film-note a {
+  text-decoration: underline;
+}
+
+.film-day {
+  padding-block: var(--space-2);
+}
+
+.film-day + .film-day {
+  border-block-start: var(--hairline) solid var(--rule);
+}
+
+.film-day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
+}
+
+.film-day-name {
+  font-size: var(--step-0);
+  font-weight: 700;
+}
+
+.film-column-label {
+  color: var(--secondary);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.film-columns ul {
+  padding: 0;
+  list-style: none;
+}
+
+/* The gaps keep a focused link's ring off its neighbours. */
+.showing:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+
+/* The icon's 44px target reaches back past the 28px icon (SHOWTIME_ICON), into the gutter or the
+   gap before its column, so the icon lines up with the column and sits close to the time. */
+.showing a:first-child {
+  justify-content: flex-end;
+  margin-inline-start: calc(-1 * var(--space-4));
+}
+
+.showing-time {
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.showing-time time {
+  text-decoration: underline;
+}
+
+.showing-place {
+  color: var(--ink);
+}
+
+@container showtimes (width < 52.5rem) {
+  .film-columns > :not(:has(.showing:not([hidden]))) {
+    display: none;
+  }
+
+  .film-column-label {
+    margin-block-start: var(--space-3);
+  }
+}
+
+/* Side by side, only the first day shown labels the columns. */
+@container showtimes (width >= 52.5rem) {
+  .film-columns {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    column-gap: var(--space-4);
+  }
+
+  .film-day:not([hidden]) ~ .film-day .film-column-label {
+    display: none;
+  }
+}
+
+/* The Cinemas page: the map beside the names where both fit, then each chain's entries, each
+   cinema's details beside its posters where both fit. */
+
+.cinemas-top {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+  gap: var(--space-5);
+  margin-block-start: var(--space-5);
+}
+
+/* Scaled from its 20px pins at a phone's width; capped so they never grow past the icon's 32px. */
+.cinema-map {
+  inline-size: 100%;
+  max-inline-size: 36rem;
+  block-size: auto;
+  border: var(--hairline) solid var(--rule);
+  background: var(--surface);
+}
+
+.map-park {
+  fill: var(--placeholder);
+}
+
+.map-sea {
+  fill: var(--rule);
+}
+
+.cinema-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.cinema-names a {
+  gap: var(--space-2);
+  color: var(--ink);
+}
+
+.chain {
+  margin-block-start: var(--space-7);
+}
+
+.cinema {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+  gap: var(--space-4) var(--space-6);
+  padding-block: var(--space-5);
+}
+
+.cinema + .cinema {
+  border-block-start: var(--hairline) solid var(--rule);
+}
+
+.cinema-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cinema-place {
+  margin-block-start: var(--space-2);
+  color: var(--secondary);
+}
+
+.cinema-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+
+.cinema-links a {
+  gap: var(--space-1);
+}
+
+.cinema-posters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.cinema-posters .poster {
+  display: block;
+  inline-size: 4.5rem;
+}
+
+.cinema-posters .poster-none {
+  padding: var(--space-1);
+  font-size: var(--step--1);
+}

@@ -1,11 +1,4 @@
 repos:
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.0  # keep in step with ruff in requirements-dev.txt
-    hooks:
-      - id: ruff
-        args: [--fix, --exit-non-zero-on-fix]
-      - id: ruff-format
-
   - repo: local
     hooks:
       - id: cfn-lint
@@ -15,23 +8,9 @@ repos:
         files: ^template\.yaml$
         pass_filenames: false
 
-      - id: mypy
-        name: mypy
-        entry: .venv/bin/mypy --config-file pyproject.toml
+      - id: app-check
+        name: app-check
+        entry: npm run check
         language: system
-        types: [python]
-        pass_filenames: false
-
-      - id: tsc
-        name: tsc
-        entry: npm run typecheck
-        language: system
-        types_or: [ts, tsx]
-        pass_filenames: false
-
-      - id: eslint
-        name: eslint
-        entry: npm run lint
-        language: system
-        types_or: [ts, tsx]
+        files: ^(app/|package(-lock)?\.json$|eslint\.app\.config\.js$|\.dependency-cruiser\.cjs$|knip\.json$|\.prettier(rc\.json|ignore)$|stylelint\.config\.mjs$)
         pass_filenames: false

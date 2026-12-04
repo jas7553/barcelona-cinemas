@@ -1,74 +1,160 @@
 #!/usr/bin/env bash
-# Full deployment: build frontend → package Lambda → deploy stack → sync S3 → invalidate CF → force-refresh Lambda
+# Full deployment: build assets → package Lambdas → upload assets → seed the
+# listings document if there is none → deploy stack → warm the renderer →
+# refresh listings
 #
 # First deploy:   ./deploy.sh --guided
 # Subsequent:     ./deploy.sh
 #
-# The TMDb API key is expected to be available from AWS Systems Manager
-# Parameter Store, so it does not need to be passed directly at deploy time.
+# The sources' secrets and the TMDb API key come from AWS Systems Manager
+# Parameter Store, so they are not passed at deploy time.
+#
+# No CloudFront invalidation: pages are never cached at the edge, and asset
+# names change with their content.
 set -euo pipefail
 
 STACK=$(python3 -c "import tomllib; d=tomllib.load(open('samconfig.toml','rb')); print(d['default']['deploy']['parameters']['stack_name'])" 2>/dev/null \
   || { echo "ERROR: could not read stack_name from samconfig.toml"; exit 1; })
 GUIDED=${1:-""}
 
-echo "==> 0/6 Validate SAM template"
+AWS_ERROR=$(mktemp)
+trap 'rm -f "$AWS_ERROR"' EXIT
+
+# Empty when the stack doesn't exist yet (a first deploy); any other failure,
+# such as expired credentials or throttling, stops the deploy.
+stack_output() {
+  local value
+  if ! value=$(aws cloudformation describe-stacks --stack-name "$STACK" \
+      --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" \
+      --output text 2>"$AWS_ERROR"); then
+    grep -q "does not exist" "$AWS_ERROR" && return 0
+    echo "ERROR: could not read stack $STACK: $(cat "$AWS_ERROR")" >&2
+    return 1
+  fi
+  [ "$value" = "None" ] || echo "$value"
+}
+
+stack_resource() {
+  aws cloudformation describe-stack-resource --stack-name "$STACK" \
+    --logical-resource-id "$1" \
+    --query "StackResourceDetail.PhysicalResourceId" \
+    --output text
+}
+
+# Never --delete under assets/: a page rendered before the deploy may still
+# fetch an old hashed file (a font, say) after it. Old files cost next to nothing.
+upload_static() {
+  aws s3 sync dist/site/assets/ "s3://$1/assets/" \
+    --cache-control "public, max-age=31536000, immutable"
+  aws s3 sync dist/site/errors/ "s3://$1/errors/" --delete \
+    --cache-control "no-store"
+}
+
+ssm_parameter() {
+  aws ssm get-parameter --name "/barcelona-movie-db/$1" --with-decryption \
+    --query Parameter.Value --output text
+}
+
+# The renderer answers 503 until it has read a document, and the deploy makes
+# it the site's origin before the forced refresh can write one. So when the
+# cache bucket has none, a local run against the live sources writes it, and
+# the state the next refresh continues from, before the renderer goes live.
+# On a first deploy it runs after the stack exists, and $2 is "deployed".
+ensure_document() {
+  local bucket=$1 consequence="the renderer would have no document, so nothing was deployed"
+  if [ "${2:-}" = "deployed" ]; then
+    consequence="the stack is deployed, and the renderer answers 503 until a refresh writes a document"
+  fi
+  if aws s3api head-object --bucket "$bucket" --key v2/listings.json >/dev/null 2>"$AWS_ERROR"; then
+    echo "    v2/listings.json is in place"
+    return 0
+  fi
+  grep -q "(404)" "$AWS_ERROR" \
+    || { echo "ERROR: could not check for v2/listings.json: $(cat "$AWS_ERROR")"; exit 1; }
+  echo "    no v2/listings.json yet: seeding it from a local refresh (about 2 min)"
+  seed_document "$bucket" \
+    || { echo "ERROR: seeding v2/listings.json failed; $consequence"; exit 1; }
+}
+
+# Runs in a condition, so set -e is off: each step checks its own status.
+seed_document() {
+  local bucket=$1 dir tmdb feed secondary
+  dir=$(mktemp -d)
+  # The secrets the refresh Lambda reads, from the same parameters.
+  tmdb=$(ssm_parameter tmdb-api-key) || return 1
+  feed=$(ssm_parameter listings-feed-url) || return 1
+  secondary=$(ssm_parameter secondary-listings-url) || return 1
+  [ -n "$tmdb" ] && [ -n "$feed" ] && [ -n "$secondary" ] \
+    || { echo "    an SSM parameter under /barcelona-movie-db/ is empty"; return 1; }
+  TMDB_API_KEY=$tmdb LISTINGS_FEED_URL=$feed SECONDARY_LISTINGS_URL=$secondary \
+    npm run --silent refresh:local -- --out "$dir/listings.json" --state-out "$dir/state.json" \
+    2>"$dir/refresh.log" \
+    || { echo "    the local refresh failed; its log is $dir/refresh.log"; return 1; }
+  # refresh:local writes only a document that passes the schema; this checks
+  # it lists something and that the state belongs to it.
+  python3 - "$dir/listings.json" "$dir/state.json" <<'PY' || return 1
+import json, sys
+listings, state = (json.load(open(path)) for path in sys.argv[1:3])
+showing = [film for film in listings["films"] if film["showings"]]
+if not showing:
+    sys.exit("    the seeded document has no showings")
+if state.get("generated_at") != listings["generated_at"]:
+    sys.exit("    the seeded state isn't stamped for the document")
+print(f"    seeded document: {len(showing)} films showing")
+PY
+  # The refresh's order: the state, then the document.
+  aws s3 cp "$dir/state.json" "s3://$bucket/v2/state.json" \
+    --content-type application/json --only-show-errors || return 1
+  aws s3 cp "$dir/listings.json" "s3://$bucket/v2/listings.json" \
+    --content-type application/json --only-show-errors || return 1
+  rm -rf "$dir"
+}
+
+echo "==> 0/7 Validate SAM template"
 sam validate
 
-echo "==> 1/6 Build frontend (npm run build → static/ bundles + dist-ssr/ SSR bundle)"
+echo "==> 1/7 Build assets and the error page (npm run build → dist/site/)"
 npm run build
+git diff --quiet HEAD -- app/render/assets.json \
+  || { echo "ERROR: the build changed app/render/assets.json; commit it, then deploy again"; exit 1; }
 
-# Verify the build produced the client entry before touching S3
-[ -f static/index.html ] || { echo "ERROR: static/index.html not found — build may have failed"; exit 1; }
+[ -f dist/site/errors/5xx.html ] || { echo "ERROR: dist/site/errors/5xx.html not found — build may have failed"; exit 1; }
+[ -n "$(ls -A dist/site/assets 2>/dev/null)" ] || { echo "ERROR: dist/site/assets/ is empty — build may have failed"; exit 1; }
 
-# Stage the built artifacts the SSG Lambda ships (see ssg-lambda/Makefile).
-# HTML pages and data/listings.json are owned by the Lambda refresh path — not synced here.
-echo "    stage SSG Lambda artifacts"
-cp dist-ssr/entry-server.js ssg-lambda/entry-server.js
-cp scripts/render-core.mjs ssg-lambda/render-core.mjs
-cp scripts/template.mjs ssg-lambda/template.mjs
-cp scripts/site-constants.mjs ssg-lambda/site-constants.mjs
-cp static/.vite/manifest.json ssg-lambda/manifest.json
-
-echo "==> 2/6 SAM build (package Lambdas)"
+echo "==> 2/7 SAM build (package Lambdas)"
 sam build
 
-# Smoke-test the built package before deploying: a missing module in the
-# Makefile copy list breaks `import app` at runtime and takes the Lambda down.
-# Importing from the build artifact catches that here instead of in prod.
-echo "    verifying built package imports app..."
-( cd .aws-sam/build/ApiFunction && python -c "import app" ) \
-  || { echo "ERROR: built Lambda package cannot import app — check Makefile copy list"; exit 1; }
-
-# Same failure mode on the Node side, which had no equivalent check:
-# ssg-lambda/Makefile copies its modules by hand-enumerated name, so a new
-# import that nobody added to that list only fails at runtime, in prod, on the
-# next refresh. Assert the artifacts are all present in the built package.
-echo "    verifying built SSG package has every module..."
-for module in index.mjs render-core.mjs template.mjs site-constants.mjs entry-server.js manifest.json; do
-  [ -f ".aws-sam/build/SsgFunction/$module" ] \
-    || { echo "ERROR: SsgFunction package is missing $module — check ssg-lambda/Makefile copy list"; exit 1; }
+for function in RenderFunction RefreshFunction; do
+  [ -f ".aws-sam/build/$function/handler.mjs" ] \
+    || { echo "ERROR: $function package has no handler.mjs — check its esbuild Metadata"; exit 1; }
 done
 
-echo "==> 3/6 SAM deploy"
-# Fetch distribution ID + domain from the existing stack so they can be injected
-# into the SSG Lambda for post-refresh invalidation + OpenGraph og:url. Absent on first deploy.
-CF_DIST_ID=$(aws cloudformation describe-stacks --stack-name "$STACK" \
-  --query "Stacks[0].Outputs[?OutputKey=='DistributionId'].OutputValue" \
-  --output text 2>/dev/null || true)
-CF_DOMAIN=$(aws cloudformation describe-stacks --stack-name "$STACK" \
-  --query "Stacks[0].Outputs[?OutputKey=='AppUrl'].OutputValue" \
-  --output text 2>/dev/null | sed 's|https://||' || true)
+# Before the deploy, so the new renderer never links an asset that isn't there yet.
+echo "==> 3/7 Upload assets and the error page"
+BUCKET=$(stack_output FrontendBucketName)
+CACHE_BUCKET=$(stack_output CacheBucketName)
+if [ -n "$BUCKET" ]; then
+  upload_static "$BUCKET"
+else
+  echo "    no stack yet — uploading after the deploy"
+fi
+
+echo "==> 4/7 Check for the listings document"
+if [ -n "$CACHE_BUCKET" ]; then
+  ensure_document "$CACHE_BUCKET"
+else
+  echo "    no stack yet — checking after the deploy"
+fi
+
+echo "==> 5/7 SAM deploy"
 # A CLI --parameter-overrides flag REPLACES samconfig.toml's parameter_overrides
-# rather than merging with it, and parameters new to the stack have no previous
-# value to fall back on. So re-read the saved overrides and append the
-# CloudFront values to them.
+# rather than merging with it, so re-read the saved overrides and pass them on.
 OVERRIDES=()
 while IFS= read -r -d '' token; do
   OVERRIDES+=("$token")
 done < <(python3 -c "
 import shlex, sys, tomllib
-RETIRED_PARAMETERS = {'ApiOriginVerifyToken', 'CacheTtlHours', 'ScheduleExpression'}
+RETIRED_PARAMETERS = {'ApiOriginVerifyToken', 'CacheTtlHours', 'CloudFrontDistributionId', 'CloudFrontDomainName', 'ScheduleExpression'}
 s = tomllib.load(open('samconfig.toml','rb'))['default']['deploy']['parameters'].get('parameter_overrides','')
 # sam joins the argv tokens and re-splits on whitespace, so values containing
 # spaces (e.g. 'rate(12 hours)') must carry their own quotes.
@@ -82,8 +168,6 @@ for tok in shlex.split(s):
         continue
     sys.stdout.write(f'{key}=\"{value}\"\0')
 ")
-[ -n "$CF_DIST_ID" ] && [ "$CF_DIST_ID" != "None" ] && OVERRIDES+=("CloudFrontDistributionId=\"$CF_DIST_ID\"")
-[ -n "$CF_DOMAIN" ] && [ "$CF_DOMAIN" != "None" ] && OVERRIDES+=("CloudFrontDomainName=\"$CF_DOMAIN\"")
 
 if [ "$GUIDED" = "--guided" ]; then
   sam deploy --guided
@@ -91,85 +175,43 @@ else
   sam deploy --parameter-overrides "${OVERRIDES[@]}"
 fi
 
-echo "==> 4/6 Sync static/ → S3 FrontendBucket"
-BUCKET=$(aws cloudformation describe-stacks --stack-name "$STACK" \
-  --query "Stacks[0].Outputs[?OutputKey=='FrontendBucketName'].OutputValue" \
-  --output text)
-[ -z "$BUCKET" ] && { echo "ERROR: FrontendBucketName not found in stack outputs"; exit 1; }
-
-# Upload new assets without --delete: old hashed assets stay in S3 until the CloudFront
-# invalidation has fully propagated (~5 min), preventing 404s on cached pages mid-deploy.
-#
-# Two passes set Cache-Control at the origin (CloudFront's StaticAssetsHeadersPolicy
-# also stamps it at the edge — belt and suspenders):
-#   1. Content-hashed bundles (assets/) and frozen fonts (fonts/) → cache for a year,
-#      immutable. Their URLs change when content changes, so this is always safe.
-#      If you ever swap a font, rename the file — the name is not content-hashed.
-#   2. Everything else (icons, manifests, etc.) → no-cache.
-#      HTML pages and data/listings.json are excluded — owned by the Lambda refresh path.
-aws s3 sync static/ "s3://$BUCKET" \
-  --exclude "*" --include "assets/*" --include "fonts/*" \
-  --cache-control "public, max-age=31536000, immutable"
-
-aws s3 sync static/ "s3://$BUCKET" \
-  --exclude "assets/*" --exclude "fonts/*" --exclude ".vite/*" \
-  --exclude "*.html" --exclude "data/*" \
-  --cache-control "no-cache"
-
-echo "==> 5/6 Invalidate CloudFront cache"
-DIST=$(aws cloudformation describe-stacks --stack-name "$STACK" \
-  --query "Stacks[0].Outputs[?OutputKey=='DistributionId'].OutputValue" \
-  --output text)
-[ -z "$DIST" ] && { echo "ERROR: DistributionId not found in stack outputs"; exit 1; }
-aws cloudfront create-invalidation --distribution-id "$DIST" --paths "/*"
-
-echo "==> 6/6 Force-refresh listings (fetch providers → publish data/listings.json → trigger SSG render)"
-FUNC=$(aws cloudformation describe-stack-resource --stack-name "$STACK" \
-  --logical-resource-id ApiFunction \
-  --query "StackResourceDetail.PhysicalResourceId" \
-  --output text 2>/dev/null || true)
-if [ -n "$FUNC" ] && [ "$FUNC" != "None" ]; then
-  SINCE=$(( $(date +%s) * 1000 ))
-  # Must exceed ApiFunction's Timeout: on a read timeout the CLI re-sends the
-  # invoke, starting a second refresh.
-  aws lambda invoke \
-    --cli-read-timeout 200 \
-    --function-name "$FUNC" \
-    --payload '{"source":"aws.events"}' \
-    --cli-binary-format raw-in-base64-out \
-    /tmp/barcelona-refresh-response.json > /dev/null
-  # The refresh invokes the renderer async, and on a redeploy index.html already
-  # exists, so wait for the render's own summary log line: until then the old
-  # pages still reference the old bundles. Up to its 120s timeout plus slack.
-  echo "    waiting for the SSG render to finish..."
-  RESULT=""
-  for i in $(seq 1 50); do
-    RESULT=$(aws logs filter-log-events --log-group-name "/aws/lambda/$STACK-ssg" \
-      --start-time "$SINCE" --filter-pattern '?ssg_render_summary ?ssg_render_failure' \
-      --query 'events[-1].message' --output text 2>/dev/null | grep -o '{.*}' || true)
-    [ -n "$RESULT" ] && break
-    [ "$i" -lt 50 ] && sleep 3
-  done
-  case "$RESULT" in
-    *'"ssg_render_summary"'*) ;;
-    "") echo "ERROR: no SSG render summary after 150s — old assets left in place"; exit 1 ;;
-    *) echo "ERROR: SSG render failed — old assets left in place: $RESULT"; exit 1 ;;
-  esac
-  INVALIDATION=$(python3 -c "import json,sys; print(json.loads(sys.argv[1]).get('invalidation_id') or '')" "$RESULT")
-  if [ -n "$INVALIDATION" ]; then
-    echo "    waiting for CloudFront invalidation $INVALIDATION..."
-    aws cloudfront wait invalidation-completed --distribution-id "$DIST" --id "$INVALIDATION"
-  fi
-  echo "    SSG render complete."
-  echo "    cleaning up stale assets..."
-  aws s3 sync static/assets/ "s3://$BUCKET/assets/" --delete --size-only
-  aws s3 sync static/fonts/  "s3://$BUCKET/fonts/"  --delete --size-only
-else
-  echo "Could not resolve function name — skipping refresh."
+if [ -z "$BUCKET" ]; then
+  BUCKET=$(stack_output FrontendBucketName)
+  [ -n "$BUCKET" ] || { echo "ERROR: FrontendBucketName not found in stack outputs"; exit 1; }
+  echo "    uploading assets and the error page"
+  upload_static "$BUCKET"
+fi
+if [ -z "$CACHE_BUCKET" ]; then
+  CACHE_BUCKET=$(stack_output CacheBucketName)
+  [ -n "$CACHE_BUCKET" ] || { echo "ERROR: CacheBucketName not found in stack outputs"; exit 1; }
+  ensure_document "$CACHE_BUCKET" deployed
 fi
 
+# Before the refresh: it's quicker, and a bundle that can't load or a document
+# it can't read fails here rather than on the first visit.
+echo "==> 6/7 Warm the renderer"
+RENDER_ERROR=$(aws lambda invoke \
+  --function-name "$(stack_resource RenderFunction)" \
+  --payload '{"source":"warm"}' \
+  --cli-binary-format raw-in-base64-out \
+  --query FunctionError --output text \
+  /tmp/barcelona-render-response.json)
+[ "$RENDER_ERROR" = "None" ] \
+  || { echo "ERROR: the renderer failed its warm-up ($RENDER_ERROR): $(cat /tmp/barcelona-render-response.json)"; exit 1; }
+
+echo "==> 7/7 Refresh the listings document (TypeScript refresh, about 2 min)"
+# Read timeout above RefreshFunction's 300 s Timeout, and one attempt: a
+# re-sent invoke would start a second refresh.
+REFRESH_ERROR=$(AWS_MAX_ATTEMPTS=1 aws lambda invoke \
+  --cli-read-timeout 330 \
+  --function-name "$(stack_resource RefreshFunction)" \
+  --payload '{"source":"deploy"}' \
+  --cli-binary-format raw-in-base64-out \
+  --query FunctionError --output text \
+  /tmp/barcelona-refresh-response.json)
+echo "    $(cat /tmp/barcelona-refresh-response.json)"
+[ "$REFRESH_ERROR" = "None" ] \
+  || { echo "ERROR: the refresh failed ($REFRESH_ERROR); the previous document stays published"; exit 1; }
+
 echo ""
-APP=$(aws cloudformation describe-stacks --stack-name "$STACK" \
-  --query "Stacks[0].Outputs[?OutputKey=='AppUrl'].OutputValue" \
-  --output text)
-echo "Done. App URL: $APP"
+echo "Done. App URL: $(stack_output AppUrl)"
