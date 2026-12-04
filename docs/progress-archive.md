@@ -2,6 +2,24 @@
 
 Logs of merged slices, moved here from `docs/progress.md` so the orchestrator's state stays short. Newest first. Decisions later slices rely on are also in `progress.md` under "Decided".
 
+### Slice 9: checking the build + cleanup (branch `slice/9-cleanup`)
+
+Already in place from earlier slices: axe (WCAG 2.2 AA tags) and a keyboard walk on every page × state at 390 and 1440, gzip budgets in CI (`npm run budgets`). So "page budgets in CI" and "axe in CI" need no new code.
+
+| # | Task | Files | Acceptance | Role | Size | Parallel |
+|---|---|---|---|---|---|---|
+| T1 | Delete Python and the old front end | root `*.py`, `providers/`, `tests/`, `requirements*.txt`, `pyproject.toml`, `Makefile`, `scripts/`, `src/`, `ssg-lambda/`, `public/`, root `e2e/`, root `playwright.config.ts`, `vite.config.ts`, root `tsconfig*.json`, legacy `eslint.config.js`; `legacy:*` scripts and legacy-only deps; CI `backend`/`frontend`/`e2e` jobs (cfn-lint kept); Python and legacy pre-commit hooks; dependabot pip; `template.yaml` `ApiFunction`, its schedule, alarm, Python globals, root `listings.json` IAM; `deploy.sh` Python import smoke test; `.gitignore`/`.samignore` legacy lines | `npm run check`, `npm test`, `npm run e2e`, `npm run budgets` pass; cfn-lint clean; `sam build` succeeds; no grep hits for removed paths outside docs | Mechanical (Sonnet) | ~+40 / −many | with T3, T4 |
+| T2 | Rewrite README, CONTEXT.md, CLAUDE.md, AGENTS.md; delete historical `docs/mpa-refactor-*.md`; slice-done Commands table without `legacy:*` | docs | Describes only the new site; commands match `package.json` | Mechanical (Sonnet) | docs only | after T1 |
+| T3 | Checking the build: real-listings Home render + shots; one-off Lighthouse (mobile 4G, LCP ≤ 1.5 s) on Home, a film, Cinemas; brief checklist table mapping each "Checking the build" and "States and edge cases" rule to a test or screenshot, gaps listed | no source changes expected | Table with evidence per rule; Lighthouse numbers; gaps reported | Orchestrator + Sonnet for the checklist | 0 | with T1 |
+| T4 | Triage `BACKLOG.md` (local only): drop items about deleted code or fixed issues, keep live ones with current paths | `BACKLOG.md` | Every remaining item names code that exists | Mechanical (Sonnet) | 0 | with T1 |
+
+Manual (user): VoiceOver pass of Home and a film page (plan §4 row 9).
+
+**Log.**
+- T1 (deletion) also removed six alarms on the Python `BarcelonaMovieDatabase` metrics; the TypeScript `Refresh*Alarm`, `RefreshV2HeartbeatAlarm` and `RenderErrorAlarm` replace them. Kept: `deploy.sh`'s `python3` snippets that read `samconfig.toml` (no TOML parser in Node without a dependency).
+- T3 checks found Home's first poster was the LCP at ~3.0 s (390 px, slow 4G + 4× CPU, real listings), because phones fetched w780 and every eager poster competed. Added T5 (Opus): accurate `sizes`, no w780 on Home, `fetchpriority="high"` on the first poster, 2 eager. Now 1.7–1.9 s at phone widths. Also added the two layout tests the checklist found missing: Home column counts at 5 widths, film side column at 820 and 1180.
+- Review: no must or should fix. Fixed the cheap edge and complexity findings (dead template Globals, cfn-lint pinned to 1.56.1, `.node-version` (Node 22) deleted, README setup and deploy prerequisites). Parked: `sizes` drift at 600–775 px and below 368 px; first card without a poster; font-swap CLS at 360 px; all-caps TMDb title.
+
 ### Slice 8: Cinemas page
 
 Branch `slice/8-cinemas`.
