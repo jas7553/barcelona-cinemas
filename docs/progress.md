@@ -14,7 +14,7 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 | 6 Home | — | done | #195 |
 | 7 Film page | — | done | #196 |
 | 8 Cinemas page | — | done | #198 |
-| 9 Checking the build + cleanup | — | not started | |
+| 9 Checking the build + cleanup | — | in progress | |
 
 ## Open questions
 
@@ -43,3 +43,16 @@ The orchestrator's state for the `drive-slice` loop (plan §8). Newest entries a
 ## Slice log
 
 (The slice in progress: its task breakdown, decisions made without escalation, rejected and parked review findings, and plan changes. When it merges, its log moves to the top of `docs/progress-archive.md`.)
+
+### Slice 9: checking the build + cleanup (branch `slice/9-cleanup`)
+
+Already in place from earlier slices: axe (WCAG 2.2 AA tags) and a keyboard walk on every page × state at 390 and 1440, gzip budgets in CI (`npm run budgets`). So "page budgets in CI" and "axe in CI" need no new code.
+
+| # | Task | Files | Acceptance | Role | Size | Parallel |
+|---|---|---|---|---|---|---|
+| T1 | Delete Python and the old front end | root `*.py`, `providers/`, `tests/`, `requirements*.txt`, `pyproject.toml`, `Makefile`, `scripts/`, `src/`, `ssg-lambda/`, `public/`, root `e2e/`, root `playwright.config.ts`, `vite.config.ts`, root `tsconfig*.json`, legacy `eslint.config.js`; `legacy:*` scripts and legacy-only deps; CI `backend`/`frontend`/`e2e` jobs (cfn-lint kept); Python and legacy pre-commit hooks; dependabot pip; `template.yaml` `ApiFunction`, its schedule, alarm, Python globals, root `listings.json` IAM; `deploy.sh` Python import smoke test; `.gitignore`/`.samignore` legacy lines | `npm run check`, `npm test`, `npm run e2e`, `npm run budgets` pass; cfn-lint clean; `sam build` succeeds; no grep hits for removed paths outside docs | Mechanical (Sonnet) | ~+40 / −many | with T3, T4 |
+| T2 | Rewrite README, CONTEXT.md, CLAUDE.md, AGENTS.md; delete historical `docs/mpa-refactor-*.md`; slice-done Commands table without `legacy:*` | docs | Describes only the new site; commands match `package.json` | Mechanical (Sonnet) | docs only | after T1 |
+| T3 | Checking the build: real-listings Home render + shots; one-off Lighthouse (mobile 4G, LCP ≤ 1.5 s) on Home, a film, Cinemas; brief checklist table mapping each "Checking the build" and "States and edge cases" rule to a test or screenshot, gaps listed | no source changes expected | Table with evidence per rule; Lighthouse numbers; gaps reported | Orchestrator + Sonnet for the checklist | 0 | with T1 |
+| T4 | Triage `BACKLOG.md` (local only): drop items about deleted code or fixed issues, keep live ones with current paths | `BACKLOG.md` | Every remaining item names code that exists | Mechanical (Sonnet) | 0 | with T1 |
+
+Manual (user): VoiceOver pass of Home and a film page (plan §4 row 9).
