@@ -55,3 +55,9 @@ export const FILM_CARD = "data-film-card";
  * day (`data-film-day="2026-11-28"`). Its day note, if any, is inside it.
  */
 export const FILM_DAY = "data-film-day";
+
+/**
+ * On the Cinemas page's map: one image (`role="img"` with a name) of every
+ * cinema's pin, with no link inside.
+ */
+export const CINEMA_MAP = "data-cinema-map";
