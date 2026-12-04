@@ -57,6 +57,8 @@ export function renderDocument(shell: PageShell, assets: Assets, main: Component
         <title>{title}</title>
         <link rel="icon" href={assets.icon} type="image/svg+xml" />
         <link rel="apple-touch-icon" href={assets.touchIcon} />
+        {/* Posters come from TMDb; without crossorigin, to match an <img>'s connection. */}
+        <link rel="preconnect" href="https://image.tmdb.org" />
         {shell.inlineScript === undefined ? null : (
           <script dangerouslySetInnerHTML={{ __html: shell.inlineScript }} />
         )}
