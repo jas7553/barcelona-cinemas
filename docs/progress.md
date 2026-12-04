@@ -61,4 +61,5 @@ Branch `slice/8-cinemas`.
 - **Language (2026-12-04, user).** English by default, `?lang=all` too; the "English showings only" note only under `?lang=all`; a cinema with nothing listed keeps its entry, without posters.
 - **Map pins aren't links** (brief wins over plan: "one static map", and the name list does the jumping). 19 pins can't each get a 44 px target on a phone-width map. The map is one labelled image.
 - Wording drafted by the builders in one copy file, shown to the user at merge (as slices 6–7). No "·" separators (brief rule), unlike the mock.
+- T0 done (eefd2b2): stubs `cinemasView`, `directionsUrl` (`app/domain/cinemas/view.ts`), `cinemaMap` (`map.ts`, pins as `pinSize` squares with their `projected` point), `leadLine` and `ENGLISH_ONLY` in `copy.ts`; 29 failing unit tests, `cinemas.spec.ts`, cinemas states `lang-all` and `all-stale` (the only way to show the all-stale wording). Relevance ties and chain headings left to the builder. T1 and T2 go to one builder, two commits.
 
