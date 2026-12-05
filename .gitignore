@@ -35,3 +35,6 @@ shots/
 
 # Built site (npm run build)
 dist/
+
+# Model responses from npm run evals:llm-parse
+.cache/
