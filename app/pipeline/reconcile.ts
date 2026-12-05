@@ -7,10 +7,7 @@ import type { Cinema } from "../shared/listings.ts";
 import type { Logger } from "./log.ts";
 import type { ScrapedFilm, ScrapedShowing } from "./types.ts";
 
-// ASCII whitespace and punctuation, and curly quotes.
-const EDGE_CHARS = /^[\t-\r !-/:-@[-`{-~“”‘’]+|[\t-\r !-/:-@[-`{-~“”‘’]+$/g;
-// Unicode spaces between words; unlike `\s`, not the information separators.
-const WHITESPACE = /[\t-\r \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/;
+const EDGE_CHARS = /^[\s\p{P}\p{S}]+|[\s\p{P}\p{S}]+$/gu;
 
 /** Case folded for titles: "ß" folds to "ss", final sigma to sigma. */
 function caseFold(value: string): string {
@@ -20,12 +17,12 @@ function caseFold(value: string): string {
 /** Case-folded and whitespace collapsed; unlike `normalizeTitle`, punctuation still counts. */
 export function foldTitle(title: string): string {
   return caseFold(title)
-    .split(WHITESPACE)
+    .split(/\s+/u)
     .filter((word) => word !== "")
     .join(" ");
 }
 
-/** Case-folded, whitespace collapsed, edge punctuation and quotes stripped. */
+/** Case-folded, whitespace collapsed, punctuation and symbols at the edges stripped. */
 export function normalizeTitle(title: string): string {
   return foldTitle(title.replace(EDGE_CHARS, ""));
 }
