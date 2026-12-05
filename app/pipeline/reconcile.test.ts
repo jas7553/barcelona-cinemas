@@ -73,9 +73,15 @@ describe("normalizeTitle", () => {
     expect(normalizeTitle("ΟΔΥΣΣΕΑΣ")).toBe("οδυσσεασ");
   });
 
-  it("collapses Unicode spaces between words but strips only ASCII ones at the edges", () => {
-    expect(normalizeTitle("Perfect  Days")).toBe("perfect days");
-    expect(normalizeTitle("«Perfect Days»")).toBe("«perfect days»");
+  it("collapses Unicode spaces between words", () => {
+    expect(normalizeTitle("Perfect \u00a0 Days")).toBe("perfect days");
+  });
+
+  it("strips punctuation and symbols at the edges, not inside", () => {
+    expect(normalizeTitle("«Perfect Days»")).toBe("perfect days");
+    expect(normalizeTitle("¡Ay, Carmela!")).toBe(normalizeTitle("Ay, Carmela"));
+    expect(normalizeTitle("Se7en™")).toBe("se7en");
+    expect(normalizeTitle("M*A*S*H")).toBe("m*a*s*h");
   });
 });
 
