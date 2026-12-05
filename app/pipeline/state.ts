@@ -9,6 +9,7 @@ import type { buildDocument } from "./document.ts";
 import type { Logger } from "./log.ts";
 import type { PreviousEnrichment } from "./tmdb.ts";
 import { each } from "./tmdb-schema.ts";
+import type { StoredReading } from "./types.ts";
 import { validateFilms } from "./validate.ts";
 
 type DocumentState = ReturnType<typeof buildDocument>["state"];
@@ -23,6 +24,21 @@ export interface RefreshState {
 
 const Text = z.string().trim().min(1);
 
+const Reading = z.object({
+  day: z.iso.date(),
+  title: z.string(),
+  imdb_id: z.string().exactOptional(),
+  showings: z.array(
+    z.object({
+      cinema: z.string(),
+      date: z.iso.date(),
+      time: z.string(),
+      labels: z.array(z.string()),
+      booking_url: z.string().exactOptional(),
+    }),
+  ),
+}) satisfies z.ZodType<StoredReading>;
+
 const Snapshot = z.object({
   fetched_at: z.string(),
   films: z.array(z.unknown()),
@@ -35,6 +51,8 @@ const Snapshot = z.object({
       }),
     )
     .exactOptional(),
+  // Unreadable readings cost a re-read of each page, nothing more.
+  readings: z.record(z.string(), Reading).catch({}).exactOptional(),
 });
 
 const Enrichment = z.object({

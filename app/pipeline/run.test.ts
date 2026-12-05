@@ -197,6 +197,29 @@ describe("runRefresh", () => {
     expect(summary).toMatchObject({ film_count: 1, showing_count: 1 });
   });
 
+  it("meters the model reader's summaries, summed over providers, and nothing of it without one", async () => {
+    const summary = { read: 3, retried: 1, unresolved: 0, input_tokens: 900, output_tokens: 90 };
+    const h = harness({
+      collect: (ctx) => {
+        ctx.log.info("reader_summary", { provider: "a", ...summary, differences: 2 });
+        ctx.log.info("reader_summary", { provider: "b", ...summary, differences: 0 });
+        return Promise.resolve(refreshed(ctx.now, [alien()]));
+      },
+    });
+    await h.run();
+    expect(h.metrics()[0]).toMatchObject({
+      ReaderPagesRead: 6,
+      ReaderPagesRetried: 2,
+      ReaderPagesUnresolved: 0,
+      ReaderInputTokens: 1800,
+      ReaderOutputTokens: 180,
+      ReaderShadowDifferences: 2,
+    });
+    const without = harness();
+    await without.run();
+    expect(without.metrics()[0]).not.toHaveProperty("ReaderPagesRead");
+  });
+
   it("meters the run", async () => {
     const h = harness();
     await h.run();

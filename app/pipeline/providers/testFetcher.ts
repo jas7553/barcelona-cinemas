@@ -2,6 +2,7 @@
 import { FetchError } from "../errors.ts";
 import type { Fetcher, FetchResponse } from "../http.ts";
 import type { Logger } from "../log.ts";
+import type { Converse } from "../reader/reader.ts";
 import { replayFetcher, UnrecordedRequestError } from "../recordings.ts";
 import { parseRegistry } from "../registry.ts";
 import type { ProviderContext } from "../types.ts";
@@ -101,4 +102,19 @@ export function replay(dir: string): { fetcher: Fetcher; unrecorded: string[] } 
       },
     },
   };
+}
+
+/** A page reader's model that answers every page with `input` as its tool call, counting calls. */
+export function fakeModel(input: unknown): Converse & { calls: number } {
+  const converse = Object.assign(
+    () => {
+      converse.calls += 1;
+      return Promise.resolve({
+        content: [{ toolUse: { toolUseId: "t", name: "record_showings", input } }],
+        usage: { inputTokens: 100, outputTokens: 10 },
+      });
+    },
+    { calls: 0 },
+  );
+  return converse;
 }

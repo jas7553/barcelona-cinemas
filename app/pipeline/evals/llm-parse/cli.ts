@@ -45,7 +45,7 @@ import {
 } from "../../reader/reader.ts";
 import { restructure } from "./restructure.ts";
 import { pagesOf, type Page } from "./pages.ts";
-import { compare, fromProvider, type Films, type Showing } from "./score.ts";
+import { compare, fromProvider, type Films, type Showing } from "../../reader/compare.ts";
 
 type Source = Page["source"];
 const SourceArg = z.enum(["english_cinema_bcn", "verdi"]);

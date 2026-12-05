@@ -131,6 +131,9 @@ Resources:
           TMDB_SSM_PARAMETER: /barcelona-movie-db/tmdb-api-key
           LISTINGS_FEED_SSM_PARAMETER: /barcelona-movie-db/listings-feed-url
           SECONDARY_LISTINGS_SSM_PARAMETER: /barcelona-movie-db/secondary-listings-url
+          # `shadow` runs the Bedrock page reader beside the parsers, logging
+          # the differences; anything else turns it off.
+          PAGE_READER: shadow
       Policies:
         - Statement:
             - Sid: ReadCache
@@ -166,6 +169,35 @@ Resources:
               Action:
                 - kms:Decrypt
               Resource: !Sub "arn:aws:kms:${AWS::Region}:${AWS::AccountId}:alias/aws/ssm"
+            # The page reader's model through its global inference profile:
+            # the profile, the model here, and the Region-less model the
+            # profile routes to anywhere. Converse is authorised as InvokeModel.
+            - Sid: ReaderProfile
+              Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.amazon.nova-2-lite-v1:0"
+              Condition:
+                StringEquals:
+                  aws:RequestedRegion: !Ref AWS::Region
+            - Sid: ReaderRegionalModel
+              Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-2-lite-v1:0"
+              Condition:
+                StringEquals:
+                  aws:RequestedRegion: !Ref AWS::Region
+                  bedrock:InferenceProfileArn: !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.amazon.nova-2-lite-v1:0"
+            - Sid: ReaderGlobalModel
+              Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: "arn:aws:bedrock:::foundation-model/amazon.nova-2-lite-v1:0"
+              Condition:
+                StringEquals:
+                  aws:RequestedRegion: unspecified
+                  bedrock:InferenceProfileArn: !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/global.amazon.nova-2-lite-v1:0"
       Events:
         RefreshSchedule:
           Type: ScheduleV2

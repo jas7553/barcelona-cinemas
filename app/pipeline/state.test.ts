@@ -47,6 +47,22 @@ const STATE: RefreshState = {
         },
       ],
       cinemas: { Verdi: { published_through: "2026-12-14" }, VP: {} },
+      readings: {
+        "0123abcd": {
+          day: "2026-11-24",
+          title: "Alien",
+          imdb_id: "tt0078748",
+          showings: [
+            {
+              cinema: "",
+              date: "2026-11-25",
+              time: "20:00",
+              labels: ["V.O.S.E."],
+              booking_url: "https://tickets.test/seats/1/",
+            },
+          ],
+        },
+      },
     },
   },
   enrichment: [ENRICHED, { title: "Unknown film", enriched_at: "2026-11-24T05:00:00.000Z" }],
@@ -75,6 +91,16 @@ describe("readState", () => {
     expect(readState(text, log)).toBeUndefined();
     expect(events.map(({ event }) => event)).toEqual(["state_cold_start"]);
     expect(events[0]?.fields).toMatchObject({ reason });
+  });
+
+  it("drops unreadable readings, which only means the pages are read again", () => {
+    const text = serializeState({
+      ...STATE,
+      snapshots: { verdi: { ...STATE.snapshots["verdi"], readings: { k: { day: "x" } } } },
+    } as never);
+    const state = readState(text, recordingLogger().log);
+    expect(state?.snapshots["verdi"]?.readings).toEqual({});
+    expect(state?.snapshots["verdi"]?.films).toEqual(STATE.snapshots["verdi"]?.films);
   });
 
   it("drops a malformed enrichment entry, which is then looked up again", () => {

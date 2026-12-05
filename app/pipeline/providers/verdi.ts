@@ -14,7 +14,17 @@ import { getOk } from "../http.ts";
 import { normalizeSubtitleLang, scrapedFilm, showingStart } from "../normalize.ts";
 import { reportPartialFailure } from "../errors.ts";
 import { reconcile } from "../reconcile.ts";
-import type { Provider, ScrapedFilm, ScrapedShowing, VersionAudio } from "../types.ts";
+import type { Logger } from "../log.ts";
+import { readDaily } from "../reader/daily.ts";
+import type { Converse, PageShowing } from "../reader/reader.ts";
+import { logShadow } from "../reader/shadow.ts";
+import type {
+  Provider,
+  ProviderContext,
+  ScrapedFilm,
+  ScrapedShowing,
+  VersionAudio,
+} from "../types.ts";
 import { isEvent } from "../events.ts";
 import {
   buildShowing,
@@ -183,19 +193,33 @@ export function salaMapFromFilms(films: readonly ScrapedFilm[]): Map<string, str
   return salas;
 }
 
+/** A session as the model copied it: its id and booking URL from its link, its label verbatim. */
+function modelSession({ date, time, labels, booking_url }: PageShowing): VerdiSession[] {
+  const id = booking_url === undefined ? undefined : BOOKING_SESSION.exec(booking_url)?.[1];
+  return id === undefined || booking_url === undefined
+    ? []
+    : [{ date, time, id, bookingUrl: booking_url, label: labels.join(" ") }];
+}
+
+/** The shadow's own logs would repeat the parser's (events excluded, unknown versions). */
+const quiet: Logger = { info: () => undefined, warn: () => undefined, error: () => undefined };
+
 export interface VerdiOptions {
   /** Narrows the cartellera to these film paths ("/obsession"); recordings hold only a few. */
   slugs?: readonly string[];
+  /** The page reader's model, in shadow: its films are compared with the parser's, not returned. */
+  converse?: Converse;
 }
 
-export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider {
+export function verdiProvider({ slugs: onlySlugs, converse }: VerdiOptions = {}): Provider {
   // Kept across fetches: a retried fetch repeats only the lookups that failed.
   const salas = new Map<string, string>();
 
   return {
     name: VERDI,
     fullProgramme: true,
-    async fetch({ fetcher, now, registry, log, previousFilms }) {
+    async fetch(ctx) {
+      const { fetcher, now, registry, log, previousFilms } = ctx;
       for (const [id, cinema] of salaMapFromFilms(previousFilms)) salas.set(id, cinema);
 
       const lookup = async (id: string): Promise<string | undefined> => {
@@ -216,6 +240,109 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
         return undefined;
       };
 
+      const resolveSalas = async (films: readonly VerdiFilm[]): Promise<void> => {
+        // A slot's latest session is the one to ask about: film pages still list today's sessions
+        // that have started, and Admit One answers those with an "expired" page naming no sala.
+        const filmSlots = films.flatMap(slots);
+        const unknown = filmSlots.flatMap(([latest, ...rest]) =>
+          latest !== undefined && ![latest, ...rest].some((id) => salas.has(id)) ? [latest] : [],
+        );
+        const resolved = await mapPool(unknown, SALA_WORKERS, lookup);
+        unknown.forEach((id, i) => {
+          const cinema = resolved[i];
+          if (cinema !== undefined) salas.set(id, cinema);
+        });
+        for (const ids of filmSlots) {
+          const cinema = ids.map((id) => salas.get(id)).find((key) => key !== undefined);
+          if (cinema !== undefined) for (const id of ids) salas.set(id, cinema);
+        }
+      };
+
+      /** The films' showings at the sala each session resolved to, and what couldn't be placed. */
+      const listed = (films: readonly VerdiFilm[], pagesLost: boolean) => {
+        const out: ListedFilm[] = [];
+        let unresolved = 0;
+        // A lost film page could list sessions at either cinema on any day, and a session yet to start
+        // without a sala could be at either cinema on its day.
+        let lostFrom = pagesLost ? cinemaDay(now) : undefined;
+        for (const film of films) {
+          const showings: ScrapedShowing[] = [];
+          // A film with only opera sessions goes on as an event, so the exclusion is logged; with
+          // other sessions too, only the opera ones are left out.
+          const isOpera = (label: string) =>
+            isEvent({ title: film.title, kinds: [foldLabel(label)] });
+          const allEvents =
+            film.sessions.length > 0 && film.sessions.every((s) => isOpera(s.label));
+          for (const session of film.sessions) {
+            if (!allEvents && isOpera(session.label)) continue;
+            const cinema = salas.get(session.id);
+            if (cinema === undefined) {
+              unresolved += 1;
+              const start = showingStart(session.date, session.time);
+              if (start !== undefined && Date.parse(start) > now.getTime()) {
+                const day = cinemaDay(new Date(start));
+                if (lostFrom === undefined || day < lostFrom) lostFrom = day;
+              }
+            } else if (registry.has(cinema)) {
+              const reading = allEvents ? undefined : readLabel(session.label);
+              const showing = buildShowing({
+                cinema,
+                date: session.date,
+                time: session.time,
+                reading,
+                // A dub's label names the language heard, not the subtitles.
+                subtitle_lang:
+                  reading?.version === "original" && reading.spoken === undefined
+                    ? normalizeSubtitleLang(session.label)
+                    : undefined,
+                booking_url: session.bookingUrl,
+                labels: { version: session.label },
+              });
+              if (showing !== undefined) showings.push(showing);
+            }
+          }
+          if (showings.length > 0) {
+            out.push({
+              film: scrapedFilm(film.title, film.imdbId, showings),
+              kinds: allEvents ? [EVENT_LABEL] : [],
+            });
+          }
+        }
+        return { out, unresolved, lostFrom };
+      };
+
+      const shadowRead = async (
+        pages: readonly { url: string; html: string }[],
+        parsed: readonly ScrapedFilm[],
+        converse: Converse,
+        { previousReadings = {}, windDown }: ProviderContext,
+      ) => {
+        const readings = await readDaily(pages, {
+          converse,
+          now,
+          previous: previousReadings,
+          checks: { requireLink: true },
+          log,
+          provider: VERDI,
+          windDown,
+        });
+        const read = readings.pages.flatMap((reading): VerdiFilm[] =>
+          reading === undefined
+            ? []
+            : [
+                {
+                  title: reading.title,
+                  imdbId: reading.imdbId,
+                  sessions: reading.showings.flatMap(modelSession),
+                },
+              ],
+        );
+        await resolveSalas(read);
+        const model = reconcile(filmsOnly(listed(read, false).out, VERDI, quiet));
+        logShadow(log, now, VERDI, parsed, model, readings);
+        return readings.stored;
+      };
+
       // The one failure that means "Verdi is unreachable" rather than "nothing listed": it
       // propagates. One bad film page is skipped and counted.
       const cartellera = await getOk(fetcher, `${VERDI_BASE}/cartellera`, {
@@ -228,10 +355,12 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
       log.info("verdi_sala_map_seeded", { provider: VERDI, session_count: salas.size });
 
       const films: VerdiFilm[] = [];
+      const pages: { url: string; html: string }[] = [];
       let failedPages = 0;
       for (const slug of slugs) {
         try {
           const page = await getOk(fetcher, `${VERDI_BASE}${slug}`, { timeoutMs: PAGE_TIMEOUT_MS });
+          pages.push({ url: page.url, html: page.text });
           const meta = extractFilmMeta(page.text);
           if (meta) films.push({ ...meta, sessions: parseSessions(page.text) });
         } catch (error) {
@@ -241,76 +370,18 @@ export function verdiProvider({ slugs: onlySlugs }: VerdiOptions = {}): Provider
       }
       reportPartialFailure(log, VERDI, "film pages", { failed: failedPages, total: slugs.length });
 
-      // A slot's latest session is the one to ask about: film pages still list today's sessions
-      // that have started, and Admit One answers those with an "expired" page naming no sala.
-      const filmSlots = films.flatMap(slots);
-      const unknown = filmSlots.flatMap(([latest, ...rest]) =>
-        latest !== undefined && ![latest, ...rest].some((id) => salas.has(id)) ? [latest] : [],
-      );
-      const resolved = await mapPool(unknown, SALA_WORKERS, lookup);
-      unknown.forEach((id, i) => {
-        const cinema = resolved[i];
-        if (cinema !== undefined) salas.set(id, cinema);
-      });
-      for (const ids of filmSlots) {
-        const cinema = ids.map((id) => salas.get(id)).find((key) => key !== undefined);
-        if (cinema !== undefined) for (const id of ids) salas.set(id, cinema);
-      }
-
-      const out: ListedFilm[] = [];
-      let unresolved = 0;
-      // A lost film page could list sessions at either cinema on any day, and a session yet to start
-      // without a sala could be at either cinema on its day.
-      let lostFrom = failedPages > 0 ? cinemaDay(now) : undefined;
-      for (const film of films) {
-        const showings: ScrapedShowing[] = [];
-        // A film with only opera sessions goes on as an event, so the exclusion is logged; with
-        // other sessions too, only the opera ones are left out.
-        const isOpera = (label: string) =>
-          isEvent({ title: film.title, kinds: [foldLabel(label)] });
-        const allEvents = film.sessions.length > 0 && film.sessions.every((s) => isOpera(s.label));
-        for (const session of film.sessions) {
-          if (!allEvents && isOpera(session.label)) continue;
-          const cinema = salas.get(session.id);
-          if (cinema === undefined) {
-            unresolved += 1;
-            const start = showingStart(session.date, session.time);
-            if (start !== undefined && Date.parse(start) > now.getTime()) {
-              const day = cinemaDay(new Date(start));
-              if (lostFrom === undefined || day < lostFrom) lostFrom = day;
-            }
-          } else if (registry.has(cinema)) {
-            const reading = allEvents ? undefined : readLabel(session.label);
-            const showing = buildShowing({
-              cinema,
-              date: session.date,
-              time: session.time,
-              reading,
-              // A dub's label names the language heard, not the subtitles.
-              subtitle_lang:
-                reading?.version === "original" && reading.spoken === undefined
-                  ? normalizeSubtitleLang(session.label)
-                  : undefined,
-              booking_url: session.bookingUrl,
-              labels: { version: session.label },
-            });
-            if (showing !== undefined) showings.push(showing);
-          }
-        }
-        if (showings.length > 0) {
-          out.push({
-            film: scrapedFilm(film.title, film.imdbId, showings),
-            kinds: allEvents ? [EVENT_LABEL] : [],
-          });
-        }
-      }
+      await resolveSalas(films);
+      const { out, unresolved, lostFrom } = listed(films, failedPages > 0);
       reportPartialFailure(log, VERDI, "showtimes without a sala", {
         failed: unresolved,
         total: films.reduce((sum, film) => sum + film.sessions.length, 0),
       });
       const answered = [...VERDI_CINEMA_KEYS].filter((key) => registry.has(key));
+      const parsed = reconcile(filmsOnly(out, VERDI, log));
+      const readings = converse && (await shadowRead(pages, parsed, converse, ctx));
       return {
-        films: reconcile(filmsOnly(out, VERDI, log)),
+        films: parsed,
+        ...(readings && { readings }),
         entry: cartellera,
         cinemas: sourceCinemas(
           answered,

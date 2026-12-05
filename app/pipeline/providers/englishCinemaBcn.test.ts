@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadRegistry, buildCinemaAliasLookup, normalizeAlias } from "../registry.ts";
 import { englishCinemaBcnProvider, parseShowtimeLabel } from "./englishCinemaBcn.ts";
-import { context, recordingLogger, stubFetcher } from "./testFetcher.ts";
+import { context, fakeModel, recordingLogger, stubFetcher } from "./testFetcher.ts";
 
 describe("parseShowtimeLabel", () => {
   it("reads a standard label, with the site's four-letter September", () => {
@@ -160,5 +160,40 @@ describe("the real registry's english_cinema_bcn aliases", () => {
   ])("%s resolves to %s", (siteName, key) => {
     const lookup = buildCinemaAliasLookup(loadRegistry(), "english_cinema_bcn");
     expect(lookup.get(normalizeAlias(siteName))).toBe(key);
+  });
+
+  describe("in shadow", () => {
+    const fetchWithModel = async (times: readonly string[]) => {
+      const { fetcher } = stubFetcher({
+        [FEED]: catalog('<a class="film-card" data-title="Alien" href="/m/alien"></a>'),
+        "https://listings.example.test/m/alien":
+          "<h1>Alien</h1>" + block("Verdi", chip("Sun 29 Mar 18:05") + chip("Sun 29 Mar 21:00")),
+      });
+      const model = fakeModel({
+        title: "Alien",
+        groups: [{ cinema: "Verdi", date: "Sun 29 Mar", times }],
+      });
+      const { log, events } = recordingLogger();
+      const result = await englishCinemaBcnProvider({ feedUrl: FEED, converse: model }).fetch(
+        context(fetcher, { log }),
+      );
+      const fields = (name: string) => events.find(({ event }) => event === name)?.fields;
+      return { result, fields, model };
+    };
+
+    it("returns the parser's films and the model's readings, logging no difference when they agree", async () => {
+      const { result, fields } = await fetchWithModel(["18:05", "21:00"]);
+      expect(result.films[0]?.showings).toHaveLength(2);
+      expect(Object.keys(result.readings ?? {})).toHaveLength(1);
+      expect(fields("reader_summary")).toMatchObject({ read: 1, differences: 0, failed: false });
+      expect(fields("reader_shadow_diff")).toBeUndefined();
+    });
+
+    it("logs what the model missed, by title", async () => {
+      const { result, fields } = await fetchWithModel(["18:05"]);
+      expect(result.films[0]?.showings).toHaveLength(2);
+      expect(fields("reader_shadow_diff")).toMatchObject({ missed: 1, invented: 0 });
+      expect(JSON.stringify(fields("reader_shadow_diff"))).not.toContain("listings.example.test");
+    });
   });
 });

@@ -10,6 +10,7 @@ import { secondaryProvider } from "./providers/secondary.ts";
 import { sensacineProvider, type SensacineOptions } from "./providers/sensacine.ts";
 import { verdiProvider, type VerdiOptions } from "./providers/verdi.ts";
 import { recordingFetcher } from "./recordings.ts";
+import type { Converse } from "./reader/reader.ts";
 import type { CinemaRegistry } from "./registry.ts";
 import { enrichIfKeyed } from "./tmdb.ts";
 import type { PipelineContext, Provider, ScrapedFilm } from "./types.ts";
@@ -22,6 +23,8 @@ export interface SourceConfig {
   /** Narrows the public sources to the pages a recording holds. */
   verdi?: VerdiOptions;
   sensacine?: SensacineOptions;
+  /** The page reader's model: with it, the English feed and Verdi also read their pages with it. */
+  converse?: Converse;
 }
 
 /** `missing` names the variables unset or blank. */
@@ -61,9 +64,14 @@ export interface LiveSources {
 /** Every provider, and enrichment. */
 export const liveSources: LiveSources = {
   providers: [
-    (config) => englishCinemaBcnProvider({ feedUrl: config.listingsFeedUrl }),
+    (config) =>
+      englishCinemaBcnProvider({
+        feedUrl: config.listingsFeedUrl,
+        ...(config.converse && { converse: config.converse }),
+      }),
     (config) => secondaryProvider({ listingsUrl: config.secondaryListingsUrl }),
-    (config) => verdiProvider(config.verdi),
+    (config) =>
+      verdiProvider({ ...config.verdi, ...(config.converse && { converse: config.converse }) }),
     (config) => sensacineProvider(config.sensacine),
   ],
   enrich: async (films, ctx, { tmdbApiKey }) =>

@@ -8,8 +8,11 @@ import { addDays, isCalendarDay, madridWallClock } from "../../shared/madrid.ts"
 import { NotConfiguredError } from "../errors.ts";
 import { getOk } from "../http.ts";
 import { normalizePremiumFormat, scrapedFilm } from "../normalize.ts";
+import { readDaily } from "../reader/daily.ts";
+import type { Converse } from "../reader/reader.ts";
+import { logShadow } from "../reader/shadow.ts";
 import { buildCinemaAliasLookup, isDroppedCinema, normalizeAlias } from "../registry.ts";
-import type { Provider, ScrapedFilm, ScrapedShowing } from "../types.ts";
+import type { Provider, ProviderContext, ScrapedFilm, ScrapedShowing } from "../types.ts";
 import { buildShowing, ProviderParseError, sourceCinemas } from "./support.ts";
 
 const ENGLISH_CINEMA_BCN = "english_cinema_bcn";
@@ -59,13 +62,66 @@ export function parseShowtimeLabel(
 export interface EnglishCinemaBcnOptions {
   /** The catalog page; kept out of the repo. */
   feedUrl: string | undefined;
+  /** The page reader's model, in shadow: its films are compared with the parser's, not returned. */
+  converse?: Converse;
+}
+
+/** A showtime as the site lists it: in English, in the original version, maybe in a premium format. */
+function englishShowing(
+  cinema: string,
+  date: string,
+  time: string,
+  tags: readonly string[],
+): ScrapedShowing | undefined {
+  const premiumTag = tags.find((tag) => normalizePremiumFormat(tag) !== undefined);
+  return buildShowing({
+    cinema,
+    date,
+    time,
+    reading: { version: "original" },
+    premium_format: premiumTag === undefined ? undefined : normalizePremiumFormat(premiumTag),
+    labels: { format: premiumTag?.trim() },
+  });
+}
+
+/** The model's reading of the film pages, logged against the parser's films. */
+async function shadowRead(
+  pages: readonly { url: string; html: string }[],
+  parsed: readonly ScrapedFilm[],
+  converse: Converse,
+  { now, log, registry, previousReadings = {}, windDown }: ProviderContext,
+) {
+  const aliasLookup = buildCinemaAliasLookup(registry, ENGLISH_CINEMA_BCN);
+  const readings = await readDaily(pages, {
+    converse,
+    now,
+    previous: previousReadings,
+    checks: {
+      knownCinema: (name) => aliasLookup.has(normalizeAlias(name)) || isDroppedCinema(name),
+    },
+    log,
+    provider: ENGLISH_CINEMA_BCN,
+    windDown,
+  });
+  const films = readings.pages.flatMap((reading) => {
+    if (reading === undefined) return [];
+    const showings = reading.showings.flatMap(({ cinema: name, date, time, labels }) => {
+      const cinema = aliasLookup.get(normalizeAlias(name));
+      const showing = cinema === undefined ? undefined : englishShowing(cinema, date, time, labels);
+      return showing ?? [];
+    });
+    return showings.length > 0 ? [scrapedFilm(reading.title, reading.imdbId, showings)] : [];
+  });
+  logShadow(log, now, ENGLISH_CINEMA_BCN, parsed, films, readings);
+  return readings.stored;
 }
 
 export function englishCinemaBcnProvider(options: EnglishCinemaBcnOptions): Provider {
   return {
     name: ENGLISH_CINEMA_BCN,
     secretUrls: true,
-    async fetch({ fetcher, now, registry, log }) {
+    async fetch(ctx) {
+      const { fetcher, now, registry, log } = ctx;
       if (options.feedUrl === undefined)
         throw new NotConfiguredError("LISTINGS_FEED_URL is not set");
       const feed = await getOk(fetcher, options.feedUrl, { timeoutMs: TIMEOUT_MS });
@@ -80,6 +136,7 @@ export function englishCinemaBcnProvider(options: EnglishCinemaBcnOptions): Prov
       const seenNames = new Set<string>();
       const answered = new Set<string>();
       const films: ScrapedFilm[] = [];
+      const pages: { url: string; html: string }[] = [];
 
       for (const card of cards) {
         const title = $feed(card).attr("data-title")?.trim() ?? "";
@@ -87,6 +144,7 @@ export function englishCinemaBcnProvider(options: EnglishCinemaBcnOptions): Prov
         if (!title || !href) continue;
 
         const page = await getOk(fetcher, new URL(href, feed.url).href, { timeoutMs: TIMEOUT_MS });
+        pages.push({ url: page.url, html: page.text });
         const $ = load(page.text);
         const showings: ScrapedShowing[] = [];
 
@@ -105,15 +163,7 @@ export function englishCinemaBcnProvider(options: EnglishCinemaBcnOptions): Prov
               .find("span.showtime-tag")
               .toArray()
               .map((tag) => $(tag).text());
-            const premiumTag = tags.find((tag) => normalizePremiumFormat(tag) !== undefined);
-            const showing = buildShowing({
-              cinema,
-              ...when,
-              reading: { version: "original" },
-              premium_format:
-                premiumTag === undefined ? undefined : normalizePremiumFormat(premiumTag),
-              labels: { format: premiumTag?.trim() },
-            });
+            const showing = englishShowing(cinema, when.date, when.time, tags);
             if (showing !== undefined) showings.push(showing);
           }
         }
@@ -129,8 +179,10 @@ export function englishCinemaBcnProvider(options: EnglishCinemaBcnOptions): Prov
           names: unrecognized.sort(),
         });
       }
+      const readings = options.converse && (await shadowRead(pages, films, options.converse, ctx));
       return {
         films,
+        ...(readings && { readings }),
         entry: feed,
         cinemas: sourceCinemas(
           answered,
