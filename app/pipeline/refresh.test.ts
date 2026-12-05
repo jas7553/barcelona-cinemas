@@ -17,6 +17,7 @@ const quiet: Logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 
 /** Retries don't wait. */
 const timer: Timer = { now: () => 0, sleep: () => Promise.resolve() };
+const DEADLINE_MS = 150_000;
 
 function context(overrides: Partial<PipelineContext> = {}): PipelineContext {
   return {
@@ -86,6 +87,7 @@ describe("collectAndEnrich", () => {
         ]),
       ],
       timer,
+      collectionDeadlineMs: DEADLINE_MS,
     });
 
     expect(stats).toMatchObject({
@@ -103,6 +105,7 @@ describe("collectAndEnrich", () => {
     const { films } = await collectAndEnrich(context(), {
       providers: [provider("one", [film("Aftersun")]), provider("two", [film("Aftersun")])],
       timer,
+      collectionDeadlineMs: DEADLINE_MS,
     });
 
     expect(films[0]?.showings.map(({ sources }) => sources)).toEqual([["one", "two"]]);
@@ -115,6 +118,7 @@ describe("collectAndEnrich", () => {
         provider("two", [film("Wuthering Heights", undefined, { imdb_id: "tt0104181" })]),
       ],
       timer,
+      collectionDeadlineMs: DEADLINE_MS,
     });
 
     expect(films.map(({ imdb_id }) => imdb_id)).toEqual(["tt32897959", "tt0104181"]);
@@ -133,6 +137,7 @@ describe("collectAndEnrich", () => {
       ],
       tmdbApiKey: "key",
       timer,
+      collectionDeadlineMs: DEADLINE_MS,
     });
 
     expect(stats).toMatchObject({
@@ -185,6 +190,7 @@ describe("collectAndEnrich", () => {
       ],
       tmdbApiKey: "key",
       timer,
+      collectionDeadlineMs: DEADLINE_MS,
     });
 
     expect(films.map(({ showings }) => showings.map(({ version }) => version))).toEqual([
@@ -207,6 +213,7 @@ describe("collectAndEnrich", () => {
       previousEnrichment: [miss],
       tmdbApiKey: "key",
       timer,
+      collectionDeadlineMs: DEADLINE_MS,
     });
 
     const listed = film("Aftersun");
@@ -219,7 +226,11 @@ describe("collectAndEnrich", () => {
     const warnings: string[] = [];
     const { films, stats, enriched } = await collectAndEnrich(
       context({ log: { ...quiet, warn: (event) => warnings.push(event) } }),
-      { providers: [provider("one", [film("Aftersun")])], timer },
+      {
+        providers: [provider("one", [film("Aftersun")])],
+        timer,
+        collectionDeadlineMs: DEADLINE_MS,
+      },
     );
 
     expect(films.map(({ title }) => title)).toEqual(["Aftersun"]);
@@ -238,6 +249,7 @@ describe("collectAndEnrich", () => {
         },
       },
       timer,
+      collectionDeadlineMs: DEADLINE_MS,
     });
 
     expect(providers.map(({ source }) => source)).toEqual(["fallback", "fresh"]);
@@ -261,6 +273,7 @@ describe("collectAndEnrich", () => {
         provider("three", []),
       ],
       timer,
+      collectionDeadlineMs: DEADLINE_MS,
     });
 
     expect(stats).toMatchObject({ provider_success_count: 2, provider_failure_count: 1 });
@@ -283,6 +296,7 @@ describe("collectAndEnrich", () => {
         sensacine: { fetched_at: NOW.toISOString(), films: [film("Old SensaCine")] },
       },
       timer,
+      collectionDeadlineMs: DEADLINE_MS,
     });
 
     expect(seen).toEqual([["Old Verdi", "Old SensaCine"]]);
@@ -302,6 +316,7 @@ describe("collectAndEnrich: the live recording", () => {
     const { films, providers } = await collectAndEnrich(context({ fetcher, now, registry }), {
       providers: liveSources.providers.map((build) => build(config)),
       timer,
+      collectionDeadlineMs: DEADLINE_MS,
     });
     expect(unrecorded).toEqual([]);
 

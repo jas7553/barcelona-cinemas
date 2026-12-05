@@ -45,7 +45,7 @@ Other commands:
 
 - `npm run fixture -- <out.json> [--now <ISO-8601>|late-night] [--state all-stale]` writes the fixture document.
 - `npm run refresh:local -- [--replay <recording-dir>] [--out <file>] [--state-out <file>]` runs the pipeline from a cold start and stores nothing. It reads `LISTINGS_FEED_URL`, `SECONDARY_LISTINGS_URL` and `TMDB_API_KEY` from the environment or from `.env`. With one unset, that source reports "not configured", or TMDb is skipped; a replay needs `TMDB_API_KEY` set to any value to replay TMDb. Serve its output with `npm run serve -- --doc <file>`.
-- `npm run record -- [--max-lookups <n>] [<out-dir>]` records the live sources' HTTP for replay in tests. It reads the same variables.
+- `npm run record -- [<out-dir>]` records the live sources' HTTP for replay in tests. It reads the same variables.
 - `npm run ranking -- <doc>` prints Home's relevance ranking for a document.
 
 ## Checks

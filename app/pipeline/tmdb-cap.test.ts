@@ -50,17 +50,20 @@ const listing = (title: string): ScrapedFilm => ({ title, showings: [] });
 const titles = (count: number) => Array.from({ length: count }, (_, i) => `Film ${i + 1}`);
 const matchAll = (names: readonly string[]) => new Map(names.map((name, i) => [name, 100 + i]));
 
-describe("enrich's per-run cap", () => {
-  it("looks up at most maxLookups films, and still returns every film as listed", async () => {
+describe("enrich once lookups stop", () => {
+  it("looks up no more films once stopped, and still returns every film as listed", async () => {
     const names = titles(7);
     const tmdb = fakeTmdb(matchAll(names));
-    const result = await enrich(names.map(listing), context(tmdb), { apiKey: "k", maxLookups: 3 });
+    const result = await enrich(names.map(listing), context(tmdb), {
+      apiKey: "k",
+      stopLookups: (made) => made >= 3,
+    });
 
     expect(new Set(tmdb.searched).size).toBeLessThanOrEqual(3);
     expect(result.films.map((film) => film.title)).toEqual(names);
   });
 
-  it("converges from a cold cache within ceil(films / maxLookups) runs, matched or not", async () => {
+  it("converges from a cold cache within ceil(films / lookups per run) runs, matched or not", async () => {
     const names = titles(7);
     // Every other title is one TMDb doesn't know.
     const tmdb = fakeTmdb(matchAll(names.filter((_, i) => i % 2 === 0)));
@@ -76,7 +79,7 @@ describe("enrich's per-run cap", () => {
         {
           apiKey: "k",
           previous,
-          maxLookups: 3,
+          stopLookups: (made) => made >= 3,
         },
       );
       expect(new Set(tmdb.searched).size).toBeLessThanOrEqual(3);
@@ -91,7 +94,7 @@ describe("enrich's per-run cap", () => {
     expect(matched).toEqual(names.filter((_, i) => i % 2 === 0));
   });
 
-  it("doesn't look up a film matched within the TTL, nor count it against the cap", async () => {
+  it("doesn't look up a film matched within the TTL, nor count it as a lookup", async () => {
     const cachedNames = titles(4);
     const newNames = ["New 1", "New 2"];
     const tmdb = fakeTmdb(matchAll([...cachedNames, ...newNames]));
@@ -106,7 +109,7 @@ describe("enrich's per-run cap", () => {
     const result = await enrich([...cachedNames, ...newNames].map(listing), context(tmdb), {
       apiKey: "k",
       previous: cached,
-      maxLookups: 2,
+      stopLookups: (made) => made >= 2,
     });
 
     expect([...tmdb.searched].sort()).toEqual(newNames);

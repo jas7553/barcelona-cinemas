@@ -42,7 +42,7 @@ export interface RefreshInput {
   retry?: RetryPolicy;
   timer?: Timer;
   /** See `CollectOptions.deadlineMs`. */
-  collectionDeadlineMs?: number;
+  collectionDeadlineMs: number;
 }
 
 /**
@@ -98,7 +98,7 @@ export async function collectAndEnrich(
       previousSnapshots,
       timer,
       ...(retry && { retry }),
-      ...(collectionDeadlineMs !== undefined && { deadlineMs: collectionDeadlineMs }),
+      deadlineMs: collectionDeadlineMs,
     },
   );
   const collected = reconcile(collection.films, { stage: "collection", log: ctx.log });

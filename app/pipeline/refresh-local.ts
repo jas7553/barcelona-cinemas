@@ -27,6 +27,8 @@ const { values } = parseArgs({
   options: { replay: { type: "string" }, out: { type: "string" }, "state-out": { type: "string" } },
 });
 const startedAt = performance.now();
+/** About what a production run gets: its 300 s limit less `COLLECTION_RESERVE_MS`. */
+const COLLECTION_DEADLINE_MS = 150_000;
 
 function stderrLogger(): Logger {
   const write =
@@ -135,6 +137,7 @@ try {
       providers: liveSources.providers.map((build) => build(config)),
       tmdbApiKey: config.tmdbApiKey,
       timer,
+      collectionDeadlineMs: COLLECTION_DEADLINE_MS,
     },
   );
   const { stats, films } = refreshed;
