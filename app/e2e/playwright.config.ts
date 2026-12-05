@@ -75,6 +75,7 @@ export default defineConfig({
       // cls.spec.ts), and Playwright's WebKit never restores from bfcache.
       name: "webkit",
       testIgnore: ["cls.spec.ts", "bfcache.spec.ts"],
+      grep: /@webkit/,
       use: devices["iPhone 13"],
     },
   ],

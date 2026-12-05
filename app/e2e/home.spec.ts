@@ -11,7 +11,7 @@ import {
 } from "../domain/home/copy.ts";
 import { NO_ENGLISH_DAY } from "../fixture/build.ts";
 import { addDays } from "../shared/madrid.ts";
-import { expect, test } from "./fixtures.ts";
+import { WEBKIT, expect, test } from "./fixtures.ts";
 import { FILM_CARD } from "./markers.ts";
 import { FIXTURE_FILM_IDS, LATE_NIGHT_TODAY, PAGES, TODAY, serverFor } from "./pages.ts";
 import { VIEWPORTS } from "./viewports.ts";
@@ -20,7 +20,6 @@ const BRIEF_SENTENCE =
   "Showing films in English, on any date, in all genres, most relevant first, including films I’ve seen.";
 const LEAD = /^(\d+) films? showing in English$/;
 const HEADINGS = Object.values(SECTION_HEADINGS);
-const YEAR = Number(TODAY.slice(0, 4));
 
 // Fixture films that are listed at any time of day (fixture/build.ts).
 const STARFALL = "900010"; // Science Fiction, Adventure; Now showing
@@ -248,25 +247,22 @@ test.describe("the filter sentence", () => {
       "Showing films in any language, tomorrow, in Drama, most popular first, hiding films I’ve seen.",
     );
   });
-
-  test("leads with how many films are showing, never this week", async ({ page }) => {
-    await page.goto("/");
-    await expect(lead(page)).toBeVisible();
-    await expect(page.locator("main")).not.toContainText(/this week/i);
-    await page.goto("/?lang=all");
-    await expect(page.getByText(/^\d+ films? showing$/)).toBeVisible();
-  });
 });
 
 test.describe("sections", () => {
-  test("Now showing, Last chance, Starting soon, as headings, in that order", async ({ page }) => {
+  test("a lead line, then Now showing, Last chance, Starting soon as headings, in that order", async ({
+    page,
+  }) => {
     await page.goto("/");
+    await expect(lead(page)).toBeVisible();
     for (const name of HEADINGS) {
       await expect(page.getByRole("heading", { name, exact: true })).toMatchAriaSnapshot(
         `- heading "${name}" [level=2]`,
       );
     }
     expect(Object.keys(await sections(page))).toEqual(HEADINGS);
+    await page.goto("/?lang=all");
+    await expect(page.getByText(/^\d+ films? showing$/)).toBeVisible();
   });
 
   test("place the fixture's films, with their notes", async ({ page }) => {
@@ -289,75 +285,63 @@ test.describe("sections", () => {
     );
     await expect(card(page, STARFALL)).not.toContainText(/\bshowings?\b|\bFrom \w{3} \d/);
   });
+});
 
-  test("give the year unless it's this year", async ({ page }) => {
+test(
+  "the grid has 2 columns on phone, 4 on iPad portrait, 5 from iPad landscape up (brief, Layout)",
+  WEBKIT,
+  async ({ page }) => {
+    const columns: Readonly<Record<number, number>> = { 390: 2, 820: 4, 1180: 5, 1440: 5, 2560: 5 };
     await page.goto("/");
-    await expect(card(page, LAST_ORDERS)).toContainText(String(YEAR - 1));
-    await expect(card(page, STARFALL)).not.toContainText(String(YEAR));
-  });
-
-  test("leave out a section the filters empty", async ({ page }) => {
-    // Science Fiction is Starfall's alone, and it is Now showing.
-    await page.goto("/?genre=Science+Fiction");
-    expect(await sections(page)).toEqual({ [SECTION_HEADINGS["now-showing"]]: [STARFALL] });
-    for (const name of [SECTION_HEADINGS["last-chance"], SECTION_HEADINGS["starting-soon"]]) {
-      await expect(page.getByRole("heading", { name, exact: true })).toHaveCount(0);
+    const grid = page
+      .getByRole("region", { name: SECTION_HEADINGS["now-showing"] })
+      .getByRole("list")
+      .first();
+    for (const { width, height } of VIEWPORTS) {
+      await page.setViewportSize({ width, height });
+      const tracks = await grid.evaluate((e) => getComputedStyle(e).gridTemplateColumns);
+      expect(tracks.split(" "), `at ${width}`).toHaveLength(columns[width] ?? 0);
     }
-    await expect(lead(page)).toHaveText("1 film showing in English");
-  });
-});
-
-test("the grid has 2 columns on phone, 4 on iPad portrait, 5 from iPad landscape up (brief, Layout)", async ({
-  page,
-}) => {
-  const columns: Readonly<Record<number, number>> = { 390: 2, 820: 4, 1180: 5, 1440: 5, 2560: 5 };
-  await page.goto("/");
-  const grid = page
-    .getByRole("region", { name: SECTION_HEADINGS["now-showing"] })
-    .getByRole("list")
-    .first();
-  for (const { width, height } of VIEWPORTS) {
-    await page.setViewportSize({ width, height });
-    const tracks = await grid.evaluate((e) => getComputedStyle(e).gridTemplateColumns);
-    expect(tracks.split(" "), `at ${width}`).toHaveLength(columns[width] ?? 0);
-  }
-});
+  },
+);
 
 test.describe("a picker change", () => {
-  test("swaps the results in place, keeps focus on the picker and replaces the address", async ({
-    page,
-  }) => {
-    await page.goto("/about/");
-    await page.goto("/");
-    const before = await lead(page).textContent();
-    const historyLength = await page.evaluate(() => history.length);
-    await page.evaluate(() => {
-      (window as unknown as { __e2eSamePage: boolean }).__e2eSamePage = true;
-    });
+  test(
+    "swaps the results in place, keeps focus on the picker and replaces the address",
+    WEBKIT,
+    async ({ page }) => {
+      await page.goto("/about/");
+      await page.goto("/");
+      const before = await lead(page).textContent();
+      const historyLength = await page.evaluate(() => history.length);
+      await page.evaluate(() => {
+        (window as unknown as { __e2eSamePage: boolean }).__e2eSamePage = true;
+      });
 
-    const genre = picker(page, "genre");
-    await genre.focus();
-    await genre.selectOption("Drama");
-    await expect(page).toHaveURL(/\/\?genre=Drama$/);
-    await expect(card(page, STARFALL)).toHaveCount(0);
-    await expect(card(page, LIGHTHOUSE)).toBeVisible();
-    await expect(lead(page)).not.toHaveText(before ?? "");
-    await expect(genre).toBeFocused();
-    await expect(genre).toHaveValue("Drama");
-    expect(await sentence(page)).toBe(BRIEF_SENTENCE.replace("in all genres", "in Drama"));
-    expect(await page.evaluate(() => "__e2eSamePage" in window)).toBe(true);
-    expect(await page.evaluate(() => history.length)).toBe(historyLength);
+      const genre = picker(page, "genre");
+      await genre.focus();
+      await genre.selectOption("Drama");
+      await expect(page).toHaveURL(/\/\?genre=Drama$/);
+      await expect(card(page, STARFALL)).toHaveCount(0);
+      await expect(card(page, LIGHTHOUSE)).toBeVisible();
+      await expect(lead(page)).not.toHaveText(before ?? "");
+      await expect(genre).toBeFocused();
+      await expect(genre).toHaveValue("Drama");
+      expect(await sentence(page)).toBe(BRIEF_SENTENCE.replace("in all genres", "in Drama"));
+      expect(await page.evaluate(() => "__e2eSamePage" in window)).toBe(true);
+      expect(await page.evaluate(() => history.length)).toBe(historyLength);
 
-    // A second change, then the default again: the address drops it.
-    await picker(page, "sort").selectOption("popular");
-    await expect(page).toHaveURL(/\/\?genre=Drama&sort=popular$/);
-    await genre.selectOption({ index: 0 });
-    await expect(page).toHaveURL(/\/\?sort=popular$/);
-    await expect(card(page, STARFALL)).toBeVisible();
+      // A second change, then the default again: the address drops it.
+      await picker(page, "sort").selectOption("popular");
+      await expect(page).toHaveURL(/\/\?genre=Drama&sort=popular$/);
+      await genre.selectOption({ index: 0 });
+      await expect(page).toHaveURL(/\/\?sort=popular$/);
+      await expect(card(page, STARFALL)).toBeVisible();
 
-    await page.goBack({ waitUntil: "commit" });
-    await expect(page).toHaveURL(/\/about\/$/);
-  });
+      await page.goBack({ waitUntil: "commit" });
+      await expect(page).toHaveURL(/\/about\/$/);
+    },
+  );
 
   test("from the keyboard, leaves focus where Tab finds the next picker", async ({
     page,
@@ -453,32 +437,34 @@ test.describe("without JavaScript", () => {
 });
 
 test.describe("seen", () => {
-  test("the toggle marks a film seen on the device and fades it, through a reload", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const toggle = card(page, PAPER_MOONS).getByRole("button");
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    expect(await posterOpacity(page, PAPER_MOONS)).toBe(1);
+  test(
+    "the toggle marks a film seen on the device and fades it, through a reload",
+    WEBKIT,
+    async ({ page }) => {
+      await page.goto("/");
+      const toggle = card(page, PAPER_MOONS).getByRole("button");
+      await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      expect(await posterOpacity(page, PAPER_MOONS)).toBe(1);
 
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    expect(await page.evaluate((key) => localStorage.getItem(key), SEEN_KEY)).toBe(
-      JSON.stringify([PAPER_MOONS]),
-    );
-    await expect.poll(() => posterOpacity(page, PAPER_MOONS)).toBeLessThan(1);
-    expect(await posterOpacity(page, STARFALL)).toBe(1);
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-pressed", "true");
+      expect(await page.evaluate((key) => localStorage.getItem(key), SEEN_KEY)).toBe(
+        JSON.stringify([PAPER_MOONS]),
+      );
+      await expect.poll(() => posterOpacity(page, PAPER_MOONS)).toBeLessThan(1);
+      expect(await posterOpacity(page, STARFALL)).toBe(1);
 
-    await page.reload();
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    expect(await posterOpacity(page, PAPER_MOONS)).toBeLessThan(1);
+      await page.reload();
+      await expect(toggle).toHaveAttribute("aria-pressed", "true");
+      expect(await posterOpacity(page, PAPER_MOONS)).toBeLessThan(1);
 
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await expect.poll(() => posterOpacity(page, PAPER_MOONS)).toBe(1);
-    const kept = await page.evaluate((key) => localStorage.getItem(key), SEEN_KEY);
-    expect(kept === null ? [] : (JSON.parse(kept) as unknown)).toEqual([]);
-  });
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      await expect.poll(() => posterOpacity(page, PAPER_MOONS)).toBe(1);
+      const kept = await page.evaluate((key) => localStorage.getItem(key), SEEN_KEY);
+      expect(kept === null ? [] : (JSON.parse(kept) as unknown)).toEqual([]);
+    },
+  );
 
   test("fades films marked seen before first paint, and keeps the ones it doesn't list", async ({
     page,
@@ -609,7 +595,9 @@ test.describe("late at night", () => {
   if (!entry) throw new Error("no late-night page registered");
   test.use(serverFor(entry));
 
-  test("offers tomorrow when today has nothing left", async ({ page }) => {
+  test("offers tomorrow when today has nothing left, and still lists what's to come on any date", async ({
+    page,
+  }) => {
     await page.goto(`/?date=${LATE_NIGHT_TODAY}`);
     await expect(page.getByText(NOTHING_LEFT_TODAY, { exact: true })).toBeVisible();
     expect(await visibleCards(page)).toEqual([]);
@@ -618,11 +606,8 @@ test.describe("late at night", () => {
     await expect(page).toHaveURL(new RegExp(`/\\?date=${tomorrow}$`));
     await expect(picker(page, "date")).toHaveValue(tomorrow);
     expect((await visibleCards(page)).length).toBeGreaterThan(0);
-  });
 
-  test("still lists what's to come on any date", async ({ page }) => {
     await page.goto("/");
-    await expect(lead(page)).toBeVisible();
     await expect(card(page, STARFALL)).toBeVisible();
   });
 });

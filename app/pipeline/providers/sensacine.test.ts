@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { addDays } from "../../shared/madrid.ts";
 import type { Fetcher } from "../http.ts";
 import { loadRegistry } from "../registry.ts";
 import {
@@ -427,5 +428,47 @@ describe("sensacineProvider", () => {
       provider: "sensacine",
       cinemas: ["Verdi"],
     });
+  });
+});
+
+describe("sensacineProvider's window", () => {
+  // `context`'s now is 2026-03-28 10:00 Madrid: the 21 days run to 2026-04-17.
+  const TODAY = "2026-03-28";
+  const LAST_DAY = addDays(TODAY, 20);
+  const pageUrl = (date: string) =>
+    `https://www.sensacine.com/_/showtimes/theater-E0608/d-${date}/`;
+  const page = (date: string) =>
+    JSON.stringify({
+      results: [
+        {
+          movie: { title: "Alien", languages: ["ENGLISH"] },
+          showtimes: { original: [{ startsAt: `${date}T20:00:00`, tags: [] }] },
+        },
+      ],
+    });
+  const fetchWith = async (listedDays: number) => {
+    const pages: Record<string, string> = {};
+    for (let i = -1; i < 30; i++) {
+      const date = addDays(TODAY, i);
+      pages[pageUrl(date)] =
+        i >= 0 && i < listedDays ? page(date) : JSON.stringify({ results: [] });
+    }
+    const { fetcher, requests } = stubFetcher(pages);
+    const { films } = await sensacineProvider({ ids: { Verdi: "E0608" } }).fetch(context(fetcher));
+    const asked = requests.map(({ url }) => /\/d-(\d{4}-\d{2}-\d{2})\//.exec(url)?.[1] ?? url);
+    return { films, asked };
+  };
+
+  it("asks for today through the 20th day after it, and lists the last of them", async () => {
+    const { films, asked } = await fetchWith(30);
+    expect(asked.every((date) => date >= TODAY && date <= LAST_DAY)).toBe(true);
+    expect(asked).toContain(LAST_DAY);
+    const days = films.flatMap((film) => film.showings.map((s) => s.starts_at.slice(0, 10)));
+    expect(days).toContain(LAST_DAY);
+  });
+
+  it("stops asking once the cinema's listings run out", async () => {
+    const { asked } = await fetchWith(3);
+    expect(asked.length).toBeLessThan(21);
   });
 });

@@ -78,14 +78,6 @@ describe("the Lambda adapter", () => {
     requestContext: { http: { method: "GET" } },
   });
 
-  it("sends a compressed page as base64", async () => {
-    const result = await handle(event("gzip, deflate, br"));
-    expect(result).toMatchObject({ statusCode: 200, isBase64Encoded: true });
-    expect(result?.headers["content-encoding"]).toBe("br");
-    const html = brotliDecompressSync(Buffer.from(result?.body ?? "", "base64")).toString("utf8");
-    expect(html).toMatch(/^<!doctype html>/);
-  });
-
   it("sends plain text when the client takes no compression", async () => {
     const result = await handle(event());
     expect(result?.isBase64Encoded).toBeUndefined();

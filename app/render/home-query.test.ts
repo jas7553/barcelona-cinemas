@@ -11,27 +11,13 @@ describe("parseHomeQuery", () => {
     expect(parse("")).toEqual(DEFAULT_QUERY);
   });
 
+  // Only what homeHref never writes: everything it does write is read back below.
   it.each([
-    ["lang=all", { lang: "all" }],
     ["lang=en", {}],
-    ["date=2026-11-28", { date: "2026-11-28" }],
-    ["genre=Drama", { genre: "Drama" }],
     ["genre=Science+Fiction", { genre: "Science Fiction" }],
     ["genre=Science%20Fiction", { genre: "Science Fiction" }],
-    ["sort=popular", { sort: "popular" }],
     ["sort=relevant", {}],
-    ["seen=hide", { seen: "hide" }],
     ["seen=show", {}],
-    [
-      "lang=all&date=2026-11-28&genre=Drama&sort=popular&seen=hide",
-      {
-        lang: "all",
-        date: "2026-11-28",
-        genre: "Drama",
-        sort: "popular",
-        seen: "hide",
-      },
-    ],
   ] as const)("reads %s", (query, over) => {
     expect(parse(query)).toEqual(q(over));
   });

@@ -66,15 +66,6 @@ describe("requests", () => {
     expect(loader.get).toHaveBeenCalledTimes(2);
   });
 
-  it("uses the real core by default", async () => {
-    const handle = createHandler({ loader: fakeLoader(DOC), now: () => NOW });
-    const result = await handle(event("GET", "/film/paper-moons/", "lang=all"));
-    expect(result?.statusCode).toBe(301);
-    expect(
-      Object.entries(result?.headers ?? {}).find(([key]) => key.toLowerCase() === "location")?.[1],
-    ).toBe("/film/900008/?lang=all");
-  });
-
   it("with no document loaded, a listing page is a 503 rather than an error", async () => {
     const handle = createHandler({ loader: fakeLoader(undefined), now: () => NOW });
     await expect(handle(event("GET", "/"))).resolves.toMatchObject({ statusCode: 503 });

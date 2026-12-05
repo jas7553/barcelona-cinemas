@@ -681,14 +681,20 @@ describe("enrich", () => {
       expect(stats.tmdb_deferred_count).toBe(0);
     });
 
-    it("ends lookups once true", async () => {
+    it("ends lookups once true, leaving the rest for a later run", async () => {
       const fetcher = knowsNothing();
-      const { stats } = await enrich(films, context(fetcher), {
+      const { log, warnings } = captureLog();
+      const result = await enrich(films, context(fetcher, log), {
         apiKey: "k",
         stopLookups: () => fetcher.searches >= 120,
       });
       expect(fetcher.searches).toBe(120);
-      expect(stats.tmdb_deferred_count).toBe(180);
+      expect(result.stats.tmdb_deferred_count).toBe(180);
+      expect(result.films.map((film) => film.title)).toEqual(films.map((film) => film.title));
+      expect(result.films.filter((film) => film.enriched_at !== undefined)).toHaveLength(120);
+      expect(warnings.filter(({ event }) => event === "tmdb_lookups_stopped")).toEqual([
+        { event: "tmdb_lookups_stopped", lookups_made: 120 },
+      ]);
     });
   });
 

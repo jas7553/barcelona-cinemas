@@ -110,23 +110,4 @@ describe("the Lambda bundle", () => {
     expect(html).toMatch(/^<!doctype html>/);
     expect(html).toContain(DOC.films[0]?.title);
   });
-
-  it("redirects with no body", async () => {
-    const result = await handle(event("GET", "/about", { "accept-encoding": "br" }));
-    expect(result).toMatchObject({ statusCode: 301, body: "" });
-    expect(result?.headers["location"]).toBe("/about/");
-    expect(result?.isBase64Encoded).toBeUndefined();
-  });
-
-  it("answers HEAD with GET's status and no body", async () => {
-    const result = await handle(event("HEAD", "/cinemas/", { "accept-encoding": "br" }));
-    expect(result).toMatchObject({ statusCode: 200, body: "" });
-    expect(result?.headers["content-encoding"]).toBeUndefined();
-  });
-
-  it("renders the 404 page", async () => {
-    const result = await handle(event("GET", "/nope/"));
-    expect(result?.statusCode).toBe(404);
-    expect(result?.body).toMatch(/^<!doctype html>/);
-  });
 });

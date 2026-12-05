@@ -114,23 +114,24 @@ for (const lang of ["en", "all"] as const satisfies readonly Lang[]) {
   const query = lang === "en" ? "" : "?lang=all";
 
   test.describe(`what's listed under ${state} (brief, Cinemas page and Data rules)`, () => {
-    test("the lead line counts the cinemas showing films in the language", async ({ page }) => {
-      await page.goto(entry(state).path);
-      const { count } = cinemasView(DOC, new Date(), lang);
-      await expect(page.getByText(leadLine(count, lang), { exact: true })).toBeVisible();
-    });
-
-    test("each entry's posters link to the films listed there, in order; Sarrià has none", async ({
+    test(`draws the view: lead line, each entry's posters in order (Sarrià none), and the English-only note on ${lang === "all" ? "La Maquinista and Filmoteca only" : "no cinema"}`, async ({
       page,
     }) => {
       await page.goto(entry(state).path);
       const view = cinemasView(DOC, new Date(), lang);
+      await expect(page.getByText(leadLine(view.count, lang), { exact: true })).toBeVisible();
       for (const { cinema, films } of view.groups.flatMap((g) => g.cinemas)) {
         expect(await posterHrefs(page, cinema.id), cinema.id).toEqual(
           films.map((f) => `/film/${f.id}/${query}`),
         );
       }
       expect(await posterHrefs(page, "sarria")).toEqual([]);
+      const noted = lang === "all" ? ENGLISH_ONLY_IDS : [];
+      for (const cinema of DOC.cinemas) {
+        await expect(cinemaEntry(page, cinema.id).getByText(ENGLISH_ONLY), cinema.id).toHaveCount(
+          noted.includes(cinema.id) ? 1 : 0,
+        );
+      }
     });
 
     test("a poster opens its film's page", async ({ page }) => {
@@ -141,19 +142,6 @@ for (const lang of ["en", "all"] as const satisfies readonly Lang[]) {
       await page.locator(`a[href="/film/${film.id}/${query}"]`).first().click();
       await expect(page).toHaveURL(new RegExp(`/film/${film.id}/${query.replace("?", "\\?")}$`));
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(film.title);
-    });
-
-    test(`the English-only note is on ${lang === "all" ? "La Maquinista and Filmoteca only" : "no cinema"}`, async ({
-      page,
-    }) => {
-      await page.goto(entry(state).path);
-      const noted = lang === "all" ? ENGLISH_ONLY_IDS : [];
-      for (const cinema of DOC.cinemas) {
-        await expect(cinemaEntry(page, cinema.id).getByText(ENGLISH_ONLY), cinema.id).toHaveCount(
-          noted.includes(cinema.id) ? 1 : 0,
-        );
-      }
-      await expect(page.getByText(ENGLISH_ONLY)).toHaveCount(noted.length);
     });
   });
 }

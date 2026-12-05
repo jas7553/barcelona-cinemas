@@ -10,7 +10,7 @@ import { checkNoSeparators } from "./checks/separators.ts";
 import { checkTapTargets } from "./checks/tap-targets.ts";
 import { checkTimes } from "./checks/times.ts";
 import { checkSurfaces, checkTypeFamilies } from "./checks/visual.ts";
-import { expect, test } from "./fixtures.ts";
+import { WEBKIT, expect, test } from "./fixtures.ts";
 import { PAGES, prepare, serverFor } from "./pages.ts";
 import { softCheck } from "./soft.ts";
 import { KEY_VIEWPORTS, VIEWPORTS, contextFor } from "./viewports.ts";
@@ -18,7 +18,7 @@ import { KEY_VIEWPORTS, VIEWPORTS, contextFor } from "./viewports.ts";
 for (const entry of PAGES) {
   const name = `${entry.page}/${entry.state}`;
 
-  test.describe(name, () => {
+  test.describe(name, WEBKIT, () => {
     test.use(serverFor(entry));
 
     test("served HTML is valid", async ({ request, browserName }) => {

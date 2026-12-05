@@ -96,16 +96,8 @@ describe("days (brief, Film page: one row per day)", () => {
   });
 });
 
+// The rules themselves are listedShowings' (home/showings.test.ts): these are the film page's own.
 describe("today's past showings (brief, Data rules): hidden once the start time has passed", () => {
-  // NOW is 12:00 on TODAY.
-  it.each([
-    ["11:59", false],
-    ["12:00", false],
-    ["12:01", true],
-  ])("today's %s is listed: %s", (time, listed) => {
-    expect(placed(viewOf([showing("verdi", TODAY, time)])).length).toBe(listed ? 1 : 0);
-  });
-
   it("at 01:00, tonight's 00:30 is gone and its 05:59 is still today's Late (plan §3 #9)", () => {
     const oneAm = new Date(`${day(1)}T01:00:00+01:00`);
     const view = viewOf(
@@ -123,17 +115,10 @@ describe("stale data (plan §3 #3): a cinema no source has answered for 36 h is 
   const stale = (hours: number) =>
     cinema("balmes", { checked_at: new Date(NOW.getTime() - hours * HOUR).toISOString() });
 
-  it.each([
-    [35, true],
-    [36, false],
-  ])("checked %s h ago: listed %s", (hours, listed) => {
-    const view = viewOf([showing("balmes", day(1), "19:00")], [stale(hours)]);
-    expect(placed(view).length).toBe(listed ? 1 : 0);
-    expect(view.showingAt.length).toBe(listed ? 1 : 0);
-  });
-
-  it("hides a showing at a cinema the document doesn't have", () => {
-    expect(placed(viewOf([showing("nowhere", day(1), "19:00")]))).toEqual([]);
+  it("leaves it out of the showings and of Showing at", () => {
+    const view = viewOf([showing("balmes", day(1), "19:00")], [stale(36)]);
+    expect(placed(view)).toEqual([]);
+    expect(view.showingAt).toEqual([]);
   });
 });
 

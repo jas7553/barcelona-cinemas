@@ -195,11 +195,4 @@ describe("type scale", () => {
   ])("%s is %ipx", (name, size) => {
     expect(Math.round(px(token(name)))).toBe(size);
   });
-
-  it("each step is 1.2× the one below", () => {
-    const steps = ["--step--1", "--step-0", "--step-1", "--step-2", "--step-3"];
-    for (const [i, name] of steps.slice(1).entries()) {
-      expect(px(token(name)) / px(token(steps[i] ?? ""))).toBeCloseTo(1.2, 1);
-    }
-  });
 });

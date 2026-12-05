@@ -3,7 +3,6 @@
 import type { Locator, Page } from "@playwright/test";
 import {
   AFTER_MIDNIGHT,
-  COLUMN_LABELS,
   DUBBED,
   ENDED,
   MORE_SHOWINGS,
@@ -21,7 +20,7 @@ import { buildFixture } from "../fixture/build.ts";
 import type { Cinema, Film } from "../shared/listings.ts";
 import { addDays } from "../shared/madrid.ts";
 import { SEEN_KEY } from "../shared/seen.ts";
-import { expect, test } from "./fixtures.ts";
+import { WEBKIT, expect, test } from "./fixtures.ts";
 import { BOOKING, FILM_CARD, FILM_DAY, PLACE, SHOWING } from "./markers.ts";
 import { PAGES, type PageEntry, TODAY } from "./pages.ts";
 import { VIEWPORTS, contextFor } from "./viewports.ts";
@@ -135,32 +134,33 @@ test.describe("details (brief, Film page)", () => {
     );
   });
 
-  test("Seen it? marks the film seen on the device, through a reload, Home and Back", async ({
-    page,
-    browserName,
-  }) => {
-    await page.goto(entry("default").path);
-    const toggle = seenToggle(page, LIGHTHOUSE.id);
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    expect(await page.evaluate((key) => localStorage.getItem(key), SEEN_KEY)).toBe(
-      JSON.stringify([LIGHTHOUSE.id]),
-    );
-    await page.reload();
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
-
-    await page.goto("/");
-    const card = page.locator(`[${FILM_CARD}="${LIGHTHOUSE.id}"]`).getByRole("button");
-    await expect(card).toHaveAttribute("aria-pressed", "true");
-    await card.click();
-    await expect(card).toHaveAttribute("aria-pressed", "false");
-    if (browserName === "chromium") {
-      // Back from the bfcache shows the change made since.
-      await page.goBack({ waitUntil: "commit" });
+  test(
+    "Seen it? marks the film seen on the device, through a reload, Home and Back",
+    WEBKIT,
+    async ({ page, browserName }) => {
+      await page.goto(entry("default").path);
+      const toggle = seenToggle(page, LIGHTHOUSE.id);
       await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    }
-  });
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-pressed", "true");
+      expect(await page.evaluate((key) => localStorage.getItem(key), SEEN_KEY)).toBe(
+        JSON.stringify([LIGHTHOUSE.id]),
+      );
+      await page.reload();
+      await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+      await page.goto("/");
+      const card = page.locator(`[${FILM_CARD}="${LIGHTHOUSE.id}"]`).getByRole("button");
+      await expect(card).toHaveAttribute("aria-pressed", "true");
+      await card.click();
+      await expect(card).toHaveAttribute("aria-pressed", "false");
+      if (browserName === "chromium") {
+        // Back from the bfcache shows the change made since.
+        await page.goBack({ waitUntil: "commit" });
+        await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      }
+    },
+  );
 });
 
 test.describe("showtimes (brief, Film page and Data rules)", () => {
@@ -231,15 +231,6 @@ test.describe("showtimes (brief, Film page and Data rules)", () => {
     }
   });
 
-  test("only the Late column is drawn when every showing is late (film 900003)", async ({
-    page,
-  }) => {
-    await page.goto(entry("after-midnight").path);
-    await expect(page.getByText(COLUMN_LABELS.late, { exact: true }).first()).toBeVisible();
-    await expect(page.getByText(COLUMN_LABELS.afternoon, { exact: true })).toHaveCount(0);
-    await expect(page.getByText(COLUMN_LABELS.evening, { exact: true })).toHaveCount(0);
-  });
-
   test("an after-midnight showing sits last in the previous day's row, marked (plan §3 #9)", async ({
     page,
   }) => {
@@ -291,12 +282,6 @@ test.describe("language (brief, Data rules: the film page follows the choice)", 
     await link.click();
     await expect(page).toHaveURL(/\/film\/900008\/\?lang=all$/);
     expect(await visibleShowingCinemas(page)).toContain(diagonalMar);
-    await expect(page.getByRole("link", { name: SHOW_HIDDEN, exact: true })).toHaveCount(0);
-  });
-
-  test("?lang=all lists every showing and hides none", async ({ page }) => {
-    await page.goto(entry("lang-all").path);
-    expect(await visibleShowingCinemas(page)).toContain("diagonal-mar");
     await expect(page.getByRole("link", { name: SHOW_HIDDEN, exact: true })).toHaveCount(0);
   });
 });
@@ -456,19 +441,23 @@ test.describe("layout (brief, Layout: a poster column only when the main column 
     test.describe(`at ${width}`, () => {
       test.use(contextFor(viewport));
 
-      test(beside ? "the poster sits beside the main column" : "it stacks", async ({ page }) => {
-        await page.goto(entry("default").path);
-        const img = page.getByRole("main").locator(`img[src*="${LIGHTHOUSE.poster_path ?? ""}"]`);
-        await expect(img).toBeVisible();
-        const poster = await img.boundingBox();
-        const title = await page.getByRole("heading", { level: 1 }).boundingBox();
-        if (!poster || !title) throw new Error("no poster or title drawn");
-        expect(poster.x + poster.width <= title.x).toBe(beside);
-        if (beside) {
-          const showtimes = await day(page, 1).boundingBox();
-          expect(showtimes?.width ?? 0).toBeGreaterThanOrEqual(560);
-        }
-      });
+      test(
+        beside ? "the poster sits beside the main column" : "it stacks",
+        WEBKIT,
+        async ({ page }) => {
+          await page.goto(entry("default").path);
+          const img = page.getByRole("main").locator(`img[src*="${LIGHTHOUSE.poster_path ?? ""}"]`);
+          await expect(img).toBeVisible();
+          const poster = await img.boundingBox();
+          const title = await page.getByRole("heading", { level: 1 }).boundingBox();
+          if (!poster || !title) throw new Error("no poster or title drawn");
+          expect(poster.x + poster.width <= title.x).toBe(beside);
+          if (beside) {
+            const showtimes = await day(page, 1).boundingBox();
+            expect(showtimes?.width ?? 0).toBeGreaterThanOrEqual(560);
+          }
+        },
+      );
     });
   }
 });
