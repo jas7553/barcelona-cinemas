@@ -48,18 +48,6 @@ const MISS_TTL_DAYS = 1;
  */
 const DETAILS_TTL_HOURS = 20;
 
-/**
- * A lookup (about four requests) took about 0.4 s in production, so 100 take about 40 s, a small
- * part of a refresh's time limit and far under TMDb's rate limit.
- */
-const DEFAULT_MAX_LOOKUPS = 100;
-/**
- * With no earlier results every film is looked up: a live run listed about 180 before
- * reconciliation. 250 lookups, about 100 s, cover that in one run with room for a busier week, and
- * `stopLookups` still ends them early.
- */
-const COLD_START_MAX_LOOKUPS = 250;
-
 interface Enrichment extends TmdbMetadata {
   /** ISO-8601 instant of the lookup. */
   enriched_at: string;
@@ -84,7 +72,7 @@ export interface EnrichmentStats {
   tmdb_reenriched_count: number;
   tmdb_cache_hit_count: number;
   tmdb_failure_count: number;
-  /** Films left for a later run by `maxLookups`. */
+  /** Films left for a later run by `stopLookups`. */
   tmdb_deferred_count: number;
   tmdb_details_refreshed_count: number;
 }
@@ -105,12 +93,10 @@ export interface EnrichOptions {
   /** A match's TTL; a miss's is at most a day. */
   ttlDays?: number;
   /**
-   * At most this many films are looked up on TMDb in one run; the rest wait for a later run. A
-   * details refresh counts as one. More by default when there are no `previous` results.
+   * Checked before each lookup with the number made so far, a details refresh counting as one:
+   * once true, no more start and the films left wait for a later run.
    */
-  maxLookups?: number;
-  /** Checked before each lookup: once true, no more start, and the films left wait as over the cap. */
-  stopLookups?: () => boolean;
+  stopLookups?: (made: number) => boolean;
   retry?: RetryPolicy;
 }
 
@@ -415,8 +401,8 @@ function namesakeClashes(films: readonly EnrichedFilm[]): Set<number> {
 
 /**
  * Each film with its TMDb metadata, in input order. An earlier result, match or miss, is reused
- * while fresh. A stale match is kept rather than lost when its lookup fails or is over
- * `maxLookups`; a lookup that finds nothing replaces it with a miss. Logs `tmdb_enrichment_summary`.
+ * while fresh. A stale match is kept rather than lost when its lookup fails or is stopped by
+ * `stopLookups`; a lookup that finds nothing replaces it with a miss. Logs `tmdb_enrichment_summary`.
  */
 export async function enrich(
   films: readonly ScrapedFilm[],
@@ -425,7 +411,6 @@ export async function enrich(
     apiKey,
     previous = [],
     ttlDays = DEFAULT_ENRICH_TTL_DAYS,
-    maxLookups = previous.length === 0 ? COLD_START_MAX_LOOKUPS : DEFAULT_MAX_LOOKUPS,
     stopLookups = () => false,
     retry = TMDB_RETRY,
   }: EnrichOptions,
@@ -440,18 +425,17 @@ export async function enrich(
     tmdb_deferred_count: 0,
     tmdb_details_refreshed_count: 0,
   };
-  let lookupsLeft = maxLookups;
+  let made = 0;
   let stopped = false;
   const outOfLookups = (): boolean => {
-    if (lookupsLeft <= 0) return true;
-    if (!stopped && stopLookups()) {
+    if (!stopped && stopLookups(made)) {
       stopped = true;
-      ctx.log.warn("tmdb_lookups_stopped", { lookups_made: maxLookups - lookupsLeft });
+      ctx.log.warn("tmdb_lookups_stopped", { lookups_made: made });
     }
     return stopped;
   };
   const lookUpCounted = async (film: ScrapedFilm, knownTitle?: string): Promise<LookupResult> => {
-    lookupsLeft--;
+    made++;
     const result = await lookUp(client, film, ctx, knownTitle);
     if (result.enriched) stats.tmdb_enriched_count++;
     if (result.failed) stats.tmdb_failure_count++;
@@ -484,7 +468,7 @@ export async function enrich(
 
   // A reused match can be stale (a classic matched before its remake was listed) or reached
   // through a provider's wrong imdb id. Either shows up as two films sharing an English title, so
-  // those are looked up again by their listed title, as if nothing had been reused. Over the cap,
+  // those are looked up again by their listed title, as if nothing had been reused. Once stopped,
   // or when the lookup fails, such a film waits unmatched: a wrong match is worse than none.
   const clashes = namesakeClashes(enriched);
   for (const index of [...reused].filter((i) => clashes.has(i)).sort((a, b) => a - b)) {
@@ -506,7 +490,7 @@ export async function enrich(
     const film = enriched[index];
     if (film?.tmdb_id === undefined || !detailsDue(film, ctx.now)) continue;
     if (outOfLookups()) break;
-    lookupsLeft--;
+    made++;
     const refreshed = await refreshDetails(client, { ...film, tmdb_id: film.tmdb_id }, ctx);
     if (refreshed) {
       enriched[index] = refreshed;

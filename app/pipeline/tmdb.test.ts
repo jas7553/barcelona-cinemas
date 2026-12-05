@@ -660,7 +660,7 @@ describe("enrich", () => {
     });
   });
 
-  describe("the default cap", () => {
+  describe("stopLookups", () => {
     const knowsNothing = (): Fetcher & { searches: number } => {
       const fetcher = {
         searches: 0,
@@ -673,23 +673,15 @@ describe("enrich", () => {
       return fetcher;
     };
     const films = Array.from({ length: 300 }, (_, i) => listing(`Film ${i + 1}`));
-    const other: PreviousEnrichment = {
-      title: "Another film",
-      enriched_at: NOW.toISOString(),
-      tmdb_match_version: TMDB_MATCH_VERSION,
-    };
 
-    it.each([
-      ["250 with no earlier results", [], 250],
-      ["100 with some", [other], 100],
-    ])("is %s", async (_, previous, lookups) => {
+    it("is the only limit: without it every film is looked up", async () => {
       const fetcher = knowsNothing();
-      const { stats } = await enrich(films, context(fetcher), { apiKey: "k", previous });
-      expect(fetcher.searches).toBe(lookups);
-      expect(stats.tmdb_deferred_count).toBe(films.length - lookups);
+      const { stats } = await enrich(films, context(fetcher), { apiKey: "k" });
+      expect(fetcher.searches).toBe(films.length);
+      expect(stats.tmdb_deferred_count).toBe(0);
     });
 
-    it("still gives way to stopLookups on a cold start", async () => {
+    it("ends lookups once true", async () => {
       const fetcher = knowsNothing();
       const { stats } = await enrich(films, context(fetcher), {
         apiKey: "k",
@@ -700,14 +692,14 @@ describe("enrich", () => {
     });
   });
 
-  describe("over maxLookups", () => {
+  describe("once lookups stop", () => {
     it("keeps a stale match rather than dropping it", async () => {
       const fetcher = fakeTmdb(DUNE_ROUTES);
       const stale = { title: "Dune", tmdb_id: 7, enriched_at: "2026-01-01T00:00:00Z" };
       const { films, stats } = await enrich([listing("Dune")], context(fetcher), {
         apiKey: "k",
         previous: [{ ...stale, tmdb_match_version: TMDB_MATCH_VERSION }],
-        maxLookups: 0,
+        stopLookups: (made) => made >= 0,
       });
       expect(fetcher.urls).toEqual([]);
       expect(films[0]).toMatchObject(stale);
@@ -731,7 +723,7 @@ describe("enrich", () => {
       const { films, stats } = await enrich(
         [listing("Wuthering Heights"), listing("Cumbres borrascosas")],
         context(fetcher),
-        { apiKey: "k", previous: [cached], maxLookups: 1 },
+        { apiKey: "k", previous: [cached], stopLookups: (made) => made >= 1 },
       );
       expect(films.map((film) => film.tmdb_id)).toEqual([undefined, 2]);
       expect(films[0]).toEqual(listing("Wuthering Heights"));
@@ -790,22 +782,22 @@ describe("enrich", () => {
       const { films } = await enrich([listing("Dune"), listing("Arrival")], context(fetcher), {
         apiKey: "k",
         previous: [due],
-        maxLookups: 1,
+        stopLookups: (made) => made >= 1,
       });
       expect(fetcher.urls.map((url) => new URL(url).pathname)).toEqual(["/3/search/movie"]);
       expect(films[0]).toEqual({ ...due, showings: [] });
     });
 
-    it("stay due when the cap is spent or the request fails", async () => {
+    it("stay due when lookups have stopped or the request fails", async () => {
       const down = fakeTmdb({ "/movie/7": [{ status: 500 }] });
-      for (const [fetcher, maxLookups] of [
+      for (const [fetcher, cap] of [
         [fakeTmdb({}), 0],
         [down, 1],
       ] as const) {
         const { films } = await enrich([listing("Dune")], context(fetcher), {
           apiKey: "k",
           previous: [due],
-          maxLookups,
+          stopLookups: (made) => made >= cap,
           retry: { delaysMs: [] },
         });
         expect(films).toEqual([{ ...due, showings: [] }]);
@@ -825,19 +817,6 @@ describe("liveSources.enrich", () => {
 
     expect(fetcher.urls).toEqual([]);
     expect(warnings).toEqual([{ event: "tmdb_enrichment_skipped", reason: "no TMDB_API_KEY" }]);
-  });
-
-  it("passes the lookup cap on", async () => {
-    const fetcher = fakeTmdb(DUNE_ROUTES);
-    await liveSources.enrich?.(
-      [listing("Dune")],
-      context(fetcher),
-      { tmdbApiKey: "k" },
-      {
-        maxLookups: 0,
-      },
-    );
-    expect(fetcher.urls).toEqual([]);
   });
 
   it("enriches with the configured key", async () => {

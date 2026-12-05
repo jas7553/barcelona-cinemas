@@ -32,23 +32,16 @@ export type ProviderSnapshots = Readonly<Record<string, ProviderSnapshot>>;
 /** Covers two consecutive missed refreshes; older, the upstream schedule has likely moved on. */
 const FALLBACK_MAX_AGE_MS = 24 * 3_600_000;
 
+/**
+ * A retry starts only in the first half of the collection deadline, so it has as long to run as
+ * the first attempt had and a late one doesn't hold collection open to the cut-off.
+ */
 export interface RetryPolicy {
   delayMs: number;
-  /** Latest a retry may start, from the provider's first attempt (collection start). */
-  startDeadlineMs: number;
 }
 
-/**
- * Long enough for a dropped connection or a rate-limit window to clear; late enough a start that
- * the slowest provider's retry still leaves enrichment and publishing room in the run's time limit.
- */
-const PROVIDER_RETRY: RetryPolicy = { delayMs: 30_000, startDeadlineMs: 55_000 };
-
-/**
- * How long collection may take, from its start: a provider still running then is cut off and
- * counts as failed, so the slowest host can't take the run's time limit with it.
- */
-const COLLECTION_DEADLINE_MS = 150_000;
+/** Long enough for a dropped connection or a rate-limit window to clear. */
+const PROVIDER_RETRY: RetryPolicy = { delayMs: 30_000 };
 
 /** Longer than any provider's page timeout: one that stops asking then has its last answer in time. */
 const WIND_DOWN_MS = 20_000;
@@ -129,8 +122,11 @@ export interface CollectOptions {
   previousSnapshots?: ProviderSnapshots;
   retry?: RetryPolicy;
   timer?: Timer;
-  /** `COLLECTION_DEADLINE_MS` unless given; a provider's `windDown` aborts `WIND_DOWN_MS` before it. */
-  deadlineMs?: number;
+  /**
+   * How long collection may take, from its start: a provider still running then is cut off and
+   * counts as failed. Its `windDown` aborts `WIND_DOWN_MS` before.
+   */
+  deadlineMs: number;
 }
 
 function errorFields(error: unknown, { secretUrls = false }: Provider): Omit<Failure, "outcome"> {
@@ -175,7 +171,7 @@ type Fetched =
   | { ok: false; failure: Failure; attempts: number };
 
 /**
- * `provider.fetch`, retried once on a transient error or zero films if the budget allows;
+ * `provider.fetch`, retried once on a transient error or zero films if the retry fits `RetryPolicy`;
  * `attempts` counts the attempts started.
  */
 async function fetchWithRetry(
@@ -184,10 +180,10 @@ async function fetchWithRetry(
   retry: RetryPolicy,
   timer: Timer,
   attempts: { started: number },
+  deadlineMs: number,
 ): Promise<Fetched> {
   const firstStarted = timer.now();
-  const retryFits = (): boolean =>
-    timer.now() - firstStarted + retry.delayMs <= retry.startDeadlineMs;
+  const retryFits = (): boolean => timer.now() - firstStarted + retry.delayMs <= deadlineMs / 2;
   for (let attempt = 1; ; attempt++) {
     attempts.started = attempt;
     const attemptStarted = timer.now();
@@ -371,7 +367,7 @@ async function fetchByDeadline(
   else cutOff.addEventListener("abort", onCutOff, { once: true });
   try {
     return await Promise.race([
-      fetchWithRetry(provider, { ...ctx, fetcher, windDown }, retry, timer, attempts),
+      fetchWithRetry(provider, { ...ctx, fetcher, windDown }, retry, timer, attempts, deadline.ms),
       cut,
     ]);
   } finally {
@@ -470,12 +466,7 @@ async function collectOne(
 export async function collect(
   providers: readonly Provider[],
   ctx: ProviderContext,
-  {
-    previousSnapshots = {},
-    retry = PROVIDER_RETRY,
-    timer = realTimer,
-    deadlineMs = COLLECTION_DEADLINE_MS,
-  }: CollectOptions = {},
+  { previousSnapshots = {}, retry = PROVIDER_RETRY, timer = realTimer, deadlineMs }: CollectOptions,
 ): Promise<Collection> {
   const windDown = new AbortController();
   const cutOff = new AbortController();

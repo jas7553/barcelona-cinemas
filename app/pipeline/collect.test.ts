@@ -15,7 +15,9 @@ import type { Provider, ProviderContext, ProviderResult, ScrapedFilm } from "./t
 
 // 10:00 in Madrid.
 const NOW = new Date("2026-03-27T09:00:00Z");
-const RETRY: RetryPolicy = { delayMs: 30_000, startDeadlineMs: 55_000 };
+const RETRY: RetryPolicy = { delayMs: 30_000 };
+/** A retry must start within half of it. */
+const DEADLINE_MS = 110_000;
 const VERDI_URL = "https://barcelona.cines-verdi.com/cartellera";
 
 function film(
@@ -126,6 +128,7 @@ async function run(
   const collection = await collect(providers, context(log, registry), {
     retry: RETRY,
     timer: clock.timer,
+    deadlineMs: DEADLINE_MS,
     ...(previous && { previousSnapshots: previous }),
   });
   return { ...collection, find, sleeps: clock.sleeps };
@@ -201,9 +204,9 @@ describe("collect: retry", () => {
     });
   });
 
-  it("skips a retry that would start past the deadline", async () => {
+  it("skips a retry that would start past half the deadline", async () => {
     const clock = fakeTimer();
-    const late = RETRY.startDeadlineMs - RETRY.delayMs + 1;
+    const late = DEADLINE_MS / 2 - RETRY.delayMs + 1;
     const verdi = provider("verdi", [timeout(), [film("Never Fetched")]], {
       takesMs: late,
       advance: clock.advance,
@@ -216,9 +219,9 @@ describe("collect: retry", () => {
     expect(providers[0]?.failure?.outcome).toBe("over_budget");
   });
 
-  it("retries a failure just inside the deadline", async () => {
+  it("retries a failure starting just inside half the deadline", async () => {
     const clock = fakeTimer();
-    const onTime = RETRY.startDeadlineMs - RETRY.delayMs;
+    const onTime = DEADLINE_MS / 2 - RETRY.delayMs;
     const verdi = provider("secondary", [timeout(), [film("Valid Film")]], {
       takesMs: onTime,
       advance: clock.advance,
@@ -272,9 +275,9 @@ describe("collect: retry", () => {
     ]);
   });
 
-  it("doesn't retry zero films past the deadline", async () => {
+  it("doesn't retry zero films past half the deadline", async () => {
     const clock = fakeTimer();
-    const late = RETRY.startDeadlineMs - RETRY.delayMs + 1;
+    const late = DEADLINE_MS / 2 - RETRY.delayMs + 1;
     const secondary = provider("secondary", [[], [film("Never Fetched")]], {
       takesMs: late,
       advance: clock.advance,
@@ -447,7 +450,12 @@ describe("collect: snapshot fallback", () => {
     const { films } = await collect(
       [provider("verdi", [new Error("down")]), healthy()],
       { ...context(log), now: clockAt },
-      { previousSnapshots: previous, retry: RETRY, timer: fakeTimer().timer },
+      {
+        previousSnapshots: previous,
+        retry: RETRY,
+        timer: fakeTimer().timer,
+        deadlineMs: DEADLINE_MS,
+      },
     );
 
     expect(titles(films)).toEqual(["Aftersun", "Dune: Part Two"]);
