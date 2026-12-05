@@ -8,7 +8,7 @@ export interface Showing {
   version: string;
   booking_url?: string;
 }
-export type Films = Map<string, { title: string; showings: Showing[] }>;
+export type Films = Map<string, { title: string; imdbId?: string; showings: Showing[] }>;
 
 export function fromProvider(films: readonly ScrapedFilm[]): Films {
   return new Map(
@@ -16,6 +16,7 @@ export function fromProvider(films: readonly ScrapedFilm[]): Films {
       foldTitle(film.title),
       {
         title: film.title,
+        ...(film.imdb_id !== undefined && { imdbId: film.imdb_id }),
         showings: film.showings.map((s) => ({
           cinema: s.cinema,
           starts_at: s.starts_at,
@@ -35,6 +36,7 @@ export interface Score {
   invented: number;
   versionWrong: number;
   urlWrong: number;
+  imdbWrong: number;
   /** Films matched by their showings because the titles differ. */
   retitled: number;
 }
@@ -63,6 +65,7 @@ export function compare(expected: Films, actual: Films, print: (line: string) =>
     invented: 0,
     versionWrong: 0,
     urlWrong: 0,
+    imdbWrong: 0,
     retitled: 0,
   };
   const seen = new Set<string>();
@@ -81,6 +84,10 @@ export function compare(expected: Films, actual: Films, print: (line: string) =>
     if (match !== key) {
       score.retitled += 1;
       lines.push(`  title    model "${film.title}", provider "${truth.title}"`);
+    }
+    if (truth.imdbId !== undefined && film.imdbId !== truth.imdbId) {
+      score.imdbWrong += 1;
+      lines.push(`  imdb     model ${film.imdbId ?? "none"}, provider ${truth.imdbId}`);
     }
     const want = new Map(truth.showings.map((s) => [showingKey(s), s]));
     const got = new Map(film.showings.map((s) => [showingKey(s), s]));

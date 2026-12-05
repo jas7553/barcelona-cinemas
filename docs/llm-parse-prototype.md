@@ -1,15 +1,15 @@
 # Reading listing pages with a model: prototype findings
 
-December 2026. Branch `llm-parse-prototype`, code in `app/pipeline/evals/llm-parse/`. The question: can a
-Bedrock model replace the hand-written parsers for the English feed and Verdi, so a site redesign
-doesn't need code changes?
+December 2026. The reader is in `app/pipeline/reader/`, the eval that scores it in
+`app/pipeline/evals/llm-parse/`. The question: can a Bedrock model replace the hand-written parsers
+for the English feed and Verdi, so a site redesign doesn't need code changes?
 
 ## How it reads a page
 
-1. **Clean** (`clean.ts`), knowing nothing of the site: drop scripts, styles, media, nav, header,
+1. **Clean** (`reader/clean.ts`), knowing nothing of the site: drop scripts, styles, media, nav, header,
    footer, forms and empty elements; keep only absolute links and digit-bearing `data-`/`x-`/`datetime`
    attributes (bare numeric ids dropped, 8–14-digit date stamps kept); number the links `L0`, `L1`…
-2. **Ask** (`model.ts`) Nova 2 Lite, temperature 0, forced tool use, for the film's title and its
+2. **Ask** (`reader/reader.ts`) Nova 2 Lite, temperature 0, forced tool use, for the film's title and its
    showtimes grouped by cinema and date, each showtime a string like `"21:20 L12 Atmos"`, all copied
    verbatim.
 3. **Check** every value against the page: cinema, time and label words must appear in it, the date
@@ -17,24 +17,28 @@ doesn't need code changes?
    registry knows (English feed), and the number of showtimes must not fall short of the elements
    whose text starts with a time. Failing showings are left out; if any showing failed, or the count
    fell short, ask once more listing the problems and keep the better reading.
-4. **Interpret** in code, with the pipeline's existing rules: dates and times (`dates.ts`), cinema
-   aliases, Verdi's version labels and event kinds, and Verdi's sala from the Admit One seat id.
+4. **Name the film** from the page's schema.org `Movie` data (`reader/structured.ts`), which both
+   sites publish for search engines: its title and IMDb id. The model's title is the fallback. Its
+   `datePublished` isn't used: Verdi gives the local release (2025 for Porco Rosso).
+5. **Interpret** in code, with the pipeline's existing rules: dates and times (`reader/dates.ts`),
+   cinema aliases, Verdi's version labels and event kinds, and Verdi's sala from the Admit One seat
+   id.
 
 The model only copies; every decision that has a rule in the codebase stays in code.
 
 ## Results
 
 Scored against the real providers replayed over the same recordings (`npm run evals:llm-parse --
-parse --model nova2lite --recording <dir>`). Recall / precision:
+parse --recording <dir>`). Recall / precision; every IMDb id matches:
 
 | Recording        | English feed  | Verdi                  |
 | ---------------- | ------------- | ---------------------- |
 | 2026-11-24 23:03 | 100% / 100%   | provider fails on it   |
-| 2026-11-25 00:00 | 100% / 100%   | 97.4% / 97.4%          |
+| 2026-11-25 00:00 | 100% / 100%   | 100% / 100%            |
 | 2026-11-25 19:41 | 99.5% / 100%  | 100% / 100%            |
 | 2026-11-27 19:45 | 99.5% / 100%  | 100% / 97.7%           |
-| 2026-11-28 21:24 | 100% / 100%   | 99.5% / 99.5%          |
-| same, redesigned | 100% / 100%   | 99.5% / 99.5%          |
+| 2026-11-28 21:24 | 100% / 100%   | 100% / 100%            |
+| same, redesigned | 100% / 100%   | 100% / 100%            |
 
 "Redesigned" (`--restructure`) renames every data attribute, rewrites "Sun 29 Nov" as "29 Nov (Sun)"
 and swaps container and heading elements; the model is unaffected.
@@ -43,9 +47,9 @@ What's left:
 
 - **English:** one page (Ebenezer) loses its last three showtimes even after the retry. The count
   check flags it, so it is no longer silent.
-- **Verdi:** a title copied in Catalan or taken from the synopsis splits a film (one missed, one
-  extra); one special session's label is misspelt. Some "extra" showings on 2026-11-27 are ones the
-  provider leaves out; not investigated.
+- **Verdi:** the 2026-11-27 "extra" showings are the recording's: its pages are identical to
+  2026-11-25 19:41's, which scores 100%, so the provider's lookups differ, not the reading. One
+  special session's label is misspelt, losing that showing.
 
 ## Models
 
@@ -75,10 +79,11 @@ so it doesn't fit. Under $1/month would need the model to write extraction rules
 checked against a direct reading every run (option B, not built); an independent review judged it
 feasible but more to debug.
 
+The English feed's pages also publish schema.org `ScreeningEvent` showtimes, but only about half of
+them (271 of 533 on 2026-11-28), so they can't stand in for the reading.
+
 ## Not covered by the prototype
 
-- Film metadata the providers also read: release year and IMDb id (English feed), Verdi's film
-  metadata for TMDb matching.
 - Finding the film pages (feed index, Verdi's cartellera) and fetching Admit One pages: still code.
 - The other providers (`sensacine`, `secondary`).
 - Bedrock permissions, timeouts, throttling and failures inside the Refresh Lambda.
