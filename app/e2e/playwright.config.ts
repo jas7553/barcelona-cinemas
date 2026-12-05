@@ -40,7 +40,7 @@ const chromium = { ...devices["iPhone 13"], browserName: "chromium", channel: "c
 export default defineConfig({
   testDir: ".",
   fullyParallel: true,
-  ...(CI ? { workers: 2 } : {}),
+  ...(CI ? { workers: 4 } : {}),
   forbidOnly: CI,
   retries: CI ? 2 : 0,
   // A retry still records a trace, but a pass on retry fails the run, so a

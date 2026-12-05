@@ -3,9 +3,6 @@ import { STUB_URL, expect, test } from "./fixtures.ts";
 import { PAGES, awayFrom, prepare, serverFor } from "./pages.ts";
 import { KEY_VIEWPORTS, contextFor } from "./viewports.ts";
 
-// Back flows: one at a time, so a busy machine doesn't stretch their waits.
-test.describe.configure({ mode: "default" });
-
 // An error status blocks bfcache, as it should.
 for (const entry of PAGES.filter((p) => p.status === 200)) {
   for (const viewport of KEY_VIEWPORTS) {

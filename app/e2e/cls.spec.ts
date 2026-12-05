@@ -3,9 +3,6 @@ import { STUB_URL, expect, test } from "./fixtures.ts";
 import { PAGES, type PageEntry, awayFrom, prepare, serverFor } from "./pages.ts";
 import { KEY_VIEWPORTS, contextFor } from "./viewports.ts";
 
-// Timed flows: one at a time, so a busy machine doesn't stretch their windows.
-test.describe.configure({ mode: "default" });
-
 /** The webfonts a page has to load: the interface's always, Newsreader for a serif title. */
 function fontsOn(entry: PageEntry): string[] {
   return entry.serifTitle ? ["Schibsted Grotesk", "Newsreader"] : ["Schibsted Grotesk"];
@@ -20,6 +17,19 @@ for (const entry of PAGES) {
         await prepare(page, entry);
         await checkCls(page, entry.path, awayFrom(entry));
       });
+    });
+  }
+}
+
+/** The swap is site-wide CSS: one page per font set covers it. */
+const FONT_PAGES = [PAGES.find((p) => !p.serifTitle), PAGES.find((p) => p.serifTitle)].filter(
+  (p) => p !== undefined,
+);
+
+for (const entry of FONT_PAGES) {
+  for (const viewport of KEY_VIEWPORTS) {
+    test.describe(`${entry.page}/${entry.state} at ${viewport.width}`, () => {
+      test.use({ ...contextFor(viewport), ...serverFor(entry) });
 
       test("the font swap shifts nothing", async ({ page }) => {
         await prepare(page, entry);
