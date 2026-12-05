@@ -3,9 +3,6 @@ import { STUB_URL, WEBKIT, expect, test } from "./fixtures.ts";
 import { PAGES, awayFrom, prepare, serverFor } from "./pages.ts";
 import { KEY_VIEWPORTS, contextFor } from "./viewports.ts";
 
-// Timed flows: one at a time, so a busy machine doesn't stretch their windows.
-test.describe.configure({ mode: "default" });
-
 for (const entry of PAGES) {
   for (const viewport of KEY_VIEWPORTS) {
     test.describe(`${entry.page}/${entry.state} at ${viewport.width}`, WEBKIT, () => {
