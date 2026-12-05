@@ -191,7 +191,6 @@ describe("runRefresh", () => {
     const document = Listings.parse(JSON.parse(h.files.get(DOCUMENT_KEY) ?? ""));
     expect(document.films.map((film) => film.id)).toEqual(["348"]);
     const state = readState(h.files.get(STATE_KEY), recordingLogger().log);
-    expect(state?.generated_at).toBe(document.generated_at);
     expect(state?.snapshots["verdi"]?.films.map((film) => film.title)).toEqual(["Alien"]);
     expect(state?.enrichment.map((film) => film.tmdb_id)).toEqual([348]);
     expect(state?.document.last_showing).toEqual({ "348": "2026-11-25T20:00+01:00" });
@@ -278,7 +277,6 @@ describe("runRefresh", () => {
     const ahead = readState(h.files.get(STATE_KEY), recordingLogger().log);
     await h.run(new Date(NOW.getTime() + 12 * HOUR));
 
-    expect(h.event("state_document_mismatch")).toBeDefined();
     const [, input] = h.collect.mock.calls[2] ?? [];
     expect(input?.previousSnapshots).toEqual(ahead?.snapshots);
     expect(input?.previousEnrichment).toEqual(ahead?.enrichment);

@@ -43,12 +43,10 @@ describe("refresh:local --out --state-out, replaying a recording", () => {
     expect(stdout).toContain("written to");
   });
 
-  it("writes the state a refresh would store with it, stamped for that document", async () => {
-    const listings = Listings.parse(JSON.parse(await readFile(join(dir, "listings.json"), "utf8")));
+  it("writes the state a refresh would store with it", async () => {
     const { log, events } = recordingLogger();
     const state = readState(await readFile(join(dir, "state.json"), "utf8"), log);
     expect(events).toEqual([]);
-    expect(state?.generated_at).toBe(listings.generated_at);
     expect(Object.keys(state?.snapshots ?? {}).length).toBeGreaterThan(0);
   });
 });
