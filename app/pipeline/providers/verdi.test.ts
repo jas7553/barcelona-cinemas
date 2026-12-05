@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { HttpError, PartialFetchError } from "../errors.ts";
 import type { ScrapedFilm } from "../types.ts";
-import { context, recordingLogger, stubFetcher, TIMEOUT, type Page } from "./testFetcher.ts";
+import {
+  context,
+  fakeModel,
+  recordingLogger,
+  stubFetcher,
+  TIMEOUT,
+  type Page,
+} from "./testFetcher.ts";
 import { extractFilmMeta, parseSessions, salaMapFromFilms, slots, verdiProvider } from "./verdi.ts";
 
 const SEATS = "https://verdibcn.admit-one.eu/seats";
@@ -130,6 +137,29 @@ describe("verdiProvider", () => {
     [`${FILM_BASE}/obsession`]:
       ldJson() + button(100001, 28, "18:30") + button(100002, 28, "20:30"),
     ...extra,
+  });
+
+  it("in shadow, places the model's sessions at the salas and compares them with the parser's", async () => {
+    const { fetcher, requests } = stubFetcher(
+      pages({ [`${SEATS}/100001/`]: SEAT_VERDI, [`${SEATS}/100002/`]: SEAT_VERDI }),
+    );
+    const model = fakeModel({
+      title: "Obsession",
+      groups: [
+        { cinema: "", date: "20260628183000", times: ["18:30 L0 V.O. SUB. CASTELLÀ"] },
+        { cinema: "", date: "20260628203000", times: ["20:30 L1 V.O. SUB. CASTELLÀ"] },
+      ],
+    });
+    const { log, events } = recordingLogger();
+    const result = await verdiProvider({ converse: model }).fetch(context(fetcher, { log }));
+    expect(result.films[0]?.showings).toHaveLength(2);
+    expect(Object.keys(result.readings ?? {})).toHaveLength(1);
+    expect(events.find(({ event }) => event === "reader_summary")?.fields).toMatchObject({
+      read: 1,
+      differences: 0,
+    });
+    // Every session's sala was known from the parser's lookups.
+    expect(requests.filter(({ url }) => url.startsWith(SEATS))).toHaveLength(2);
   });
 
   it("looks up the sala with the 3 s timeout, one request per time slot", async () => {

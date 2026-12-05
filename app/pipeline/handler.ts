@@ -2,12 +2,14 @@
  * The refresh Lambda: `runRefresh` against the cache bucket, with the sources' secrets from SSM.
  * `{"source": "schedule"}` is a scheduled run; any other event is a manual one, metered apart.
  */
+import { BedrockRuntimeClient } from "@aws-sdk/client-bedrock-runtime";
 import { S3Client } from "@aws-sdk/client-s3";
 import { GetParametersCommand, SSMClient } from "@aws-sdk/client-ssm";
 import { liveDiagnose } from "./diagnostics.ts";
 import { liveFetcher } from "./http.ts";
 import { consoleLogger } from "./log.ts";
 import { emfMetrics } from "./metrics.ts";
+import { bedrockConverse } from "./reader/reader.ts";
 import { loadRegistry } from "./registry.ts";
 import { runRefresh } from "./run.ts";
 import { liveSources, sourceConfigFromEnv } from "./sources.ts";
@@ -44,6 +46,8 @@ export async function resolveSecrets(env: Env, readParameters: ReadParameters): 
 
 const s3 = new S3Client({});
 const ssm = new SSMClient({});
+// A page read takes 5 to 20 s; the ceiling bounds a hung call. The SDK retries throttling itself.
+const bedrock = new BedrockRuntimeClient({ requestHandler: { requestTimeout: 60_000 } });
 
 const readParameters: ReadParameters = async (names) => {
   const { Parameters = [] } = await ssm.send(
@@ -85,7 +89,10 @@ export async function handler(event: unknown, context: LambdaContext) {
         await resolveSecrets(process.env, readParameters),
       );
       if (missing.length > 0) log.warn("config_missing", { names: missing });
-      return config;
+      // `shadow`: the model reads the English feed's and Verdi's pages beside their parsers.
+      return process.env["PAGE_READER"] === "shadow"
+        ? { ...config, converse: bedrockConverse(bedrock) }
+        : config;
     },
     providers: (config) => liveSources.providers.map((build) => build(config)),
     remainingMs: () => context.getRemainingTimeInMillis(),

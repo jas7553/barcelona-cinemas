@@ -11,7 +11,7 @@ import { diffDocuments } from "./diff.ts";
 import { buildDocument, cinemaFacts, stateFromDocument } from "./document.ts";
 import type { Fetcher } from "./http.ts";
 import type { Logger, LogFields } from "./log.ts";
-import type { Metrics } from "./metrics.ts";
+import type { MetricName, Metrics } from "./metrics.ts";
 import { collectAndEnrich, type RefreshInput } from "./refresh.ts";
 import type { CinemaRegistry } from "./registry.ts";
 import type { SourceConfig } from "./sources.ts";
@@ -69,7 +69,19 @@ interface Observed {
   partialFailures: number;
   /** Hosts named by provider failures; a secret source's never are. */
   upstreamHosts: Set<string>;
+  /** The model reader's counts, summed over providers. */
+  reader: Map<MetricName, number>;
 }
+
+/** `reader_summary` fields and the metric each adds to. */
+const READER_METRICS: readonly (readonly [string, MetricName])[] = [
+  ["read", "ReaderPagesRead"],
+  ["retried", "ReaderPagesRetried"],
+  ["unresolved", "ReaderPagesUnresolved"],
+  ["input_tokens", "ReaderInputTokens"],
+  ["output_tokens", "ReaderOutputTokens"],
+  ["differences", "ReaderShadowDifferences"],
+];
 
 const UPSTREAM_EVENTS: ReadonlySet<string> = new Set([
   "collection_failure",
@@ -87,6 +99,14 @@ function observing(log: Logger, observed: Observed): Logger {
       observed.partialFailures += failed_count;
     }
     if (UPSTREAM_EVENTS.has(event) && typeof host === "string") observed.upstreamHosts.add(host);
+    if (event === "reader_summary") {
+      for (const [field, metric] of READER_METRICS) {
+        const value = fields[field];
+        if (typeof value === "number") {
+          observed.reader.set(metric, (observed.reader.get(metric) ?? 0) + value);
+        }
+      }
+    }
   };
   return {
     info: (event, fields) => {
@@ -114,7 +134,12 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
   const { store, metrics, now, registry, timer = realTimer } = input;
   const { collect = collectAndEnrich, build = buildDocument } = input;
   const started = timer.now();
-  const observed: Observed = { eventsExcluded: [], partialFailures: 0, upstreamHosts: new Set() };
+  const observed: Observed = {
+    eventsExcluded: [],
+    partialFailures: 0,
+    upstreamHosts: new Set(),
+    reader: new Map(),
+  };
   const log = observing(input.log, observed);
 
   function invalid(error: unknown): never {
@@ -126,6 +151,7 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
     const degraded = reports.filter(({ source }) => source !== "fresh");
     metrics.add("ProviderDegraded", degraded.length);
     metrics.add("ProviderPartialFailure", observed.partialFailures);
+    for (const [metric, value] of observed.reader) metrics.add(metric, value);
     if (degraded.length === 0) return;
     const hosts = [...observed.upstreamHosts].sort();
     log.warn("upstream_diagnostics", {

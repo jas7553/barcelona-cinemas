@@ -1,6 +1,6 @@
 /** Compares the films a model read with the films the provider read from the same pages. */
-import { foldTitle } from "../../reconcile.ts";
-import type { ScrapedFilm } from "../../types.ts";
+import { foldTitle } from "../reconcile.ts";
+import type { ScrapedFilm } from "../types.ts";
 
 export interface Showing {
   cinema: string;

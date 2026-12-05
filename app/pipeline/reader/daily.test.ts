@@ -1,0 +1,165 @@
+import { describe, expect, it } from "vitest";
+import { recordingLogger } from "../providers/testFetcher.ts";
+import type { StoredReading } from "../types.ts";
+import { readDaily, readingKey } from "./daily.ts";
+import type { Converse } from "./reader.ts";
+
+// 10:00 in Madrid on 2026-11-28.
+const NOW = new Date("2026-11-28T09:00:00Z");
+const TODAY = "2026-11-28";
+
+const page = (url: string, times: readonly string[]) => ({
+  url,
+  html: `<html><body><h1>Alien</h1><p>${url}</p><div>dissabte 28 de novembre</div>${times
+    .map((time) => `<a href="https://t.test/${time}"><time>${time}</time></a>`)
+    .join("")}</body></html>`,
+});
+
+/** Answers each page with its own showtimes, or with `reply(html)` when given. */
+function model(reply?: (html: string) => readonly string[] | Error): {
+  converse: Converse;
+  calls: () => number;
+} {
+  let calls = 0;
+  const converse: Converse = ({ messages }) => {
+    calls += 1;
+    const html = JSON.stringify(messages[0]);
+    const answer = reply?.(html) ?? [...html.matchAll(/>\s*(\d\d:\d\d)/g)].map(([, t]) => t ?? "");
+    if (answer instanceof Error) return Promise.reject(answer);
+    const links = [...html.matchAll(/href=\\"(L\d+)\\"/g)].map(([, ref]) => ref ?? "");
+    return Promise.resolve({
+      content: [
+        {
+          toolUse: {
+            toolUseId: "t",
+            name: "record_showings",
+            input: {
+              title: "Alien",
+              groups: [
+                {
+                  cinema: "",
+                  date: "dissabte 28 de novembre",
+                  times: answer.map((time, i) => `${time} ${links[i] ?? ""}`.trim()),
+                },
+              ],
+            },
+          },
+        },
+      ],
+      usage: { inputTokens: 100, outputTokens: 10 },
+    });
+  };
+  return { converse, calls: () => calls };
+}
+
+const stored = (day: string, ...times: string[]): StoredReading => ({
+  day,
+  title: "Alien",
+  showings: times.map((time) => ({ cinema: "", date: TODAY, time, labels: [] })),
+});
+
+const options = (converse: Converse, previous: Record<string, StoredReading> = {}) => {
+  const { log, events } = recordingLogger();
+  return {
+    events,
+    options: { converse, now: NOW, previous, checks: {}, log, provider: "p" },
+  };
+};
+
+const times = (reading: { showings: { time: string }[] } | undefined) =>
+  reading?.showings.map(({ time }) => time);
+
+describe("readDaily", () => {
+  it("reads a page not read today and stores the reading under a key that hides the URL", async () => {
+    const { converse } = model();
+    const { options: o } = options(converse, { [readingKey("u")]: stored("2026-11-27", "09:00") });
+    const result = await readDaily([page("u", ["20:00", "22:00"])], o);
+    expect(times(result.pages[0])).toEqual(["20:00", "22:00"]);
+    expect(Object.keys(result.stored)).toEqual([readingKey("u")]);
+    expect(readingKey("u")).not.toContain("u");
+    expect(result.stored[readingKey("u")]?.day).toBe(TODAY);
+    expect(result.summary).toMatchObject({ pages: 1, read: 1, reused: 0, input_tokens: 100 });
+  });
+
+  it("reuses today's reading without asking, dropping showtimes that have started", async () => {
+    const { converse, calls } = model();
+    const previous = { [readingKey("u")]: stored(TODAY, "09:30", "20:00") };
+    const result = await readDaily([page("u", ["20:00"])], options(converse, previous).options);
+    expect(calls()).toBe(0);
+    expect(times(result.pages[0])).toEqual(["20:00"]);
+    expect(result.stored).toEqual(previous);
+    expect(result.summary).toMatchObject({ read: 0, reused: 1 });
+  });
+
+  it("forgets readings of pages no longer listed", async () => {
+    const { converse } = model();
+    const previous = { [readingKey("gone")]: stored(TODAY, "20:00") };
+    const result = await readDaily([], options(converse, previous).options);
+    expect(result.stored).toEqual({});
+  });
+
+  it("keeps the last clean reading for a page read with problems, and reads it again next time", async () => {
+    const { converse } = model(() => ["20:00"]);
+    const last = stored("2026-11-27", "21:00", "23:00");
+    const { options: o, events } = options(converse, { [readingKey("u")]: last });
+    const result = await readDaily([page("u", ["20:00", "22:00"])], o);
+    expect(times(result.pages[0])).toEqual(["21:00", "23:00"]);
+    expect(result.stored[readingKey("u")]).toEqual(last);
+    expect(result.summary).toMatchObject({ read: 1, retried: 1, unresolved: 1 });
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        event: "reader_unresolved",
+        fields: expect.objectContaining({ kept: "previous" }) as object,
+      }),
+    );
+  });
+
+  it("uses a partial reading when there's no earlier one, without storing it", async () => {
+    const { converse } = model(() => ["20:00"]);
+    const result = await readDaily([page("u", ["20:00", "22:00"])], options(converse).options);
+    expect(times(result.pages[0])).toEqual(["20:00"]);
+    expect(result.stored).toEqual({});
+  });
+
+  it("falls back to the last reading when the model fails, failing the source past a quarter of pages", async () => {
+    const { converse } = model((html) =>
+      html.includes("bad") ? new Error("throttled") : ["20:00"],
+    );
+    const last = stored("2026-11-27", "21:00");
+    const { options: o, events } = options(converse, { [readingKey("bad")]: last });
+    const pages = [page("bad", ["20:00"]), page("ok", ["20:00"])];
+    const result = await readDaily(pages, o);
+    expect(times(result.pages[0])).toEqual(["21:00"]);
+    expect(times(result.pages[1])).toEqual(["20:00"]);
+    expect(result.stored[readingKey("bad")]).toEqual(last);
+    expect(result).toMatchObject({ failed: true, summary: { errors: 1, read: 1 } });
+    expect(events.map(({ event }) => event)).toContain("reader_failed");
+  });
+
+  it("starts no read once the collection is winding down", async () => {
+    const { converse, calls } = model();
+    const windDown = AbortSignal.abort();
+    const last = stored("2026-11-27", "21:00");
+    const result = await readDaily([page("u", ["20:00"])], {
+      ...options(converse, { [readingKey("u")]: last }).options,
+      windDown,
+    });
+    expect(calls()).toBe(0);
+    expect(times(result.pages[0])).toEqual(["21:00"]);
+    expect(result.summary).toMatchObject({ skipped: 1, read: 0 });
+  });
+
+  it("leaves behind a read still running when the collection winds down", async () => {
+    const wind = new AbortController();
+    const converse: Converse = () => {
+      wind.abort();
+      return new Promise(() => undefined);
+    };
+    const result = await readDaily([page("u", ["20:00"])], {
+      ...options(converse).options,
+      windDown: wind.signal,
+    });
+    expect(result.pages).toEqual([undefined]);
+    expect(result.summary).toMatchObject({ skipped: 1 });
+  });
+});

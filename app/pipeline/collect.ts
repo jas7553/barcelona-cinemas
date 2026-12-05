@@ -15,6 +15,7 @@ import type {
   ProviderResult,
   ScrapedFilm,
   SourceCinema,
+  StoredReadings,
 } from "./types.ts";
 import { validateFilms } from "./validate.ts";
 
@@ -24,6 +25,7 @@ export interface ProviderSnapshot {
   fetched_at: string;
   films: ScrapedFilm[];
   cinemas?: Readonly<Record<string, SourceCinema>>;
+  readings?: StoredReadings;
 }
 
 /** Keyed by provider name. */
@@ -402,10 +404,15 @@ async function collectOne(
       showtime_count: countShowings(films),
     });
     if (films.length > 0) {
-      const { cinemas } = fetched.result;
+      const { cinemas, readings } = fetched.result;
       return {
         films,
-        snapshot: { fetched_at: ctx.now.toISOString(), films, ...(cinemas && { cinemas }) },
+        snapshot: {
+          fetched_at: ctx.now.toISOString(),
+          films,
+          ...(cinemas && { cinemas }),
+          ...(readings && { readings }),
+        },
         report: {
           ...base,
           source: "fresh",
@@ -483,9 +490,15 @@ export async function collect(
   ];
   const deadline = { ms: deadlineMs, windDown: windDown.signal, cutOff: cutOff.signal };
   const outcomes = await Promise.all(
-    providers.map((provider) =>
-      collectOne(provider, ctx, previousSnapshots[provider.name], { retry, timer, deadline }),
-    ),
+    providers.map((provider) => {
+      const previous = previousSnapshots[provider.name];
+      const previousReadings = previous?.readings ?? {};
+      return collectOne(provider, { ...ctx, previousReadings }, previous, {
+        retry,
+        timer,
+        deadline,
+      });
+    }),
   ).finally(() => {
     timeouts.forEach(clearTimeout);
   });

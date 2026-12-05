@@ -4,7 +4,7 @@
  */
 export const METRICS_NAMESPACE = "BarcelonaThisWeek";
 
-type MetricName =
+export type MetricName =
   | "RefreshSuccess"
   | "RefreshFailure"
   | "RefreshDurationMs"
@@ -14,7 +14,13 @@ type MetricName =
   | "ProviderDegraded"
   | "ProviderPartialFailure"
   | "CinemasEmptied"
-  | "TmdbIdChanged";
+  | "TmdbIdChanged"
+  | "ReaderPagesRead"
+  | "ReaderPagesRetried"
+  | "ReaderPagesUnresolved"
+  | "ReaderInputTokens"
+  | "ReaderOutputTokens"
+  | "ReaderShadowDifferences";
 
 export interface Metrics {
   /** Adds to the metric's value for this run. */

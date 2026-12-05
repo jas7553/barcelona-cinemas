@@ -5,6 +5,7 @@
 import type { Showing } from "../shared/listings.ts";
 import type { Fetcher } from "./http.ts";
 import type { Logger } from "./log.ts";
+import type { PageShowing } from "./reader/reader.ts";
 import type { CinemaRegistry } from "./registry.ts";
 
 /** `none`: there is no dialogue, so the film's language says nothing about what's heard. */
@@ -90,6 +91,8 @@ export interface ProviderResult {
   entry?: EntryPage;
   /** Registry key to what the source listed there, for every cinema it answered for. */
   cinemas?: Readonly<Record<string, SourceCinema>>;
+  /** The model reader's page readings, for the next refresh's `previousReadings`. */
+  readings?: StoredReadings;
 }
 
 /** Everything a pipeline stage reads from outside itself. */
@@ -104,6 +107,8 @@ export interface PipelineContext {
 export interface ProviderContext extends PipelineContext {
   /** Every film the previous refresh's providers returned; empty on a cold start. */
   previousFilms: readonly ScrapedFilm[];
+  /** This provider's page readings from the previous refresh; empty on a cold start. */
+  previousReadings?: StoredReadings;
   /**
    * Aborts shortly before the collection deadline, past which a provider still running is cut off:
    * one that can return part of its listings stops asking and returns what it read.
@@ -119,3 +124,15 @@ export interface Provider {
   readonly fullProgramme?: boolean;
   fetch(ctx: ProviderContext): Promise<ProviderResult>;
 }
+
+/** A page's last clean reading, as the refresh state stores it. */
+export interface StoredReading {
+  /** The cinema day it was read. */
+  day: string;
+  title: string;
+  imdb_id?: string;
+  showings: PageShowing[];
+}
+
+/** Keyed by `readingKey` of the page's URL. */
+export type StoredReadings = Readonly<Record<string, StoredReading>>;

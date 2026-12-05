@@ -290,6 +290,42 @@ describe("collect: retry", () => {
   });
 });
 
+describe("collect: page readings", () => {
+  const reading = (day: string) => ({ day, title: "Alien", showings: [] });
+
+  it("hands each provider its own previous readings and snapshots the new ones", async () => {
+    const seen: unknown[] = [];
+    const verdi: Provider = {
+      name: "verdi",
+      fetch: (ctx) => {
+        seen.push(ctx.previousReadings);
+        return Promise.resolve({ films: [film("Alien")], readings: { k: reading("2026-03-27") } });
+      },
+    };
+    const previous: ProviderSnapshots = {
+      verdi: { fetched_at: NOW.toISOString(), films: [], readings: { k: reading("2026-03-26") } },
+      other: { fetched_at: NOW.toISOString(), films: [], readings: { o: reading("2026-03-26") } },
+    };
+    const { snapshots: next } = await run([verdi, healthy()], { previous });
+    expect(seen).toEqual([{ k: reading("2026-03-26") }]);
+    expect(next["verdi"]?.readings).toEqual({ k: reading("2026-03-27") });
+    expect(next["other"]?.readings).toBeUndefined();
+  });
+
+  it("carries a failed provider's readings forward with its snapshot", async () => {
+    const previous: ProviderSnapshots = {
+      verdi: {
+        fetched_at: NOW.toISOString(),
+        films: [film("Alien")],
+        readings: { k: reading("2026-03-26") },
+      },
+    };
+    const failing = provider("verdi", [new Error("parse")]);
+    const { snapshots: next } = await run([failing, healthy()], { previous });
+    expect(next["verdi"]?.readings).toEqual({ k: reading("2026-03-26") });
+  });
+});
+
 describe("collect: snapshot fallback", () => {
   it("snapshots a provider's fresh films at now", async () => {
     const movie = film("Dune: Part Two");
