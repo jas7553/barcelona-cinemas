@@ -7,6 +7,7 @@ import {
   type CinemaFacts,
   type CinemaStatus,
   type DocumentFilm,
+  stateFromDocument,
 } from "./document.ts";
 import type { AudioLang, VersionAudio } from "./types.ts";
 
@@ -473,6 +474,48 @@ describe("buildDocument", () => {
       const listed = only(back.listings.films, "film");
       expect(listed.id).toBe("4321");
       expect(listed.showings.map((s) => s.cinema_id)).toEqual(["malda"]);
+    });
+  });
+});
+
+describe("stateFromDocument", () => {
+  const ENDED_AT = new Date("2026-11-27T10:00:00+01:00");
+  /** "Mirall trencat" (4321) ended; "Alien" (348) still showing. */
+  const built = () => {
+    const first = build(NOW, [
+      film("Mirall trencat", [showing("Verdi", "2026-11-25", "20:00")], { tmdb_id: 4321 }),
+      film("Alien", [showing("Malda", "2026-11-28", "19:00")], { tmdb_id: 348 }),
+    ]);
+    return build(
+      ENDED_AT,
+      [film("Alien", [showing("Malda", "2026-11-28", "19:00")], { tmdb_id: 348 })],
+      { previous: first },
+    );
+  };
+
+  it("gives back the stored state of the document it was written with", () => {
+    const { listings, state } = built();
+    expect(state.last_showing["4321"]).toBe(madridIso("2026-11-25", "20:00"));
+    expect(stateFromDocument(listings, state)).toEqual(state);
+  });
+
+  it("takes a film's titles from the stored state, an empty list included", () => {
+    const { listings, state } = built();
+    const stored = {
+      ...state,
+      listed_titles: { "348": ["Alien: el octavo pasajero"], "4321": [] },
+    };
+    expect(stateFromDocument(listings, stored).listed_titles).toEqual({
+      "348": ["Alien: el octavo pasajero"],
+      "4321": [],
+    });
+  });
+
+  it("without a stored state, lists each film under its title, and an ended one ended now", () => {
+    const { listings } = built();
+    expect(stateFromDocument(listings)).toEqual({
+      last_showing: { "348": madridIso("2026-11-28", "19:00"), "4321": listings.generated_at },
+      listed_titles: { "348": ["Alien"], "4321": ["Mirall trencat"] },
     });
   });
 });

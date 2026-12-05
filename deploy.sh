@@ -91,15 +91,13 @@ seed_document() {
     2>"$dir/refresh.log" \
     || { echo "    the local refresh failed; its log is $dir/refresh.log"; return 1; }
   # refresh:local writes only a document that passes the schema; this checks
-  # it lists something and that the state belongs to it.
-  python3 - "$dir/listings.json" "$dir/state.json" <<'PY' || return 1
+  # it lists something.
+  python3 - "$dir/listings.json" <<'PY' || return 1
 import json, sys
-listings, state = (json.load(open(path)) for path in sys.argv[1:3])
+listings = json.load(open(sys.argv[1]))
 showing = [film for film in listings["films"] if film["showings"]]
 if not showing:
     sys.exit("    the seeded document has no showings")
-if state.get("generated_at") != listings["generated_at"]:
-    sys.exit("    the seeded state isn't stamped for the document")
 print(f"    seeded document: {len(showing)} films showing")
 PY
   # The refresh's order: the state, then the document.

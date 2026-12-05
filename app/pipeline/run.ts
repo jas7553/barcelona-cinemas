@@ -2,10 +2,6 @@
  * One production refresh, storage included: the previous run's document and state are read, the
  * sources collected and enriched, the v2 document built and validated, and the state then the
  * document written. Logs a `data_diff` against the previous document and meters the run.
- *
- * Write order: the state goes first, so a document is only ever visible once the state the next
- * run continues from is stored. If the document write then fails, the next run finds the state
- * stamped for another document, and reads the films' part of it from the document instead.
  */
 import { z } from "zod";
 import { Listings } from "../shared/listings.ts";
@@ -150,12 +146,6 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
     ]);
     const state = readState(stateText, log);
     const previousDocument = readDocument(documentText, log);
-    if (state && previousDocument && state.generated_at !== previousDocument.generated_at) {
-      log.warn("state_document_mismatch", {
-        state_generated_at: state.generated_at,
-        document_generated_at: previousDocument.generated_at,
-      });
-    }
     const ctx = { fetcher: input.fetcher, now, registry, log };
     const refreshed = await collect(ctx, {
       providers: input.providers(config),
@@ -174,10 +164,7 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
 
     const previous = previousDocument && {
       listings: previousDocument,
-      state:
-        state?.generated_at === previousDocument.generated_at
-          ? state.document
-          : stateFromDocument(previousDocument, state?.document),
+      state: stateFromDocument(previousDocument, state?.document),
     };
     let built: ReturnType<typeof buildDocument>;
     try {
@@ -210,7 +197,6 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
     await store.write(
       STATE_KEY,
       serializeState({
-        generated_at: listings.generated_at,
         snapshots: refreshed.snapshots,
         enrichment: refreshed.enriched,
         document: built.state,

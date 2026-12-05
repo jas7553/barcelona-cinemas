@@ -14,8 +14,6 @@ import { validateFilms } from "./validate.ts";
 type DocumentState = ReturnType<typeof buildDocument>["state"];
 
 export interface RefreshState {
-  /** The `generated_at` of the document written with it. */
-  generated_at: string;
   /** The next run's `previousSnapshots`. */
   snapshots: Record<string, ProviderSnapshot>;
   /** The next run's `previousEnrichment`. */
@@ -65,7 +63,6 @@ const Enrichment = z.object({
 
 const StoredState = z.object({
   schema_version: z.literal(1),
-  generated_at: z.string(),
   snapshots: z.record(z.string(), Snapshot),
   // A malformed entry is dropped: that film is looked up again.
   enrichment: each(Enrichment),
@@ -113,9 +110,8 @@ export function readState(text: string | undefined, log: Logger): RefreshState |
     log.warn("state_cold_start", { reason: "invalid", issues: parsed.issues });
     return undefined;
   }
-  const { generated_at, snapshots, enrichment, document } = parsed.data;
+  const { snapshots, enrichment, document } = parsed.data;
   return {
-    generated_at,
     snapshots: Object.fromEntries(
       Object.entries(snapshots).map(([provider, { films, ...snapshot }]) => [
         provider,

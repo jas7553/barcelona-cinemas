@@ -441,9 +441,10 @@ export function buildDocument(input: DocumentInput): BuiltDocument {
 }
 
 /**
- * `listings`' state read back from the document itself, for when the stored state belongs to
- * another document: each film's last showing, and its title. `stored` adds titles for the same id,
- * and an ended film's last showing; one it doesn't know of ended by `generated_at`.
+ * The state for `listings`: each film's last showing and the titles it was listed under, taken from
+ * `stored` where it knows the film. A film still showing takes its last showing from the document;
+ * an ended one `stored` doesn't know of ended at `generated_at`, and one it has no titles for is
+ * listed under its title.
  */
 export function stateFromDocument(listings: Listings, stored?: DocumentState): DocumentState {
   const last_showing: Record<string, string> = {};
@@ -451,7 +452,7 @@ export function stateFromDocument(listings: Listings, stored?: DocumentState): D
   for (const film of listings.films) {
     last_showing[film.id] =
       film.showings.at(-1)?.starts_at ?? stored?.last_showing[film.id] ?? listings.generated_at;
-    listed_titles[film.id] = [...new Set([film.title, ...(stored?.listed_titles[film.id] ?? [])])];
+    listed_titles[film.id] = stored?.listed_titles[film.id] ?? [film.title];
   }
   return { last_showing, listed_titles };
 }

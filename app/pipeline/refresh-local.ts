@@ -171,7 +171,6 @@ try {
       writeFileSync(
         stateOut,
         serializeState({
-          generated_at: parsed.data.generated_at,
           snapshots: refreshed.snapshots,
           enrichment: refreshed.enriched,
           document: built.state,

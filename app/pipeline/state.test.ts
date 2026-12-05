@@ -29,7 +29,6 @@ const ENRICHED: Required<PreviousEnrichment> = {
 };
 
 const STATE: RefreshState = {
-  generated_at: "2026-11-24T05:00:00.000Z",
   snapshots: {
     verdi: {
       fetched_at: "2026-11-24T05:00:00.000Z",
