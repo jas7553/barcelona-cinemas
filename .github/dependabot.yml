@@ -1,13 +1,9 @@
 version: 2
-# Version updates are paused (open-pull-requests-limit: 0) during the redesign
-# rewrite, so bumps don't churn the cutover merge. Security
-# updates still arrive. Restore the limits after the cutover.
 updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 0
     groups:
       npm:
         patterns: ["*"]
@@ -21,4 +17,3 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 0
