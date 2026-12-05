@@ -72,43 +72,24 @@ describe("a cinema's films (brief, Cinemas page: the posters of what it's showin
   });
 });
 
-describe("stale data (plan §3 #3): a cinema no source has answered for 36 h shows nothing", () => {
-  it.each([
-    [35, ["1"]],
-    [36, []],
-  ])("checked %s h ago: lists %j", (hours, listed) => {
-    const view = viewOf(
-      [cinema("verdi", checkedHoursAgo(hours))],
-      [film("1", [showing("verdi", day(1), "19:00")])],
-    );
-    expect(filmsAt(view, "verdi")).toEqual(listed);
-  });
-});
-
-describe("started showings (brief, Data rules): hidden once the start time has passed", () => {
-  // NOW is 12:00 on TODAY.
-  it.each([
-    ["11:59", []],
-    ["12:00", []],
-    ["12:01", ["1"]],
-  ])("a film whose one showing is today's %s: lists %j", (time, listed) => {
-    const view = viewOf([cinema("verdi")], [film("1", [showing("verdi", TODAY, time)])]);
-    expect(filmsAt(view, "verdi")).toEqual(listed);
-  });
-});
-
-describe("language (brief, Data rules): English by default, every language under ?lang=all", () => {
-  const cinemas = [cinema("verdi")];
+// The rules themselves are listedShowings' (home/showings.test.ts).
+describe("what's listed (brief, Data rules): no started showing, no stale cinema's, English by default", () => {
+  const cinemas = [cinema("verdi"), cinema("balmes", checkedHoursAgo(36))];
   const films = [
     film("english", [showing("verdi", day(1), "19:00")]),
     film("dubbed", [showing("verdi", day(1), "17:00", DUBBED)]),
+    // NOW is 12:00 on TODAY.
+    film("started", [showing("verdi", TODAY, "12:00")]),
+    film("stale", [showing("balmes", day(1), "19:00")]),
   ];
 
   it.each([
     ["en", ["english"]],
-    ["all", ["english", "dubbed"]],
+    ["all", ["dubbed", "english"]],
   ] as const)("under %s lists %j", (lang, listed) => {
-    expect(filmsAt(viewOf(cinemas, films, lang), "verdi")?.sort()).toEqual([...listed].sort());
+    const view = viewOf(cinemas, films, lang);
+    expect(filmsAt(view, "verdi")?.sort()).toEqual(listed);
+    expect(filmsAt(view, "balmes")).toEqual([]);
   });
 });
 

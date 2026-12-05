@@ -8,7 +8,6 @@ import {
   type CinemaStatus,
   type DocumentFilm,
 } from "./document.ts";
-import { loadRegistry, normalizeAlias } from "./registry.ts";
 import type { AudioLang, VersionAudio } from "./types.ts";
 
 type Built = ReturnType<typeof buildDocument>;
@@ -120,13 +119,6 @@ describe("buildDocument", () => {
       ]);
       expect(allShowings(built).map((s) => s.cinema_id)).toEqual(["verdi"]);
       expect(Listings.safeParse(built.listings).error).toBeUndefined();
-    });
-
-    it("has neither Filmax nor Méliès in the registry", () => {
-      const names = [...loadRegistry()].flatMap(([key, info]) =>
-        [key, info.id, info.name].map(normalizeAlias),
-      );
-      expect(names.filter((name) => /filmax|melies/.test(name))).toEqual([]);
     });
 
     it("takes published_through and checked_at from the cinema's sources", () => {

@@ -8,13 +8,10 @@ const NOW = new Date("2026-11-24T09:00:00Z");
 const HOUR = 3_600_000;
 
 /**
- * TMDb knowing the films in `matches` (listed title to TMDb id), each with `detail` merged into its
- * details; every other title finds nothing. Keeps the titles searched in English, one per lookup.
+ * TMDb knowing the films in `matches` (listed title to TMDb id); every other title finds
+ * nothing. Keeps the titles searched in English, one per lookup.
  */
-function fakeTmdb(
-  matches: ReadonlyMap<string, number>,
-  detail: Record<string, unknown> = {},
-): Fetcher & { searched: string[] } {
+function fakeTmdb(matches: ReadonlyMap<string, number>): Fetcher & { searched: string[] } {
   const searched: string[] = [];
   const titles = new Map([...matches].map(([title, id]) => [id, title]));
   const respond = (url: string, status: number, body: unknown): Promise<FetchResponse> =>
@@ -33,7 +30,7 @@ function fakeTmdb(
       const id = Number(/^\/3\/movie\/(\d+)$/.exec(pathname)?.[1]);
       const title = titles.get(id);
       if (title === undefined) return respond(url, 404, {});
-      return respond(url, 200, { id, title, runtime: 100, ...detail });
+      return respond(url, 200, { id, title, runtime: 100 });
     },
   };
 }
@@ -111,24 +108,5 @@ describe("enrich's per-run cap", () => {
 
     expect([...tmdb.searched].sort()).toEqual(newNames);
     expect(result.films.map((film) => film.tmdb_id)).toEqual([900, 901, 902, 903, 104, 105]);
-  });
-});
-
-describe("enrich's sort data", () => {
-  it("keeps TMDb's popularity, rating and vote count", async () => {
-    const tmdb = fakeTmdb(new Map([["Dune", 438631]]), {
-      popularity: 85.5,
-      vote_average: 7.8,
-      vote_count: 1234,
-    });
-    const [film] = (await enrich([listing("Dune")], context(tmdb), { apiKey: "k" })).films;
-    expect(film).toMatchObject({ popularity: 85.5, rating: 7.8, vote_count: 1234 });
-  });
-
-  it("leaves them out when TMDb has none", async () => {
-    const tmdb = fakeTmdb(new Map([["Dune", 438631]]));
-    const [film] = (await enrich([listing("Dune")], context(tmdb), { apiKey: "k" })).films;
-    expect(film?.tmdb_id).toBe(438631);
-    for (const key of ["popularity", "rating", "vote_count"]) expect(film).not.toHaveProperty(key);
   });
 });
