@@ -46,7 +46,7 @@ jobs:
     # The e2e job's image: browsers and fonts baked in, the Linux that layout
     # and font checks count on. Keep the tag in step with @playwright/test.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --ipc=host
     steps:
       - uses: actions/checkout@v7

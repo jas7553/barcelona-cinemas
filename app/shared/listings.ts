@@ -69,7 +69,7 @@ export const Cinema = z
     checked_at: Instant.exactOptional(),
   })
   .refine((c) => c.published_through === undefined || c.checked_at !== undefined, {
-    message: "published_through needs checked_at",
+    error: "published_through needs checked_at",
     path: ["checked_at"],
   });
 
