@@ -1,6 +1,6 @@
 /** Every word the film page says, in one place. */
 import { addDays } from "../../shared/madrid.ts";
-import { weekdayAndDate } from "../home/copy.ts";
+import { AFTER_MIDNIGHT, weekdayAndDate } from "../home/copy.ts";
 import type { Column } from "./view.ts";
 
 export const COLUMN_LABELS: Readonly<Record<Column, string>> = {
@@ -8,9 +8,6 @@ export const COLUMN_LABELS: Readonly<Record<Column, string>> = {
   evening: "Evening",
   late: "Late",
 };
-
-/** Beside a showing from 00:00 to 05:59, listed last in the previous day's Late column. */
-export const AFTER_MIDNIGHT = "after midnight";
 
 /** After a dubbed showing's cinema name, when every language is shown. */
 export const DUBBED = "dubbed";

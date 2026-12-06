@@ -88,6 +88,7 @@ describe("card notes", () => {
   it("one showing left", () => {
     expect(oneShowingNote("today", "15:15", "Phenomena")).toBe("Today 15:15 at Phenomena");
     expect(oneShowingNote("tomorrow", "21:00", "Balmes")).toBe("Tomorrow 21:00 at Balmes");
+    expect(oneShowingNote("today", "00:30", "Verdi")).toBe("Today 00:30 after midnight at Verdi");
   });
 
   it("several left", () => {

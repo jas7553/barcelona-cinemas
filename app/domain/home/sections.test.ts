@@ -129,6 +129,11 @@ describe("cardNote", () => {
       [showing("phenomena", TODAY, "10:00"), showing("phenomena", TODAY, "20:30")],
       "Today 20:30 at Phenomena",
     ],
+    [
+      "its one showing tonight after midnight",
+      [showing("phenomena", TODAY, "00:30")],
+      "Today 00:30 after midnight at Phenomena",
+    ],
   ] as const)("Last chance, %s: %s", (_, showings, note) => {
     expect(cardNote("last-chance", showings, phenomena, NOW)).toBe(note);
   });

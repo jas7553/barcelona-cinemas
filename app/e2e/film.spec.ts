@@ -2,7 +2,6 @@
 // §3 decisions 9 and 13, §7.2). Every page × state check is in pages.spec.ts.
 import type { Locator, Page } from "@playwright/test";
 import {
-  AFTER_MIDNIGHT,
   DUBBED,
   ENDED,
   MORE_SHOWINGS,
@@ -14,6 +13,7 @@ import {
   dayLabel,
   showingName,
 } from "../domain/film/copy.ts";
+import { AFTER_MIDNIGHT } from "../domain/home/copy.ts";
 import { filmView } from "../domain/film/view.ts";
 import { mapsUrl } from "../domain/maps.ts";
 import { buildFixture } from "../fixture/build.ts";
