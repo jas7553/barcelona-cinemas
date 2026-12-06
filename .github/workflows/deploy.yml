@@ -43,8 +43,6 @@ jobs:
 
       - name: Deploy
         run: ./deploy.sh
-        env:
-          NOTIFICATION_EMAIL: ${{ secrets.NOTIFICATION_EMAIL }}
 
       - name: Smoke check
         run: |

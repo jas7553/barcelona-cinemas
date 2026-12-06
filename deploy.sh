@@ -5,8 +5,9 @@
 #
 # Usage: ./deploy.sh. A merge to main runs it from .github/workflows/deploy.yml.
 #
-# NOTIFICATION_EMAIL, the address for the pipeline's failure alerts, comes
-# from the environment or, locally, from a NOTIFICATION_EMAIL= line in .env.
+# NotificationEmail, the address for the pipeline's failure alerts, is never
+# committed: sam deploy keeps the stack's value unless NOTIFICATION_EMAIL is
+# set, which a first deploy needs.
 # The sources' secrets and the TMDb API key come from AWS Systems Manager
 # Parameter Store, so they are not passed at deploy time.
 #
@@ -17,15 +18,10 @@ set -euo pipefail
 STACK=$(python3 -c "import tomllib; d=tomllib.load(open('samconfig.toml','rb')); print(d['default']['deploy']['parameters']['stack_name'])" 2>/dev/null \
   || { echo "ERROR: could not read stack_name from samconfig.toml"; exit 1; })
 
-# As npm's --env-file-if-exists=.env: a variable already set wins over .env.
-if [ -z "${NOTIFICATION_EMAIL:-}" ] && [ -f .env ]; then
-  NOTIFICATION_EMAIL=$(sed -n 's/^NOTIFICATION_EMAIL=//p' .env | tail -n 1 | tr -d "\"'")
-fi
-[ -n "${NOTIFICATION_EMAIL:-}" ] \
-  || { echo "ERROR: NOTIFICATION_EMAIL is not set; set it in the environment or in .env"; exit 1; }
-
 DEPLOY_FLAGS=(--no-fail-on-empty-changeset)
 [ -z "${CI:-}" ] || DEPLOY_FLAGS+=(--no-confirm-changeset)
+[ -z "${NOTIFICATION_EMAIL:-}" ] \
+  || DEPLOY_FLAGS+=(--parameter-overrides "NotificationEmail=\"$NOTIFICATION_EMAIL\"")
 
 AWS_ERROR=$(mktemp)
 trap 'rm -f "$AWS_ERROR"' EXIT
@@ -155,7 +151,7 @@ else
 fi
 
 echo "==> 5/7 SAM deploy"
-sam deploy "${DEPLOY_FLAGS[@]}" --parameter-overrides "NotificationEmail=\"$NOTIFICATION_EMAIL\""
+sam deploy "${DEPLOY_FLAGS[@]}"
 
 if [ -z "$BUCKET" ]; then
   BUCKET=$(stack_output FrontendBucketName)
