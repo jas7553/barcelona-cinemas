@@ -24,8 +24,8 @@ import type { PageContext } from "./pages.tsx";
 
 /** The map's frame and pin size: 20px pins at a phone's width, and larger as it scales up. */
 const MAP = { width: 358, height: 240, pin: 20 };
-/** The thumbnails' width in site.css. */
-const POSTER_SIZES = "4.5rem";
+/** About a thumbnail's width in site.css, whose grid tracks stretch to fill the row. */
+const POSTER_SIZES = "6rem";
 const NAME_ICON = 24;
 const ENTRY_ICON = 32;
 

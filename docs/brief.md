@@ -144,7 +144,7 @@ One type scale: base 16px, each step 1.2× the last. Every size on the site is a
 | Step | Size | Roles |
 | --- | --- | --- |
 | −1 | 13px | Meta, credits, section labels (caps, slightly tracked) |
-| 0 | 16px | Interface text, links, buttons, showtimes (tabular figures), card taglines |
+| 0 | 16px | Interface text, links, buttons, showtimes, card taglines |
 | 1 | 19px | Card titles, synopsis and About text, film page tagline, filter sentence |
 | 2 | 23px | Logo |
 | 3 | 28px | Lead line (home, About) |
