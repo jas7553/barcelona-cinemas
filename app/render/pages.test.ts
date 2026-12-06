@@ -79,6 +79,20 @@ describe("pages", () => {
     }
   });
 
+  it("Home gives high priority to its first poster, not to a placeholder before it", () => {
+    const first = /data-film-card="([^"]*)"/.exec(body("/"))?.[1];
+    const films = DOC.films.map((film) => {
+      if (film.id !== first) return film;
+      const rest = { ...film };
+      delete rest.poster_path;
+      return rest;
+    });
+    const html = respond({ method: "GET", path: "/", rawQuery: "" }, NOW, { ...DOC, films }).body;
+    const imgs = html.match(/<img [^>]*>/g) ?? [];
+    expect(imgs[0]).toContain('fetchpriority="high"');
+    expect(html.match(/fetchpriority="high"/g)).toHaveLength(1);
+  });
+
   it("Home links a film it shows to its page", () => {
     expect(body("/")).toContain('href="/film/900008/"');
   });

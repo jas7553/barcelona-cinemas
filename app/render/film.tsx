@@ -1,6 +1,5 @@
 /** The film page: the film's details, Seen it?, the Showing at filter and the showtimes. */
 import {
-  AFTER_MIDNIGHT,
   COLUMN_LABELS,
   DUBBED,
   ENDED,
@@ -16,6 +15,7 @@ import {
   hidingNote,
   showingName,
 } from "../domain/film/copy.ts";
+import { AFTER_MIDNIGHT } from "../domain/home/copy.ts";
 import { type FilmView, filmView } from "../domain/film/view.ts";
 import { mapsUrl } from "../domain/maps.ts";
 import { ALL_STALE } from "../domain/home/copy.ts";

@@ -83,13 +83,20 @@ export function nothingMessage(query: HomeQuery, today: string): string {
   return parts.length === 0 ? "Nothing showing." : `Nothing ${parts.join(" ")}.`;
 }
 
-/** A Last chance note for its one showing left: "Today 15:15 at Phenomena". */
+/** Beside a showing from 00:00 to 05:59, which belongs to the previous cinema day. */
+export const AFTER_MIDNIGHT = "after midnight";
+
+/**
+ * A Last chance note for its one showing left: "Today 15:15 at Phenomena", or
+ * "Today 00:30 after midnight at Verdi".
+ */
 export function oneShowingNote(
   when: "today" | "tomorrow",
   time: string,
   cinemaShortName: string,
 ): string {
-  return `${when === "today" ? "Today" : "Tomorrow"} ${time} at ${cinemaShortName}`;
+  const at = time < "06:00" ? `${time} ${AFTER_MIDNIGHT}` : time;
+  return `${when === "today" ? "Today" : "Tomorrow"} ${at} at ${cinemaShortName}`;
 }
 
 /** A Last chance note for several: "3 showings", or "3 showings, all at Maldà" at one cinema. */

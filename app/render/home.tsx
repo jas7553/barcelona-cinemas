@@ -4,6 +4,7 @@ import { EVERYTHING_SEEN, SENTENCE_START, SHOW_SEEN, leadLine } from "../domain/
 import { homeHref } from "../domain/home/query.ts";
 import { type Card, type HomeView, homeView } from "../domain/home/view.ts";
 import type { Updated } from "../domain/updated.ts";
+import type { Film } from "../shared/listings.ts";
 import { SEEN_SCRIPT } from "../shared/seen.ts";
 import { parseHomeQuery } from "./home-query.ts";
 import {
@@ -46,7 +47,8 @@ export function homePage(
   const view = homeView(doc, now, parseHomeQuery(query));
   const hide = view.query.seen === "hide" ? "" : undefined;
   let posters = 0;
-  const load = (): PosterLoad => {
+  const load = (film: Film): PosterLoad => {
+    if (film.poster_path === undefined) return undefined;
     const n = posters++;
     return n === 0 ? "high" : n < EAGER_POSTERS ? undefined : "lazy";
   };
@@ -137,7 +139,7 @@ function Filters({ pickers }: { pickers: readonly Picker[] }) {
 interface SectionProps {
   section: Section;
   lang: HomeView["query"]["lang"];
-  load: () => PosterLoad;
+  load: (film: Film) => PosterLoad;
 }
 
 function HomeSection({ section, lang, load }: SectionProps) {
@@ -152,7 +154,7 @@ function HomeSection({ section, lang, load }: SectionProps) {
       </h2>
       <ul class="grid">
         {section.cards.map((card) => (
-          <FilmCard key={card.film.id} card={card} lang={lang} load={load()} />
+          <FilmCard key={card.film.id} card={card} lang={lang} load={load(card.film)} />
         ))}
       </ul>
     </section>

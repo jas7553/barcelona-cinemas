@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  AFTER_MIDNIGHT,
-  BOOKS_ONLINE,
-  CINEMA_WEBSITE,
-  DUBBED,
-  dayLabel,
-  hidingNote,
-  showingName,
-} from "./copy.ts";
+import { BOOKS_ONLINE, CINEMA_WEBSITE, DUBBED, dayLabel, hidingNote, showingName } from "./copy.ts";
+import { AFTER_MIDNIGHT } from "../home/copy.ts";
 
 // Friday 27 November 2026.
 const TODAY = "2026-11-27";
