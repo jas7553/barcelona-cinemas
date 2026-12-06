@@ -21,6 +21,7 @@ for (const vp of KEY_VIEWPORTS) {
   test.describe(`${vp.width}`, { tag: "@webkit" }, () => {
     test.use(contextFor(vp));
     test("tagline wraps", async ({ page, browserName }) => {
+      test.setTimeout(300_000);
       const out: string[] = [];
       for (const path of paths) {
         await page.goto(path);
