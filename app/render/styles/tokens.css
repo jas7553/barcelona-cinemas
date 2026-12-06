@@ -18,6 +18,8 @@
   --smoke: rgb(28 33 38 / 45%);
   /* A poster's hairline edge: Ink, faint, so it frames light posters and vanishes on dark ones. */
   --edge: rgb(28 33 38 / 15%);
+  /* The one shadow: soft and close, so a poster sits on the page rather than in it. */
+  --lift: 0 1px 2px rgb(28 33 38 / 12%), 0 4px 12px rgb(28 33 38 / 10%);
 
   /* Cinema chains, white letters. */
   --chain-mooby: #08726f;
