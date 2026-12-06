@@ -166,7 +166,7 @@ Fonts are served by the site itself, with no third-party requests. Text appears 
 
 - Octagon: a square with 45° corners cut back about 1/8 of the side, like an Eixample block (cut a little deeper at small sizes so the corners still read); buttons carry a smaller version of the same chamfer. Used for the logo, the seen toggle, filter ticks and button outlines.
 - Seen states: off = translucent smoky fill, white edge and tick; on = Ink fill, white tick.
-- Line icons (always with a word): star (rating), clock (runtime), pin (directions), play (trailer), external arrow (leaves the site), tick.
+- Line icons (always with a word): star (rating, named by its source: "TMDb 7.4"), clock (runtime), pin (directions), play (trailer), external arrow (leaves the site), tick.
 - Cinema icons: Mooby rounded square, Cinesa circle, Yelmo hexagon, Verdi arch, Renoir diamond, Independent pentagon; two-letter code inside.
 
 **Controls**

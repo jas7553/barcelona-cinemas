@@ -48,7 +48,7 @@ export function Poster({ film, sizes, widths = POSTER_WIDTHS, load }: PosterProp
   );
 }
 
-/** Rating and runtime, each beside its icon; nothing when neither is known. */
+/** Rating, named by its source, and runtime, each beside its icon; nothing when neither is known. */
 export function Facts({ film }: { film: Film }) {
   const { rating, runtime_minutes: minutes } = film;
   if (rating === undefined && minutes === undefined) return null;
@@ -58,7 +58,7 @@ export function Facts({ film }: { film: Film }) {
         rating && (
           <span class="fact">
             <LineIcon name="star" label="Rating" />
-            {rating.average.toFixed(1)}
+            TMDb {rating.average.toFixed(1)}
           </span>
         ),
         minutes && (
