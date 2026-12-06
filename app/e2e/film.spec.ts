@@ -444,7 +444,7 @@ test.describe("without JavaScript (brief, States: only the filters and the seen 
   });
 });
 
-test.describe("layout (brief, Layout: a poster column only when the main column gets about 600px)", () => {
+test.describe("layout (brief, Layout: a poster column only when the main column gets about 600px; else a small poster beside the title)", () => {
   for (const [width, beside] of [
     [390, false],
     [820, false],
@@ -458,19 +458,27 @@ test.describe("layout (brief, Layout: a poster column only when the main column 
       test.use(contextFor(viewport));
 
       test(
-        beside ? "the poster sits beside the main column" : "it stacks",
+        beside
+          ? "the poster sits beside the main column"
+          : "it stacks, the poster beside the title and tagline, which fit the first screen",
         WEBKIT,
         async ({ page }) => {
           await page.goto(entry("default").path);
-          const img = page.getByRole("main").locator(`img[src*="${LIGHTHOUSE.poster_path ?? ""}"]`);
+          const main = page.getByRole("main");
+          const img = main.locator(`img[src*="${LIGHTHOUSE.poster_path ?? ""}"]`);
           await expect(img).toBeVisible();
           const poster = await img.boundingBox();
           const title = await page.getByRole("heading", { level: 1 }).boundingBox();
-          if (!poster || !title) throw new Error("no poster or title drawn");
-          expect(poster.x + poster.width <= title.x).toBe(beside);
+          const tagline = await main.getByText(LIGHTHOUSE.tagline ?? "").boundingBox();
+          const synopsis = await main.getByText(LIGHTHOUSE.synopsis ?? "").boundingBox();
+          if (!poster || !title || !tagline || !synopsis) throw new Error("details not drawn");
+          expect(poster.x + poster.width).toBeLessThanOrEqual(title.x);
+          expect(poster.x + poster.width <= synopsis.x).toBe(beside);
           if (beside) {
             const showtimes = await day(page, 1).boundingBox();
             expect(showtimes?.width ?? 0).toBeGreaterThanOrEqual(560);
+          } else {
+            expect(tagline.y + tagline.height).toBeLessThanOrEqual(viewport.height);
           }
         },
       );

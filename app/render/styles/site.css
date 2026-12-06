@@ -685,29 +685,26 @@ main h1 {
 
 /* The film page. Its side column (poster, links, Seen it?, Showing at) sits beside the details and
    showtimes only while they still get about 600px: 37.5rem plus the side column and its gap.
-   Otherwise everything stacks. */
+   Otherwise everything stacks, but a smaller poster stays beside the title and facts, so they fit
+   the first screen of a phone. */
 
 .film {
   container: film / inline-size;
   display: flow-root;
 }
 
-.film-poster {
-  inline-size: 12rem;
-  margin-block-end: var(--space-5);
-}
-
 .film-head > * + * {
   margin-block-start: var(--space-2);
 }
 
-.film-head > p {
+.film-head > p,
+.film-about > p {
   max-inline-size: var(--measure);
 }
 
 .film-head > .film-tagline,
-.film-head > .film-synopsis,
-.film-head > .film-synopsis + p {
+.film-about,
+.film-about > * + * {
   margin-block-start: var(--space-4);
 }
 
@@ -801,16 +798,32 @@ main h1 {
   margin-block-start: var(--space-3);
 }
 
+@container film (width < 54.5rem) {
+  .film-card {
+    display: grid;
+    grid-template-columns: clamp(7rem, 30%, 12rem) 1fr;
+    align-items: start;
+    column-gap: var(--space-4);
+  }
+
+  .film-about,
+  .film-actions {
+    grid-column: 1 / -1;
+  }
+
+  /* A page-title size would take most of the screen in the narrow column beside the poster. */
+  .film-title {
+    font-size: var(--size-lead);
+    overflow-wrap: break-word;
+  }
+}
+
 @container film (width >= 54.5rem) {
   .film-poster,
   .film-actions,
   .showing-at {
     float: inline-start;
     inline-size: var(--film-side);
-  }
-
-  .film-poster {
-    margin-block-end: 0;
   }
 
   .film-actions,
@@ -820,6 +833,7 @@ main h1 {
   }
 
   .film-head,
+  .film-about,
   .showtimes {
     clear: none;
     margin-inline-start: var(--film-main-start);
