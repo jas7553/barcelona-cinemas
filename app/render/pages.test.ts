@@ -27,6 +27,10 @@ describe("every page", () => {
     expect(head).toContain(`<link rel="stylesheet" href="${assets.stylesheet}"/>`);
     for (const font of assets.fonts) {
       const preload = `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin="anonymous"/>`;
+      if (font.includes("italic")) {
+        expect(head).not.toContain(preload);
+        continue;
+      }
       expect(head).toContain(preload);
       expect(head.indexOf(preload)).toBeLessThan(head.indexOf(assets.stylesheet));
     }
@@ -63,6 +67,18 @@ describe("the current page", () => {
 });
 
 describe("pages", () => {
+  it.each([
+    ["/", "185 342 500"],
+    ["/film/900008/", "185 342 500"],
+    ["/cinemas/", "92 154 185"],
+  ])("%s offers posters at TMDb widths %s", (path, widths) => {
+    const srcsets = [...body(path).matchAll(/srcset="([^"]*)"/g)].map((m) => m[1] ?? "");
+    expect(srcsets.length).toBeGreaterThan(0);
+    for (const srcset of srcsets) {
+      expect([...srcset.matchAll(/ (\d+)w/g)].map((m) => m[1]).join(" ")).toBe(widths);
+    }
+  });
+
   it("Home links a film it shows to its page", () => {
     expect(body("/")).toContain('href="/film/900008/"');
   });
