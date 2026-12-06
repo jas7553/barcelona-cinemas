@@ -179,8 +179,23 @@ interface Page {
   /** Decoded, whitespace-collapsed and lowercased, for finding copied values. */
   text: string;
   links: readonly string[];
+  /** The links of the page's anchors by the `HH:MM` their text starts with. */
+  linksByTime: ReadonlyMap<string, ReadonlySet<string>>;
   dates: ReadonlySet<string>;
   today: string;
+}
+
+function linksByTime(text: string, links: readonly string[]): Map<string, Set<string>> {
+  const byTime = new Map<string, Set<string>>();
+  for (const [, ref = "", hours = "", minutes = ""] of text.matchAll(
+    /<a href="L(\d+)"[^>]*>\s*(\d{1,2})[:.h](\d{2})\b/gi,
+  )) {
+    const url = links[Number(ref)];
+    if (url === undefined) continue;
+    const time = `${hours.padStart(2, "0")}:${minutes}`;
+    byTime.set(time, (byTime.get(time) ?? new Set()).add(url));
+  }
+  return byTime;
 }
 
 /** One reply's showings, keeping those that pass every check. */
@@ -212,16 +227,22 @@ function check(input: unknown, page: Page, checks: PageChecks): Checked {
     else if (!onPage(page.text, dateText) && !page.dates.has(date))
       groupIssues.push(`"${dateText}" isn't on the page`);
     for (const entry of group.data.times) {
-      entries += 1;
       const where = [cinema, dateText, `"${entry}"`].filter((part) => part !== "").join(" ");
       const time = /^(\d{1,2})[:.h](\d{2})(?:\s*h\b)?\s*(.*)$/i.exec(decode(entry).trim());
       if (time === null) {
+        entries += 1;
         problems.push(`${where}: can't read the time`);
         continue;
       }
       const [, hours = "", minutes = "", rest = ""] = time;
+      const hhmm = `${hours.padStart(2, "0")}:${minutes}`;
       const words = rest.split(/\s+/).filter((word) => word !== "");
       const refs = words.filter((word) => /^L\d+$/.test(word));
+      const anchored = [...(page.linksByTime.get(hhmm) ?? [])];
+      // Where every showtime is a link, a time no link starts with isn't a showing (a special
+      // session announced in the synopsis); it isn't counted, so it can't stand in for one missed.
+      if (checks.requireLink && refs.length === 0 && anchored.length === 0) continue;
+      entries += 1;
       const labels = words.filter((word) => !/^L\d+$/.test(word));
       const issues = [
         ...groupIssues,
@@ -232,7 +253,13 @@ function check(input: unknown, page: Page, checks: PageChecks): Checked {
           .map((value) => `"${value}" isn't on the page`),
       ];
       // A reference the page doesn't have is dropped, keeping the showing, unless a link is required.
-      const url = refs.length === 1 ? page.links[Number(refs[0]?.slice(1))] : undefined;
+      // The model sometimes leaves out a reference; the one link starting with its time stands in.
+      const url =
+        refs.length === 1
+          ? page.links[Number(refs[0]?.slice(1))]
+          : checks.requireLink && refs.length === 0 && anchored.length === 1
+            ? anchored[0]
+            : undefined;
       if (refs.length > 0 && url === undefined) {
         problems.push(`${where}: no such link reference; link dropped`);
       }
@@ -244,7 +271,7 @@ function check(input: unknown, page: Page, checks: PageChecks): Checked {
       showings.push({
         cinema,
         date,
-        time: `${hours.padStart(2, "0")}:${minutes}`,
+        time: hhmm,
         labels: labels.length > 0 ? [labels.join(" ")] : [],
         ...(url !== undefined && { booking_url: url }),
       });
@@ -289,7 +316,13 @@ export async function readPage(
 ): Promise<PageReading> {
   const { text, links } = cleanHtml(html);
   const searchable = decode(text).replace(/\s+/g, " ").toLowerCase();
-  const page: Page = { text: searchable, links, dates: pageDates(searchable, today), today };
+  const page: Page = {
+    text: searchable,
+    links,
+    linksByTime: linksByTime(text, links),
+    dates: pageDates(searchable, today),
+    today,
+  };
   const system = systemPrompt(today);
   const messages: Message[] = [{ role: "user", content: [{ text }] }];
   const usage = { calls: 0, inputTokens: 0, outputTokens: 0 };
