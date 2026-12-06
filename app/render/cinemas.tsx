@@ -26,6 +26,7 @@ import type { PageContext } from "./pages.tsx";
 const MAP = { width: 358, height: 240, pin: 20 };
 /** About a thumbnail's width in site.css, whose grid tracks stretch to fill the row. */
 const POSTER_SIZES = "6rem";
+const POSTER_WIDTHS = [92, 154, 185];
 const NAME_ICON = 24;
 const ENTRY_ICON = 32;
 
@@ -136,7 +137,7 @@ function CinemaEntry({ cinema, films, englishOnly, lang, allStale }: EntryProps)
           {films.map((film) => (
             <li key={film.id}>
               <a class="poster" href={`/film/${film.id}/${query}`} aria-label={film.title}>
-                <Poster film={film} sizes={POSTER_SIZES} load="lazy" />
+                <Poster film={film} sizes={POSTER_SIZES} widths={POSTER_WIDTHS} load="lazy" />
               </a>
             </li>
           ))}

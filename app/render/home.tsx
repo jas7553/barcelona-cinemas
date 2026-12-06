@@ -35,8 +35,6 @@ const SUBMIT = "Show films";
 /** A column's width: must follow .grid's columns, gaps and gutters in site.css. */
 const POSTER_SIZES =
   "(min-width: 74em) 12.8rem, (min-width: 60em) calc(20vw - 2rem), (min-width: 48.5em) calc(25vw - 2.125rem), (min-width: 34em) calc(33.4vw - 1.4rem), calc(50vw - 1.5rem)";
-/** No w780: w500 is slightly under a phone's column at 3×, at a fraction of the bytes. */
-const POSTER_WIDTHS = [185, 342, 500];
 /** The posters a phone shows before scrolling; the first is the LCP. */
 const EAGER_POSTERS = 2;
 
@@ -174,7 +172,7 @@ function FilmCard({ card, lang, load }: CardProps) {
     <li class="card" data-film-card={film.id} data-ids={seenIds(film)}>
       {spaced(
         <div class="poster">
-          <Poster film={film} sizes={POSTER_SIZES} widths={POSTER_WIDTHS} load={load} />
+          <Poster film={film} sizes={POSTER_SIZES} load={load} />
           {/* Shown by the pre-paint script: without JavaScript nothing could keep its state. */}
           <button
             type="button"

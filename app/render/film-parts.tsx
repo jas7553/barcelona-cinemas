@@ -3,8 +3,8 @@ import type { ComponentChild } from "preact";
 import type { Film } from "../shared/listings.ts";
 import { LineIcon } from "./icons.tsx";
 
-/** TMDb's poster widths, at 1× to 3× of the columns they fill. */
-const POSTER_WIDTHS = [185, 342, 500, 780] as const;
+/** Up to w500: slightly under a 3× phone's widest poster, at a fraction of w780's bytes. */
+const POSTER_WIDTHS = [185, 342, 500] as const;
 
 export const nameList = new Intl.ListFormat("en", { type: "conjunction" });
 
@@ -15,7 +15,7 @@ interface PosterProps {
   film: Film;
   /** The `sizes` of the column it fills. */
   sizes: string;
-  /** Fewer widths than TMDb's, where the column never needs the largest. */
+  /** Smaller widths, where the column is narrow. */
   widths?: readonly number[];
   /** "lazy" loads it as it nears the screen; "high" is the page's LCP. */
   load?: PosterLoad;
