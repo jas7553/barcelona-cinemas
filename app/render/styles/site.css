@@ -530,6 +530,7 @@ main h1 {
   border: var(--hairline) solid var(--edge);
   border-radius: var(--radius-poster);
   background: var(--placeholder);
+  box-shadow: var(--lift);
 }
 
 .poster img {

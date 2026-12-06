@@ -49,13 +49,16 @@ const config: Config = {
     ],
     "btw/shorthand-system-colors": true,
     // The shorthand sets font-size; form controls still need `font: inherit`.
-    "declaration-property-value-allowed-list": { font: CSS_WIDE },
+    "declaration-property-value-allowed-list": {
+      font: CSS_WIDE,
+      // The poster's lift is the only shadow.
+      "/^(?:-webkit-)?box-shadow$/i": [...CSS_WIDE, "none", "var(--lift)"],
+    },
 
     // Bans, everywhere including the tokens file.
     "declaration-no-important": true,
     "keyframe-declaration-no-important": true,
     "property-disallowed-list": [
-      "/^(?:-webkit-)?box-shadow$/i",
       "text-shadow",
       "/^(?:-webkit-)?line-clamp$/i",
       "view-transition-name",
