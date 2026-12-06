@@ -1,5 +1,6 @@
 import { checkCls, checkFontSwap } from "./checks/cls.ts";
-import { STUB_URL, expect, test } from "./fixtures.ts";
+import { editPage, shiftAfterLoad } from "./break.ts";
+import { expect, test } from "./fixtures.ts";
 import { PAGES, type PageEntry, awayFrom, prepare, serverFor } from "./pages.ts";
 import { KEY_VIEWPORTS, contextFor } from "./viewports.ts";
 
@@ -39,14 +40,16 @@ for (const entry of FONT_PAGES) {
   }
 }
 
-test.describe("on the stub", () => {
-  test.use({ baseURL: STUB_URL });
-
+test.describe("broken pages", () => {
   test("the CLS check fails on a page that shifts after load", async ({ page }) => {
-    await expect(checkCls(page, "/bad/layout-shift", "/")).rejects.toThrow(/CLS ≥ 0\.02/);
+    await shiftAfterLoad(page, "/");
+    await expect(checkCls(page, "/", "/cinemas/")).rejects.toThrow(/CLS ≥ 0\.02/);
   });
 
   test("the font swap check fails on a page with no webfonts", async ({ page }) => {
+    await editPage(page, "/", (html) =>
+      html.replace(/<link rel="(?:preload|stylesheet)"[^>]*>/g, ""),
+    );
     await expect(checkFontSwap(page, "/", ["Newsreader"])).rejects.toThrow(
       /no webfont was requested[\s\S]*Newsreader never loaded/,
     );
