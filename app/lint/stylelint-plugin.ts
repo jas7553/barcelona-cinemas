@@ -1,4 +1,4 @@
-import type { AtRule, Declaration, Node, Rule as StyleRule } from "postcss";
+import { type AtRule, type Declaration, list, type Node, type Rule as StyleRule } from "postcss";
 import stylelint from "stylelint";
 import type { Rule } from "stylelint";
 
@@ -29,32 +29,6 @@ const {
   utils: { report, ruleMessages },
 } = stylelint;
 
-/** Splits at `separator` outside brackets and quotes. */
-function splitTopLevel(text: string, separator: (char: string) => boolean): string[] {
-  const parts: string[] = [];
-  let depth = 0;
-  let quote = "";
-  let current = "";
-  for (const char of text) {
-    if (quote) {
-      if (char === quote) quote = "";
-    } else if (char === '"' || char === "'") {
-      quote = char;
-    } else if (char === "(" || char === "[") {
-      depth += 1;
-    } else if (char === ")" || char === "]") {
-      depth -= 1;
-    } else if (depth === 0 && separator(char)) {
-      parts.push(current);
-      current = "";
-      continue;
-    }
-    current += char;
-  }
-  parts.push(current);
-  return parts.map((part) => part.trim()).filter(Boolean);
-}
-
 type Parent = Node["parent"];
 const isRule = (node: Parent): node is StyleRule => node?.type === "rule";
 const isAtRule = (node: Parent): node is AtRule => node?.type === "atrule";
@@ -70,7 +44,7 @@ function ancestors(node: Node): (StyleRule | AtRule)[] {
 
 /** The rule's selectors with CSS nesting resolved, e.g. `.a { &:hover, b {} }` → `.a:hover`, `.a b`. */
 function resolvedSelectors(rule: StyleRule): string[] {
-  const own = splitTopLevel(rule.selector, (char) => char === ",");
+  const own = rule.selectors;
   const parent = ancestors(rule).find(isRule);
   if (!parent) return own;
   return resolvedSelectors(parent).flatMap((outer) =>
@@ -145,7 +119,7 @@ const MOTION = /^(?:-webkit-)?(?:transition|animation)(?:-|$)/i;
 function optsIntoMotion(params: string): boolean {
   const query = params.toLowerCase();
   return (
-    splitTopLevel(query, (char) => char === ",").length === 1 &&
+    list.comma(query).length === 1 &&
     !/\b(?:not|or)\b/.test(query) &&
     /\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)/.test(query)
   );
@@ -183,7 +157,7 @@ function varFallbacks(value: string): string[] {
       if (value[end] === ")") depth -= 1;
       end += 1;
     }
-    const [, ...rest] = splitTopLevel(value.slice(start, end - 1), (char) => char === ",");
+    const [, ...rest] = list.comma(value.slice(start, end - 1));
     if (rest.length) fallbacks.push(rest.join(","));
   }
   return fallbacks;
