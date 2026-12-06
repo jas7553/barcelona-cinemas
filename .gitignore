@@ -12,7 +12,6 @@ node_modules/
 
 # AWS SAM
 .aws-sam/
-samconfig.toml
 
 # Lambda manual build artifacts (superseded by SAM)
 

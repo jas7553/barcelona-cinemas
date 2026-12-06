@@ -64,7 +64,11 @@ The pre-commit hooks run `npm run check` and cfn-lint from `.venv`: `python3 -m 
 
 ## Deployment
 
-The owner runs `./deploy.sh` (`./deploy.sh --guided` the first time). It needs AWS credentials, SAM, Node after `npm ci`, and Python 3.11 or later (it reads `samconfig.toml`). The sources' secrets and the TMDb key are in SSM Parameter Store under `/barcelona-movie-db/`. The script:
+Merging to `main` deploys: after CI's checks pass, the `deploy` job runs `.github/workflows/deploy.yml`, which runs `./deploy.sh` and then smoke-checks the live pages. "Run workflow" on the Deploy workflow deploys any branch or commit by hand. Deploys queue; one never cancels another.
+
+One-time GitHub setup: an environment named `production`, limited to the `main` branch, with the variable `AWS_DEPLOY_ROLE_ARN` (the role from `infra/deploy-role.yaml`) and the secret `NOTIFICATION_EMAIL`.
+
+`./deploy.sh` still runs locally: for a first deploy (the stack doesn't need to exist), and to roll back to the `pre-redesign` tag, which has no workflow. It needs AWS credentials, SAM, Node after `npm ci`, Python 3.11 or later (it reads `samconfig.toml`), and `NOTIFICATION_EMAIL` in the environment or as a `NOTIFICATION_EMAIL=` line in `.env`. `samconfig.toml` is committed and holds no secrets; the sources' secrets and the TMDb key are in SSM Parameter Store under `/barcelona-movie-db/`. The script:
 
 - validates `template.yaml`, builds the assets and the error page, and packages both Lambdas;
 - uploads the hashed assets and error page to the site bucket, never deleting old assets;

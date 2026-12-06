@@ -5,10 +5,10 @@ on:
     branches: [main]
   pull_request:
 
-# Cancel superseded runs on the same ref.
+# Cancel superseded PR runs. Never cancel a run on main: it may be deploying.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   app:
@@ -73,3 +73,13 @@ jobs:
           name: app-playwright-report
           path: app/e2e/playwright-report/
           retention-days: 7
+
+  deploy:
+    name: Deploy
+    needs: [app, app-e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      id-token: write
+      contents: read
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

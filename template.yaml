@@ -8,8 +8,8 @@ Parameters:
     Type: String
     Description: >
       Email address subscribed to pipeline failure alerts. No default on
-      purpose — set it in samconfig.toml parameter_overrides (gitignored)
-      so the address is never committed.
+      purpose — deploy.sh passes it from NOTIFICATION_EMAIL (.env locally,
+      a GitHub secret in CI) so the address is never committed.
 
 Globals:
   Function:
