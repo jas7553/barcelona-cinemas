@@ -177,6 +177,23 @@ describe("preferOwnSource", () => {
     expect(preferOwnSource([...sensacine, ...own], registry)).toEqual(own);
   });
 
+  // Seat 223415 is in Verdi Park's Sala C; SensaCine and the English feed list it under Verdi.
+  it("drops another source's copy of a booking link the own source lists at another cinema", () => {
+    const seat = "https://verdibcn.admit-one.eu/seats/223415";
+    const own = [at("VP", "11:30", [VERDI], { booking_url: `${seat}/` })];
+    const others = [
+      at("Verdi", "11:30", [SENSACINE], { booking_url: seat }),
+      at("Verdi", "11:30", [SENSACINE, "english_cinema_bcn"], { booking_url: seat }),
+    ];
+    expect(preferOwnSource([...others, ...own], registry)).toEqual(own);
+  });
+
+  it("drops a copy of a booking link an own source lists for another film", () => {
+    const seat = "https://verdibcn.admit-one.eu/seats/221675";
+    const listed = [at("Verdi", "20:15", [SENSACINE], { booking_url: seat })];
+    expect(preferOwnSource(listed, registry, new Set([seat]))).toEqual([]);
+  });
+
   it("keeps SensaCine's showings at a time the own source lists nothing", () => {
     const listed = [at("Aribau", "21:00", [MOOBY]), at("Aribau", "18:00", [SENSACINE], dub)];
     expect(preferOwnSource(listed, registry)).toEqual(listed);

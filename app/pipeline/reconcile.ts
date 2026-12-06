@@ -170,25 +170,52 @@ export function dedupShowings(
 const OWN_SOURCE: Partial<Record<Cinema["chain"], string>> = { Mooby: "secondary", Verdi: "verdi" };
 const SENSACINE = "sensacine";
 
+type Listed = Pick<ScrapedShowing, "cinema" | "starts_at" | "sources" | "booking_url">;
+type Chains = ReadonlyMap<string, Pick<Cinema, "chain">>;
+
+const bookingLink = (showing: Listed) => showing.booking_url?.replace(/\/$/, "");
+
+function ownListed<S extends Listed>(showings: readonly S[], cinemas: Chains): S[] {
+  return showings.filter((showing) => {
+    const chain = cinemas.get(showing.cinema)?.chain;
+    const source = chain === undefined ? undefined : OWN_SOURCE[chain];
+    return source !== undefined && showing.sources?.includes(source) === true;
+  });
+}
+
+/** The booking links the cinemas' own sources list. */
+export function ownBookingLinks(showings: readonly Listed[], cinemas: Chains): Set<string> {
+  return new Set(ownListed(showings, cinemas).flatMap((showing) => bookingLink(showing) ?? []));
+}
+
 /**
  * One film's showings, those only SensaCine listed dropped at a cinema and start the cinema's own
  * source lists the film at: the two can disagree on the version (SensaCine files some of Mooby's
  * VOSE showings under `dubbed`), and the cinema's own word wins. Where the own source lists nothing
- * at that time, or has no showings this run, SensaCine's stand.
+ * at that time, or has no showings this run, SensaCine's stand. Another source's copy of a booking
+ * link in `ownLinks` is dropped too: the other sources file some sessions under the wrong cinema
+ * (Verdi Park's under Verdi) or under another title, which never merges with the own source's.
  */
-export function preferOwnSource<S extends Pick<ScrapedShowing, "cinema" | "starts_at" | "sources">>(
+export function preferOwnSource<S extends Listed>(
   showings: readonly S[],
-  cinemas: ReadonlyMap<string, Pick<Cinema, "chain">>,
+  cinemas: Chains,
+  ownLinks: ReadonlySet<string> = ownBookingLinks(showings, cinemas),
 ): S[] {
   const at = (showing: S) => `${showing.cinema} ${showing.starts_at}`;
-  const ownListed = new Set(
-    showings.flatMap((showing) => {
-      const chain = cinemas.get(showing.cinema)?.chain;
-      const own = chain === undefined ? undefined : OWN_SOURCE[chain];
-      return own !== undefined && showing.sources?.includes(own) === true ? [at(showing)] : [];
-    }),
-  );
+  const own = new Set(ownListed(showings, cinemas));
+  const ownAt = new Set([...own].map(at));
   const sensacineOnly = ({ sources = [] }: S) =>
     sources.length > 0 && sources.every((source) => source === SENSACINE);
-  return showings.filter((showing) => !(sensacineOnly(showing) && ownListed.has(at(showing))));
+  const twin = (showing: S) => {
+    const link = bookingLink(showing);
+    return (
+      !own.has(showing) &&
+      (showing.sources?.length ?? 0) > 0 &&
+      link !== undefined &&
+      ownLinks.has(link)
+    );
+  };
+  return showings.filter(
+    (showing) => !(sensacineOnly(showing) && ownAt.has(at(showing))) && !twin(showing),
+  );
 }
