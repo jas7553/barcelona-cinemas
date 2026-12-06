@@ -8,11 +8,11 @@ import type { Film } from "../shared/listings.ts";
 import { SEEN_SCRIPT } from "../shared/seen.ts";
 import { parseHomeQuery } from "./home-query.ts";
 import {
+  Credit,
   ExternalLinks,
   Facts,
   Poster,
   type PosterLoad,
-  nameList,
   seenIds,
   spaced,
 } from "./film-parts.tsx";
@@ -204,7 +204,7 @@ function FilmCard({ card, lang, load }: CardProps) {
         ),
         film.directors && (
           <p class="card-meta" data-film-text="">
-            Directed by {nameList.format(film.directors)}
+            <Credit as="Directed by" names={film.directors} />
           </p>
         ),
         <ExternalLinks film={film} />,

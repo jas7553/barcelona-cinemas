@@ -65,7 +65,7 @@ What each page holds. Anything not written here follows the principles above.
 
 **Film page**
 
-- Poster, title, director, rating, runtime, genres, tagline, full synopsis and cast, with Trailer, IMDb and Letterboxd links and a full-width "Seen it?" button.
+- Poster, title, director, rating, runtime, genres, tagline, full synopsis and cast, with Trailer, IMDb and Letterboxd links and, after them, a compact "Seen it?" button that keeps the chamfer.
 - Showtimes: one row per day, with Afternoon, Evening and Late columns (see Data rules); only columns with showings are drawn. Side by side, the first day labels the columns; stacked on a phone, the groups go unlabelled, set apart by a gap, since the times say the time of day. Each showing is one line: cinema icon, time (the booking link) and short cinema name. A cinema's name or icon opens its place page in a maps service, with no external arrow, since every showing has one.
 - "Showing at" cinema filter: all on by default; tap one to see only it; "Show all" resets. Grouped by chain, then alphabetical.
 
@@ -143,9 +143,9 @@ One type scale: base 16px, each step 1.2× the last. Every size on the site is a
 
 | Step | Size | Roles |
 | --- | --- | --- |
-| −1 | 13px | Meta, credits, section labels (caps, slightly tracked) |
-| 0 | 16px | Interface text, links, buttons, showtimes, card taglines |
-| 1 | 19px | Card titles, synopsis and About text, film page tagline, filter sentence |
+| −1 | 13px | Meta, credits, section labels. Labels, and the "Directed by" and "Starring" before names, are in caps, slightly tracked |
+| 0 | 16px | Interface text, links, buttons, showtimes, taglines, the film page synopsis |
+| 1 | 19px | Card titles, About text, filter sentence |
 | 2 | 23px | Logo |
 | 3 | 28px | Lead line (home, About) |
 | 5 | 40px | Page titles (film, About, Privacy) |

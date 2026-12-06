@@ -25,7 +25,7 @@ import type { Updated } from "../domain/updated.ts";
 import type { Film } from "../shared/listings.ts";
 import { cinemaDay } from "../shared/madrid.ts";
 import { SEEN_SCRIPT } from "../shared/seen.ts";
-import { ExternalLinks, Facts, Poster, nameList, seenIds, spaced } from "./film-parts.tsx";
+import { Credit, ExternalLinks, Facts, Poster, seenIds, spaced } from "./film-parts.tsx";
 import { parseHomeQuery } from "./home-query.ts";
 import { CinemaIcon, ExternalIcon, Octagon, SHOWTIME_ICON } from "./icons.tsx";
 import { type Assets, renderDocument } from "./layout.tsx";
@@ -58,7 +58,7 @@ export function filmPage(
           </h1>
           {film.directors && (
             <p class="card-meta" data-film-text="">
-              Directed by {nameList.format(film.directors)}
+              <Credit as="Directed by" names={film.directors} />
             </p>
           )}
           <Facts film={film} />
@@ -75,7 +75,7 @@ export function filmPage(
           )}
           {film.cast && (
             <p class="card-meta" data-film-text="">
-              Starring {nameList.format(film.cast)}
+              <Credit as="Starring" names={film.cast} />
             </p>
           )}
         </div>
