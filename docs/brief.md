@@ -66,7 +66,7 @@ What each page holds. Anything not written here follows the principles above.
 **Film page**
 
 - Poster, title, director, rating, runtime, genres, tagline, full synopsis and cast, with Trailer, IMDb and Letterboxd links and a full-width "Seen it?" button.
-- Showtimes: one row per day, with Afternoon, Evening and Late columns (see Data rules); only columns with showings are drawn. Each showing is one line: cinema icon, time (the booking link) and short cinema name. A cinema's name or icon opens its place page in a maps service, with no external arrow, since every showing has one.
+- Showtimes: one row per day, with Afternoon, Evening and Late columns (see Data rules); only columns with showings are drawn. Side by side, the first day labels the columns; stacked on a phone, the groups go unlabelled, set apart by a gap, since the times say the time of day. Each showing is one line: cinema icon, time (the booking link) and short cinema name. A cinema's name or icon opens its place page in a maps service, with no external arrow, since every showing has one.
 - "Showing at" cinema filter: all on by default; tap one to see only it; "Show all" resets. Grouped by chain, then alphabetical.
 
 **Cinemas page**
@@ -185,8 +185,8 @@ Tuning values, like the rating weight, are set against real listings.
 | --- | --- |
 | What's listed | Everything every cinema has published, from now through its latest listed date: a rolling window, not a fixed week. Listings are refreshed often enough that new days appear soon after a cinema publishes them. |
 | Published through | For each cinema, the last date it has published listings for. Drives the partial-day note and Last chance. |
-| Partly published days | A day that some cinemas haven't published yet gets a quiet note on that day ("More showings to come"), never a page-wide warning. |
-| Language filter | English-language films in their original version (default), or all showings. Every showing is marked as original version or dubbed. Filters showings, then hides films with none left, like the date filter. The film page follows the same choice and says when it's hiding showings, with a link to show them. |
+| Partly published days | The first day that some cinemas haven't published yet gets a quiet note ("More showings may be added"), said once rather than on every such day, and never as a page-wide warning. |
+| Language filter | English-language films in their original version (default), or all showings. Every showing is marked as original version or dubbed. Filters showings, then hides films with none left, like the date filter. The film page follows the same choice. When English hides some showings, the Showtimes header offers English or All, with the count All adds ("All +21"). |
 | Genre filter | All genres (default), or one genre from the film data. Hides films outside it. |
 | Now showing | Every listed film not in Last chance or Starting soon. |
 | Sort: most relevant (default) | A blend of the film-data source's rating (a weighted average: films with few votes are pulled toward the typical score, so new releases still get a fair rating) and its popularity, so a well-rated film nobody's heard of doesn't outrank a big release by default. Weighting to tune against real listings. Ties broken by showing count. |

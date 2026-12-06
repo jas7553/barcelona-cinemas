@@ -7,10 +7,10 @@ import {
   NO_SHOWINGS,
   SEEN_IT,
   SHOWING_AT,
-  SHOWING_EVERY_LANGUAGE,
   SHOW_ALL,
-  SHOW_ENGLISH,
-  SHOW_HIDDEN,
+  ENGLISH,
+  LANGUAGE,
+  allLanguages,
   dayLabel,
   hidingNote,
   showingName,
@@ -158,27 +158,38 @@ function Showtimes({ film, view, englishHides, empty, today }: ShowtimesProps) {
   const hidden = view.hiddenByLanguage;
   return (
     <section class="showtimes" aria-labelledby="showtimes">
-      <h2 class="label" id="showtimes">
-        Showtimes
-      </h2>
-      {hidden > 0 && (
-        <p class="film-note">
-          {hidingNote(hidden)} <a href={`/film/${film.id}/?lang=all`}>{SHOW_HIDDEN}</a>
-        </p>
-      )}
-      {hidden === 0 && englishHides > 0 && (
-        <p class="film-note">
-          {SHOWING_EVERY_LANGUAGE} <a href={`/film/${film.id}/`}>{SHOW_ENGLISH}</a>
-        </p>
-      )}
-      {view.days.length === 0 && hidden === 0 && <p class="film-note">{empty}</p>}
+      <div class="showtimes-head">
+        <h2 class="label" id="showtimes">
+          Showtimes
+        </h2>
+        {englishHides > 0 && (
+          <nav aria-label={LANGUAGE}>
+            <ul class="links">
+              <li>
+                <a href={`/film/${film.id}/`} aria-current={hidden > 0 ? "page" : undefined}>
+                  {ENGLISH}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`/film/${film.id}/?lang=all`}
+                  aria-current={hidden === 0 ? "page" : undefined}
+                >
+                  {allLanguages(englishHides)}
+                </a>
+              </li>
+            </ul>
+          </nav>
+        )}
+      </div>
+      {view.days.length === 0 && <p class="film-note">{hidden > 0 ? hidingNote(hidden) : empty}</p>}
       {view.days.map((row) => {
         const day = dayLabel(row.day, today);
         return (
           <div key={row.day} class="film-day" data-film-day={row.day}>
             <div class="film-day-head">
               <h3 class="film-day-name">{day}</h3>
-              {row.partlyPublished && <p class="quiet">{MORE_SHOWINGS}</p>}
+              {row.partlyPublished && <p class="quiet film-day-more">{MORE_SHOWINGS}</p>}
             </div>
             <div class="film-columns">
               {view.columns.map((column) => (
