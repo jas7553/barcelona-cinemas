@@ -6,14 +6,10 @@ AGENTS.md
 CLAUDE.md
 BACKLOG.md
 .DS_Store
-.venv
-venv/
 node_modules/
 
 # AWS SAM
 .aws-sam/
-
-# Lambda manual build artifacts (superseded by SAM)
 
 # Git worktrees
 .worktrees/
@@ -34,6 +30,3 @@ shots/
 
 # Built site (npm run build)
 dist/
-
-# Model responses from npm run evals:llm-parse
-.cache/

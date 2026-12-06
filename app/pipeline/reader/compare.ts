@@ -2,7 +2,7 @@
 import { foldTitle } from "../reconcile.ts";
 import type { ScrapedFilm } from "../types.ts";
 
-export interface Showing {
+interface Showing {
   cinema: string;
   starts_at: string;
   version: string;

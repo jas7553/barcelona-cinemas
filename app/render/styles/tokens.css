@@ -54,8 +54,6 @@
   --gutter: var(--space-6);
   /* What a 44px target needs beyond one line of its text. */
   --target-reach: calc(2.75rem - 1lh);
-  /* Half of it: a line of text padded to sit level with a 44px target's. */
-  --target-pad: calc((2.75rem - 1lh) / 2);
 
   /* A button's corner cut, and the cut one hairline in: (2 − √2) × the hairline less, so the
      diagonal edges are a hairline wide too. */
