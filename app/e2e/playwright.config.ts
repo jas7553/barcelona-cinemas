@@ -7,9 +7,7 @@ import { MADRID_TZ } from "../shared/madrid.ts";
  * The port in `name`, or a free one. Workers load this file again, so the pick
  * goes back into the environment they inherit.
  */
-function port(
-  name: "E2E_PORT" | "E2E_STUB_PORT" | "E2E_LATE_NIGHT_PORT" | "E2E_ALL_STALE_PORT",
-): number {
+function port(name: "E2E_PORT" | "E2E_LATE_NIGHT_PORT" | "E2E_ALL_STALE_PORT"): number {
   const fromEnv = process.env[name];
   const chosen =
     fromEnv ??
@@ -27,7 +25,6 @@ function port(
 
 const PORT = port("E2E_PORT");
 const BASE_URL = `http://127.0.0.1:${PORT}`;
-const STUB_PORT = port("E2E_STUB_PORT");
 const LATE_NIGHT_PORT = port("E2E_LATE_NIGHT_PORT");
 const ALL_STALE_PORT = port("E2E_ALL_STALE_PORT");
 /** The same site with its clock stopped, or its data stale (pages.ts: `server`). */
@@ -104,13 +101,6 @@ export default defineConfig({
       cwd: path.join(import.meta.dirname, "../.."),
       url: `http://127.0.0.1:${ALL_STALE_PORT}`,
       env: { E2E_PORT: String(ALL_STALE_PORT) },
-      reuseExistingServer: false,
-      stdout: "ignore",
-    },
-    {
-      command: "npx tsx stub-server.ts",
-      url: `http://127.0.0.1:${STUB_PORT}`,
-      env: { E2E_STUB_PORT: String(STUB_PORT) },
       reuseExistingServer: false,
       stdout: "ignore",
     },

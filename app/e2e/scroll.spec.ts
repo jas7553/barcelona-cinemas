@@ -1,5 +1,6 @@
 import { checkScrollRestore } from "./checks/scroll-restore.ts";
-import { STUB_URL, WEBKIT, expect, test } from "./fixtures.ts";
+import { shiftAfterLoad } from "./break.ts";
+import { WEBKIT, expect, test } from "./fixtures.ts";
 import { PAGES, awayFrom, prepare, serverFor } from "./pages.ts";
 import { KEY_VIEWPORTS, contextFor } from "./viewports.ts";
 
@@ -16,12 +17,7 @@ for (const entry of PAGES) {
   }
 }
 
-test.describe("on the stub", () => {
-  test.use({ baseURL: STUB_URL });
-
-  test("the scroll check fails on a page that shifts after load", async ({ page }) => {
-    await expect(checkScrollRestore(page, "/bad/layout-shift", "/")).rejects.toThrow(
-      /heading \d+ at/,
-    );
-  });
+test("the scroll check fails on a page that shifts after load", WEBKIT, async ({ page }) => {
+  await shiftAfterLoad(page, "/");
+  await expect(checkScrollRestore(page, "/", "/cinemas/")).rejects.toThrow(/heading \d+ at/);
 });
