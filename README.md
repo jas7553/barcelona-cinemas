@@ -68,7 +68,7 @@ Merging to `main` deploys: after CI's checks pass, the `deploy` job runs `.githu
 
 One-time GitHub setup: an environment named `production`, limited to the `main` branch, with the variable `AWS_DEPLOY_ROLE_ARN` (the role from `infra/deploy-role.yaml`) and the secret `NOTIFICATION_EMAIL`.
 
-`./deploy.sh` still runs locally: for a first deploy (the stack doesn't need to exist), and to roll back to the `pre-redesign` tag, which has no workflow. It needs AWS credentials, SAM, Node after `npm ci`, Python 3.11 or later (it reads `samconfig.toml`), and `NOTIFICATION_EMAIL` in the environment or as a `NOTIFICATION_EMAIL=` line in `.env`. `samconfig.toml` is committed and holds no secrets; the sources' secrets and the TMDb key are in SSM Parameter Store under `/barcelona-movie-db/`. The script:
+`./deploy.sh` still runs locally: for a first deploy (the stack doesn't need to exist), to roll back to the `pre-redesign` tag, which has no workflow, and for the next deploy after either. The deploy role can only change app roles that carry its permissions boundary, and a local run is what puts the boundary on roles created without it. It needs AWS credentials, SAM, Node after `npm ci`, Python 3.11 or later (it reads `samconfig.toml`), and `NOTIFICATION_EMAIL` in the environment or as a `NOTIFICATION_EMAIL=` line in `.env`. `samconfig.toml` is committed and holds no secrets; the sources' secrets and the TMDb key are in SSM Parameter Store under `/barcelona-movie-db/`. The script:
 
 - validates `template.yaml`, builds the assets and the error page, and packages both Lambdas;
 - uploads the hashed assets and error page to the site bucket, never deleting old assets;
@@ -91,4 +91,4 @@ aws cloudformation deploy --region eu-central-1 \
 
 The role is named after the stack. Put its `DeployRoleArn` output in a variable named `AWS_DEPLOY_ROLE_ARN` in the repository's `production` environment.
 
-Deploy this stack before the app stack: `template.yaml` refers to the permissions boundary it creates.
+Deploy this stack before the app stack: `template.yaml` refers to the permissions boundary it creates. When the app needs a new permission, add it to the boundary too and redeploy this stack first.
