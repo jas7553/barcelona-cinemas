@@ -64,7 +64,7 @@ The pre-commit hooks run `npm run check` and cfn-lint from `.venv`: `python3 -m 
 
 ## Deployment
 
-Merging to `main` deploys: after CI's checks pass, the `deploy` job runs `.github/workflows/deploy.yml`, which runs `./deploy.sh` and then smoke-checks the live pages. "Run workflow" on the Deploy workflow deploys any branch or commit by hand. Deploys queue; one never cancels another.
+Merging to `main` deploys: after CI's checks pass, the `deploy` job runs `.github/workflows/deploy.yml`, which runs `./deploy.sh` and then smoke-checks the live pages. "Run workflow" on the Deploy workflow redeploys `main` by hand; the `production` environment refuses other branches and tags. Deploys queue; one never cancels another.
 
 One-time GitHub setup: an environment named `production`, limited to the `main` branch, with the variable `AWS_DEPLOY_ROLE_ARN` (the role from `infra/deploy-role.yaml`) and the secret `NOTIFICATION_EMAIL`.
 
