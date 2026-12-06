@@ -63,8 +63,7 @@ jobs:
       - name: Run e2e
         run: |
           npm run build
-          npx playwright test -c app/e2e/playwright.config.ts --project=webkit zz-repro --reporter=list --retries=0 2>&1 | grep -E 'DIAG|passed|failed' || true
-          npx playwright test -c app/e2e/playwright.config.ts --project=webkit scroll.spec.ts -g 'home/genre at 1440' --repeat-each=40 --retries=0 --reporter=line 2>&1 | grep -E 'scrollY|heading .* at|passed|failed' || true
+          npx playwright test -c app/e2e/playwright.config.ts --project=webkit --project=chromium zz-repro --reporter=list --retries=0 2>&1 | grep -E 'DIAG|WRAP|passed|failed|Error' || true
 
       - name: Budgets
         run: npm run budgets
