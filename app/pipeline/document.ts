@@ -6,7 +6,7 @@ import type { z } from "zod";
 import { Film, Listings, type Cinema, type Showing } from "../shared/listings.ts";
 import { addDays, cinemaDay } from "../shared/madrid.ts";
 import { filmId, shortHash } from "./film-id.ts";
-import { preferOwnSource } from "./reconcile.ts";
+import { ownBookingLinks, preferOwnSource } from "./reconcile.ts";
 import type { CinemaRegistry } from "./registry.ts";
 import type { EnrichedFilm } from "./tmdb.ts";
 import type { ScrapedShowing } from "./types.ts";
@@ -183,11 +183,17 @@ function groupFilms(films: readonly DocumentFilm[], window: Window): Group[] {
     group.listed.push(...film.showings.map((s) => ({ ...s, ...(lang && { film_lang: lang }) })));
     groups.set(key, group);
   }
+  const ownLinks = ownBookingLinks(
+    films.flatMap((film) => film.showings),
+    window.cinemas,
+  );
   return [...groups.entries()]
     .sort(([a], [b]) => byString(a, b))
     .flatMap(([, { listed, ...group }]) => {
       const showings = dedupe(
-        preferOwnSource(listed, window.cinemas).flatMap((s) => toShowing(s, window) ?? []),
+        preferOwnSource(listed, window.cinemas, ownLinks).flatMap(
+          (s) => toShowing(s, window) ?? [],
+        ),
       );
       return showings.length > 0
         ? [{ ...group, titles: group.titles.sort(byString), showings }]
