@@ -17,6 +17,8 @@ jobs:
       group: deploy-production
       cancel-in-progress: false
     timeout-minutes: 20
+    env:
+      SAM_CLI_TELEMETRY: "0"
     steps:
       - uses: actions/checkout@v7
 
