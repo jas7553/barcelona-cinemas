@@ -109,6 +109,9 @@ Resources:
       Handler: handler.handler
       CodeUri: ./
       Description: Barcelona This Week — refresh, writes the v2 listings document
+      # Created by infra/deploy-role.yaml, which can only create roles that
+      # carry it. The schedules' roles carry it too.
+      PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/${AWS::StackName}-boundary"
       LoggingConfig:
         LogGroup: !Ref RefreshFunctionLogGroup
       # Collection with a provider's retry takes up to ~2 min and capped
@@ -210,6 +213,7 @@ Resources:
             RetryPolicy:
               MaximumRetryAttempts: 0
             State: ENABLED
+            PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/${AWS::StackName}-boundary"
 
   # ── TypeScript render Lambda (every HTML page) ────────────────────────────
 
@@ -239,6 +243,9 @@ Resources:
       Handler: handler.handler
       CodeUri: ./
       Description: Barcelona This Week — renders the site's pages
+      # Created by infra/deploy-role.yaml, which can only create roles that
+      # carry it. The schedules' roles carry it too.
+      PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/${AWS::StackName}-boundary"
       LoggingConfig:
         LogGroup: !Ref RenderFunctionLogGroup
       MemorySize: 1024
@@ -277,6 +284,7 @@ Resources:
             RetryPolicy:
               MaximumRetryAttempts: 0
             State: ENABLED
+            PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/${AWS::StackName}-boundary"
 
   # Function URLs created since October 2025 need both actions granted. The
   # SourceArn ties both to this distribution.
@@ -652,6 +660,11 @@ Resources:
   CloudFrontDistribution:
     Type: AWS::CloudFront::Distribution
     Properties:
+      # The deploy role (infra/deploy-role.yaml) can only touch distributions
+      # with this tag.
+      Tags:
+        - Key: project
+          Value: barcelona
       DistributionConfig:
         Enabled: true
         Comment: !Sub "${AWS::StackName} — rendered pages, static assets"

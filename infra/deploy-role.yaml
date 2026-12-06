@@ -22,7 +22,64 @@ Parameters:
       The app stack, as stack_name in samconfig.toml. Its resources are named
       after it, and s3_prefix matches it.
 
+  ProjectTag:
+    Type: String
+    Default: barcelona
+    Description: The project tag template.yaml puts on the CloudFront distribution
+
 Resources:
+
+  # The ceiling on every role the app stack creates. template.yaml names it
+  # as ${AWS::StackName}-boundary on its functions and schedules.
+  AppBoundary:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: !Sub "${AppStackName}-boundary"
+      Description: !Sub "Permissions boundary for the roles in ${AppStackName}"
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: FunctionLogs
+            Effect: Allow
+            Action:
+              - logs:CreateLogGroup
+              - logs:CreateLogStream
+              - logs:PutLogEvents
+            Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AppStackName}-*"
+          - Sid: AppBuckets
+            Effect: Allow
+            Action:
+              - s3:GetObject
+              - s3:ListBucket
+              - s3:PutObject
+            Resource:
+              - !Sub "arn:aws:s3:::${AppStackName}-*"
+              - !Sub "arn:aws:s3:::${AppStackName}-*/*"
+          - Sid: AppParameters
+            Effect: Allow
+            Action: ssm:GetParameters
+            Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/*"
+          - Sid: DecryptThroughSsm
+            Effect: Allow
+            Action: kms:Decrypt
+            Resource: '*'
+            Condition:
+              StringEquals:
+                kms:ViaService: !Sub "ssm.${AWS::Region}.amazonaws.com"
+          # The inference profile and the models it routes to, in any Region.
+          - Sid: ReaderModel
+            Effect: Allow
+            Action: bedrock:InvokeModel
+            Resource:
+              - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*"
+              - "arn:aws:bedrock:*::foundation-model/*"
+          # The schedules' roles.
+          - Sid: InvokeAppFunctions
+            Effect: Allow
+            Action: lambda:InvokeFunction
+            Resource:
+              - !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${AppStackName}-*"
+              - !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${AppStackName}-*:*"
 
   DeployRole:
     Type: AWS::IAM::Role
@@ -178,19 +235,16 @@ Resources:
 
               # ── IAM: the function and schedule roles SAM generates ──────────
 
-              # Without a permissions boundary, a role this one creates could
-              # hold more than this one; the app stack sets none.
               - Sid: AppRoles
                 Effect: Allow
                 Action:
-                  - iam:CreateRole
                   - iam:DeleteRole
                   - iam:DeleteRolePolicy
+                  - iam:DetachRolePolicy
                   - iam:GetRole
                   - iam:GetRolePolicy
                   - iam:ListAttachedRolePolicies
                   - iam:ListRolePolicies
-                  - iam:PutRolePolicy
                   - iam:TagRole
                   - iam:UntagRole
                   - iam:UpdateAssumeRolePolicy
@@ -198,16 +252,29 @@ Resources:
                   - iam:UpdateRoleDescription
                 Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/${AppStackName}-*"
 
+              # Every role this one creates or grants to carries AppBoundary,
+              # so a deploy can't mint a role that holds more than the app needs.
+              - Sid: AppRolesBounded
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:PutRolePermissionsBoundary
+                  - iam:PutRolePolicy
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/${AppStackName}-*"
+                Condition:
+                  StringEquals:
+                    iam:PermissionsBoundary: !Ref AppBoundary
+
               # The one managed policy SAM attaches to function roles.
               - Sid: AppRolesManagedPolicy
                 Effect: Allow
-                Action:
-                  - iam:AttachRolePolicy
-                  - iam:DetachRolePolicy
+                Action: iam:AttachRolePolicy
                 Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/${AppStackName}-*"
                 Condition:
                   ArnEquals:
                     iam:PolicyARN: arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+                  StringEquals:
+                    iam:PermissionsBoundary: !Ref AppBoundary
 
               - Sid: PassAppRoles
                 Effect: Allow
@@ -303,29 +370,38 @@ Resources:
 
               # ── CloudFront ──────────────────────────────────────────────────
 
-              # CloudFront picks the IDs, and the distribution carries no
-              # stack-name tag, so these are scoped to the account only.
-              - Sid: AppCloudFront
+              # CloudFront picks the IDs, so the app's distribution is told apart
+              # by the project tag template.yaml gives it. IfExists lets a create,
+              # which has no resource yet, through.
+              - Sid: AppDistribution
                 Effect: Allow
                 Action:
                   - cloudfront:CreateDistribution
-                  - cloudfront:CreateOriginAccessControl
-                  - cloudfront:CreateResponseHeadersPolicy
                   - cloudfront:DeleteDistribution
-                  - cloudfront:DeleteOriginAccessControl
-                  - cloudfront:DeleteResponseHeadersPolicy
                   - cloudfront:GetDistribution
                   - cloudfront:GetDistributionConfig
-                  - cloudfront:GetOriginAccessControl
-                  - cloudfront:GetResponseHeadersPolicy
                   - cloudfront:ListTagsForResource
                   - cloudfront:TagResource
                   - cloudfront:UntagResource
                   - cloudfront:UpdateDistribution
+                Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
+                Condition:
+                  StringEqualsIfExists:
+                    aws:ResourceTag/project: !Ref ProjectTag
+
+              # Neither takes tags, so these are scoped to the account only.
+              - Sid: AppCloudFrontPolicies
+                Effect: Allow
+                Action:
+                  - cloudfront:CreateOriginAccessControl
+                  - cloudfront:CreateResponseHeadersPolicy
+                  - cloudfront:DeleteOriginAccessControl
+                  - cloudfront:DeleteResponseHeadersPolicy
+                  - cloudfront:GetOriginAccessControl
+                  - cloudfront:GetResponseHeadersPolicy
                   - cloudfront:UpdateOriginAccessControl
                   - cloudfront:UpdateResponseHeadersPolicy
                 Resource:
-                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
                   - !Sub "arn:aws:cloudfront::${AWS::AccountId}:origin-access-control/*"
                   - !Sub "arn:aws:cloudfront::${AWS::AccountId}:response-headers-policy/*"
 
