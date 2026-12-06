@@ -147,7 +147,7 @@ One type scale: base 16px, each step 1.2× the last. Every size on the site is a
 | 0 | 16px | Interface text, links, buttons, showtimes, taglines, the film page synopsis |
 | 1 | 19px | Card titles, About text, filter sentence |
 | 2 | 23px | Logo |
-| 3 | 28px | Lead line (home, About) |
+| 3 | 28px | Lead line (home, About); the film title when the film page stacks |
 | 5 | 40px | Page titles (film, About, Privacy) |
 
 Newsreader sets the film's own words: titles, taglines (italic), synopses. Schibsted Grotesk sets everything the site says itself. Long text gets generous line spacing (about 1.6).
@@ -158,7 +158,7 @@ Fonts are served by the site itself, with no third-party requests. Text appears 
 
 - One centered content column with a maximum width, set by the content: wide enough for five posters at a comfortable size, narrow enough that synopses keep a readable line length (about 60–75 characters). On a large monitor the margins grow; the posters don't.
 - Home grid: as many columns as fit with posters at least about 180px wide, up to five. That's 2 on a phone, 4 on an iPad in portrait, and 5 from iPad landscape up. Rows sit further apart than columns, so each poster and its details read as one unit.
-- Film page: a narrow poster column beside the main column only when the main column still gets about 600px (enough for a readable synopsis and three showtime columns). Otherwise it stacks, as on a phone.
+- Film page: a narrow poster column beside the main column only when the main column still gets about 600px (enough for a readable synopsis and three showtime columns). Otherwise it stacks, as on a phone, but a smaller poster stays beside the title, credits, facts and tagline so they fit the first screen; the synopsis, cast, links and showtimes run full width below.
 - Posters: 2:3, slightly rounded, hairline edge, no shadow, space reserved before load.
 - Tap targets: meet Apple's HIG minimum (44pt).
 

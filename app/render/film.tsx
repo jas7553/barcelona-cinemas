@@ -32,7 +32,7 @@ import { type Assets, renderDocument } from "./layout.tsx";
 import { HOME_LINK, type PageContext } from "./pages.tsx";
 
 /** The poster's widths in site.css: the side column's on a wide page, else at most 12rem. */
-const POSTER_SIZES = "(min-width: 58.5em) 15rem, 12rem";
+const POSTER_SIZES = "(min-width: 58.5em) 15rem, min(12rem, 30vw)";
 
 export function filmPage(
   film: Film,
@@ -68,6 +68,8 @@ export function filmPage(
               {film.tagline}
             </p>
           )}
+        </div>
+        <div class="film-about">
           {film.synopsis && (
             <p class="film-synopsis" data-film-text="">
               {film.synopsis}
