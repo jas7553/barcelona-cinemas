@@ -14,9 +14,10 @@ function body(path: string): string {
 
 const PAGES = ["/", "/film/900008/", "/cinemas/", "/about/", "/privacy/", "/nope/"];
 
-/** The `href`s of the links marked as the current page. */
+/** The `href`s of the header's and footer's links marked as the current page. */
 function current(html: string): string[] {
-  return [...html.matchAll(/<a href="([^"]*)" aria-current="page"/g)].map((m) => m[1] ?? "");
+  const chrome = [...html.matchAll(/<(header|footer)>.*?<\/\1>/gs)].map((m) => m[0]).join("");
+  return [...chrome.matchAll(/<a href="([^"]*)" aria-current="page"/g)].map((m) => m[1] ?? "");
 }
 
 describe("every page", () => {

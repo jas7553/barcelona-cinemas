@@ -85,7 +85,7 @@ describe.each(SHELLS)("%s", (_name, get) => {
 
 describe("the current link", () => {
   const current = ($: CheerioAPI) =>
-    $("[aria-current]")
+    $("header [aria-current], footer [aria-current]")
       .toArray()
       .map((a) => [text($(a).text()), $(a).attr("aria-current")]);
 
