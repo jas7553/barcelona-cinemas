@@ -1,7 +1,7 @@
 /** A film's poster, facts and links, as Home's cards and the film page both show them. */
 import type { ComponentChild } from "preact";
 import type { Film } from "../shared/listings.ts";
-import { LineIcon } from "./icons.tsx";
+import { ExternalIcon, LineIcon } from "./icons.tsx";
 
 /** Up to w500: slightly under a 3× phone's widest poster, at a fraction of w780's bytes. */
 const POSTER_WIDTHS = [185, 342, 500] as const;
@@ -98,11 +98,22 @@ export function ExternalLinks({ film, trailer = false }: { film: Film; trailer?:
         youtube && (
           <a href={youtube}>
             <LineIcon name="play" />
-            Trailer ↗
+            Trailer
+            <ExternalIcon />
           </a>
         ),
-        imdb && <a href={imdb}>IMDb ↗</a>,
-        letterboxd && <a href={letterboxd}>Letterboxd ↗</a>,
+        imdb && (
+          <a href={imdb}>
+            IMDb
+            <ExternalIcon />
+          </a>
+        ),
+        letterboxd && (
+          <a href={letterboxd}>
+            Letterboxd
+            <ExternalIcon />
+          </a>
+        ),
       )}
     </p>
   );

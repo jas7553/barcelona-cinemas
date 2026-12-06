@@ -27,7 +27,7 @@ import { cinemaDay } from "../shared/madrid.ts";
 import { SEEN_SCRIPT } from "../shared/seen.ts";
 import { ExternalLinks, Facts, Poster, nameList, seenIds, spaced } from "./film-parts.tsx";
 import { parseHomeQuery } from "./home-query.ts";
-import { CinemaIcon, Octagon, SHOWTIME_ICON } from "./icons.tsx";
+import { CinemaIcon, ExternalIcon, Octagon, SHOWTIME_ICON } from "./icons.tsx";
 import { type Assets, renderDocument } from "./layout.tsx";
 import { HOME_LINK, type PageContext } from "./pages.tsx";
 
@@ -219,7 +219,8 @@ function Showtimes({ film, view, englishHides, empty, today }: ShowtimesProps) {
                             })}
                             data-booking={s.booking ? "" : undefined}
                           >
-                            {spaced(<time datetime={s.time}>{s.time}</time>, !s.booking && "↗")}
+                            <time datetime={s.time}>{s.time}</time>
+                            {!s.booking && <ExternalIcon />}
                           </a>,
                           <a class="showing-place" href={mapsUrl(s.cinema)} data-place="">
                             {s.cinema.short_name}

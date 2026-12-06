@@ -15,6 +15,14 @@ const preactPatterns = [
 ];
 const nodeBuiltins = builtinModules.filter((m) => !m.startsWith("_"));
 
+// A pictograph with no variation selector after it, such as "↗", is drawn as an emoji on iOS.
+const bareEmoji = ["Literal[value", "TemplateElement[value.cooked", "JSXText[value"].map(
+  (node) => ({
+    selector: `${node}=/\\p{Extended_Pictographic}(?![\\uFE0E\\uFE0F])/u]`,
+    message: "iOS draws this as an emoji: use a line icon, or add U+FE0E to keep it text.",
+  }),
+);
+
 export default tseslint.config(
   { ignores: ["app/**/node_modules/"] },
   {
@@ -39,6 +47,11 @@ export default tseslint.config(
       "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
       "no-restricted-imports": ["error", { paths: preactPaths, patterns: preactPatterns }],
     },
+  },
+  {
+    files: ["app/**/*.{ts,tsx}"],
+    ignores: ["app/**/*.test.{ts,tsx}", "app/e2e/**"],
+    rules: { "no-restricted-syntax": ["error", ...bareEmoji] },
   },
   {
     files: ["app/**/*.test.{ts,tsx}", "app/e2e/**"],
@@ -90,6 +103,7 @@ export default tseslint.config(
           selector,
           message: "time is passed in: take `now: Date` as a parameter.",
         })),
+        ...bareEmoji,
       ],
     },
   },

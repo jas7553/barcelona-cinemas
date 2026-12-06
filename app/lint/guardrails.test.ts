@@ -441,6 +441,15 @@ describe("eslint", () => {
     expect(await lint(layer, code)).toContain("no-restricted-syntax");
   });
 
+  it.each([
+    ["render", "a string", 'export const s = "IMDb ↗";\n', ".ts"],
+    ["render", "JSX text", "export const P = () => <p>IMDb ↗</p>;\n", ".tsx"],
+    ["client", "a template", "export const f = (n: number) => `${n} ⭐`;\n", ".ts"],
+    ["domain", "a string", 'export const s = "Last chance ⏳";\n', ".ts"],
+  ])("rejects a bare emoji-default glyph in %s: %s", async (layer, _, code, extension) => {
+    expect(await lint(layer, code, extension)).toContain("no-restricted-syntax");
+  });
+
   it("rejects a jsx-a11y violation in render", async () => {
     expect(
       await lint("render", 'export const Poster = () => <img src="p.jpg" />;\n', ".tsx"),
@@ -465,6 +474,8 @@ describe("eslint", () => {
     ],
     ["Date.now() in pipeline", "pipeline", "export const f = () => Date.now();\n", ".ts"],
     ["preact in render", "render", 'import { h } from "preact";\nexport const f = h;\n', ".ts"],
+    ["a glyph with U+FE0E", "render", 'export const s = "IMDb ↗\uFE0E";\n', ".ts"],
+    ["a bare glyph in a test file", "render", 'export const s = "IMDb ↗";\n', ".test.ts"],
   ])("allows %s", async (_, layer, code, extension) => {
     expect(await lint(layer, code, extension)).toEqual([]);
   });
