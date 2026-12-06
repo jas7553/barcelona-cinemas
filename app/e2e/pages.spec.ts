@@ -45,7 +45,7 @@ for (const entry of PAGES) {
           await softCheck("external links end in ↗", () => checkExternalLinks(page));
           await softCheck("no · or • separators", () => checkNoSeparators(page));
           await softCheck("times are HH:MM", () => checkTimes(page));
-          await softCheck("Page behind, Surface for header and footer", () => checkSurfaces(page));
+          await softCheck("Page behind the page, header and footer", () => checkSurfaces(page));
           await softCheck("Schibsted Grotesk and Newsreader where the brief says", () =>
             checkTypeFamilies(page, entry.serifTitle),
           );
