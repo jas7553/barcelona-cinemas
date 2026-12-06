@@ -7,9 +7,6 @@ import { Octagon } from "./icons.tsx";
 const SITE_NAME = "Barcelona This Week";
 const LOGO_SIZE = 28;
 
-/** Preloaded so they arrive before layout; italic sets only taglines, so it swaps in later. */
-const isPreloaded = (font: string) => !font.includes("italic");
-
 /** The built assets' URLs. */
 export interface Assets {
   script: string;
@@ -20,7 +17,10 @@ export interface Assets {
   /** `/favicon.ico`'s target. */
   favicon: string;
   tmdbLogo: string;
-  /** The stylesheet's web fonts. */
+  /**
+   * The stylesheet's web fonts, preloaded so they arrive before layout. All of them: a fallback
+   * that wraps a line differently (an italic tagline, on Linux) moves a restored scroll position.
+   */
   fonts: string[];
 }
 
@@ -65,7 +65,7 @@ export function renderDocument(shell: PageShell, assets: Assets, main: Component
         {shell.inlineScript === undefined ? null : (
           <script dangerouslySetInnerHTML={{ __html: shell.inlineScript }} />
         )}
-        {assets.fonts.filter(isPreloaded).map((font) => (
+        {assets.fonts.map((font) => (
           <link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
         ))}
         <link rel="stylesheet" href={assets.stylesheet} />

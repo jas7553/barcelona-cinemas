@@ -820,7 +820,7 @@ main h1 {
 
 /* Showtimes: a row per day, its name above its Afternoon, Evening and Late columns. Each showing
    is one line, so the columns sit side by side only where three such lines fit; else they stack,
-   each under its own label, and one with nothing to show isn't drawn. */
+   unlabelled, and one with nothing to show isn't drawn. */
 
 .showtimes {
   container: showtimes / inline-size;
@@ -830,6 +830,33 @@ main h1 {
 .quiet {
   color: var(--muted);
   font-size: var(--step--1);
+}
+
+/* The heading's rule runs under the language choice too. */
+.showtimes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+  border-block-end: var(--hairline) solid var(--rule);
+}
+
+.showtimes-head .label {
+  border: 0;
+}
+
+.showtimes-head .links {
+  font-size: var(--step--1);
+}
+
+.showtimes-head .links a:not([aria-current]) {
+  color: var(--secondary);
+}
+
+/* Said once: only the first day still shown under the cinema filter keeps the note. */
+.film-day:not([hidden]):has(.film-day-more) ~ .film-day .film-day-more {
+  display: none;
 }
 
 .film-note {
@@ -897,8 +924,16 @@ main h1 {
     display: none;
   }
 
+  /* Stacked, the times say their time of day; a gap sets the groups apart instead of a label. */
+  .film-columns {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+  }
+
   .film-column-label {
-    margin-block-start: var(--space-3);
+    display: none;
   }
 }
 

@@ -27,10 +27,6 @@ describe("every page", () => {
     expect(head).toContain(`<link rel="stylesheet" href="${assets.stylesheet}"/>`);
     for (const font of assets.fonts) {
       const preload = `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin="anonymous"/>`;
-      if (font.includes("italic")) {
-        expect(head).not.toContain(preload);
-        continue;
-      }
       expect(head).toContain(preload);
       expect(head.indexOf(preload)).toBeLessThan(head.indexOf(assets.stylesheet));
     }

@@ -12,7 +12,7 @@ export const COLUMN_LABELS: Readonly<Record<Column, string>> = {
 /** After a dubbed showing's cinema name, when every language is shown. */
 export const DUBBED = "dubbed";
 
-/** The note on a day that some cinema with full coverage hasn't published yet (plan §3 #13). */
+/** The note on the first day some cinema with full coverage hasn't published (plan §3 #13). */
 export const MORE_SHOWINGS = "More showings may be added";
 
 /** A film with no showings left in the document, above a link home. */
@@ -27,12 +27,14 @@ export const SEEN_IT = "Seen it?";
 export const SHOWING_AT = "Showing at";
 export const SHOW_ALL = "Show all";
 
-/** The link under the language note, to the same page with `?lang=all`. */
-export const SHOW_HIDDEN = "Show every language";
+/** The language choice in the Showtimes header, drawn when English hides some showings. */
+export const LANGUAGE = "Language";
+export const ENGLISH = "English";
 
-/** Under `?lang=all`, when the English view would hide some showings, and its link back to it. */
-export const SHOWING_EVERY_LANGUAGE = "Showing every language.";
-export const SHOW_ENGLISH = "Show English only";
+/** The choice of every language, with the count of showings English hides. */
+export function allLanguages(hidden: number): string {
+  return `All +${hidden}`;
+}
 
 /** What a time link's name ends with: it opens a booking page, or only the cinema's site. */
 export const BOOKS_ONLINE = "books online";
@@ -69,7 +71,7 @@ export function showingName(showing: ShowingName): string {
   return `${time}, ${cinema}, ${showing.day}, ${link}`;
 }
 
-/** The note when the language choice hides `count` (above zero) showings. */
+/** The note when English hides `count` (above zero) showings and lists none. */
 export function hidingNote(count: number): string {
   return `Hiding ${count} ${count === 1 ? "showing" : "showings"} not in English.`;
 }

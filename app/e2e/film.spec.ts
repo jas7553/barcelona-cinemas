@@ -8,8 +8,8 @@ import {
   SEEN_IT,
   SHOWING_AT,
   SHOW_ALL,
-  SHOW_ENGLISH,
-  SHOW_HIDDEN,
+  ENGLISH,
+  LANGUAGE,
   dayLabel,
   showingName,
 } from "../domain/film/copy.ts";
@@ -254,35 +254,36 @@ test.describe("showtimes (brief, Film page and Data rules)", () => {
     ).toBeVisible();
   });
 
-  test("a partly published day gets the note on that day only (plan §3 #13)", async ({ page }) => {
+  test("the first partly published day gets the note, and no other (plan §3 #13)", async ({
+    page,
+  }) => {
     await page.goto(entry("many-cinemas").path);
     // Maldà, with full coverage, publishes through day 2.
     await expect(day(page, 2)).toBeVisible();
     await expect(day(page, 2)).not.toContainText(MORE_SHOWINGS);
-    await expect(day(page, 3)).toContainText(MORE_SHOWINGS);
-    const outside = await page.evaluate(
-      ([marker, note]) =>
-        [...document.querySelectorAll("body *")].filter(
-          (el) =>
-            el.children.length === 0 && el.textContent.includes(note) && !el.closest(`[${marker}]`),
-        ).length,
-      [FILM_DAY, MORE_SHOWINGS] as const,
-    );
-    expect(outside, "a note outside a day's row").toBe(0);
+    await expect(day(page, 3).getByText(MORE_SHOWINGS)).toBeVisible();
+    // Later days are partly published too; their notes are drawn, then hidden.
+    expect(await page.getByText(MORE_SHOWINGS).count()).toBeGreaterThan(1);
+    await expect(page.getByText(MORE_SHOWINGS).filter({ visible: true })).toHaveCount(1);
   });
 });
 
 test.describe("language (brief, Data rules: the film page follows the choice)", () => {
-  test("says when it hides showings, with a link that shows them", async ({ page }) => {
+  test("the header's choice says what English hides, and shows it", async ({ page }) => {
     await page.goto(entry("hiding-note").path);
     const diagonalMar = "diagonal-mar";
     expect(await visibleShowingCinemas(page)).not.toContain(diagonalMar);
-    const link = page.getByRole("link", { name: SHOW_HIDDEN, exact: true });
-    await expect(link).toHaveAttribute("href", "/film/900008/?lang=all");
-    await link.click();
+    const choice = page.getByRole("navigation", { name: LANGUAGE });
+    await expect(choice.getByRole("link", { name: ENGLISH })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const all = choice.getByRole("link", { name: /^All \+\d+$/ });
+    await expect(all).toHaveAttribute("href", "/film/900008/?lang=all");
+    await all.click();
     await expect(page).toHaveURL(/\/film\/900008\/\?lang=all$/);
     expect(await visibleShowingCinemas(page)).toContain(diagonalMar);
-    await expect(page.getByRole("link", { name: SHOW_HIDDEN, exact: true })).toHaveCount(0);
+    await expect(all).toHaveAttribute("aria-current", "page");
   });
 });
 
@@ -315,14 +316,16 @@ test.describe("language under ?lang=all (brief, Data rules: every showing is mar
     await expect(showing).toContainText(DUBBED);
   });
 
-  test("says it shows every language, with a link back to English only", async ({ page }) => {
+  test("the header's choice leads back to English", async ({ page }) => {
     await page.goto(entry("lang-all").path);
-    const link = page.getByRole("link", { name: SHOW_ENGLISH, exact: true });
+    const link = page
+      .getByRole("navigation", { name: LANGUAGE })
+      .getByRole("link", { name: ENGLISH });
     await expect(link).toHaveAttribute("href", "/film/900001/");
     await link.click();
     await expect(page).toHaveURL(/\/film\/900001\/$/);
     expect(await visibleShowingCinemas(page)).not.toContain("diagonal-mar");
-    await expect(page.getByRole("link", { name: SHOW_ENGLISH, exact: true })).toHaveCount(0);
+    await expect(link).toHaveAttribute("aria-current", "page");
   });
 });
 
