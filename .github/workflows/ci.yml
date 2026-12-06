@@ -41,8 +41,13 @@ jobs:
         run: npm test
 
   app-e2e:
-    name: App E2E (Playwright)
+    name: App E2E (Playwright) ${{ matrix.shard }}/3
     runs-on: ubuntu-latest
+    # Most of the suite's time is fixed settle waits, so shards cut it nearly in thirds.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     # The e2e job's image: browsers and fonts baked in, the Linux that layout
     # and font checks count on. Keep the tag in step with @playwright/test.
     container:
@@ -61,16 +66,17 @@ jobs:
         run: npm ci
 
       - name: Run e2e
-        run: npm run e2e
+        run: npm run e2e -- --shard=${{ matrix.shard }}/3
 
       - name: Budgets
+        if: matrix.shard == 1
         run: npm run budgets
 
       - name: Upload report on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: app-playwright-report
+          name: app-playwright-report-${{ matrix.shard }}
           path: app/e2e/playwright-report/
           retention-days: 7
 
