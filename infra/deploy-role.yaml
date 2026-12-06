@@ -1,19 +1,9 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >
-  Barcelona This Week — the role GitHub Actions assumes through OIDC to run
+  The role GitHub Actions assumes through OIDC to run
   ./deploy.sh. Deployed once by hand; see README.md.
 
 Parameters:
-
-  GitHubRepository:
-    Type: String
-    Default: jas7553/barcelona-cinemas
-    Description: owner/name of the repository whose workflows may assume the role
-
-  GitHubEnvironment:
-    Type: String
-    Default: production
-    Description: The GitHub environment a deploy job must run in
 
   AppStackName:
     Type: String
@@ -21,11 +11,6 @@ Parameters:
     Description: >
       The app stack, as stack_name in samconfig.toml. Its resources are named
       after it, and s3_prefix matches it.
-
-  ProjectTag:
-    Type: String
-    Default: barcelona
-    Description: The project tag template.yaml puts on the CloudFront distribution
 
 Resources:
 
@@ -85,7 +70,7 @@ Resources:
     Type: AWS::IAM::Role
     Properties:
       RoleName: !Ref AWS::StackName
-      Description: !Sub "GitHub Actions deploys of ${AppStackName} from ${GitHubRepository}"
+      Description: !Sub "GitHub Actions deploys of ${AppStackName} from jas7553/barcelona-cinemas"
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
@@ -96,7 +81,7 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubRepository}:environment:${GitHubEnvironment}"
+                token.actions.githubusercontent.com:sub: repo:jas7553/barcelona-cinemas:environment:production
       Policies:
         - PolicyName: deploy
           PolicyDocument:
@@ -387,7 +372,7 @@ Resources:
                 Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
                 Condition:
                   StringEqualsIfExists:
-                    aws:ResourceTag/project: !Ref ProjectTag
+                    aws:ResourceTag/project: barcelona
 
               # Neither takes tags, so these are scoped to the account only.
               - Sid: AppCloudFrontPolicies

@@ -87,4 +87,4 @@ aws cloudformation deploy --region eu-central-1 \
 
 The role is named after the stack. Put its `DeployRoleArn` output in a variable named `AWS_DEPLOY_ROLE_ARN` in the repository's `production` environment.
 
-The stack also creates `barcelona-cinemas-boundary`, the permissions boundary on every role in the app stack: the deploy role can only create or change roles that carry it. Deploy this stack before the app stack, since `template.yaml` refers to the boundary. The role also only touches CloudFront distributions tagged `project=barcelona`, which `template.yaml` sets.
+Deploy this stack before the app stack: `template.yaml` refers to the permissions boundary it creates.

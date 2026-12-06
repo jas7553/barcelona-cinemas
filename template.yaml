@@ -243,8 +243,6 @@ Resources:
       Handler: handler.handler
       CodeUri: ./
       Description: Barcelona This Week — renders the site's pages
-      # Created by infra/deploy-role.yaml, which can only create roles that
-      # carry it. The schedules' roles carry it too.
       PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/${AWS::StackName}-boundary"
       LoggingConfig:
         LogGroup: !Ref RenderFunctionLogGroup
