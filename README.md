@@ -73,3 +73,18 @@ The owner runs `./deploy.sh` (`./deploy.sh --guided` the first time). It needs A
 - warms the renderer, then invokes a refresh and prints the app URL.
 
 There is no CloudFront invalidation: pages are never cached at the edge, and asset names change with their content.
+
+### Deploy role for GitHub Actions
+
+`infra/deploy-role.yaml` is a separate stack: the IAM role a GitHub Actions job assumes through the account's GitHub OIDC provider to run `./deploy.sh`. Only jobs in this repository's `production` environment can assume it, and its permissions cover the app stack and its resources. The owner deploys it once, and again whenever it changes:
+
+```sh
+aws cloudformation deploy --region eu-central-1 \
+  --template-file infra/deploy-role.yaml \
+  --stack-name barcelona-movie-db-deploy-role \
+  --capabilities CAPABILITY_NAMED_IAM
+```
+
+The role is named after the stack. Put its `DeployRoleArn` output in a variable named `AWS_DEPLOY_ROLE_ARN` in the repository's `production` environment.
+
+Deploy this stack before the app stack: `template.yaml` refers to the permissions boundary it creates.

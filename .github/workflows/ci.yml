@@ -32,7 +32,7 @@ jobs:
       - name: cfn-lint
         run: |
           pip install cfn-lint==1.56.1
-          cfn-lint template.yaml
+          cfn-lint template.yaml infra/deploy-role.yaml
 
       - name: Check
         run: npm run check

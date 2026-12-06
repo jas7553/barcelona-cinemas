@@ -3,9 +3,9 @@ repos:
     hooks:
       - id: cfn-lint
         name: cfn-lint
-        entry: .venv/bin/cfn-lint template.yaml
+        entry: .venv/bin/cfn-lint template.yaml infra/deploy-role.yaml
         language: system
-        files: ^template\.yaml$
+        files: ^(template\.yaml|infra/deploy-role\.yaml)$
         pass_filenames: false
 
       - id: app-check
