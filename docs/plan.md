@@ -35,7 +35,7 @@ The result goes to the cache (versioned S3), then `transform.py` publishes `data
 - a CSP headers policy
 - SNS alarms
 
-`deploy.sh` runs six steps, ending with a required forced refresh. You run it; this session's AWS role is read-only. CI covers ruff, mypy, cfn-lint, pytest, tsc, eslint, vitest and Playwright on Linux.
+`deploy.sh` runs six steps, ending with a required forced refresh. A merge to `main` runs it from GitHub Actions (`.github/workflows/deploy.yml`); this session's AWS role is read-only. CI covers ruff, mypy, cfn-lint, pytest, tsc, eslint, vitest and Playwright on Linux.
 
 **Why the old site jumped on Back and reload.** Every page painted HTML from the last refresh (up to 12 hours old), then re-rendered after mount with the live clock (`useNow`) and stored preferences (`usePrefs`). Started showings dropped out, rows regrouped, seen films moved. Safari restored the scroll position before those changes, so content above the viewport changed height. The cause is "render stale on the server, correct in the browser", not Preact. PR #154 removed the other causes (sticky bars, view transitions, `viewport-fit=cover`). The new architecture removes this one.
 
@@ -160,7 +160,9 @@ Each slice is a PR into `redesign`, merged when CI is green. Screenshots come fr
    - refresh duration and provider outcomes in the logs
 7. Watch the next two scheduled refreshes and the alarms. Lambda-IP blocking can only show up here.
 
-**Rollback.** Deploy the `pre-redesign` tag. The old cache key was never written by the new code, so the old pipeline resumes from its own data with no restore. Expect about 10–15 minutes, mostly the CloudFront update.
+**Rollback.** A merge to `main` deploys, so roll back a bad change by reverting it and merging, or by re-running the Deploy job of an earlier CI run on `main` (the `production` environment accepts only `main`, so "Run workflow" can't pick another branch or tag). The `pre-redesign` tag has no workflow: deploy it with a local `./deploy.sh`.
+
+**Rollback to before the redesign.** Deploy the `pre-redesign` tag. That tag doesn't track `samconfig.toml`, and its `deploy.sh` reads `NotificationEmail` from the file's `parameter_overrides`: after checking it out, write one with `git show main:samconfig.toml > samconfig.toml` and add `parameter_overrides = "NotificationEmail=\"<address>\""` under `[default.deploy.parameters]`. The old cache key was never written by the new code, so the old pipeline resumes from its own data with no restore. Expect about 10–15 minutes, mostly the CloudFront update. The tag's template sets no permissions boundary, so the deploy removes it from the app's roles; run the next deploy from `main` locally too, which puts it back, before relying on a merge to deploy.
 
 ## 6. Risks and open questions
 

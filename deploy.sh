@@ -3,9 +3,11 @@
 # listings document if there is none → deploy stack → warm the renderer →
 # refresh listings
 #
-# First deploy:   ./deploy.sh --guided
-# Subsequent:     ./deploy.sh
+# Usage: ./deploy.sh. A merge to main runs it from .github/workflows/deploy.yml.
 #
+# NotificationEmail, the address for the pipeline's failure alerts, is never
+# committed: sam deploy keeps the stack's value unless NOTIFICATION_EMAIL is
+# set, which a first deploy needs.
 # The sources' secrets and the TMDb API key come from AWS Systems Manager
 # Parameter Store, so they are not passed at deploy time.
 #
@@ -15,7 +17,11 @@ set -euo pipefail
 
 STACK=$(python3 -c "import tomllib; d=tomllib.load(open('samconfig.toml','rb')); print(d['default']['deploy']['parameters']['stack_name'])" 2>/dev/null \
   || { echo "ERROR: could not read stack_name from samconfig.toml"; exit 1; })
-GUIDED=${1:-""}
+
+DEPLOY_FLAGS=(--no-fail-on-empty-changeset)
+[ -z "${CI:-}" ] || DEPLOY_FLAGS+=(--no-confirm-changeset)
+[ -z "${NOTIFICATION_EMAIL:-}" ] \
+  || DEPLOY_FLAGS+=(--parameter-overrides "NotificationEmail=\"$NOTIFICATION_EMAIL\"")
 
 AWS_ERROR=$(mktemp)
 trap 'rm -f "$AWS_ERROR"' EXIT
@@ -145,33 +151,7 @@ else
 fi
 
 echo "==> 5/7 SAM deploy"
-# A CLI --parameter-overrides flag REPLACES samconfig.toml's parameter_overrides
-# rather than merging with it, so re-read the saved overrides and pass them on.
-OVERRIDES=()
-while IFS= read -r -d '' token; do
-  OVERRIDES+=("$token")
-done < <(python3 -c "
-import shlex, sys, tomllib
-RETIRED_PARAMETERS = {'ApiOriginVerifyToken', 'CacheTtlHours', 'CloudFrontDistributionId', 'CloudFrontDomainName', 'ScheduleExpression'}
-s = tomllib.load(open('samconfig.toml','rb'))['default']['deploy']['parameters'].get('parameter_overrides','')
-# sam joins the argv tokens and re-splits on whitespace, so values containing
-# spaces (e.g. 'rate(12 hours)') must carry their own quotes.
-# Each token is NUL-terminated (not NUL-joined): bash's 'read -d \"\"' returns
-# nonzero at EOF, so a final token without a trailing NUL would be dropped.
-for tok in shlex.split(s):
-    key, _, value = tok.partition('=')
-    # Parameters the template no longer declares: skip them so a stale
-    # samconfig.toml entry doesn't fail the deploy with an unknown parameter.
-    if key in RETIRED_PARAMETERS:
-        continue
-    sys.stdout.write(f'{key}=\"{value}\"\0')
-")
-
-if [ "$GUIDED" = "--guided" ]; then
-  sam deploy --guided
-else
-  sam deploy --parameter-overrides "${OVERRIDES[@]}"
-fi
+sam deploy "${DEPLOY_FLAGS[@]}"
 
 if [ -z "$BUCKET" ]; then
   BUCKET=$(stack_output FrontendBucketName)

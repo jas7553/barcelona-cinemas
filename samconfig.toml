@@ -1,0 +1,13 @@
+version = 0.1
+
+# Public repo: no secrets here. The stack keeps NotificationEmail; see deploy.sh.
+[default.deploy.parameters]
+stack_name = "barcelona-cinemas"
+resolve_s3 = true
+s3_prefix = "barcelona-cinemas"
+capabilities = "CAPABILITY_IAM"
+tags = "project=\"barcelona\""
+confirm_changeset = true
+
+[default.global.parameters]
+region = "eu-central-1"
