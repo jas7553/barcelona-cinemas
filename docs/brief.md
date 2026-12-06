@@ -118,9 +118,9 @@ Use these values and nothing else; every contrast figure is against WCAG 2.2 AA.
 | Placeholder | #E2E0DA | decorative | Reserved and missing poster space |
 | Page | #F4F3EF | — | Background |
 | Surface | #FFFFFF | — | Header, footer, cards and panels |
-| Accent | #B03C27 | 5.4:1 | Links and the logo |
+| Accent | #B03C27 | 5.4:1 | Showtimes (the booking links) and the logo |
 
-Two families: warm paper (Page, Placeholder, Surface) under one cool slate ink (OKLCH hue 248°, chroma 0.012), so every gray reads as part of one set. Accent is only 2.7:1 against Ink, too close to mark a link by color alone, so links inside running text are underlined.
+Two families: warm paper (Page, Placeholder, Surface) under one cool slate ink (OKLCH hue 248°, chroma 0.012), so every gray reads as part of one set. Accent is kept for what books, so the times stand out on a page of Ink. It is only 2.7:1 against Ink, too close to mark a link by color alone, so links carry an underline, an icon or a place in a nav.
 
 **Cinema chain colors**
 
@@ -171,7 +171,7 @@ Fonts are served by the site itself, with no third-party requests. Text appears 
 
 **Controls**
 
-- Links: Accent, normal case, underlined on hover. Underlined in running text and for times; standalone links (IMDb, Directions) are not.
+- Links: Ink, normal case, underlined on hover. Times are the only Accent links, since they book. A link of words only is underlined in Outline; links with an icon (Trailer, IMDb) and nav links are not. Footer links are Secondary.
 - Buttons: chamfered outline (Outline color), Ink text; hover darkens the outline. Filled Ink only for an "on" state.
 - Home filters are native pickers; the visible part is the underlined word. The film page's cinema filter is a row of toggles with octagon ticks.
 - Motion: the seen toggle's springy press-and-pop sets the tone: quick, small, a slight overshoot, only in direct response to a tap. Off when reduced motion is set.

@@ -1,6 +1,6 @@
 # Barcelona This Week: redesign plan
 
-Nov 23, 2026 · for `docs/brief.md` (the brief) and `docs/mocks/`
+Nov 23, 2026 · for `docs/brief.md` (the brief)
 
 The work happens on the `redesign` branch. Each slice is one PR into `redesign`; the switch-over is a single merge to `main` and an in-place deploy. Where this plan and the brief disagree, the brief wins, except for the decisions recorded in §3, which you made after reviewing the brief. Numbers marked *live* come from production's `data/listings.json` at 2026-11-22 16:00 UTC: 41 films, 20 cinemas, 466 showings.
 
@@ -269,6 +269,8 @@ How each slice is built and reviewed is §8, with the detail in two local skills
 - **Pre-commit running e2e:** too slow; CI runs it.
 
 ## 8. Build loop
+
+The rewrite finished at the cutover (2026-12-04, #201). Its progress logs and mocks are in git history; the decisions still in force are in `CONTEXT.md`.
 
 The work is driven one slice at a time by an orchestrator session using the local `drive-slice` skill (`/drive-slice <n>`). The orchestrator runs on Opus with lean context, and its state lives in `docs/progress.md` (merged slices' logs move to `docs/progress-archive.md`). It plans each slice into tasks and delegates them to subagents at a model and effort suited to the task (table in the skill):
 - **Explore** (Haiku) for mapping code.

@@ -33,19 +33,29 @@ button {
   font: inherit;
 }
 
-/* Links: Accent, underlined on hover; underlined always in running text. Every target is at
-   least 44×44 (Apple HIG) except a link inside a sentence. */
+/* Links: Ink, underlined on hover; Accent is kept for the times, which book. Accent is too close
+   to Ink to mark a link alone, so a link of words only is underlined, and the rest carry an icon
+   or sit in a nav. Every target is at least 44×44 (Apple HIG) except a link inside a sentence. */
 
 a {
-  color: var(--accent);
+  color: var(--ink);
   text-decoration: none;
+  text-decoration-color: var(--outline);
   text-underline-offset: 0.15em;
 }
 
 @media (hover: hover) {
   a:hover {
-    text-decoration: underline;
+    text-decoration-line: underline;
+    text-decoration-color: currentcolor;
   }
+}
+
+.prose p a,
+.home-fix a,
+.film-note a,
+.showtimes p a {
+  text-decoration-line: underline;
 }
 
 a:not(.prose section p a) {
@@ -54,10 +64,6 @@ a:not(.prose section p a) {
   min-block-size: 2.75rem;
   min-inline-size: 2.75rem;
   overflow-wrap: anywhere;
-}
-
-.prose section p a {
-  text-decoration: underline;
 }
 
 :focus-visible {
@@ -143,6 +149,10 @@ body > header .bar {
 /* Tighter so the logo and both links fit one row at a phone's width. */
 body > header .links {
   column-gap: var(--space-2);
+}
+
+body > footer a:not([aria-current]) {
+  color: var(--secondary);
 }
 
 body > footer .bar {
@@ -832,10 +842,6 @@ main h1 {
   color: var(--secondary);
 }
 
-.film-note a {
-  text-decoration: underline;
-}
-
 .film-day {
   padding-block: var(--space-2);
 }
@@ -884,14 +890,11 @@ main h1 {
 
 .showing-time {
   gap: var(--space-1);
+  color: var(--accent);
 }
 
 .showing-time time {
   text-decoration: underline;
-}
-
-.showing-place {
-  color: var(--ink);
 }
 
 @container showtimes (width < 52.5rem) {

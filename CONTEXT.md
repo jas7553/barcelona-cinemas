@@ -47,3 +47,14 @@ The terms the code uses. Rules live in the file named with each term. The spec i
 - **Seen IDs.** Film ids stored on the device under `btw-seen` in `localStorage`. They fade a film and can hide it (`app/shared/seen.ts`, `app/client/seen.ts`).
 - **previous_ids.** Earlier ids of a film whose id changed, such as an unmatched film that TMDb later matched, kept so it stays one film. A film is seen under its id or any previous id. The old film address redirects (301) to the current one (`app/shared/listings.ts`, `app/pipeline/document.ts`, `app/render/router.ts`).
 - **Unknown film address.** A `/film/<id>/` matching no current id or previous id gets a 302 to Home (`app/render/router.ts`).
+
+## Decisions
+
+Choices made during the rewrite (Nov–Dec 2026) that the code doesn't explain, with the option rejected.
+
+- **Unknown film addresses get a 302, not a 301.** Nothing keeps retired ids, and a browser keeps a 301 for good, so a film returning under the same TMDb id would stay unreachable from that bookmark.
+- **Presales after `published_through` are kept.** Dropping them would hide premieres; the days after it count as partly published instead.
+- **Film title.** TMDb's English title, falling back to the listed title for unmatched films. There is no `original_title` field.
+- **Type.** Newsreader is only for the films' own words (titles, taglines, synopses); the site's own pages (About, Privacy, 404, error) are set in Schibsted Grotesk.
+- **Cinemas page.** Every registry cinema keeps an entry, even with nothing listed. The map is one static image, not interactive; the name list does the jumping.
+- **LCP target.** About 2 s on mobile (the brief's figure), not 1.5 s.
