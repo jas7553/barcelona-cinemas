@@ -1,0 +1,352 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Barcelona This Week — the role GitHub Actions assumes through OIDC to run
+  ./deploy.sh. Deployed once by hand; see README.md.
+
+Parameters:
+
+  GitHubRepository:
+    Type: String
+    Default: jas7553/barcelona-cinemas
+    Description: owner/name of the repository whose workflows may assume the role
+
+  GitHubEnvironment:
+    Type: String
+    Default: production
+    Description: The GitHub environment a deploy job must run in
+
+  AppStackName:
+    Type: String
+    Default: barcelona-cinemas
+    Description: >
+      The app stack, as stack_name in samconfig.toml. Its resources are named
+      after it, and s3_prefix matches it.
+
+Resources:
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref AWS::StackName
+      Description: !Sub "GitHub Actions deploys of ${AppStackName} from ${GitHubRepository}"
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubRepository}:environment:${GitHubEnvironment}"
+      Policies:
+        - PolicyName: deploy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+
+              # ── CloudFormation: sam deploy ─────────────────────────────────
+
+              - Sid: AppStack
+                Effect: Allow
+                Action:
+                  - cloudformation:CreateChangeSet
+                  - cloudformation:DeleteChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:DescribeStackResource
+                  - cloudformation:DescribeStackResources
+                  - cloudformation:DescribeStacks
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:GetTemplate
+                  - cloudformation:ListChangeSets
+                  - cloudformation:ListStackResources
+                  - cloudformation:TagResource
+                  - cloudformation:UntagResource
+                Resource:
+                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${AppStackName}/*"
+                  - !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:changeSet/samcli-deploy*/*"
+
+              - Sid: SamTransform
+                Effect: Allow
+                Action: cloudformation:CreateChangeSet
+                Resource: !Sub "arn:aws:cloudformation:${AWS::Region}:aws:transform/Serverless-2016-10-31"
+
+              # resolve_s3 reads the bucket from SAM's managed stack.
+              - Sid: SamManagedStack
+                Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/aws-sam-cli-managed-default/*"
+
+              # Neither action takes a resource.
+              - Sid: TemplateChecks
+                Effect: Allow
+                Action:
+                  - cloudformation:GetTemplateSummary
+                  - cloudformation:ValidateTemplate
+                Resource: '*'
+
+              # ── S3 ──────────────────────────────────────────────────────────
+
+              # sam deploy uploads the packaged code and template; CloudFormation
+              # and Lambda read them back with the same credentials.
+              - Sid: SamArtifacts
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:GetObjectVersion
+                  - s3:PutObject
+                Resource: !Sub "arn:aws:s3:::aws-sam-cli-managed-default-samclisourcebucket-*/${AppStackName}/*"
+
+              - Sid: SamArtifactsBucket
+                Effect: Allow
+                Action:
+                  - s3:GetBucketLocation
+                  - s3:ListBucket
+                Resource: "arn:aws:s3:::aws-sam-cli-managed-default-samclisourcebucket-*"
+
+              # The cache and site buckets: CloudFormation manages them, and
+              # deploy.sh syncs assets and seeds v2/ objects.
+              - Sid: AppBuckets
+                Effect: Allow
+                Action:
+                  - s3:CreateBucket
+                  - s3:DeleteBucket
+                  - s3:DeleteBucketPolicy
+                  - s3:DeleteObject
+                  - s3:Get*
+                  - s3:List*
+                  - s3:PutBucketAcl
+                  - s3:PutBucketOwnershipControls
+                  - s3:PutBucketPolicy
+                  - s3:PutBucketPublicAccessBlock
+                  - s3:PutBucketTagging
+                  - s3:PutBucketVersioning
+                  - s3:PutEncryptionConfiguration
+                  - s3:PutLifecycleConfiguration
+                  - s3:PutObject
+                  - s3:TagResource
+                  - s3:UntagResource
+                Resource:
+                  - !Sub "arn:aws:s3:::${AppStackName}-*"
+                  - !Sub "arn:aws:s3:::${AppStackName}-*/*"
+
+              # Bucket handlers list every bucket; the action takes no resource.
+              - Sid: ListBuckets
+                Effect: Allow
+                Action: s3:ListAllMyBuckets
+                Resource: '*'
+
+              # ── Lambda ──────────────────────────────────────────────────────
+
+              # Functions, their URL, event invoke config and permissions, and
+              # deploy.sh's warm-up and refresh invokes.
+              - Sid: AppFunctions
+                Effect: Allow
+                Action:
+                  - lambda:AddPermission
+                  - lambda:CreateFunction
+                  - lambda:CreateFunctionUrlConfig
+                  - lambda:DeleteFunction
+                  - lambda:DeleteFunctionConcurrency
+                  - lambda:DeleteFunctionEventInvokeConfig
+                  - lambda:DeleteFunctionUrlConfig
+                  - lambda:Get*
+                  - lambda:InvokeFunction
+                  - lambda:List*
+                  - lambda:PublishVersion
+                  - lambda:PutFunctionConcurrency
+                  - lambda:PutFunctionEventInvokeConfig
+                  - lambda:PutFunctionRecursionConfig
+                  - lambda:PutRuntimeManagementConfig
+                  - lambda:RemovePermission
+                  - lambda:TagResource
+                  - lambda:UntagResource
+                  - lambda:UpdateFunctionCode
+                  - lambda:UpdateFunctionConfiguration
+                  - lambda:UpdateFunctionEventInvokeConfig
+                  - lambda:UpdateFunctionUrlConfig
+                Resource:
+                  - !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${AppStackName}-*"
+                  - !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${AppStackName}-*:*"
+
+              - Sid: ListFunctions
+                Effect: Allow
+                Action: lambda:ListFunctions
+                Resource: '*'
+
+              # ── IAM: the function and schedule roles SAM generates ──────────
+
+              # Without a permissions boundary, a role this one creates could
+              # hold more than this one; the app stack sets none.
+              - Sid: AppRoles
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:DeleteRolePolicy
+                  - iam:GetRole
+                  - iam:GetRolePolicy
+                  - iam:ListAttachedRolePolicies
+                  - iam:ListRolePolicies
+                  - iam:PutRolePolicy
+                  - iam:TagRole
+                  - iam:UntagRole
+                  - iam:UpdateAssumeRolePolicy
+                  - iam:UpdateRole
+                  - iam:UpdateRoleDescription
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/${AppStackName}-*"
+
+              # The one managed policy SAM attaches to function roles.
+              - Sid: AppRolesManagedPolicy
+                Effect: Allow
+                Action:
+                  - iam:AttachRolePolicy
+                  - iam:DetachRolePolicy
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/${AppStackName}-*"
+                Condition:
+                  ArnEquals:
+                    iam:PolicyARN: arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+              - Sid: PassAppRoles
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/${AppStackName}-*"
+                Condition:
+                  StringEquals:
+                    iam:PassedToService:
+                      - lambda.amazonaws.com
+                      - scheduler.amazonaws.com
+
+              # ── EventBridge Scheduler ───────────────────────────────────────
+
+              # SAM names a ScheduleV2 event's schedule after its logical ID,
+              # with no stack prefix: <Function><Event>.
+              - Sid: AppSchedules
+                Effect: Allow
+                Action:
+                  - scheduler:CreateSchedule
+                  - scheduler:DeleteSchedule
+                  - scheduler:GetSchedule
+                  - scheduler:UpdateSchedule
+                Resource:
+                  - !Sub "arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/default/RefreshFunction*"
+                  - !Sub "arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/default/RenderFunction*"
+
+              - Sid: ListSchedules
+                Effect: Allow
+                Action: scheduler:ListSchedules
+                Resource: '*'
+
+              # ── CloudWatch Logs and alarms ──────────────────────────────────
+
+              - Sid: AppLogGroups
+                Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:DeleteLogGroup
+                  - logs:DeleteRetentionPolicy
+                  - logs:ListTagsForResource
+                  - logs:PutRetentionPolicy
+                  - logs:TagResource
+                  - logs:UntagResource
+                Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AppStackName}-*"
+
+              - Sid: DescribeLogGroups
+                Effect: Allow
+                Action: logs:DescribeLogGroups
+                Resource: '*'
+
+              - Sid: AppAlarms
+                Effect: Allow
+                Action:
+                  - cloudwatch:DeleteAlarms
+                  - cloudwatch:ListTagsForResource
+                  - cloudwatch:PutMetricAlarm
+                  - cloudwatch:TagResource
+                  - cloudwatch:UntagResource
+                Resource: !Sub "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:${AppStackName}-*"
+
+              - Sid: DescribeAlarms
+                Effect: Allow
+                Action: cloudwatch:DescribeAlarms
+                Resource: '*'
+
+              # ── SNS: the alert topic and its subscription ──────────────────
+
+              - Sid: AppTopic
+                Effect: Allow
+                Action:
+                  - sns:CreateTopic
+                  - sns:DeleteTopic
+                  - sns:GetSubscriptionAttributes
+                  - sns:GetTopicAttributes
+                  - sns:ListSubscriptionsByTopic
+                  - sns:ListTagsForResource
+                  - sns:SetSubscriptionAttributes
+                  - sns:SetTopicAttributes
+                  - sns:Subscribe
+                  - sns:TagResource
+                  - sns:Unsubscribe
+                  - sns:UntagResource
+                Resource:
+                  - !Sub "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:${AppStackName}-*"
+                  - !Sub "arn:aws:sns:${AWS::Region}:${AWS::AccountId}:${AppStackName}-*:*"
+
+              - Sid: ListSns
+                Effect: Allow
+                Action:
+                  - sns:ListSubscriptions
+                  - sns:ListTopics
+                Resource: '*'
+
+              # ── CloudFront ──────────────────────────────────────────────────
+
+              # CloudFront picks the IDs, and the distribution carries no
+              # stack-name tag, so these are scoped to the account only.
+              - Sid: AppCloudFront
+                Effect: Allow
+                Action:
+                  - cloudfront:CreateDistribution
+                  - cloudfront:CreateOriginAccessControl
+                  - cloudfront:CreateResponseHeadersPolicy
+                  - cloudfront:DeleteDistribution
+                  - cloudfront:DeleteOriginAccessControl
+                  - cloudfront:DeleteResponseHeadersPolicy
+                  - cloudfront:GetDistribution
+                  - cloudfront:GetDistributionConfig
+                  - cloudfront:GetOriginAccessControl
+                  - cloudfront:GetResponseHeadersPolicy
+                  - cloudfront:ListTagsForResource
+                  - cloudfront:TagResource
+                  - cloudfront:UntagResource
+                  - cloudfront:UpdateDistribution
+                  - cloudfront:UpdateOriginAccessControl
+                  - cloudfront:UpdateResponseHeadersPolicy
+                Resource:
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:origin-access-control/*"
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:response-headers-policy/*"
+
+              - Sid: ListCloudFront
+                Effect: Allow
+                Action:
+                  - cloudfront:ListDistributions
+                  - cloudfront:ListOriginAccessControls
+                  - cloudfront:ListResponseHeadersPolicies
+                Resource: '*'
+
+              # ── SSM: the secrets deploy.sh's seeding refresh reads ─────────
+
+              # They are SecureStrings under the AWS managed aws/ssm key, whose
+              # key policy already lets the account decrypt through SSM.
+              - Sid: AppParameters
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/barcelona-movie-db/*"
+
+Outputs:
+  DeployRoleArn:
+    Description: Set as AWS_DEPLOY_ROLE_ARN in the GitHub production environment
+    Value: !GetAtt DeployRole.Arn
