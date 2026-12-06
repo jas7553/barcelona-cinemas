@@ -28,6 +28,7 @@ describe("stylelint", () => {
   const STRICT = "scale-unlimited/declaration-strict-value";
   const VALUE_BAN = "declaration-property-value-disallowed-list";
   const PROPERTY_BAN = "property-disallowed-list";
+  const ALLOWED = "declaration-property-value-allowed-list";
   const CAPS = "btw/caps-only-on-label";
   const MOTION = "btw/motion-only-on-seen-toggle";
   const SYSTEM_COLORS = "btw/shorthand-system-colors";
@@ -40,6 +41,7 @@ describe("stylelint", () => {
         background: var(--surface);
         border: 1px solid var(--rule);
         border-radius: var(--radius-poster);
+        box-shadow: var(--lift);
         padding-block: var(--space-2) 0;
         margin-inline: auto;
         margin-block-start: calc(-1 * var(--space-1));
@@ -68,8 +70,9 @@ describe("stylelint", () => {
     ["position: sticky", VALUE_BAN],
     ["position: fixed", VALUE_BAN],
     ["position: -webkit-sticky", VALUE_BAN],
-    ["box-shadow: 0 0 0 1px var(--rule)", PROPERTY_BAN],
-    ["-webkit-box-shadow: 0 0 0 1px var(--rule)", PROPERTY_BAN],
+    ["box-shadow: 0 0 0 1px var(--rule)", ALLOWED],
+    ["-webkit-box-shadow: 0 0 0 1px var(--rule)", ALLOWED],
+    ["box-shadow: var(--lift), 0 0 0 1px var(--rule)", ALLOWED],
     ["background-image: linear-gradient(var(--a), var(--b))", VALUE_BAN],
     ["background: repeating-radial-gradient(var(--a), var(--b))", VALUE_BAN],
     ["mask-image: conic-gradient(var(--a), var(--b))", VALUE_BAN],
