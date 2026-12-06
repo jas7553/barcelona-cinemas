@@ -6,7 +6,7 @@ import { ExternalIcon, LineIcon } from "./icons.tsx";
 /** Up to w500: slightly under a 3× phone's widest poster, at a fraction of w780's bytes. */
 const POSTER_WIDTHS = [185, 342, 500] as const;
 
-export const nameList = new Intl.ListFormat("en", { type: "conjunction" });
+const nameList = new Intl.ListFormat("en", { type: "conjunction" });
 
 /** A film's ids, as the pre-paint script matches them against the films marked seen. */
 export const seenIds = (film: Film) => [film.id, ...(film.previous_ids ?? [])].join(",");
@@ -69,6 +69,15 @@ export function Facts({ film }: { film: Film }) {
         ),
       )}
     </p>
+  );
+}
+
+/** "Directed by" or "Starring", set as a label, then the names. */
+export function Credit({ as, names }: { as: string; names: readonly string[] }) {
+  return (
+    <>
+      <span class="label">{as}</span> {nameList.format(names)}
+    </>
   );
 }
 

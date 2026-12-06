@@ -610,6 +610,12 @@ main h1 {
   font-size: var(--step--1);
 }
 
+/* "Directed by" and "Starring" take the section labels' caps, without their rule. */
+.card-meta .label {
+  padding: 0;
+  border: 0;
+}
+
 .card-tagline {
   margin-block-start: var(--space-1);
   color: var(--secondary);
@@ -708,14 +714,12 @@ main h1 {
 .film-tagline {
   color: var(--secondary);
   font-family: var(--font-serif);
-  font-size: var(--step-1);
   font-style: italic;
   line-height: 1.4;
 }
 
 .film-synopsis {
   font-family: var(--font-serif);
-  font-size: var(--step-1);
   line-height: 1.6;
   text-wrap: pretty;
 }
@@ -727,14 +731,16 @@ main h1 {
 }
 
 .film-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
   padding-block-start: var(--space-4);
 }
 
 .seen-it {
-  justify-content: center;
   gap: var(--space-2);
-  inline-size: 100%;
-  margin-block-start: var(--space-2);
+  padding-inline: var(--space-3);
 }
 
 .showing-at {
@@ -807,8 +813,10 @@ main h1 {
     margin-block-end: 0;
   }
 
+  .film-actions,
   .film-actions .card-links {
     flex-direction: column;
+    align-items: start;
   }
 
   .film-head,

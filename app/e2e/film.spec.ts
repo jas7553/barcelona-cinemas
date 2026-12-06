@@ -134,6 +134,19 @@ test.describe("details (brief, Film page)", () => {
     );
   });
 
+  test("the synopsis and tagline at body size; credit roles in label caps (brief, Type)", async ({
+    page,
+  }) => {
+    await page.goto(entry("default").path);
+    const main = page.getByRole("main");
+    for (const text of [LIGHTHOUSE.synopsis ?? "", LIGHTHOUSE.tagline ?? ""]) {
+      await expect(main.getByText(text)).toHaveCSS("font-size", "16px");
+    }
+    for (const role of ["Directed by", "Starring"]) {
+      await expect(main.getByText(role, { exact: true })).toHaveCSS("text-transform", "uppercase");
+    }
+  });
+
   test(
     "Seen it? marks the film seen on the device, through a reload, Home and Back",
     WEBKIT,
@@ -461,6 +474,15 @@ test.describe("layout (brief, Layout: a poster column only when the main column 
           }
         },
       );
+
+      test("Seen it? is a compact button, not a full-width bar (brief, Film page)", async ({
+        page,
+      }) => {
+        await page.goto(entry("default").path);
+        const button = await seenToggle(page, LIGHTHOUSE.id).boundingBox();
+        if (!button) throw new Error("no Seen it? drawn");
+        expect(button.width).toBeLessThan(160);
+      });
     });
   }
 });
