@@ -183,3 +183,20 @@ export function LineIcon({ name, label }: LineIconProps) {
     </svg>
   );
 }
+
+/** The external arrow, last in a link that leaves the site, named for screen readers. */
+export function ExternalIcon() {
+  return (
+    <svg
+      class="line-icon"
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      role="img"
+      aria-label="opens another site"
+      data-external-icon=""
+    >
+      {LINE_ICONS.external}
+    </svg>
+  );
+}

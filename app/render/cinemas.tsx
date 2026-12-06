@@ -18,7 +18,7 @@ import type { Updated } from "../domain/updated.ts";
 import type { Cinema, Film } from "../shared/listings.ts";
 import { Poster } from "./film-parts.tsx";
 import { parseHomeQuery } from "./home-query.ts";
-import { CinemaIcon, LineIcon } from "./icons.tsx";
+import { CinemaIcon, ExternalIcon, LineIcon } from "./icons.tsx";
 import { type Assets, renderDocument } from "./layout.tsx";
 import type { PageContext } from "./pages.tsx";
 
@@ -125,10 +125,12 @@ function CinemaEntry({ cinema, films, englishOnly, lang, allStale }: EntryProps)
         <p class="cinema-links">
           <a class="button" href={directionsUrl(cinema)}>
             <LineIcon name="pin" />
-            {DIRECTIONS} ↗
+            {DIRECTIONS}
+            <ExternalIcon />
           </a>
           <a class="button" href={cinema.website_url}>
-            {WEBSITE} ↗
+            {WEBSITE}
+            <ExternalIcon />
           </a>
         </p>
       </div>
