@@ -117,10 +117,10 @@ Use these values and nothing else; every contrast figure is against WCAG 2.2 AA.
 | Rule | #D6D8DB | decorative | Hairlines |
 | Placeholder | #E2E0DA | decorative | Reserved and missing poster space |
 | Page | #F4F3EF | — | Background |
-| Surface | #FFFFFF | — | Header, footer, cards and panels |
+| Surface | #FFFFFF | — | Button and toggle fills, the map |
 | Accent | #B03C27 | 5.4:1 | Showtimes (the booking links) and the logo |
 
-Two families: warm paper (Page, Placeholder, Surface) under one cool slate ink (OKLCH hue 248°, chroma 0.012), so every gray reads as part of one set. Accent is kept for what books, so the times stand out on a page of Ink. It is only 2.7:1 against Ink, too close to mark a link by color alone, so links carry an underline, an icon or a place in a nav.
+Two families: warm paper (Page, Placeholder, Surface) under one cool slate ink (OKLCH hue 248°, chroma 0.012), so every gray reads as part of one set. The header and footer sit on Page, set apart by Rule hairlines, so the page reads as one surface. Accent is kept for what books, so the times stand out on a page of Ink. It is only 2.7:1 against Ink, too close to mark a link by color alone, so links carry an underline, an icon or a place in a nav.
 
 **Cinema chain colors**
 

@@ -87,12 +87,7 @@ main {
   padding-block: var(--space-6) var(--space-7);
 }
 
-/* Header and footer */
-
-body > header,
-body > footer {
-  background: var(--surface);
-}
+/* Header and footer: on the Page, so the page reads as one surface; hairlines set them apart. */
 
 body > header {
   border-block-end: var(--hairline) solid var(--rule);

@@ -2,14 +2,14 @@ import type { Page } from "@playwright/test";
 import { tokenColor } from "./tokens.ts";
 
 /**
- * Brief, Color: the page's background is Page; the header's and footer's are Surface. A
- * transparent element shows its nearest painted ancestor's.
+ * Brief, Color: the page, header and footer are all Page, one surface. A transparent
+ * element shows its nearest painted ancestor's.
  */
 export async function checkSurfaces(page: Page): Promise<void> {
   const expected = {
     page: await tokenColor(page, "--page"),
-    header: await tokenColor(page, "--surface"),
-    footer: await tokenColor(page, "--surface"),
+    header: await tokenColor(page, "--page"),
+    footer: await tokenColor(page, "--page"),
   };
   const found = await page.evaluate(() => {
     const clear = (color: string) => /^transparent$|[,/]\s*0(?:\.0*)?\)$/.test(color);
