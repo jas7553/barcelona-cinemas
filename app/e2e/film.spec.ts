@@ -113,7 +113,7 @@ test.describe("details (brief, Film page)", () => {
       ...(LIGHTHOUSE.genres ?? []),
       LIGHTHOUSE.tagline ?? "",
       LIGHTHOUSE.synopsis ?? "",
-      "7.4",
+      "TMDb 7.4",
       "1h 52m",
     ]) {
       await expect(main.getByText(text).first(), text).toBeVisible();
