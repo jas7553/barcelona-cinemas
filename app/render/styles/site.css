@@ -576,6 +576,13 @@ main h1 {
   color: var(--ink);
 }
 
+/* The link covers the poster too, so a hover underline would flash on the title from the poster. */
+@media (hover: hover) {
+  .card .card-title a:hover {
+    text-decoration-line: none;
+  }
+}
+
 .card-title a::after {
   content: "";
   position: absolute;
