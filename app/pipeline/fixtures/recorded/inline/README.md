@@ -17,10 +17,9 @@ frozen instant) and, by kind:
 - `sensacine`: `sensacine.ids` (cinema key to theatre id, in order) and
   `sensacine.daysAhead`: the theatres and days the provider is narrowed to.
 - `tmdb`: `movies` (provider films, input to enrichment), optional `cached` (the previous
-  refresh's enriched films), optional `reconcileFirst` (reconcile `movies` at stage
-  "collection" first).
+  refresh's enriched films), optional `reconcileFirst` (reconcile `movies` first).
 - `tmdb-rank`: `title`, `results`, optional `year`, `today`; or `details` (first-run window cases).
-- `reconcile`: `movies` (films), optional `stage`.
+- `reconcile`: `movies` (films).
 
 All cases use the repo's `cinemas.json` (snapshot: `../../cinemas.json`).
 TMDb URLs are stored without the credential parameter, the others in request order.

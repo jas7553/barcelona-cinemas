@@ -12,7 +12,6 @@ import {
   scrapedFilm,
 } from "../normalize.ts";
 import { reportPartialFailure } from "../errors.ts";
-import { reconcile } from "../reconcile.ts";
 import type { Provider, ScrapedShowing, VersionAudio } from "../types.ts";
 import {
   buildShowing,
@@ -349,7 +348,7 @@ export function sensacineProvider({
       }
       const all = listed.flat();
       return {
-        films: reconcile(filmsOnly(all, SENSACINE, log)),
+        films: filmsOnly(all, SENSACINE, log),
         cinemas: sourceCinemas(
           theatres.flatMap(([cinema]) => (answered.has(cinema) ? [cinema] : [])),
           all,

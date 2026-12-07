@@ -1,12 +1,10 @@
 /**
- * The refresh's first half, in the order that matters: collection, reconciliation, enrichment,
- * reconciliation again.
+ * The refresh's first half, in the order that matters: collection, reconciliation, enrichment.
  *
- * 1. Collection reconciles on title: before enrichment no film from a site without imdb ids has one.
- * 2. Enrichment adds TMDb's metadata, `imdb_id` included.
- * 3. Reconciliation runs again so copies listed under titles that never normalize alike (a Spanish
- *    and an English title) merge on the imdb id TMDb gave them both.
- * 4. Showings whose source named only the language heard get their version from the film's.
+ * 1. Collection reconciles on imdb id and title, so each film is looked up on TMDb once.
+ * 2. Enrichment adds TMDb's metadata. Copies listed under titles that never normalize alike (a
+ *    Spanish and an English title) come out with one TMDb id; the document groups them.
+ * 3. Showings whose source named only the language heard get their version from the film's.
  *
  * No storage here: the previous refresh's snapshots and enrichment come in, the next refresh's go
  * out.
@@ -47,7 +45,7 @@ export interface RefreshInput {
 
 /**
  * Every film the run drops is counted: `raw_movie_count - collection_merged_count -
- * post_enrichment_merged_count - unresolved_movie_count` is the number of films out.
+ * unresolved_movie_count` is the number of films out.
  */
 interface RefreshStats extends Partial<EnrichmentStats> {
   provider_success_count: number;
@@ -56,7 +54,6 @@ interface RefreshStats extends Partial<EnrichmentStats> {
   raw_movie_count: number;
   collection_merged_count: number;
   collected_movie_count: number;
-  post_enrichment_merged_count: number;
   /** Films whose every showing needed a version TMDb couldn't settle. */
   unresolved_movie_count: number;
 }
@@ -68,10 +65,7 @@ export interface Refreshed {
   stats: RefreshStats;
   /** The next refresh's `previousSnapshots`. */
   snapshots: Record<string, ProviderSnapshot>;
-  /**
-   * The next refresh's `previousEnrichment`: every TMDb match and miss, taken before the second
-   * reconciliation so a title it merges away still finds its match.
-   */
+  /** The next refresh's `previousEnrichment`: every TMDb match and miss. */
   enriched: PreviousEnrichment[];
 }
 
@@ -101,7 +95,7 @@ export async function collectAndEnrich(
       deadlineMs: collectionDeadlineMs,
     },
   );
-  const collected = reconcile(collection.films, { stage: "collection", log: ctx.log });
+  const collected = reconcile(collection.films, ctx.log);
   const reports = collection.providers;
   const failed = reports.filter(({ failure }) => failure !== undefined).length;
   const fallbacks = reports.filter(({ source }) => source === "fallback").length;
@@ -119,8 +113,7 @@ export async function collectAndEnrich(
     previous: previousEnrichment,
     ...(stopLookups && { stopLookups }),
   });
-  const reconciled = reconcile(enriched, { stage: "post_enrichment", log: ctx.log });
-  const films = resolveVersions(reconciled, ctx.log);
+  const films = resolveVersions(enriched, ctx.log);
 
   return {
     films,
@@ -133,8 +126,7 @@ export async function collectAndEnrich(
       raw_movie_count: collection.films.length,
       collection_merged_count: collection.films.length - collected.length,
       collected_movie_count: collected.length,
-      post_enrichment_merged_count: enriched.length - reconciled.length,
-      unresolved_movie_count: reconciled.length - films.length,
+      unresolved_movie_count: enriched.length - films.length,
       ...enrichment,
     },
     snapshots: collection.snapshots,

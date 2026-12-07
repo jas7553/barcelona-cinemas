@@ -23,7 +23,6 @@
   "events": [
     {
       "event": "reconcile_summary",
-      "stage": "collection",
       "movies_in": 4,
       "movies_out": 2,
       "movies_merged": 2,
