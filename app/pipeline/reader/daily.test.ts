@@ -81,14 +81,39 @@ describe("readDaily", () => {
     expect(result.summary).toMatchObject({ pages: 1, read: 1, reused: 0, input_tokens: 100 });
   });
 
-  it("reuses today's reading without asking, dropping showtimes that have started", async () => {
+  it("reuses today's reading of an unchanged page without asking, dropping showtimes that have started", async () => {
+    const first = await readDaily(
+      [page("u", ["09:30", "20:00"])],
+      options(model().converse).options,
+    );
     const { converse, calls } = model();
-    const previous = { [readingKey("u")]: stored(TODAY, "09:30", "20:00") };
-    const result = await readDaily([page("u", ["20:00"])], options(converse, previous).options);
+    const result = await readDaily(
+      [page("u", ["09:30", "20:00"])],
+      options(converse, first.stored).options,
+    );
     expect(calls()).toBe(0);
     expect(times(result.pages[0])).toEqual(["20:00"]);
-    expect(result.stored).toEqual(previous);
+    expect(result.stored).toEqual(first.stored);
     expect(result.summary).toMatchObject({ read: 0, reused: 1 });
+  });
+
+  it("reads a page again when it has changed since today's reading", async () => {
+    const first = await readDaily([page("u", ["20:00"])], options(model().converse).options);
+    const { converse, calls } = model();
+    const result = await readDaily([page("u", ["20:30"])], options(converse, first.stored).options);
+    expect(calls()).toBe(1);
+    expect(times(result.pages[0])).toEqual(["20:30"]);
+    expect(result.summary).toMatchObject({ read: 1, reused: 0 });
+  });
+
+  it("reads a page again on a new cinema day, even unchanged", async () => {
+    const yesterday = await readDaily([page("u", ["20:00"])], {
+      ...options(model().converse).options,
+      now: new Date("2026-11-27T09:00:00Z"),
+    });
+    const { converse, calls } = model();
+    await readDaily([page("u", ["20:00"])], options(converse, yesterday.stored).options);
+    expect(calls()).toBe(1);
   });
 
   it("forgets readings of pages no longer listed", async () => {

@@ -129,6 +129,8 @@ export interface Provider {
 export interface StoredReading {
   /** The cinema day it was read. */
   day: string;
+  /** A digest of the page as the model read it. */
+  page?: string;
   title: string;
   imdb_id?: string;
   showings: PageShowing[];

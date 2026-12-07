@@ -26,6 +26,7 @@ const Text = z.string().trim().min(1);
 
 const Reading = z.object({
   day: z.iso.date(),
+  page: z.string().exactOptional(),
   title: z.string(),
   imdb_id: z.string().exactOptional(),
   showings: z.array(
