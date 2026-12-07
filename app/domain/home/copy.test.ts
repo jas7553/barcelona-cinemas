@@ -8,6 +8,8 @@ import {
   dateLabel,
   fromNote,
   leadLine,
+  matchLine,
+  nothingMatches,
   nothingMessage,
   oneShowingNote,
   showingsNote,
@@ -38,6 +40,19 @@ describe("leadLine", () => {
 
   it("never says this week", () => {
     expect(leadLine(12, "en")).not.toMatch(/week/i);
+  });
+});
+
+describe("matchLine", () => {
+  it.each([
+    [3, "3 films match “cruz”"],
+    [1, "1 film matches “cruz”"],
+  ])("%i: %s", (count, line) => {
+    expect(matchLine(count, "cruz")).toBe(line);
+  });
+
+  it("nothing matching says so in one sentence", () => {
+    expect(nothingMatches("cruz")).toBe("Nothing matches “cruz”.");
   });
 });
 

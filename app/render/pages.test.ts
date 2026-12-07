@@ -94,6 +94,26 @@ describe("pages", () => {
     expect(body("/")).toContain('href="/film/900008/"');
   });
 
+  it("Home gives each card its folded search text, and its cast as a hidden line", () => {
+    const [first] = DOC.films;
+    if (!first) throw new Error("the fixture has no films");
+    const film = {
+      ...first,
+      id: "x-film",
+      title: "Dolor y Gloria",
+      directors: ["Pedro Almodóvar"],
+      cast: ["Penélope Cruz"],
+    };
+    const html = respond({ method: "GET", path: "/", rawQuery: "lang=all" }, NOW, {
+      ...DOC,
+      films: [film],
+    }).body;
+    expect(html).toContain('data-search="dolor y gloria pedro almodovar"');
+    expect(html).toContain('data-search-cast="penelope cruz"');
+    expect(html).toMatch(/<p class="card-meta" data-card-cast hidden><span class="label">Starring/);
+    expect(html).toMatch(/<div class="search" role="search" data-scripted hidden>/);
+  });
+
   it("titles a film page with the film", () => {
     expect(body("/film/900008/")).toContain("<title>Paper Moons | Barcelona This Week</title>");
   });

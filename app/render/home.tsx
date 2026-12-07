@@ -1,10 +1,17 @@
 /** Home: the lead line, the filter sentence and the sections of film cards. */
 import { Fragment } from "preact";
-import { EVERYTHING_SEEN, SENTENCE_START, SHOW_SEEN, leadLine } from "../domain/home/copy.ts";
+import {
+  EVERYTHING_SEEN,
+  SEARCH_PLACEHOLDER,
+  SENTENCE_START,
+  SHOW_SEEN,
+  leadLine,
+} from "../domain/home/copy.ts";
 import { homeHref } from "../domain/home/query.ts";
 import { type Card, type HomeView, homeView } from "../domain/home/view.ts";
 import type { Updated } from "../domain/updated.ts";
 import type { Film } from "../shared/listings.ts";
+import { fold } from "../shared/search.ts";
 import { SEEN_SCRIPT } from "../shared/seen.ts";
 import { parseHomeQuery } from "./home-query.ts";
 import {
@@ -58,7 +65,12 @@ export function homePage(
       <div class="home-status" aria-live="polite" data-home-status="">
         <Status view={view} />
       </div>
-      {view.empty?.kind === "stale" ? null : <Filters pickers={view.pickers} />}
+      {view.empty?.kind === "stale" ? null : (
+        <>
+          <Filters pickers={view.pickers} />
+          <Search />
+        </>
+      )}
       <div class="home-results" data-home-results="" data-href={view.href} data-hide-seen={hide}>
         {view.sections.map((section) => (
           <HomeSection key={section.id} section={section} lang={view.query.lang} load={load} />
@@ -135,6 +147,26 @@ function Filters({ pickers }: { pickers: readonly Picker[] }) {
   );
 }
 
+/**
+ * Needs JavaScript: hidden until the pre-paint script shows it. Outside the filter form, so a
+ * search never joins the address the pickers submit.
+ */
+function Search() {
+  return (
+    <div class="search" role="search" data-scripted="" hidden>
+      <input
+        type="search"
+        aria-label={SEARCH_PLACEHOLDER}
+        placeholder={SEARCH_PLACEHOLDER}
+        autocomplete="off"
+        spellcheck={false}
+        enterkeyhint="search"
+        data-search-field=""
+      />
+    </div>
+  );
+}
+
 interface SectionProps {
   section: Section;
   lang: HomeView["query"]["lang"];
@@ -170,7 +202,13 @@ function FilmCard({ card, lang, load }: CardProps) {
   const { film, note, year } = card;
   const href = `/film/${film.id}/${lang === "all" ? "?lang=all" : ""}`;
   return (
-    <li class="card" data-film-card={film.id} data-ids={seenIds(film)}>
+    <li
+      class="card"
+      data-film-card={film.id}
+      data-ids={seenIds(film)}
+      data-search={fold([film.title, ...(film.directors ?? [])].join(" "))}
+      data-search-cast={film.cast && fold(film.cast.join(" "))}
+    >
       {spaced(
         <div class="poster">
           <Poster film={film} sizes={POSTER_SIZES} load={load} />
@@ -195,6 +233,11 @@ function FilmCard({ card, lang, load }: CardProps) {
         film.directors && (
           <p class="card-meta" data-film-text="">
             <Credit as="Directed by" names={film.directors} />
+          </p>
+        ),
+        film.cast && (
+          <p class="card-meta" data-card-cast="" hidden>
+            <Credit as="Starring" names={film.cast} />
           </p>
         ),
         <ExternalLinks film={film} />,
