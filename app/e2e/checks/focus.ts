@@ -15,7 +15,8 @@ interface Stop {
  * A keyboard-only walk (brief: a visible outline on every interactive element;
  * WCAG 2.4.3 and 2.4.7):
  * - no element has a positive `tabindex`;
- * - Tab reaches every visible, enabled focusable element, in DOM order;
+ * - Tab reaches every visible, enabled focusable element, in DOM order, and
+ *   each radio group once;
  * - each, focused by Tab, shows an outline at least 2px wide in Ink (brief,
  *   Controls: "a clearly visible Ink outline"). Only an outline counts, since
  *   it survives forced colors;
@@ -27,6 +28,14 @@ export async function checkFocus(page: Page): Promise<void> {
   const ink = await tokenColor(page, "--ink");
   const { positive, focusable } = await page.evaluate(() => {
     const all = [...document.querySelectorAll("*")];
+    // Tab stops once in a radio group: on the checked radio, or the first when none is.
+    const isRadioGroupStop = (el: HTMLElement) => {
+      if (!(el instanceof HTMLInputElement) || el.type !== "radio" || el.name === "") return true;
+      const group = [
+        ...(el.form ?? document).querySelectorAll<HTMLInputElement>("input[type=radio]"),
+      ].filter((r) => r.name === el.name);
+      return el.checked || (!group.some((r) => r.checked) && group[0] === el);
+    };
     const html = (el: Element) => el.outerHTML.slice(0, 80);
     const candidates = document.querySelectorAll<HTMLElement>(
       "a[href], area[href], button, input:not([type=hidden]), select, textarea, summary, iframe, [contenteditable], [tabindex]",
@@ -39,6 +48,7 @@ export async function checkFocus(page: Page): Promise<void> {
         .filter(
           (el) =>
             el.tabIndex >= 0 &&
+            isRadioGroupStop(el) &&
             !el.matches(":disabled") &&
             !el.closest("[inert]") &&
             el.checkVisibility({ visibilityProperty: true }),

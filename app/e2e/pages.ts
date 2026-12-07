@@ -4,6 +4,7 @@
  * opens an entry with `test.use(serverFor(entry))` and `prepare(page, entry)`.
  */
 import type { Page } from "@playwright/test";
+import { LAYOUT_KEY, type Layout } from "../shared/layout.ts";
 import { SEEN_KEY } from "../shared/seen.ts";
 import { LATE_NIGHT_NOW, NO_ENGLISH_DAY, buildFixture } from "../fixture/build.ts";
 import { addDays, cinemaDay } from "../shared/madrid.ts";
@@ -34,6 +35,8 @@ export interface PageEntry {
   readonly server?: Server;
   /** The films marked seen on the device before the page loads. */
   readonly seen?: readonly string[];
+  /** The layout stored on the device before the page loads. */
+  readonly layout?: Layout;
 }
 
 const BARE = { listings: false, filterForm: false } as const;
@@ -51,6 +54,15 @@ export const FIXTURE_FILM_IDS = buildFixture(new Date()).films.map((f) => f.id);
 
 export const PAGES: readonly PageEntry[] = [
   { page: "home", state: "default", path: "/", status: 200, noJs: HOME, serifTitle: false },
+  {
+    page: "home",
+    state: "list",
+    path: "/",
+    status: 200,
+    noJs: HOME,
+    serifTitle: false,
+    layout: "list",
+  },
   {
     page: "home",
     state: "lang-all",
@@ -253,6 +265,14 @@ export async function prepare(page: Page, entry: PageEntry): Promise<void> {
         localStorage.setItem(key, JSON.stringify(ids));
       },
       [SEEN_KEY, entry.seen] as const,
+    );
+  }
+  if (entry.layout !== undefined) {
+    await page.addInitScript(
+      ([key, layout]) => {
+        localStorage.setItem(key, layout);
+      },
+      [LAYOUT_KEY, entry.layout] as const,
     );
   }
 }

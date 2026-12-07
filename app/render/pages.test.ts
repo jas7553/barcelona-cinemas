@@ -3,7 +3,7 @@ import { buildFixture } from "../fixture/build.ts";
 import assets from "./assets.json" with { type: "json" };
 import { errorPage } from "./pages.tsx";
 import { respond } from "./respond.ts";
-import { SEEN_SCRIPT } from "../shared/seen.ts";
+import { PRE_PAINT_SCRIPT } from "../shared/pre-paint.ts";
 
 const NOW = new Date("2026-11-23T18:00:00+01:00");
 const DOC = buildFixture(NOW);
@@ -35,7 +35,7 @@ describe("every page", () => {
   });
 
   it.each(PAGES)("%s has no inline script or style but Home's pre-paint script", (path) => {
-    expect(body(path).replace(`<script>${SEEN_SCRIPT}</script>`, "")).not.toMatch(
+    expect(body(path).replace(`<script>${PRE_PAINT_SCRIPT}</script>`, "")).not.toMatch(
       /<script(?![^>]*\bsrc=)|<style|\sstyle=/,
     );
   });
