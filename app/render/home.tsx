@@ -13,10 +13,10 @@ import {
   Facts,
   Poster,
   type PosterLoad,
+  SeenToggle,
   seenIds,
   spaced,
 } from "./film-parts.tsx";
-import { Octagon } from "./icons.tsx";
 import { type Assets, renderDocument } from "./layout.tsx";
 import type { PageContext } from "./pages.tsx";
 
@@ -175,16 +175,7 @@ function FilmCard({ card, lang, load }: CardProps) {
       {spaced(
         <div class="poster">
           <Poster film={film} sizes={POSTER_SIZES} load={load} />
-          {/* Shown by the pre-paint script: without JavaScript nothing could keep its state. */}
-          <button
-            type="button"
-            class="seen-toggle"
-            aria-pressed="false"
-            aria-label={`Seen: ${film.title}`}
-            hidden
-          >
-            <Octagon size={28} variant="outlined" glyph="tick" />
-          </button>
+          <SeenToggle film={film} />
         </div>,
         note && <p class="card-note">{withTimes(note)}</p>,
         <h3 class="card-title">

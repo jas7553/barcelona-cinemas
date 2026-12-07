@@ -21,8 +21,6 @@ export const ENDED = "No longer showing in Barcelona.";
 /** A film with showings, none of them listed, and none hidden by the language choice. */
 export const NO_SHOWINGS = "No showings to list right now.";
 
-export const SEEN_IT = "Seen it?";
-
 /** The cinema filter's label, and the control that turns every cinema back on. */
 export const SHOWING_AT = "Showing at";
 export const SHOW_ALL = "Show all";

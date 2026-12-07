@@ -5,7 +5,6 @@ import {
   DUBBED,
   ENDED,
   MORE_SHOWINGS,
-  SEEN_IT,
   SHOWING_AT,
   SHOW_ALL,
   ENGLISH,
@@ -19,7 +18,7 @@ import { mapsUrl } from "../domain/maps.ts";
 import { buildFixture } from "../fixture/build.ts";
 import type { Cinema, Film } from "../shared/listings.ts";
 import { addDays } from "../shared/madrid.ts";
-import { SEEN_KEY } from "../shared/seen.ts";
+import { SEEN_KEY, SEEN_TIPS } from "../shared/seen.ts";
 import { WEBKIT, expect, test } from "./fixtures.ts";
 import { BOOKING, FILM_CARD, FILM_DAY, PLACE, SHOWING } from "./markers.ts";
 import { PAGES, type PageEntry, TODAY } from "./pages.ts";
@@ -92,8 +91,17 @@ function tap(page: Page, name: string): Promise<void> {
   return showingAt(page).getByRole("button", { name, exact: true }).click();
 }
 
-function seenToggle(page: Page, filmId: string): Locator {
-  return page.locator(`[${FILM_CARD}="${filmId}"]`).getByRole("button", { name: SEEN_IT });
+function seenToggle(page: Page, film: Film): Locator {
+  return page
+    .locator(`[${FILM_CARD}="${film.id}"]`)
+    .getByRole("button", { name: `Seen: ${film.title}` });
+}
+
+function posterOpacity(page: Page): Promise<string> {
+  return page
+    .getByRole("main")
+    .locator(".poster img")
+    .evaluate((img) => getComputedStyle(img).opacity);
 }
 
 const LIGHTHOUSE = filmOf("900001");
@@ -148,14 +156,19 @@ test.describe("details (brief, Film page)", () => {
   });
 
   test(
-    "Seen it? marks the film seen on the device, through a reload, Home and Back",
+    "the seen toggle marks the film seen on the device, through a reload, Home and Back",
     WEBKIT,
     async ({ page, browserName }) => {
       await page.goto(entry("default").path);
-      const toggle = seenToggle(page, LIGHTHOUSE.id);
+      const toggle = seenToggle(page, LIGHTHOUSE);
       await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      await expect(toggle).toHaveAttribute("title", SEEN_TIPS.off);
+      expect(await posterOpacity(page)).toBe("1");
       await toggle.click();
       await expect(toggle).toHaveAttribute("aria-pressed", "true");
+      // It says what it did: the poster fades, as a seen film's does on Home, and the tip changes.
+      await expect(toggle).toHaveAttribute("title", SEEN_TIPS.on);
+      await expect.poll(() => posterOpacity(page)).not.toBe("1");
       expect(await page.evaluate((key) => localStorage.getItem(key), SEEN_KEY)).toBe(
         JSON.stringify([LIGHTHOUSE.id]),
       );
@@ -395,7 +408,7 @@ test.describe("Showing at (brief, Film page; States: many cinemas)", () => {
     await expect.poll(shownCount).toBe(listed);
 
     // The filter isn't the seen toggle.
-    await expect(seenToggle(page, STARFALL.id)).toHaveAttribute("aria-pressed", "false");
+    await expect(seenToggle(page, STARFALL)).toHaveAttribute("aria-pressed", "false");
     expect(await page.evaluate((key) => localStorage.getItem(key), SEEN_KEY)).toBeNull();
   });
 });
@@ -418,7 +431,7 @@ test.describe("ended (decided: kept 30 days)", () => {
 test.describe("without JavaScript (brief, States: only the filters and the seen toggle need it)", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("lists every showing with its booking link; the filter and Seen it? aren't shown", async ({
+  test("lists every showing with its booking link; the filter and the seen toggle aren't shown", async ({
     page,
   }) => {
     await page.goto(entry("many-cinemas").path);
@@ -483,13 +496,20 @@ test.describe("layout (brief, Layout: a poster column only when the main column 
         },
       );
 
-      test("Seen it? is a compact button, not a full-width bar (brief, Film page)", async ({
+      test("the seen toggle is in the poster's corner, as on Home, and the links follow the details (brief, Film page)", async ({
         page,
       }) => {
         await page.goto(entry("default").path);
-        const button = await seenToggle(page, LIGHTHOUSE.id).boundingBox();
-        if (!button) throw new Error("no Seen it? drawn");
-        expect(button.width).toBeLessThan(160);
+        const main = page.getByRole("main");
+        const toggle = await seenToggle(page, LIGHTHOUSE).boundingBox();
+        const poster = await main.locator(".poster img").boundingBox();
+        const synopsis = await main.getByText(LIGHTHOUSE.synopsis ?? "").boundingBox();
+        const trailer = await main.getByRole("link", { name: /^Trailer/ }).boundingBox();
+        if (!toggle || !poster || !synopsis || !trailer) throw new Error("details not drawn");
+        expect(Math.round(toggle.y)).toBe(Math.round(poster.y));
+        expect(Math.round(toggle.x + toggle.width)).toBe(Math.round(poster.x + poster.width));
+        expect(Math.round(trailer.x)).toBe(Math.round(synopsis.x));
+        expect(trailer.y).toBeGreaterThan(synopsis.y + synopsis.height);
       });
     });
   }
