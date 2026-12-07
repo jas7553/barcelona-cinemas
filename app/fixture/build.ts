@@ -369,7 +369,6 @@ function films(year: number): FilmSpec[] {
       ],
     },
     {
-      // Horror: absent from days 3, 7 and 11, which have other showings.
       id: "900003",
       title: "Midnight at the Paradiso",
       tmdb_id: 900003,

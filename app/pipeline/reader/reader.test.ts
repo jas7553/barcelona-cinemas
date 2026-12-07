@@ -182,6 +182,22 @@ describe("readPage", () => {
       expect(reading.showings).toEqual([]);
     });
 
+    it("doesn't count a sold-out showing, which has no link", async () => {
+      // Trimmed from Verdi's Idda page.
+      const idda = `<body><h1>Idda</h1>
+<section class="performances-vert" x-data="PerformanceFilter">
+<div><time><span>diumenge</span><strong>13 DE DES</strong><small>2026</small></time></div>
+<div><span class="sold-out"><time>19:15</time><small>V.O. SUB. CASTELLÀ</small><strong>EXHAURIDES</strong></span></div>
+</section></body>`;
+      const reading = await readPage(
+        model({ title: "Idda", groups: [] }).converse,
+        idda,
+        "2026-12-07",
+        strict,
+      );
+      expect(reading).toMatchObject({ showings: [], problems: [], usage: { calls: 1 } });
+    });
+
     it("still reports a missing reference when several links start with that time", async () => {
       const page = KOTODAMA.replace(
         "</section>",

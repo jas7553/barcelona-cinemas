@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  ALL_GENRES,
   ANY_DATE,
   LANG_LABELS,
   SEEN_LABELS,
@@ -8,7 +7,6 @@ import {
   SORT_LABELS,
   dateLabel,
   fromNote,
-  genreLabel,
   leadLine,
   matchLine,
   nothingMatches,
@@ -23,9 +21,9 @@ const q = (over: Partial<HomeQuery>): HomeQuery => ({ ...DEFAULT_QUERY, ...over 
 const TODAY = "2026-11-27";
 
 it("the default choices read as the brief's sentence", () => {
-  const choices = [LANG_LABELS.en, ANY_DATE, ALL_GENRES, SORT_LABELS.relevant, SEEN_LABELS.show];
+  const choices = [LANG_LABELS.en, ANY_DATE, SORT_LABELS.relevant, SEEN_LABELS.show];
   expect(`${SENTENCE_START} ${choices.join(", ")}.`).toBe(
-    "Showing films in English, on any date, in all genres, most relevant first, including films I’ve seen.",
+    "Showing films in English, on any date, most relevant first, including films I’ve seen.",
   );
 });
 
@@ -76,21 +74,13 @@ describe("dateLabel", () => {
   });
 });
 
-it("genreLabel", () => {
-  expect(genreLabel("Drama")).toBe("in Drama");
-  expect(genreLabel("Science Fiction")).toBe("in Science Fiction");
-});
-
 describe("nothingMessage", () => {
   it.each([
     [{ date: "2026-12-01" }, "Nothing in English on Tuesday 1."],
     [{ date: "2026-11-27" }, "Nothing in English today."],
     [{ date: "2026-11-28" }, "Nothing in English tomorrow."],
-    [{ genre: "Horror" }, "Nothing in English in Horror."],
-    [{ date: "2026-11-29", genre: "Horror" }, "Nothing in English on Sunday 29 in Horror."],
     [{}, "Nothing in English."],
     [{ lang: "all", date: "2026-11-29" }, "Nothing on Sunday 29."],
-    [{ lang: "all", genre: "Horror" }, "Nothing in Horror."],
     [{ lang: "all" }, "Nothing showing."],
     // Sort and seen narrow nothing.
     [{ sort: "popular", seen: "hide", date: "2026-11-29" }, "Nothing in English on Sunday 29."],

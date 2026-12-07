@@ -57,7 +57,7 @@ What each page holds. Anything not written here follows the principles above.
 
 **Home**
 
-- A lead line saying how many films are showing, never framed as "this week". Then the filters as one sentence: "Showing films in English, on any date, in all genres, most relevant first, including films I've seen." Each underlined choice is a native picker.
+- A lead line saying how many films are showing, never framed as "this week". Then the filters as one sentence: "Showing films in English, on any date, most relevant first, including films I've seen." Each underlined choice is a native picker.
 - Sections in order: Now showing, Last chance, Starting soon. All three use the same grid and cards; an empty section isn't drawn.
 - Each card: the poster with the seen toggle in its corner; a short note (Last chance and Starting soon only); the title as text, with the year unless it's this year; rating and runtime; genres; tagline; director; IMDb and Letterboxd links. Cards keep full details on phones; a long scroll is fine. Seen films fade.
 - Filters apply to all three sections, and a section that filtering leaves empty isn't drawn. The lead line counts the films shown after filtering ("12 films showing in English").
@@ -187,7 +187,6 @@ Tuning values, like the rating weight, are set against real listings.
 | Published through | For each cinema, the last date it has published listings for. Drives the partial-day note and Last chance. |
 | Partly published days | The first day that some cinemas haven't published yet gets a quiet note ("More showings may be added"), said once rather than on every such day, and never as a page-wide warning. |
 | Language filter | English-language films in their original version (default), or all showings. Every showing is marked as original version or dubbed. Filters showings, then hides films with none left, like the date filter. The film page follows the same choice. When English hides some showings, the Showtimes header offers English or All, with the count All adds ("All +21"). |
-| Genre filter | All genres (default), or one genre from the film data. Hides films outside it. |
 | Now showing | Every listed film not in Last chance or Starting soon. |
 | Sort: most relevant (default) | A blend of the film-data source's rating (a weighted average: films with few votes are pulled toward the typical score, so new releases still get a fair rating) and its popularity, so a well-rated film nobody's heard of doesn't outrank a big release by default. Weighting to tune against real listings. Ties broken by showing count. |
 | Sort: most popular | The film-data source's popularity score. |

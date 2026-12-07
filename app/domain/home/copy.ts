@@ -18,7 +18,6 @@ export const LANG_LABELS: Readonly<Record<Lang, string>> = {
   all: "in any language",
 };
 export const ANY_DATE = "on any date";
-export const ALL_GENRES = "in all genres";
 export const SORT_LABELS: Readonly<Record<Sort, string>> = {
   relevant: "most relevant first",
   popular: "most popular first",
@@ -37,7 +36,6 @@ export const SHOW_SEEN = "Show films I’ve seen";
 /** The single change offered when nothing matches. */
 export const FIX_LABELS = {
   date: "Show any date?",
-  genre: "Show all genres?",
   lang: "Show any language?",
   tomorrow: "Show tomorrow?",
 } as const;
@@ -82,19 +80,14 @@ export function dateLabel(day: string, today: string): string {
   return `on ${weekdayAndDate(day)}`;
 }
 
-export function genreLabel(genre: string): string {
-  return `in ${genre}`;
-}
-
 /**
  * What nothing matched, by the choices that narrow it: "Nothing in English on Tuesday 1.",
- * "Nothing today in Horror.", "Nothing in English."; "Nothing showing." when nothing narrows it.
+ * "Nothing today.", "Nothing in English."; "Nothing showing." when nothing narrows it.
  */
 export function nothingMessage(query: HomeQuery, today: string): string {
   const parts = [
     query.lang === "en" ? LANG_LABELS.en : undefined,
     query.date === undefined ? undefined : dateLabel(query.date, today),
-    query.genre === undefined ? undefined : genreLabel(query.genre),
   ].filter((part) => part !== undefined);
   return parts.length === 0 ? "Nothing showing." : `Nothing ${parts.join(" ")}.`;
 }

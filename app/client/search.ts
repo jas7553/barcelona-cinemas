@@ -20,9 +20,9 @@ const CAST = "[data-card-cast]";
 /** The status's own fixes, put aside while searching: they answer the filters, not the search. */
 const OTHER_FIXES = ".home-fix:not([data-search-fix])";
 /** The pickers that narrow which films there are, and their widest choice. */
-const WIDEST = { lang: "all", date: "", genre: "" } as const;
+const WIDEST = { lang: "all", date: "" } as const;
 type Narrowing = keyof typeof WIDEST;
-const NARROWING: readonly Narrowing[] = ["lang", "date", "genre"];
+const NARROWING: readonly Narrowing[] = ["lang", "date"];
 
 export function setUpSearch(root: Document): void {
   const field = root.querySelector<HTMLInputElement>(FIELD);

@@ -10,7 +10,7 @@ function card(id: string, own: string, cast = ""): string {
   return `<li data-film-card="${id}" data-ids="${id}" data-search="${own}" data-search-cast="${cast}">${castLine}</li>`;
 }
 
-function page({ hide = false, genre = "" } = {}): string {
+function page({ hide = false, date = "" } = {}): string {
   const flag = hide ? " data-hide-seen" : "";
   return `
     <div data-home-status aria-live="polite">
@@ -20,7 +20,7 @@ function page({ hide = false, genre = "" } = {}): string {
     </div>
     <form data-filters>
       <select name="lang"><option value="">in English</option><option value="all">in any language</option></select>
-      <select name="genre"><option value="">in all genres</option><option value="Drama"${genre === "Drama" ? " selected" : ""}>in Drama</option></select>
+      <select name="date"><option value="">on any date</option><option value="2026-12-09"${date ? " selected" : ""}>on Wednesday</option></select>
     </form>
     <div role="search"><input type="search" data-search-field></div>
     <div data-home-results${flag}>
@@ -147,8 +147,8 @@ describe("searching Home", () => {
   });
 
   it("offers every film when the filters narrow what there is, and widens them on a click", () => {
-    history.replaceState(null, "", "/?genre=Drama&sort=popular");
-    load(page({ genre: "Drama" }));
+    history.replaceState(null, "", "/?date=2026-12-09&sort=popular");
+    load(page({ date: "2026-12-09" }));
     type("zzz");
     expect(fix()?.textContent).toBe("Search every film?");
     expect(fix()?.getAttribute("href")).toBe("/?lang=all&sort=popular");
@@ -158,7 +158,7 @@ describe("searching Home", () => {
     fix()?.click();
     expect(changed).toBe(true);
     expect(document.querySelector<HTMLSelectElement>('[name="lang"]')?.value).toBe("all");
-    expect(document.querySelector<HTMLSelectElement>('[name="genre"]')?.value).toBe("");
+    expect(document.querySelector<HTMLSelectElement>('[name="date"]')?.value).toBe("");
     expect(document.activeElement).toBe(field());
 
     type("volver");

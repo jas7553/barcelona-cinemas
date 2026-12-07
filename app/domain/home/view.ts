@@ -2,7 +2,6 @@
 import type { Film, Listings, Showing } from "../../shared/listings.ts";
 import { addDays, cinemaDay, madridWallClock } from "../../shared/madrid.ts";
 import {
-  ALL_GENRES,
   ALL_STALE,
   ANY_DATE,
   FIX_LABELS,
@@ -13,7 +12,6 @@ import {
   SORT_LABELS,
   type SectionId,
   dateLabel,
-  genreLabel,
   leadLine,
   nothingMessage,
 } from "./copy.ts";
@@ -48,7 +46,7 @@ interface PickerOption {
 
 interface Picker {
   /** The form field, named as the query parameter. */
-  name: "lang" | "date" | "genre" | "sort" | "seen";
+  name: "lang" | "date" | "sort" | "seen";
   options: PickerOption[];
 }
 
@@ -64,14 +62,14 @@ type EmptyState =
   { kind: "stale"; message: string } | { kind: "nothing"; message: string; fix?: Fix };
 
 export interface HomeView {
-  /** The query as applied: a date that isn't on offer or an unknown genre falls back to the default. */
+  /** The query as applied: a date that isn't on offer falls back to any date. */
   query: HomeQuery;
   /** `homeHref(query)`. */
   href: string;
   count: number;
   /** "12 films showing in English"; absent when nothing is shown. */
   lead?: string;
-  /** The filter sentence's pickers in order: lang, date, genre, sort, seen. */
+  /** The filter sentence's pickers in order: lang, date, sort, seen. */
   pickers: Picker[];
   /** In SECTION_ORDER, empty ones left out. */
   sections: Section[];
@@ -91,28 +89,18 @@ export function listedDays(doc: Listings, now: Date): string[] {
   return [...new Set(days)].sort();
 }
 
-/** The genres, sorted, of films with a showing listed under `listedDays`' terms. */
-export function listedGenres(doc: Listings, now: Date): string[] {
-  const genres = doc.films
-    .filter((film) => listedShowings(film, doc.cinemas, now, { lang: "all" }).length > 0)
-    .flatMap((film) => film.genres ?? []);
-  return [...new Set(genres)].sort();
-}
-
 /**
  * Stale cinemas, started showings and other languages are removed first, and each film's section
- * and note are decided from what is left; then the date and genre filters remove showings and
- * films. Every section is in `query.sort` order.
+ * and note are decided from what is left; then the date filter removes showings and films. Every
+ * section is in `query.sort` order.
  */
 export function homeView(doc: Listings, now: Date, query: HomeQuery): HomeView {
   const today = cinemaDay(now);
   const tomorrow = addDays(today, 1);
   const days = [today, tomorrow, ...listedDays(doc, now).filter((d) => d > tomorrow)];
-  const genres = listedGenres(doc, now);
   const applied: HomeQuery = {
     ...query,
     date: query.date !== undefined && days.includes(query.date) ? query.date : undefined,
-    genre: query.genre !== undefined && genres.includes(query.genre) ? query.genre : undefined,
   };
 
   const sections = drawSections(doc, now, applied);
@@ -121,7 +109,7 @@ export function homeView(doc: Listings, now: Date, query: HomeQuery): HomeView {
     query: applied,
     href: homeHref(applied),
     count,
-    pickers: pickers(applied, days, genres, today),
+    pickers: pickers(applied, days, today),
     sections,
   };
   if (count > 0) return { ...view, lead: leadLine(count, applied.lang) };
@@ -134,7 +122,6 @@ function drawSections(doc: Listings, now: Date, query: HomeQuery): Section[] {
     const current = currentShowings(film, doc.cinemas, now, query.lang);
     const section = sectionOf(current, doc.cinemas, now);
     if (section === undefined) return [];
-    if (query.genre !== undefined && !film.genres?.includes(query.genre)) return [];
     const showings = listedShowings(film, doc.cinemas, now, query);
     if (showings.length === 0) return [];
     const note = cardNote(section, current, doc.cinemas, now);
@@ -177,8 +164,6 @@ function emptyState(doc: Listings, now: Date, query: HomeQuery): EmptyState {
   const relaxations: Fix[] = [];
   if (query.date !== undefined)
     relaxations.push(fix(FIX_LABELS.date, { ...query, date: undefined }));
-  if (query.genre !== undefined)
-    relaxations.push(fix(FIX_LABELS.genre, { ...query, genre: undefined }));
   if (query.lang !== "all") relaxations.push(fix(FIX_LABELS.lang, { ...query, lang: "all" }));
   const found = relaxations.find((f) => shows(f.query));
   return found === undefined
@@ -186,7 +171,7 @@ function emptyState(doc: Listings, now: Date, query: HomeQuery): EmptyState {
     : { kind: "nothing", message, fix: found };
 }
 
-function pickers(query: HomeQuery, days: string[], genres: string[], today: string): Picker[] {
+function pickers(query: HomeQuery, days: string[], today: string): Picker[] {
   const picker = (
     name: Picker["name"],
     current: string | undefined,
@@ -209,10 +194,6 @@ function pickers(query: HomeQuery, days: string[], genres: string[], today: stri
     picker("date", query.date, [
       ["", ANY_DATE],
       ...days.map((d): [string, string] => [d, dateLabel(d, today)]),
-    ]),
-    picker("genre", query.genre, [
-      ["", ALL_GENRES],
-      ...genres.map((g): [string, string] => [g, genreLabel(g)]),
     ]),
     picker("sort", value("sort"), [
       ["", SORT_LABELS.relevant],
