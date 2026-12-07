@@ -34,8 +34,9 @@ button {
 }
 
 /* Links: Ink, underlined on hover; Accent is kept for the times, which book. Accent is too close
-   to Ink to mark a link alone, so a link of words only is underlined, and the rest carry an icon
-   or sit in a nav. Every target is at least 44×44 (Apple HIG) except a link inside a sentence. */
+   to Ink to mark a link alone, so a link of words only is underlined, as are a film's links to
+   other sites; the rest carry an icon or sit in a nav. Every target is at least 44×44 (Apple HIG)
+   except a link inside a sentence. */
 
 a {
   color: var(--ink);
@@ -54,7 +55,8 @@ a {
 .prose p a,
 .home-fix a,
 .film-note a,
-.showtimes p a {
+.showtimes p a,
+.card-links a {
   text-decoration-line: underline;
 }
 
@@ -512,13 +514,13 @@ main h1 {
 
 .card {
   position: relative;
-  /* A seen film's poster, as the pre-paint script's stylesheet fades it (shared/seen.ts). */
-  --seen-opacity: 0.35;
 }
 
 .poster {
   position: relative;
   aspect-ratio: 2 / 3;
+  /* A seen film's poster, as the pre-paint script's stylesheet fades it (shared/seen.ts). */
+  --seen-opacity: 0.35;
 }
 
 .poster img,
@@ -684,7 +686,7 @@ main h1 {
   }
 }
 
-/* The film page. Its side column (poster, links, Seen it?, Showing at) sits beside the details and
+/* The film page. Its side column (poster, Showing at) sits beside the details and
    showtimes only while they still get about 600px: 37.5rem plus the side column and its gap.
    Otherwise everything stacks, but a smaller poster stays beside the title and facts, so they fit
    the first screen of a phone. */
@@ -722,23 +724,9 @@ main h1 {
   text-wrap: pretty;
 }
 
-.film-actions,
 .showing-at,
 .showtimes {
   clear: both;
-}
-
-.film-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  padding-block-start: var(--space-4);
-}
-
-.seen-it {
-  gap: var(--space-2);
-  padding-inline: var(--space-3);
 }
 
 .showing-at {
@@ -807,8 +795,7 @@ main h1 {
     column-gap: var(--space-4);
   }
 
-  .film-about,
-  .film-actions {
+  .film-about {
     grid-column: 1 / -1;
   }
 
@@ -821,16 +808,9 @@ main h1 {
 
 @container film (width >= 54.5rem) {
   .film-poster,
-  .film-actions,
   .showing-at {
     float: inline-start;
     inline-size: var(--film-side);
-  }
-
-  .film-actions,
-  .film-actions .card-links {
-    flex-direction: column;
-    align-items: start;
   }
 
   .film-head,

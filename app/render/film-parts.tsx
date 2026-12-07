@@ -1,7 +1,8 @@
-/** A film's poster, facts and links, as Home's cards and the film page both show them. */
+/** A film's poster, seen toggle, facts and links, as Home's cards and the film page both show them. */
 import type { ComponentChild } from "preact";
 import type { Film } from "../shared/listings.ts";
-import { ExternalIcon, LineIcon } from "./icons.tsx";
+import { SEEN_TIPS } from "../shared/seen.ts";
+import { ExternalIcon, LineIcon, Octagon } from "./icons.tsx";
 
 /** Up to w500: slightly under a 3× phone's widest poster, at a fraction of w780's bytes. */
 const POSTER_WIDTHS = [185, 342, 500] as const;
@@ -87,6 +88,23 @@ function runtime(minutes: number): string {
   const m = minutes % 60;
   if (h === 0) return `${m}m`;
   return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, "0")}m`;
+}
+
+/** The seen toggle, in the poster's corner. */
+export function SeenToggle({ film }: { film: Film }) {
+  return (
+    // Shown by the pre-paint script: without JavaScript nothing could keep its state.
+    <button
+      type="button"
+      class="seen-toggle"
+      aria-pressed="false"
+      aria-label={`Seen: ${film.title}`}
+      title={SEEN_TIPS.off}
+      hidden
+    >
+      <Octagon size={28} variant="outlined" glyph="tick" />
+    </button>
+  );
 }
 
 /** IMDb and Letterboxd, and with `trailer` the film's YouTube trailer first. */

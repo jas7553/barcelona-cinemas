@@ -65,7 +65,7 @@ What each page holds. Anything not written here follows the principles above.
 
 **Film page**
 
-- Poster, title, director, rating, runtime, genres, tagline, full synopsis and cast, with Trailer, IMDb and Letterboxd links and, after them, a compact "Seen it?" button that keeps the chamfer.
+- Poster with the seen toggle in its corner, as on Home's cards, fading once seen; title, director, rating, runtime, genres, tagline, full synopsis and cast; then Trailer, IMDb and Letterboxd as underlined links after the cast.
 - Showtimes: one row per day, with Afternoon, Evening and Late columns (see Data rules); only columns with showings are drawn. Side by side, the first day labels the columns; stacked on a phone, the groups go unlabelled, set apart by a gap, since the times say the time of day. Each showing is one line: cinema icon, time (the booking link) and short cinema name. A cinema's name or icon opens its place page in a maps service, with no external arrow, since every showing has one.
 - "Showing at" cinema filter: all on by default; tap one to see only it; "Show all" resets. Grouped by chain, then alphabetical.
 
@@ -165,13 +165,13 @@ Fonts are served by the site itself, with no third-party requests. Text appears 
 **Shapes and icons**
 
 - Octagon: a square with 45° corners cut back about 1/8 of the side, like an Eixample block (cut a little deeper at small sizes so the corners still read); buttons carry a smaller version of the same chamfer. Used for the logo, the seen toggle, filter ticks and button outlines.
-- Seen states: off = translucent smoky fill, white edge and tick; on = Ink fill, white tick.
+- Seen states: off = translucent smoky fill, white edge and tick; on = Ink fill, white tick. Hovering says what a tap does ("Mark as seen", "Seen · click to undo").
 - Line icons (always with a word): star (rating, named by its source: "TMDb 7.4"), clock (runtime), pin (directions), play (trailer), external arrow (leaves the site), tick.
 - Cinema icons: Mooby rounded square, Cinesa circle, Yelmo hexagon, Verdi arch, Renoir diamond, Independent pentagon; two-letter code inside.
 
 **Controls**
 
-- Links: Ink, normal case, underlined on hover. Times are the only Accent links, since they book. A link of words only is underlined in Outline; links with an icon (Trailer, IMDb) and nav links are not. Footer links are Secondary.
+- Links: Ink, normal case, underlined on hover. Times are the only Accent links, since they book. A link of words only is underlined in Outline, as are a film's links to other sites (Trailer, IMDb, Letterboxd); other links with an icon and nav links are not. Footer links are Secondary.
 - Buttons: chamfered outline (Outline color), Ink text; hover darkens the outline. Filled Ink only for an "on" state.
 - Home filters are native pickers; the visible part is the underlined word. The film page's cinema filter is a row of toggles with octagon ticks.
 - Motion: the seen toggle's springy press-and-pop sets the tone: quick, small, a slight overshoot, only in direct response to a tap. Off when reduced motion is set.

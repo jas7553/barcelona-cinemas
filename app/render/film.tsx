@@ -1,11 +1,10 @@
-/** The film page: the film's details, Seen it?, the Showing at filter and the showtimes. */
+/** The film page: the film's details, the Showing at filter and the showtimes. */
 import {
   COLUMN_LABELS,
   DUBBED,
   ENDED,
   MORE_SHOWINGS,
   NO_SHOWINGS,
-  SEEN_IT,
   SHOWING_AT,
   SHOW_ALL,
   ENGLISH,
@@ -25,7 +24,15 @@ import type { Updated } from "../domain/updated.ts";
 import type { Film } from "../shared/listings.ts";
 import { cinemaDay } from "../shared/madrid.ts";
 import { SEEN_SCRIPT } from "../shared/seen.ts";
-import { Credit, ExternalLinks, Facts, Poster, seenIds, spaced } from "./film-parts.tsx";
+import {
+  Credit,
+  ExternalLinks,
+  Facts,
+  Poster,
+  SeenToggle,
+  seenIds,
+  spaced,
+} from "./film-parts.tsx";
 import { parseHomeQuery } from "./home-query.ts";
 import { CinemaIcon, ExternalIcon, Octagon, SHOWTIME_ICON } from "./icons.tsx";
 import { type Assets, renderDocument } from "./layout.tsx";
@@ -51,6 +58,7 @@ export function filmPage(
       <div class="film-card" data-film-card={film.id} data-ids={seenIds(film)}>
         <div class="poster film-poster">
           <Poster film={film} sizes={POSTER_SIZES} load="high" />
+          <SeenToggle film={film} />
         </div>
         <div class="film-head">
           <h1 class="film-title" data-film-text="">
@@ -80,16 +88,7 @@ export function filmPage(
               <Credit as="Starring" names={film.cast} />
             </p>
           )}
-        </div>
-        <div class="film-actions">
           <ExternalLinks film={film} trailer />
-          {/* Shown by the pre-paint script: without JavaScript nothing could keep its state. */}
-          <div data-scripted="" hidden>
-            <button type="button" class="button seen-it" aria-pressed="false">
-              <Octagon size={20} variant="outlined" glyph="tick" />
-              {SEEN_IT}
-            </button>
-          </div>
         </div>
       </div>
       {view.showingAt.flatMap((g) => g.cinemas).length > 1 && <ShowingAt view={view} />}

@@ -67,7 +67,7 @@
   --poster-min: 10rem;
   --radius-poster: 0.25rem;
 
-  /* The film page's side column (poster, links, Seen it?, Showing at), and where the main column
+  /* The film page's side column (poster, Showing at), and where the main column
      starts beside it. */
   --film-side: 15rem;
   --film-main-start: calc(var(--film-side) + var(--space-6));

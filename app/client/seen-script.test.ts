@@ -2,7 +2,7 @@
 // Home's pre-paint script (shared/seen.ts), run on hand-written markup in the shape the renderer
 // gives it.
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { SEEN_KEY, SEEN_SCRIPT } from "../shared/seen.ts";
+import { SEEN_KEY, SEEN_SCRIPT, SEEN_TIPS } from "../shared/seen.ts";
 
 function card(ids: string): string {
   const [id] = ids.split(",");
@@ -51,6 +51,8 @@ describe("the pre-paint script", () => {
     expect(cardFor("2")?.hasAttribute("data-seen")).toBe(true);
     expect(cardFor("2")?.querySelector("button")?.getAttribute("aria-pressed")).toBe("true");
     expect(cardFor("1")?.querySelector("button")?.getAttribute("aria-pressed")).toBe("false");
+    expect(cardFor("2")?.querySelector("button")?.title).toBe(SEEN_TIPS.on);
+    expect(cardFor("1")?.querySelector("button")?.title).toBe(SEEN_TIPS.off);
     expect([...document.querySelectorAll("button")].map((b) => b.hidden)).toEqual([
       false,
       false,
