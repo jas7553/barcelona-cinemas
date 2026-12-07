@@ -2,10 +2,9 @@
 import type { ComponentChildren } from "preact";
 import { render } from "preact-render-to-string";
 import type { Updated } from "../domain/updated.ts";
-import { Octagon } from "./icons.tsx";
+import { BlockLogo } from "./icons.tsx";
 
 const SITE_NAME = "Barcelona This Week";
-const LOGO_SIZE = 28;
 
 /** The built assets' URLs. */
 export interface Assets {
@@ -75,7 +74,7 @@ export function renderDocument(shell: PageShell, assets: Assets, main: Component
         <header>
           <div class="bar">
             <a class="logo" href="/">
-              <Octagon size={LOGO_SIZE} glyph="play" />
+              <BlockLogo />
               {SITE_NAME}
             </a>
             <nav aria-label="Main">

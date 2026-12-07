@@ -11,6 +11,9 @@
   --page: #f4f3ef;
   --surface: #fff;
   --accent: #b03c27;
+  /* The logo's block: the favicon's ochre and cream. */
+  --block: #c17f3a;
+  --block-letter: #faf6ef;
 
   /* Letters and glyphs on a filled shape: chain icons, the logo, a filled octagon. */
   --on-fill: #fff;
