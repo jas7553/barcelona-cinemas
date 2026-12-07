@@ -6,6 +6,8 @@ import {
   EVERYTHING_SEEN,
   FIX_LABELS,
   NOTHING_LEFT_TODAY,
+  SEARCH_EVERY_FILM,
+  SEARCH_LABEL,
   SECTION_HEADINGS,
   SHOW_SEEN,
 } from "../domain/home/copy.ts";
@@ -587,6 +589,98 @@ test.describe("nothing matches", () => {
     await control(page, FIX_LABELS.date).click();
     await expect(page).toHaveURL((url) => url.pathname === "/" && url.search === "");
     await expect(card(page, STARFALL)).toBeVisible();
+  });
+});
+
+test.describe("search", () => {
+  const field = (page: Page) => page.getByRole("searchbox", { name: SEARCH_LABEL });
+  const starring = (page: Page, id: string) =>
+    card(page, id).getByText("Starring", { exact: true });
+
+  test(
+    "narrows the cards as you type, by title, director or cast, and clears",
+    WEBKIT,
+    async ({ page }) => {
+      await page.goto("/");
+      const all = await visibleCards(page);
+      // Paper Moons by its director Ines Castell, Starfall by its director Rhea Castellanos.
+      await field(page).fill("castell");
+      await expect
+        .poll(() => visibleCards(page))
+        .toEqual(all.filter((id) => id === PAPER_MOONS || id === STARFALL));
+      await expect(page.getByText("2 films match “castell”", { exact: true })).toBeVisible();
+      await expect(starring(page, STARFALL)).toBeHidden();
+
+      // Starfall by its cast, Ines Calvo, which its card then names.
+      await field(page).fill("Inés calvo");
+      await expect.poll(() => visibleCards(page)).toEqual([STARFALL]);
+      await expect(starring(page, STARFALL)).toBeVisible();
+
+      await field(page).fill("STARFALL: the");
+      await expect.poll(() => visibleCards(page)).toEqual([STARFALL]);
+      await expect(page.getByText("1 film matches “STARFALL: the”", { exact: true })).toBeVisible();
+
+      await field(page).press("Escape");
+      await expect(field(page)).toHaveValue("");
+      await expect.poll(() => visibleCards(page)).toEqual(all);
+      await expect(lead(page)).toBeVisible();
+    },
+  );
+
+  test("keeps searching through a filter change, and a seen toggle", async ({ page }) => {
+    await page.goto("/");
+    await field(page).fill("starfall");
+    await picker(page, "genre").selectOption("Drama");
+    await expect(page).toHaveURL(/\/\?genre=Drama$/);
+    await expect(page.getByText("Nothing matches “starfall”.", { exact: true })).toBeVisible();
+    await picker(page, "genre").selectOption("");
+    await expect.poll(() => visibleCards(page)).toEqual([STARFALL]);
+
+    await field(page).fill("castell");
+    await picker(page, "seen").selectOption("hide");
+    await expect(page).toHaveURL(/\/\?seen=hide$/);
+    await card(page, STARFALL).getByRole("button").click();
+    await expect.poll(() => visibleCards(page)).toEqual([PAPER_MOONS]);
+    await expect(page.getByText("1 film matches “castell”", { exact: true })).toBeVisible();
+  });
+
+  test("finding nothing under narrowing filters offers every film", async ({ page }) => {
+    await page.goto("/?genre=Drama");
+    await field(page).fill("starfall");
+    await expect(page.getByText("Nothing matches “starfall”.", { exact: true })).toBeVisible();
+    await control(page, SEARCH_EVERY_FILM).click();
+    await expect(page).toHaveURL(/\/\?lang=all$/);
+    await expect(field(page)).toHaveValue("starfall");
+    await expect(field(page)).toBeFocused();
+    await expect.poll(() => visibleCards(page)).toEqual([STARFALL]);
+  });
+
+  test("survives leaving for a film and coming Back, but not a reload", async ({ page }) => {
+    await page.goto("/");
+    await field(page).fill("starfall");
+    await expect.poll(() => visibleCards(page)).toEqual([STARFALL]);
+    await card(page, STARFALL)
+      .getByRole("link", { name: /Starfall/ })
+      .first()
+      .click();
+    await expect(page).toHaveURL(new RegExp(`/film/${STARFALL}/`));
+    await page.goBack({ waitUntil: "commit" });
+    await expect(field(page)).toHaveValue("starfall");
+    await expect.poll(() => visibleCards(page)).toEqual([STARFALL]);
+
+    await page.reload();
+    await expect(field(page)).toHaveValue("");
+    await expect(lead(page)).toBeVisible();
+    expect((await visibleCards(page)).length).toBeGreaterThan(1);
+  });
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("isn't offered: find-in-page stands in", async ({ page }) => {
+      await page.goto("/");
+      await expect(field(page)).toBeHidden();
+    });
   });
 });
 

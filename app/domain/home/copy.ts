@@ -42,6 +42,22 @@ export const FIX_LABELS = {
   tomorrow: "Show tomorrow?",
 } as const;
 
+/** The search field, below the filter sentence: its placeholder and its name. */
+export const SEARCH_PLACEHOLDER = "Find a film, director or actor";
+export const SEARCH_LABEL = "Search films";
+/** The single change offered when a search finds nothing under narrowing filters. */
+export const SEARCH_EVERY_FILM = "Search every film?";
+
+/** The lead line while searching: "3 films match “cruz”", "1 film matches “cruz”". */
+export function matchLine(count: number, query: string): string {
+  return count === 1 ? `1 film matches “${query}”` : `${count} films match “${query}”`;
+}
+
+/** The lead line when a search finds nothing: "Nothing matches “cruz”." */
+export function nothingMatches(query: string): string {
+  return `Nothing matches “${query}”.`;
+}
+
 /** Calendar dates are formatted at UTC midnight, so the host's zone can't move them. */
 const weekday = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" });
 const shortWeekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });

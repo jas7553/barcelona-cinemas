@@ -487,6 +487,38 @@ main h1 {
   margin-block-start: var(--space-2);
 }
 
+/* The search field, below the sentence and in its type: underlined like a choice, the full
+   width on a phone. */
+
+.search {
+  margin-block-start: var(--space-2);
+  font-size: var(--step-1);
+}
+
+.search input {
+  inline-size: min(100%, 24em);
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-block-end: 2px solid var(--outline);
+  border-radius: 0;
+  appearance: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+
+.search input::placeholder {
+  color: var(--secondary);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .search input:hover {
+    border-block-end-color: var(--ink);
+  }
+}
+
 /* Sections and the grid: posters at least --poster-min wide, up to five columns; rows sit
    further apart than columns, so each poster and its details read as one. */
 

@@ -62,6 +62,7 @@ What each page holds. Anything not written here follows the principles above.
 - Each card: the poster with the seen toggle in its corner; a short note (Last chance and Starting soon only); the title as text, with the year unless it's this year; rating and runtime; genres; tagline; director; IMDb and Letterboxd links. Cards keep full details on phones; a long scroll is fine. Seen films fade.
 - Filters apply to all three sections, and a section that filtering leaves empty isn't drawn. The lead line counts the films shown after filtering ("12 films showing in English").
 - Filter choices survive Back, a reload and a shared link.
+- Below the sentence, one search field ("Find a film, director or actor") narrows the cards the filters show, as you type, to films whose title, director or cast matches; it ignores case and accents, and each word typed must start a word ("hail mar" finds Project Hail Mary). The order stays; nothing is ranked. A film found by its cast alone shows "Starring …" on its card. The lead line counts the matches ("3 films match “cruz”"). The search stays on the device: it survives Back, but not a reload or a shared link.
 
 **Film page**
 
@@ -96,7 +97,6 @@ What each page holds. Anything not written here follows the principles above.
 | Location, distance or travel time | Needs setup ("Nothing to set up"); Directions hands off to a maps service. |
 | Highlighting films by score or showing count | "Honest and neutral". |
 | Animated panels, accordions, horizontal scroll | "Calm, not static" and "Web native". |
-| A search box | Find-in-page covers it. Revisit only if search can do more (accent-insensitive, typo-tolerant). |
 | A cinema preview card | A maps service does it better ("Hand off, don't rebuild"). |
 | Address and metro in cinema details | Directions covers it. |
 | IMDb and Letterboxd logos | Colorful noise beside posters; text links are clearer. |
@@ -222,11 +222,12 @@ Every state below is written as a rule; the build is checked against each one.
 | No poster | A Placeholder-colored 2:3 block with the title in the serif, the same size as a poster, so the grid holds. |
 | Long titles | Wrap, never truncate, so find-in-page and screen readers get the whole title. Cards align at the top; uneven heights are fine. |
 | Many cinemas for one film | Showtimes run as long as they need to: no collapsing, no sideways scroll. The "Showing at" filter is how people narrow it. |
+| Nothing matches a search | "Nothing matches “cruz”.", plus "Search every film?" when the filters narrow what there is. |
 | Nothing matches the filters | One plain sentence saying so, plus the single change that fixes it ("Nothing in English on Tuesday. Show any date?"). Never a blank page. |
 | Late at night | When today has nothing left, offer tomorrow rather than an empty page. |
 | Stale data | If an update fails, days that may be out of date are hidden rather than shown ("Correct or absent"). |
 | Everything marked seen | A short line saying so, with a way to show seen films. Never an empty grid. |
-| No JavaScript | Listings, booking links and pages all work. Only the filters and the seen toggle need JavaScript. |
+| No JavaScript | Listings, booking links and pages all work. Only the filters, the seen toggle and search need JavaScript; find-in-page stands in for search. |
 | Page not found | One plain sentence, a light touch of humor, and a link home. |
 
 ## Checking the build
