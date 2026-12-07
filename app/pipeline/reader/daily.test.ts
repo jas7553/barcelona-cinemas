@@ -81,14 +81,56 @@ describe("readDaily", () => {
     expect(result.summary).toMatchObject({ pages: 1, read: 1, reused: 0, input_tokens: 100 });
   });
 
-  it("reuses today's reading without asking, dropping showtimes that have started", async () => {
+  it("reuses today's reading of an unchanged page without asking, dropping showtimes that have started", async () => {
+    const first = await readDaily(
+      [page("u", ["09:30", "20:00"])],
+      options(model().converse).options,
+    );
     const { converse, calls } = model();
-    const previous = { [readingKey("u")]: stored(TODAY, "09:30", "20:00") };
-    const result = await readDaily([page("u", ["20:00"])], options(converse, previous).options);
+    const result = await readDaily(
+      [page("u", ["09:30", "20:00"])],
+      options(converse, first.stored).options,
+    );
     expect(calls()).toBe(0);
     expect(times(result.pages[0])).toEqual(["20:00"]);
-    expect(result.stored).toEqual(previous);
+    expect(result.stored).toEqual(first.stored);
     expect(result.summary).toMatchObject({ read: 0, reused: 1 });
+  });
+
+  it("reads a changed page again at the first refresh of a later period, not within the period", async () => {
+    const at = (iso: string, converse: Converse) => ({
+      ...options(converse).options,
+      now: new Date(iso),
+    });
+    // 07:00, 11:00 and 12:00 in Madrid.
+    const morning = await readDaily(
+      [page("u", ["20:00"])],
+      at("2026-11-28T06:00:00Z", model().converse),
+    );
+    const late = model();
+    const sameMorning = await readDaily([page("u", ["20:30"])], {
+      ...at("2026-11-28T10:00:00Z", late.converse),
+      previous: morning.stored,
+    });
+    expect(late.calls()).toBe(0);
+    expect(times(sameMorning.pages[0])).toEqual(["20:00"]);
+    const noon = model();
+    const result = await readDaily([page("u", ["20:30"])], {
+      ...at("2026-11-28T11:00:00Z", noon.converse),
+      previous: sameMorning.stored,
+    });
+    expect(noon.calls()).toBe(1);
+    expect(times(result.pages[0])).toEqual(["20:30"]);
+  });
+
+  it("reads a page again on a new cinema day, even unchanged", async () => {
+    const yesterday = await readDaily([page("u", ["20:00"])], {
+      ...options(model().converse).options,
+      now: new Date("2026-11-27T09:00:00Z"),
+    });
+    const { converse, calls } = model();
+    await readDaily([page("u", ["20:00"])], options(converse, yesterday.stored).options);
+    expect(calls()).toBe(1);
   });
 
   it("forgets readings of pages no longer listed", async () => {
