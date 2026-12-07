@@ -98,9 +98,6 @@ interface Group {
   showings: Showing[];
 }
 
-/** A film's showing, and the film's language. */
-type ListedShowing = DocumentShowing & { film_lang?: string };
-
 interface Window {
   now: Date;
   lastDay: string;
@@ -120,7 +117,8 @@ function heard(language: string | undefined): Showing["audio"] {
 }
 
 function toShowing(
-  { film_lang: originalLang, ...s }: ListedShowing,
+  s: DocumentShowing,
+  originalLang: string | undefined,
   { now, lastDay, cinemas }: Window,
 ): Showing | undefined {
   const cinema = cinemas.get(s.cinema);
@@ -164,7 +162,7 @@ function groupFilms(films: readonly DocumentFilm[], window: Window): Group[] {
       imdb_id === undefined || tmdb_id === undefined ? [] : [[imdb_id, tmdb_id] as const],
     ),
   );
-  const groups = new Map<string, Omit<Group, "showings"> & { listed: ListedShowing[] }>();
+  const groups = new Map<string, Omit<Group, "showings">>();
   for (const film of films) {
     const title = film.title.trim();
     const tmdbId = film.tmdb_id ?? matchOf.get(film.imdb_id ?? "");
@@ -173,12 +171,9 @@ function groupFilms(films: readonly DocumentFilm[], window: Window): Group[] {
       ...(tmdbId !== undefined && { tmdb_id: tmdbId }),
       titles: [],
       films: [],
-      listed: [],
     };
     if (!group.titles.includes(title)) group.titles.push(title);
     group.films.push(film);
-    const lang = film.original_lang;
-    group.listed.push(...film.showings.map((s) => ({ ...s, ...(lang && { film_lang: lang }) })));
     groups.set(key, group);
   }
   const ownLinks = ownBookingLinks(
@@ -187,12 +182,17 @@ function groupFilms(films: readonly DocumentFilm[], window: Window): Group[] {
   );
   return [...groups.entries()]
     .sort(([a], [b]) => byString(a, b))
-    .flatMap(([, { listed, ...group }]) => {
+    .flatMap(([, group]) => {
+      const lang = first(group.films, (f) => f.original_lang);
       const showings = dedupShowings(
-        preferOwnSource(listed, window.cinemas, ownLinks),
+        preferOwnSource(
+          group.films.flatMap((f) => f.showings),
+          window.cinemas,
+          ownLinks,
+        ),
         (s) => `${s.cinema} ${s.starts_at} ${s.version}`,
       )
-        .flatMap((s) => toShowing(s, window) ?? [])
+        .flatMap((s) => toShowing(s, lang, window) ?? [])
         .sort(byTime);
       return showings.length > 0
         ? [{ ...group, titles: group.titles.sort(byString), showings }]

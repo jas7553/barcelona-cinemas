@@ -387,12 +387,13 @@ describe("buildDocument", () => {
       ["first", false],
       ["second", true],
     ])(
-      "joins an unmatched listing to the match of one with its imdb id, the match %s",
+      "joins an unmatched listing to the match of one with its imdb id, its language too, the match %s",
       (_, reversed) => {
         const films = [
           film("Cumbres borrascosas", [showing("Verdi", "2026-11-25", "20:00")], {
             imdb_id: "tt32897959",
             tmdb_id: 1001,
+            original_lang: "en",
           }),
           film("Wuthering Heights", [showing("Malda", "2026-11-26", "18:00")], {
             imdb_id: "tt32897959",
@@ -401,7 +402,10 @@ describe("buildDocument", () => {
         const built = build(NOW, reversed ? films.reverse() : films);
         const listed = only(built.listings.films, "film");
         expect(listed.id).toBe("1001");
-        expect(listed.showings.map((s) => s.cinema_id).sort()).toEqual(["malda", "verdi"]);
+        expect(listed.showings.map((s) => [s.cinema_id, s.audio])).toEqual([
+          ["verdi", "en"],
+          ["malda", "en"],
+        ]);
       },
     );
 
