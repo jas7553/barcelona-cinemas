@@ -97,13 +97,30 @@ describe("readDaily", () => {
     expect(result.summary).toMatchObject({ read: 0, reused: 1 });
   });
 
-  it("reads a page again when it has changed since today's reading", async () => {
-    const first = await readDaily([page("u", ["20:00"])], options(model().converse).options);
-    const { converse, calls } = model();
-    const result = await readDaily([page("u", ["20:30"])], options(converse, first.stored).options);
-    expect(calls()).toBe(1);
+  it("reads a changed page again at the first refresh of a later period, not within the period", async () => {
+    const at = (iso: string, converse: Converse) => ({
+      ...options(converse).options,
+      now: new Date(iso),
+    });
+    // 07:00, 11:00 and 12:00 in Madrid.
+    const morning = await readDaily(
+      [page("u", ["20:00"])],
+      at("2026-11-28T06:00:00Z", model().converse),
+    );
+    const late = model();
+    const sameMorning = await readDaily([page("u", ["20:30"])], {
+      ...at("2026-11-28T10:00:00Z", late.converse),
+      previous: morning.stored,
+    });
+    expect(late.calls()).toBe(0);
+    expect(times(sameMorning.pages[0])).toEqual(["20:00"]);
+    const noon = model();
+    const result = await readDaily([page("u", ["20:30"])], {
+      ...at("2026-11-28T11:00:00Z", noon.converse),
+      previous: sameMorning.stored,
+    });
+    expect(noon.calls()).toBe(1);
     expect(times(result.pages[0])).toEqual(["20:30"]);
-    expect(result.summary).toMatchObject({ read: 1, reused: 0 });
   });
 
   it("reads a page again on a new cinema day, even unchanged", async () => {

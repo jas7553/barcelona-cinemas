@@ -1,11 +1,11 @@
 /**
- * The model reader across a refresh: a page is read again when its content has changed or a new
- * cinema day has begun; otherwise the refresh reuses its reading, minus the showtimes that have
- * started. A reading with problems, or a page the model couldn't read, falls back to the page's
+ * The model reader across a refresh: a page is read once a cinema day, and again at the first
+ * refresh of a later reading period if it has changed; otherwise the refresh reuses its reading,
+ * minus the showtimes that have started. A reading with problems, or a page the model couldn't read, falls back to the page's
  * last clean reading.
  */
 import { createHash } from "node:crypto";
-import { cinemaDay } from "../../shared/madrid.ts";
+import { cinemaDay, madridWallClock } from "../../shared/madrid.ts";
 import { MAX_FAILED_SHARE } from "../errors.ts";
 import type { Logger } from "../log.ts";
 import { showingStart } from "../normalize.ts";
@@ -30,6 +30,19 @@ function pageDigest(html: string): string {
     .slice(0, 32);
 }
 
+/**
+ * Where the cinema day's reading periods begin (Madrid time). Cinemas change showtimes during the
+ * day, but reading every change at every refresh costs too much: a changed page waits for the next
+ * period, so a page is read at most three times a day.
+ */
+const PERIOD_STARTS = ["12:00", "17:00"];
+
+function readingPeriod(now: Date): number {
+  const { time } = madridWallClock(now);
+  if (time < "06:00") return PERIOD_STARTS.length;
+  return PERIOD_STARTS.filter((start) => time >= start).length;
+}
+
 /** What a refresh's pages gave: its own reading, a reused one, or none. */
 interface UsedReading {
   title: string;
@@ -41,7 +54,7 @@ interface ReaderSummary {
   pages: number;
   /** Read by the model in this refresh. */
   read: number;
-  /** Today's clean reading of the unchanged page, reused. */
+  /** Today's clean reading, reused: the page is unchanged, or was read this period. */
   reused: number;
   /** Read twice because the first reading failed a check. */
   retried: number;
@@ -101,10 +114,11 @@ export async function readDaily(
   { converse, now, previous, checks, log, provider, windDown }: DailyOptions,
 ): Promise<DailyReadings> {
   const today = cinemaDay(now);
+  const period = readingPeriod(now);
   const digests = pages.map(({ html }) => pageDigest(html));
   const outcomes: (Outcome | undefined)[] = pages.map(({ url }, index) => {
     const stored = previous[readingKey(url)];
-    return stored?.day === today && stored.page === digests[index]
+    return stored?.day === today && (stored.page === digests[index] || stored.period === period)
       ? { kind: "reused", reading: stored }
       : undefined;
   });
@@ -168,6 +182,7 @@ export async function readDaily(
     if (reading.usage.calls > 1) summary.retried += 1;
     const fresh: StoredReading = {
       day: today,
+      period,
       page: digests[index] ?? "",
       title: reading.title,
       ...(reading.imdbId !== undefined && { imdb_id: reading.imdbId }),
