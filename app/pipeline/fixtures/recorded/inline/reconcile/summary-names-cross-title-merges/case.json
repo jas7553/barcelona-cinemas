@@ -1,5 +1,5 @@
 {
-  "description": "An imdb_id match collapsing two differently-titled copies is named in the post_enrichment summary.",
+  "description": "An imdb_id match collapsing two differently-titled copies is named in the summary.",
   "source": [
     "tests/test_reconcile.py::test_reconcile_summary_names_films_merged_across_different_titles"
   ],
@@ -15,6 +15,5 @@
       "imdb_id": "tt15239678",
       "showings": []
     }
-  ],
-  "stage": "post_enrichment"
+  ]
 }

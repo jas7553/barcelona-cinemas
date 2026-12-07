@@ -12,7 +12,6 @@ import {
   preferOwnSource,
   reconcile,
   sameFilm,
-  type ReconcileStage,
 } from "./reconcile.ts";
 import type { ScrapedFilm, ScrapedShowing } from "./types.ts";
 
@@ -34,19 +33,16 @@ function captureLog(): { log: Logger; events: LogFields[] } {
 
 interface ReconcileCase {
   movies: ScrapedFilm[];
-  stage?: ReconcileStage;
 }
 
 describe("reconcile, replaying the recorded cases", () => {
   const cases = readdirSync(new URL("recorded/inline/reconcile/", FIXTURES)).sort();
 
   it.each(cases)("%s", async (name) => {
-    const { movies, stage } = readJson(
-      `recorded/inline/reconcile/${name}/case.json`,
-    ) as ReconcileCase;
+    const { movies } = readJson(`recorded/inline/reconcile/${name}/case.json`) as ReconcileCase;
     const { log, events } = captureLog();
 
-    const films = reconcile(movies, stage && { stage, log });
+    const films = reconcile(movies, log);
 
     await expect(`${JSON.stringify({ films, events }, null, 2)}\n`).toMatchFileSnapshot(
       fileURLToPath(new URL(`snapshots/reconcile/${name}.json`, FIXTURES)),

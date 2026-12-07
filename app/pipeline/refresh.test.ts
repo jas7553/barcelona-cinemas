@@ -94,7 +94,6 @@ describe("collectAndEnrich", () => {
       raw_movie_count: 2,
       collection_merged_count: 1,
       collected_movie_count: 1,
-      post_enrichment_merged_count: 0,
     });
     expect(films).toHaveLength(1);
     expect(films[0]?.imdb_id).toBe("tt12042730");
@@ -125,7 +124,7 @@ describe("collectAndEnrich", () => {
     expect(stats.collection_merged_count).toBe(0);
   });
 
-  it("reconciles again after enrichment, merging titles TMDb gave one imdb id", async () => {
+  it("leaves titles TMDb gave one film for the document to group, handing on both", async () => {
     const { films, stats, enriched } = await collectAndEnrich(context(), {
       providers: [
         provider("one", [film("Wuthering Heights")]),
@@ -142,12 +141,10 @@ describe("collectAndEnrich", () => {
 
     expect(stats).toMatchObject({
       collected_movie_count: 2,
-      post_enrichment_merged_count: 1,
       tmdb_cache_hit_count: 2,
       tmdb_enriched_count: 0,
     });
-    expect(films).toHaveLength(1);
-    expect(films[0]?.showings).toHaveLength(2);
+    expect(films.map(({ tmdb_id }) => tmdb_id)).toEqual([1, 1]);
     // Both titles, so either finds its match next time; neither with showings.
     expect(enriched).toEqual([
       expect.objectContaining({ title: "Wuthering Heights", showings: [] }),

@@ -62,21 +62,17 @@ describe("TMDb enrichment, replaying the recorded cases", () => {
     const { log, events, warnings } = captureLog();
     const ctx: PipelineContext = { fetcher, now: new Date(input.now), registry, log };
 
-    const collected = input.reconcileFirst
-      ? reconcile(input.movies, { stage: "collection", log })
-      : undefined;
+    const collected = input.reconcileFirst ? reconcile(input.movies, log) : undefined;
     const result = await enrich(collected ?? input.movies, ctx, {
       apiKey: "replay-test-key",
       previous: input.cached ?? [],
       retry: { delaysMs: [] },
     });
-    const reconciled = reconcile(result.films, { stage: "post_enrichment", log });
     expect(replayed.unrecorded).toEqual([]);
 
     const snapshot = {
       ...(collected && { collected }),
       enriched: result.films,
-      reconciled,
       stats: result.stats,
       requests,
       events,

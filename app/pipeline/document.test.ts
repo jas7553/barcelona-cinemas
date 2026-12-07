@@ -382,6 +382,51 @@ describe("buildDocument", () => {
       expect(listed.id).toBe("1001");
       expect(listed.showings.map((s) => s.cinema_id).sort()).toEqual(["malda", "verdi"]);
     });
+
+    it.each([
+      ["first", false],
+      ["second", true],
+    ])(
+      "joins an unmatched listing to the match of one with its imdb id, the match %s",
+      (_, reversed) => {
+        const films = [
+          film("Cumbres borrascosas", [showing("Verdi", "2026-11-25", "20:00")], {
+            imdb_id: "tt32897959",
+            tmdb_id: 1001,
+          }),
+          film("Wuthering Heights", [showing("Malda", "2026-11-26", "18:00")], {
+            imdb_id: "tt32897959",
+          }),
+        ];
+        const built = build(NOW, reversed ? films.reverse() : films);
+        const listed = only(built.listings.films, "film");
+        expect(listed.id).toBe("1001");
+        expect(listed.showings.map((s) => s.cinema_id).sort()).toEqual(["malda", "verdi"]);
+      },
+    );
+
+    it("keeps unmatched listings with different imdb ids apart, titles alike but for punctuation", () => {
+      const built = build(NOW, [
+        film('"Wuthering Heights"', tonight(), { imdb_id: "tt32897959" }),
+        film("Wuthering Heights", tonight(), { imdb_id: "tt0104181" }),
+      ]);
+      expect(built.listings.films).toHaveLength(2);
+    });
+
+    it("keeps a booking link only a later copy of a showing has", () => {
+      const url = "https://example.test/book/1";
+      const built = build(NOW, [
+        film("Alien", tonight(), { tmdb_id: 1001 }),
+        film(
+          "Alien: el octavo pasajero",
+          [showing("Verdi", "2026-11-25", "20:00", { booking_url: url })],
+          {
+            tmdb_id: 1001,
+          },
+        ),
+      ]);
+      expect(allShowings(built).map((s) => s.booking_url)).toEqual([url]);
+    });
   });
 
   describe("film ids", () => {

@@ -84,7 +84,6 @@ function refreshed(now: Date, films: EnrichedFilm[]): Refreshed {
       raw_movie_count: films.length,
       collection_merged_count: 0,
       collected_movie_count: films.length,
-      post_enrichment_merged_count: 0,
       unresolved_movie_count: 0,
     },
     snapshots: { verdi: { fetched_at: now.toISOString(), films } },

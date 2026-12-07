@@ -36,5 +36,20 @@
       "showings": []
     }
   ],
-  "events": []
+  "events": [
+    {
+      "event": "reconcile_summary",
+      "movies_in": 8,
+      "movies_out": 4,
+      "movies_merged": 4,
+      "showtimes_in": 0,
+      "showtimes_out": 0,
+      "showtimes_deduped": 0,
+      "cross_title_merge_count": 2,
+      "cross_title_merges": [
+        "Dune ← Dune: Part One",
+        "Rated Zero ← Rated Zero Extended"
+      ]
+    }
+  ]
 }

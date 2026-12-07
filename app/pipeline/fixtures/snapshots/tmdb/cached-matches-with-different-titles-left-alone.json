@@ -29,36 +29,6 @@
       ]
     }
   ],
-  "reconciled": [
-    {
-      "title": "Fargo",
-      "tmdb_id": 275,
-      "english_title": "Fargo",
-      "enriched_at": "2026-10-20T07:00:00+00:00",
-      "tmdb_match_version": 7,
-      "showings": [
-        {
-          "cinema": "Verdi",
-          "starts_at": "2026-10-22T18:00+02:00",
-          "version": "original"
-        }
-      ]
-    },
-    {
-      "title": "Rocky",
-      "tmdb_id": 1366,
-      "english_title": "Rocky",
-      "enriched_at": "2026-10-20T07:00:00+00:00",
-      "tmdb_match_version": 7,
-      "showings": [
-        {
-          "cinema": "Verdi",
-          "starts_at": "2026-10-22T18:00+02:00",
-          "version": "original"
-        }
-      ]
-    }
-  ],
   "stats": {
     "tmdb_enriched_count": 0,
     "tmdb_reenriched_count": 0,
@@ -78,18 +48,6 @@
       "tmdb_failure_count": 0,
       "tmdb_deferred_count": 0,
       "tmdb_details_refreshed_count": 0
-    },
-    {
-      "event": "reconcile_summary",
-      "stage": "post_enrichment",
-      "movies_in": 2,
-      "movies_out": 2,
-      "movies_merged": 0,
-      "showtimes_in": 2,
-      "showtimes_out": 2,
-      "showtimes_deduped": 0,
-      "cross_title_merge_count": 0,
-      "cross_title_merges": []
     }
   ],
   "warnings": []

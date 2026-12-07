@@ -12,7 +12,6 @@ import {
   normalizeSubtitleLang,
   scrapedFilm,
 } from "../normalize.ts";
-import { reconcile } from "../reconcile.ts";
 import { buildCinemaAliasLookup, normalizeAlias, type CinemaRegistry } from "../registry.ts";
 import type { Provider, ScrapedShowing, VersionAudio } from "../types.ts";
 import {
@@ -251,7 +250,7 @@ export function secondaryProvider(options: SecondaryOptions): Provider {
       const shops = extractShops(page.text);
       const { films, cinemas } = parseShops(shops, registry, log);
       return {
-        films: reconcile(filmsOnly(films, SECONDARY, log)),
+        films: filmsOnly(films, SECONDARY, log),
         entry: page,
         cinemas: sourceCinemas(cinemas, films, now),
       };
