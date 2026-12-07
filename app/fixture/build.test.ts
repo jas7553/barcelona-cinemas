@@ -64,10 +64,6 @@ it("is deterministic", () => {
   expect(buildFixture(new Date(NOW))).toStrictEqual(buildFixture(NOW));
 });
 
-function range(from: number, to: number): number[] {
-  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
-}
-
 describe("covers", () => {
   const doc = buildFixture(NOW);
   const today = cinemaDay(NOW);
@@ -160,17 +156,6 @@ describe("covers", () => {
       expect(quiet.length).toBeGreaterThan(0);
       expect(quiet.some((s) => s.version === "original" && s.audio === "en")).toBe(false);
       expect(quiet.some((s) => s.version === "dubbed")).toBe(true);
-    });
-
-    it("a genre with no showings on a day that has showings", () => {
-      const horror = new Set(
-        all.filter((s) => s.film.genres?.includes("Horror")).map((s) => dayOf(s.starts_at)),
-      );
-      const free = range(0, 13)
-        .map((d) => addDays(today, d))
-        .filter((d) => !horror.has(d));
-      expect(horror.size).toBeGreaterThan(0);
-      expect(free.length).toBeGreaterThan(0);
     });
 
     it("the after-midnight and time-of-day boundary showings", () => {

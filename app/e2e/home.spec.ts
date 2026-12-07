@@ -17,7 +17,7 @@ import { FIXTURE_FILM_IDS, LATE_NIGHT_TODAY, PAGES, TODAY, serverFor } from "./p
 import { VIEWPORTS } from "./viewports.ts";
 
 const BRIEF_SENTENCE =
-  "Showing films in English, on any date, in all genres, most relevant first, including films I’ve seen.";
+  "Showing films in English, on any date, most relevant first, including films I’ve seen.";
 const LEAD = /^(\d+) films? showing in English$/;
 const HEADINGS = Object.values(SECTION_HEADINGS);
 
@@ -28,9 +28,10 @@ const LAST_ORDERS = "900007"; // Last chance: ends tomorrow, at two cinemas; las
 const TRES_CAMPANES = "900014"; // Last chance: three showings tomorrow, all at Floridablanca
 const CARTOGRAPHER = "900006"; // Starting soon: from three days out
 const PAPER_MOONS = "900008"; // Has a poster
+const ACACIES = "900002"; // Not in English: listed only in any language
 
 /** A filter picker, by its form field: the query parameter it sets. */
-function picker(page: Page, name: "lang" | "date" | "genre" | "sort" | "seen"): Locator {
+function picker(page: Page, name: "lang" | "date" | "sort" | "seen"): Locator {
   return page.getByRole("combobox").and(page.locator(`[name="${name}"]`));
 }
 
@@ -224,11 +225,6 @@ test.describe("the filter sentence", () => {
         - option "today"
         - option "tomorrow"
     `);
-    await expect(picker(page, "genre")).toMatchAriaSnapshot(`
-      - combobox:
-        - option "in all genres" [selected]
-        - option "in Drama"
-    `);
     await expect(picker(page, "sort")).toMatchAriaSnapshot(`
       - combobox:
         - option "most relevant first" [selected]
@@ -242,9 +238,9 @@ test.describe("the filter sentence", () => {
   });
 
   test("reads each choice in the address", async ({ page }) => {
-    await page.goto(`/?lang=all&date=${addDays(TODAY, 1)}&genre=Drama&sort=popular&seen=hide`);
+    await page.goto(`/?lang=all&date=${addDays(TODAY, 1)}&sort=popular&seen=hide`);
     expect(await sentence(page)).toBe(
-      "Showing films in any language, tomorrow, in Drama, most popular first, hiding films I’ve seen.",
+      "Showing films in any language, tomorrow, most popular first, hiding films I’ve seen.",
     );
   });
 });
@@ -312,31 +308,30 @@ test.describe("a picker change", () => {
     async ({ page }) => {
       await page.goto("/about/");
       await page.goto("/");
-      const before = await lead(page).textContent();
       const historyLength = await page.evaluate(() => history.length);
       await page.evaluate(() => {
         (window as unknown as { __e2eSamePage: boolean }).__e2eSamePage = true;
       });
 
-      const genre = picker(page, "genre");
-      await genre.focus();
-      await genre.selectOption("Drama");
-      await expect(page).toHaveURL(/\/\?genre=Drama$/);
-      await expect(card(page, STARFALL)).toHaveCount(0);
+      const lang = picker(page, "lang");
+      await lang.focus();
+      await lang.selectOption("all");
+      await expect(page).toHaveURL(/\/\?lang=all$/);
+      await expect(card(page, ACACIES)).toBeVisible();
       await expect(card(page, LIGHTHOUSE)).toBeVisible();
-      await expect(lead(page)).not.toHaveText(before ?? "");
-      await expect(genre).toBeFocused();
-      await expect(genre).toHaveValue("Drama");
-      expect(await sentence(page)).toBe(BRIEF_SENTENCE.replace("in all genres", "in Drama"));
+      await expect(page.getByText(/^\d+ films? showing$/)).toBeVisible();
+      await expect(lang).toBeFocused();
+      await expect(lang).toHaveValue("all");
+      expect(await sentence(page)).toBe(BRIEF_SENTENCE.replace("in English", "in any language"));
       expect(await page.evaluate(() => "__e2eSamePage" in window)).toBe(true);
       expect(await page.evaluate(() => history.length)).toBe(historyLength);
 
       // A second change, then the default again: the address drops it.
       await picker(page, "sort").selectOption("popular");
-      await expect(page).toHaveURL(/\/\?genre=Drama&sort=popular$/);
-      await genre.selectOption({ index: 0 });
+      await expect(page).toHaveURL(/\/\?lang=all&sort=popular$/);
+      await lang.selectOption({ index: 0 });
       await expect(page).toHaveURL(/\/\?sort=popular$/);
-      await expect(card(page, STARFALL)).toBeVisible();
+      await expect(card(page, ACACIES)).toHaveCount(0);
 
       await page.goBack({ waitUntil: "commit" });
       await expect(page).toHaveURL(/\/about\/$/);
@@ -389,13 +384,13 @@ test.describe("filter choices survive", () => {
 
   test("leaving for a film and coming Back", async ({ page }) => {
     await page.goto("/");
-    await picker(page, "genre").selectOption("Drama");
-    await expect(page).toHaveURL(/\/\?genre=Drama$/);
+    await picker(page, "lang").selectOption("all");
+    await expect(page).toHaveURL(/\/\?lang=all$/);
     await page.goto(`/film/${LIGHTHOUSE}/`);
     await page.goBack({ waitUntil: "commit" });
-    await expect(page).toHaveURL(/\/\?genre=Drama$/);
-    await expect(picker(page, "genre")).toHaveValue("Drama");
-    await expect(card(page, STARFALL)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/\?lang=all$/);
+    await expect(picker(page, "lang")).toHaveValue("all");
+    await expect(card(page, ACACIES)).toBeVisible();
     await expect(card(page, LIGHTHOUSE)).toBeVisible();
   });
 
@@ -421,12 +416,13 @@ test.describe("without JavaScript", () => {
       await expect(el.locator(`a[href="/film/${id}/"]`).first()).toBeVisible();
     }
 
-    await picker(page, "genre").selectOption("Drama");
-    const navigation = page.waitForURL(/[?&]genre=Drama(?:&|$)/);
+    await expect(card(page, ACACIES)).toHaveCount(0);
+    await picker(page, "lang").selectOption("all");
+    const navigation = page.waitForURL(/[?&]lang=all(?:&|$)/);
     await filterForm(page).locator("noscript").getByRole("button").click();
     await navigation;
-    await expect(picker(page, "genre")).toHaveValue("Drama");
-    await expect(card(page, STARFALL)).toHaveCount(0);
+    await expect(picker(page, "lang")).toHaveValue("all");
+    await expect(card(page, ACACIES)).toBeVisible();
     await expect(card(page, LIGHTHOUSE)).toBeVisible();
   });
 
@@ -469,8 +465,8 @@ test.describe("seen", () => {
   test("fades films marked seen before first paint, and keeps the ones it doesn't list", async ({
     page,
   }) => {
-    // 900002 isn't listed in English: its seen mark must survive anyway.
-    await markSeen(page, ["900002", PAPER_MOONS]);
+    // ACACIES isn't listed in English: its seen mark must survive anyway.
+    await markSeen(page, [ACACIES, PAPER_MOONS]);
     const frames = await recordFrames(page, PAPER_MOONS);
     await page.goto("/");
     const recorded = await frames();
@@ -491,7 +487,7 @@ test.describe("seen", () => {
     const kept = JSON.parse(
       (await page.evaluate((key) => localStorage.getItem(key), SEEN_KEY)) ?? "[]",
     ) as string[];
-    expect([...kept].sort()).toEqual(["900002", PAPER_MOONS, STARFALL].sort());
+    expect([...kept].sort()).toEqual([ACACIES, PAPER_MOONS, STARFALL].sort());
   });
 
   test("updates on Back from the bfcache when a film was marked since", async ({
@@ -618,7 +614,7 @@ test.describe("every cinema stale", () => {
   test.use(serverFor(entry));
 
   test("takes a break, whatever the filters", async ({ page }) => {
-    for (const path of ["/", "/?lang=all&genre=Drama"]) {
+    for (const path of ["/", "/?lang=all"]) {
       await page.goto(path);
       await expect(page.getByText(ALL_STALE, { exact: true })).toBeVisible();
       expect(await visibleCards(page)).toEqual([]);

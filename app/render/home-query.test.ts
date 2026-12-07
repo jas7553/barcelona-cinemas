@@ -14,8 +14,6 @@ describe("parseHomeQuery", () => {
   // Only what homeHref never writes: everything it does write is read back below.
   it.each([
     ["lang=en", {}],
-    ["genre=Science+Fiction", { genre: "Science Fiction" }],
-    ["genre=Science%20Fiction", { genre: "Science Fiction" }],
     ["sort=relevant", {}],
     ["seen=show", {}],
   ] as const)("reads %s", (query, over) => {
@@ -24,7 +22,7 @@ describe("parseHomeQuery", () => {
 
   it.each([
     // The noscript form sends the default choices as empty values.
-    "lang=&date=&genre=&sort=&seen=",
+    "lang=&date=&sort=&seen=",
     "lang=fr",
     "lang=",
     "date=2026-02-30",
@@ -32,11 +30,10 @@ describe("parseHomeQuery", () => {
     "date=28-11-2026",
     "date=2026-11-28T00:00",
     "date=today",
-    "genre=",
-    "genre=%20%20",
     "sort=rating",
     "seen=yes",
     "page=2&utm_source=x",
+    "genre=Drama",
   ])("falls back to the defaults for %s", (query) => {
     expect(parse(query)).toEqual(DEFAULT_QUERY);
   });
@@ -52,13 +49,6 @@ describe("parseHomeQuery", () => {
             noInvalidDate: true,
           })
           .map((d) => d.toISOString().slice(0, 10)),
-        { nil: undefined },
-      ),
-      genre: fc.option(
-        fc.oneof(
-          fc.constantFrom("Drama", "Science Fiction", "Action & Adventure", "Ciència-ficció"),
-          fc.string({ minLength: 1 }).filter((s) => s.trim() === s && s !== ""),
-        ),
         { nil: undefined },
       ),
       sort: fc.constantFrom("relevant" as const, "popular" as const),

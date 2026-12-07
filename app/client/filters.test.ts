@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setUpFilters } from "./filters.ts";
 import { SEEN_KEY } from "../shared/seen.ts";
 
-function home(lead: string, href: string, genre = ""): string {
-  const selected = (value: string) => (value === genre ? " selected" : "");
+function home(lead: string, href: string, sort = ""): string {
+  const selected = (value: string) => (value === sort ? " selected" : "");
   return `
     <div data-home-status aria-live="polite"><h1>${lead}</h1></div>
     <form data-filters>
       <select name="lang"><option value="" selected>in English</option><option value="all">in any language</option></select>
-      <select name="genre"><option value=""${selected("")}>in all genres</option><option value="Drama"${selected("Drama")}>in Drama</option></select>
+      <select name="sort"><option value=""${selected("")}>most relevant first</option><option value="popular"${selected("popular")}>most popular first</option></select>
     </form>
     <div data-home-results data-href="${href}"><p>${lead} results</p></div>`;
 }
@@ -30,18 +30,20 @@ describe("a picker change", () => {
   });
 
   it("fetches the choices without their defaults and swaps the results in", async () => {
-    const load = vi.fn(() => answer(home("5 films showing in English", "/?genre=Drama", "Drama")));
+    const load = vi.fn(() =>
+      answer(home("5 films showing in English", "/?sort=popular", "popular")),
+    );
     const redraws = vi.fn();
     window.addEventListener(SEEN_KEY, redraws, { once: true });
     setUpFilters(document, load);
     const status = document.querySelector("[data-home-status]");
 
-    pick("genre", "Drama");
+    pick("sort", "popular");
     await vi.waitFor(() => {
-      expect(location.search).toBe("?genre=Drama");
+      expect(location.search).toBe("?sort=popular");
     });
 
-    expect(load).toHaveBeenCalledWith("/?genre=Drama", expect.anything());
+    expect(load).toHaveBeenCalledWith("/?sort=popular", expect.anything());
     expect(document.querySelector("[data-home-status]")).toBe(status);
     expect(status?.textContent).toBe("5 films showing in English");
     expect(document.querySelector("[data-home-results]")?.textContent).toBe(
@@ -63,18 +65,18 @@ describe("a picker change", () => {
           }),
       )
       .mockImplementationOnce(() =>
-        answer(home("4 films showing", "/?lang=all&genre=Drama", "Drama")),
+        answer(home("4 films showing", "/?lang=all&sort=popular", "popular")),
       );
     setUpFilters(document, load);
 
-    pick("genre", "Drama");
+    pick("sort", "popular");
     pick("lang", "all");
     await vi.waitFor(() => {
-      expect(location.search).toBe("?lang=all&genre=Drama");
+      expect(location.search).toBe("?lang=all&sort=popular");
     });
-    first(home("5 films showing in English", "/?genre=Drama", "Drama"));
+    first(home("5 films showing in English", "/?sort=popular", "popular"));
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(location.search).toBe("?lang=all&genre=Drama");
+    expect(location.search).toBe("?lang=all&sort=popular");
     expect(document.querySelector("h1")?.textContent).toBe("4 films showing");
   });
 });

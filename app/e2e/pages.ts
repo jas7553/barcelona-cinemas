@@ -69,14 +69,6 @@ export const PAGES: readonly PageEntry[] = [
   },
   {
     page: "home",
-    state: "genre",
-    path: "/?genre=Drama",
-    status: 200,
-    noJs: HOME,
-    serifTitle: false,
-  },
-  {
-    page: "home",
     state: "popular",
     path: "/?sort=popular",
     status: 200,

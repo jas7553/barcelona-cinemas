@@ -10,7 +10,6 @@ import { cinema } from "./test-doc.ts";
 import { type Card, type HomeView, homeView } from "./view.ts";
 
 const HOUR = 3_600_000;
-const GENRES = ["Drama", "Comedy", "Horror"] as const;
 const TIMES = ["00:30", "05:59", "06:00", "10:00", "15:15", "17:00", "20:59", "21:00", "23:30"];
 
 /** From Monday 23 November 2026 00:00 Madrid, across three days; and across the clocks going back. */
@@ -71,7 +70,6 @@ const worldArb: fc.Arbitrary<World> = nowArb.chain((now) => {
         maxLength: 10,
         selector: (s) => `${s.cinema_id} ${s.starts_at} ${s.version}`,
       }),
-      genres: fc.option(fc.subarray([...GENRES], { minLength: 1 }), { nil: undefined }),
       rating: fc.option(
         fc.record({
           average: fc.double({ min: 0, max: 10, noNaN: true }),
@@ -82,9 +80,8 @@ const worldArb: fc.Arbitrary<World> = nowArb.chain((now) => {
       popularity: fc.option(fc.double({ min: 0, max: 500, noNaN: true }), { nil: undefined }),
       year: fc.option(fc.integer({ min: 1950, max: 2027 }), { nil: undefined }),
     })
-    .map(({ showings, genres, rating, popularity, year }): Omit<Film, "id" | "title"> => ({
+    .map(({ showings, rating, popularity, year }): Omit<Film, "id" | "title"> => ({
       showings,
-      ...(genres === undefined ? {} : { genres }),
       ...(rating === undefined ? {} : { rating }),
       ...(popularity === undefined ? {} : { popularity }),
       ...(year === undefined ? {} : { year }),
@@ -114,7 +111,6 @@ const queryArb = (now: Date): fc.Arbitrary<HomeQuery> => {
       fc.integer({ min: -1, max: 9 }).map((d) => addDays(today, d)),
       fc.constant("not-a-day"),
     ),
-    genre: fc.option(fc.constantFrom(...GENRES, "Western"), { nil: undefined }),
     sort: fc.constantFrom("relevant" as const, "popular" as const),
     seen: fc.constantFrom("show" as const, "hide" as const),
   });
@@ -149,7 +145,6 @@ describe("no view ever lists", () => {
             if (view.query.lang === "en") expect(isEnglish(s)).toBe(true);
             if (view.query.date !== undefined) expect(dayOf(s)).toBe(view.query.date);
           }
-          if (view.query.genre !== undefined) expect(c.film.genres).toContain(view.query.genre);
         }
       }),
       RUNS,
@@ -207,7 +202,6 @@ describe("filters only ever remove, never add", () => {
   const relaxations: [string, (q: HomeQuery) => HomeQuery][] = [
     ["any language", (q) => ({ ...q, lang: "all" })],
     ["any date", (q) => ({ ...q, date: undefined })],
-    ["all genres", (q) => ({ ...q, genre: undefined })],
   ];
 
   it.each(relaxations)("relaxing to %s keeps every film and showing", (_, relax) => {
@@ -226,11 +220,11 @@ describe("filters only ever remove, never add", () => {
     );
   });
 
-  it("a film's section and note don't depend on the date or genre", () => {
+  it("a film's section and note don't depend on the date", () => {
     fc.assert(
       fc.property(cases, ({ doc, now, query }) => {
         const narrow = homeView(doc, now, query);
-        const wide = homeView(doc, now, { ...query, date: undefined, genre: undefined });
+        const wide = homeView(doc, now, { ...query, date: undefined });
         const placed = (view: HomeView) =>
           new Map(
             view.sections.flatMap((s) =>
@@ -268,7 +262,7 @@ describe("the fix", () => {
           (k) => fix.query[k] !== view.query[k],
         );
         expect(changed.length).toBe(1);
-        expect(["lang", "date", "genre"]).toContain(changed[0]);
+        expect(["lang", "date"]).toContain(changed[0]);
         expect(homeView(doc, now, fix.query).count).toBeGreaterThan(0);
       }),
       RUNS,
@@ -300,7 +294,6 @@ it("the defaults are what no query gives", () => {
   expect(DEFAULT_QUERY).toEqual({
     lang: "en",
     date: undefined,
-    genre: undefined,
     sort: "relevant",
     seen: "show",
   });
