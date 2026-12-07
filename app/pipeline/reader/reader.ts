@@ -275,7 +275,14 @@ function check(input: unknown, page: Page, checks: PageChecks): Checked {
     }
   }
   // Elements whose text starts with a time are, on a listing page, nearly always its showtimes.
-  const shown = (page.text.match(/>\s*\d{1,2}[:.]\d{2}\b/g) ?? []).length;
+  // Where showings need a link, only linked ones count: a sold-out showing shows its time unlinked.
+  const shown = (
+    page.text.match(
+      checks.requireLink
+        ? /<a href="l\d+"[^>]*>\s*\d{1,2}[:.h]\d{2}\b/g
+        : />\s*\d{1,2}[:.]\d{2}\b/g,
+    ) ?? []
+  ).length;
   if (entries < shown) {
     problems.push(
       `the page shows ${String(shown)} times but ${String(entries)} were recorded: ` +
