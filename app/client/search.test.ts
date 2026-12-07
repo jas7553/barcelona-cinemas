@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Home's search, on hand-written markup in the shape the renderer gives it, with the pre-paint
 // script running before it as on the page.
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SEEN_KEY, SEEN_SCRIPT } from "../shared/seen.ts";
 import { setUpSearch } from "./search.ts";
 
@@ -48,9 +48,15 @@ const castShown = (id: string) =>
 const section = (id: string) => document.getElementById(id);
 const fix = () => document.querySelector<HTMLAnchorElement>("[data-search-fix] a");
 
-function type(text: string): void {
+/** Types into the field, then pauses, unless `pause` is false. */
+function type(text: string, { pause = true } = {}): void {
   field().value = text;
   field().dispatchEvent(new Event("input"));
+  if (pause) vi.runAllTimers();
+}
+
+function press(key: string): void {
+  field().dispatchEvent(new KeyboardEvent("keydown", { key, cancelable: true }));
 }
 
 function markSeen(ids: string[]): void {
@@ -75,10 +81,32 @@ describe("searching Home", () => {
   beforeEach(() => {
     localStorage.clear();
     history.replaceState(null, "", "/");
+    vi.useFakeTimers();
   });
 
   afterEach(() => {
     type("");
+    vi.useRealTimers();
+  });
+
+  it("narrows the cards at once, but changes the lead line only when typing pauses", () => {
+    load(page());
+    type("volv", { pause: false });
+    expect(shown()).toEqual(["3"]);
+    expect(lead()).toBe("3 films showing");
+    type("volver", { pause: false });
+    expect(lead()).toBe("3 films showing");
+    vi.runAllTimers();
+    expect(lead()).toBe("1 film matches “volver”");
+  });
+
+  it("on Enter, says what matches and leaves the field, which closes a phone's keyboard", () => {
+    load(page());
+    field().focus();
+    type("volver", { pause: false });
+    press("Enter");
+    expect(lead()).toBe("1 film matches “volver”");
+    expect(document.activeElement).not.toBe(field());
   });
 
   it("narrows the cards as you type, ignoring case and accents, and says how many match", () => {
@@ -117,7 +145,7 @@ describe("searching Home", () => {
   it("clears on Escape", () => {
     load(page());
     type("volver");
-    field().dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    press("Escape");
     expect(field().value).toBe("");
     expect(shown()).toEqual(["1", "2", "3"]);
   });
@@ -163,6 +191,25 @@ describe("searching Home", () => {
 
     type("volver");
     expect(fix()).toBeNull();
+  });
+
+  it("doesn't offer every film when what matches is only hidden as seen", () => {
+    load(page({ hide: true, date: "2026-12-09" }));
+    markSeen(["3"]);
+    type("volver");
+    expect(lead()).toBe("Nothing matches “volver”.");
+    expect(fix()).toBeNull();
+  });
+
+  it("leaves a modified click on the offer to the browser", () => {
+    load(page({ date: "2026-12-09" }));
+    type("zzz");
+    let changed = false;
+    document.querySelector("form")?.addEventListener("change", () => (changed = true));
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true });
+    fix()?.dispatchEvent(click);
+    expect(changed).toBe(false);
+    expect(click.defaultPrevented).toBe(false);
   });
 
   it("offers nothing more when every film is already searched", () => {

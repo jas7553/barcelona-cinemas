@@ -7,7 +7,7 @@ import {
   FIX_LABELS,
   NOTHING_LEFT_TODAY,
   SEARCH_EVERY_FILM,
-  SEARCH_LABEL,
+  SEARCH_PLACEHOLDER,
   SECTION_HEADINGS,
   SHOW_SEEN,
 } from "../domain/home/copy.ts";
@@ -589,7 +589,7 @@ test.describe("nothing matches", () => {
 });
 
 test.describe("search", () => {
-  const field = (page: Page) => page.getByRole("searchbox", { name: SEARCH_LABEL });
+  const field = (page: Page) => page.getByRole("searchbox", { name: SEARCH_PLACEHOLDER });
   const starring = (page: Page, id: string) =>
     card(page, id).getByText("Starring", { exact: true });
 
@@ -653,6 +653,11 @@ test.describe("search", () => {
   });
 
   test("survives leaving for a film and coming Back, but not a reload", async ({ page }) => {
+    await page.addInitScript(() => {
+      addEventListener("pageshow", (event) => {
+        document.documentElement.dataset["e2ePersisted"] = String(event.persisted);
+      });
+    });
     await page.goto("/");
     await field(page).fill("starfall");
     await expect.poll(() => visibleCards(page)).toEqual([STARFALL]);
@@ -662,6 +667,8 @@ test.describe("search", () => {
       .click();
     await expect(page).toHaveURL(new RegExp(`/film/${STARFALL}/`));
     await page.goBack({ waitUntil: "commit" });
+    // From the bfcache: a page loaded afresh would have lost the search.
+    await expect(page.locator("html")).toHaveAttribute("data-e2e-persisted", "true");
     await expect(field(page)).toHaveValue("starfall");
     await expect.poll(() => visibleCards(page)).toEqual([STARFALL]);
 

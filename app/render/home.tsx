@@ -2,7 +2,6 @@
 import { Fragment } from "preact";
 import {
   EVERYTHING_SEEN,
-  SEARCH_LABEL,
   SEARCH_PLACEHOLDER,
   SENTENCE_START,
   SHOW_SEEN,
@@ -157,7 +156,7 @@ function Search() {
     <div class="search" role="search" data-scripted="" hidden>
       <input
         type="search"
-        aria-label={SEARCH_LABEL}
+        aria-label={SEARCH_PLACEHOLDER}
         placeholder={SEARCH_PLACEHOLDER}
         autocomplete="off"
         spellcheck={false}

@@ -6,6 +6,9 @@
  * line on `pageshow` and on a `SEEN_KEY` event, which a toggle and a filter swap send. These
  * listeners are added after its own, so a search in progress is applied on top of it. Clearing
  * the search hands the page back to it with another `SEEN_KEY`.
+ *
+ * The lead line is in a live region, so while typing it waits for a pause before it changes, to be
+ * announced once rather than on every key; the cards change at once.
  */
 import { SEARCH_EVERY_FILM, matchLine, nothingMatches } from "../domain/home/copy.ts";
 import { fold, matches } from "../shared/search.ts";
@@ -23,18 +26,31 @@ const OTHER_FIXES = ".home-fix:not([data-search-fix])";
 const WIDEST = { lang: "all", date: "" } as const;
 type Narrowing = keyof typeof WIDEST;
 const NARROWING: readonly Narrowing[] = ["lang", "date"];
+/** How long typing must pause before the lead line says what matches. */
+const ANNOUNCE_AFTER_MS = 400;
 
 export function setUpSearch(root: Document): void {
   const field = root.querySelector<HTMLInputElement>(FIELD);
   const view = root.defaultView;
   if (!field || !view) return;
   let active = false;
+  let pending: ReturnType<typeof setTimeout> | undefined;
 
-  const apply = () => {
+  /** Applies the field's search; `typing` puts off the lead line until typing pauses. */
+  const apply = (typing = false) => {
+    clearTimeout(pending);
     const query = fold(field.value);
     if (query !== "") {
       active = true;
-      narrow(root, query, field.value.trim());
+      const counts = narrow(root, query);
+      const typed = field.value.trim();
+      if (typing) {
+        pending = setTimeout(() => {
+          announce(root, counts, typed);
+        }, ANNOUNCE_AFTER_MS);
+      } else {
+        announce(root, counts, typed);
+      }
     } else if (active) {
       active = false;
       restore(root);
@@ -42,15 +58,30 @@ export function setUpSearch(root: Document): void {
     }
   };
 
-  field.addEventListener("input", apply);
+  field.addEventListener("input", () => {
+    apply(true);
+  });
   field.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || field.value === "") return;
-    field.value = "";
+    if (event.key === "Enter") {
+      // Nothing to submit: the cards are already narrowed. Closes a phone's keyboard to show them.
+      event.preventDefault();
+      field.blur();
+      apply();
+    } else if (event.key === "Escape" && field.value !== "") {
+      field.value = "";
+      apply();
+    }
+  });
+  view.addEventListener("pageshow", () => {
     apply();
   });
-  view.addEventListener("pageshow", apply);
-  view.addEventListener(SEEN_KEY, apply);
-  root.querySelector(STATUS)?.addEventListener("click", (event) => {
+  view.addEventListener(SEEN_KEY, () => {
+    apply();
+  });
+  root.querySelector<HTMLElement>(STATUS)?.addEventListener("click", (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
     if (!(event.target instanceof Element) || !event.target.closest("[data-search-fix] a")) return;
     event.preventDefault();
     widen(root);
@@ -63,10 +94,16 @@ export function setUpSearch(root: Document): void {
 const hiddenAsSeen = (card: HTMLElement) =>
   card.hasAttribute("data-seen") && card.closest("[data-hide-seen]") !== null;
 
-function narrow(root: Document, query: string, typed: string): void {
+/** Films the search found, and how many of them are shown: the rest are hidden as seen. */
+interface Counts {
+  found: number;
+  shown: number;
+}
+
+function narrow(root: Document, query: string): Counts {
+  const counts = { found: 0, shown: 0 };
   const results = root.querySelector(RESULTS);
-  if (!results) return;
-  let count = 0;
+  if (!results) return counts;
   for (const card of results.querySelectorAll<HTMLElement>(CARD)) {
     const own = card.dataset["search"] ?? "";
     const found = matches(`${own} ${card.dataset["searchCast"] ?? ""}`, query);
@@ -74,27 +111,37 @@ function narrow(root: Document, query: string, typed: string): void {
     const cast = card.querySelector<HTMLElement>(CAST);
     // A film found by its cast alone says who: its card doesn't otherwise name the cast.
     if (cast) cast.hidden = !found || matches(own, query);
-    if (!card.hidden) count++;
+    if (found) counts.found++;
+    if (!card.hidden) counts.shown++;
   }
   hideEmptySections(results);
+  return counts;
+}
 
+/** The lead line for a search, and in place of the status's own fixes, "Search every film?". */
+function announce(root: Document, { found, shown }: Counts, typed: string): void {
   const status = root.querySelector(STATUS);
   const lead = status?.querySelector<HTMLElement>("h1");
   if (!status || !lead) return;
   lead.dataset["searchWas"] ??= lead.textContent;
-  lead.textContent = count > 0 ? matchLine(count, typed) : nothingMatches(typed);
+  lead.textContent = shown > 0 ? matchLine(shown, typed) : nothingMatches(typed);
   for (const fix of status.querySelectorAll<HTMLElement>(OTHER_FIXES)) {
     if (fix.hidden) continue;
     fix.hidden = true;
     fix.dataset["searchHid"] = "";
   }
-  const offer = count === 0 && isNarrowed(root);
+  // Widening can't help a search whose films are only hidden as seen.
+  const offer = found === 0 && isNarrowed(root);
   const fix = status.querySelector("[data-search-fix]");
   if (offer && !fix) status.append(everyFilmFix(root));
   else if (!offer) fix?.remove();
 }
 
-/** Undoes `narrow`, for the pre-paint script to take back. */
+/**
+ * Undoes `narrow` and `announce` as far as they know: the lead line goes back to its text from
+ * before the search, which a seen toggle since may have made stale. The `SEEN_KEY` that follows
+ * has the pre-paint script redraw it, and the seen fix, from the films marked seen.
+ */
 function restore(root: Document): void {
   const results = root.querySelector(RESULTS);
   if (results) {
