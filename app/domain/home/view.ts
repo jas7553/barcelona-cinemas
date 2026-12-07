@@ -91,7 +91,8 @@ export function listedDays(doc: Listings, now: Date): string[] {
 
 /**
  * Stale cinemas, started showings and other languages are removed first, and each film's section
- * and note are decided from what is left; then the date filter removes showings and films. Every section is in `query.sort` order.
+ * and note are decided from what is left; then the date filter removes showings and films. Every
+ * section is in `query.sort` order.
  */
 export function homeView(doc: Listings, now: Date, query: HomeQuery): HomeView {
   const today = cinemaDay(now);
