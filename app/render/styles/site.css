@@ -130,11 +130,18 @@ body > footer {
   line-height: 1.2;
 }
 
-.logo .octagon {
+.block-logo {
   flex: none;
   inline-size: var(--size-logo-mark);
   block-size: var(--size-logo-mark);
-  color: var(--accent);
+}
+
+.block-logo-shape {
+  fill: var(--block);
+}
+
+.block-logo-letter {
+  fill: var(--block-letter);
 }
 
 body > header .bar {
