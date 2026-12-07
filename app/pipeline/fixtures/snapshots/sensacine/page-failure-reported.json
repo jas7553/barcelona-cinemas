@@ -18,6 +18,26 @@
           }
         },
         {
+          "cinema": "CinDiag",
+          "starts_at": "2026-06-29T21:10+02:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "premium_format": "imax",
+          "booking_url": "https://www.cinesa.es/compra/butacas/?showtimeId=012-51718",
+          "labels": {
+            "version": "original",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Imax"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Supergirl",
+      "showings": [
+        {
           "cinema": "Malda",
           "starts_at": "2026-06-29T16:00+02:00",
           "version": "original",
@@ -32,7 +52,7 @@
           }
         },
         {
-          "cinema": "CinDiag",
+          "cinema": "Malda",
           "starts_at": "2026-06-29T21:10+02:00",
           "version": "original",
           "audio_lang": "en",
@@ -44,6 +64,25 @@
             "audio": "ENGLISH",
             "subtitles": "Spanish",
             "format": "Imax"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Supergirl",
+      "showings": [
+        {
+          "cinema": "Malda",
+          "starts_at": "2026-06-29T16:00+02:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://www.cinesa.es/compra/butacas/?showtimeId=012-51716",
+          "labels": {
+            "version": "original",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
           }
         },
         {

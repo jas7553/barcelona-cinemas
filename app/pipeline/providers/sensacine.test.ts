@@ -318,8 +318,10 @@ describe("sensacineProvider", () => {
     const { films } = await sensacineProvider({ ids: { Verdi: "E1" }, daysAhead: 4 }).fetch(
       context(fetcher, { log }),
     );
-    expect(films.map(({ showings }) => showings.map(({ starts_at }) => starts_at))).toEqual([
-      ["2026-03-28T16:00+01:00", "2026-03-29T16:00+02:00", "2026-03-30T16:00+02:00"],
+    expect(films.flatMap(({ showings }) => showings.map(({ starts_at }) => starts_at))).toEqual([
+      "2026-03-28T16:00+01:00",
+      "2026-03-29T16:00+02:00",
+      "2026-03-30T16:00+02:00",
     ]);
     expect(events.find(({ event }) => event === "provider_partial_failure")?.fields).toEqual({
       provider: "sensacine",

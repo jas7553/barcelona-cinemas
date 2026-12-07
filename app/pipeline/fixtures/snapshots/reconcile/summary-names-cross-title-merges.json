@@ -9,7 +9,6 @@
   "events": [
     {
       "event": "reconcile_summary",
-      "stage": "post_enrichment",
       "movies_in": 2,
       "movies_out": 1,
       "movies_merged": 1,

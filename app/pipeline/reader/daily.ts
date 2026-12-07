@@ -1,20 +1,46 @@
 /**
- * The model reader across a refresh: each page is read once a cinema day and later refreshes reuse
- * that reading, minus the showtimes that have started. A reading with problems, or a page the model
- * couldn't read, falls back to the page's last clean reading.
+ * The model reader across a refresh: a page is read once a cinema day, and again at the first
+ * refresh of a later reading period if it has changed; otherwise the refresh reuses its reading,
+ * minus the showtimes that have started. A reading with problems, or a page the model couldn't read, falls back to the page's
+ * last clean reading.
  */
 import { createHash } from "node:crypto";
-import { cinemaDay } from "../../shared/madrid.ts";
+import { cinemaDay, madridWallClock } from "../../shared/madrid.ts";
 import { MAX_FAILED_SHARE } from "../errors.ts";
 import type { Logger } from "../log.ts";
 import { showingStart } from "../normalize.ts";
 import { mapPool } from "../providers/support.ts";
 import type { StoredReading, StoredReadings } from "../types.ts";
+import { cleanHtml } from "./clean.ts";
 import { readPage, type Converse, type PageChecks, type PageShowing } from "./reader.ts";
 
 /** A page URL's key in `StoredReadings`: some sources' URLs are secrets, kept out of the state. */
 export function readingKey(url: string): string {
   return createHash("sha256").update(url).digest("hex").slice(0, 32);
+}
+
+/** A digest of what the model would read on the page, so markup it never sees changes nothing. */
+function pageDigest(html: string): string {
+  const { text, links } = cleanHtml(html);
+  return createHash("sha256")
+    .update(text)
+    .update("\0")
+    .update(links.join("\n"))
+    .digest("hex")
+    .slice(0, 32);
+}
+
+/**
+ * Where the cinema day's reading periods begin (Madrid time). Cinemas change showtimes during the
+ * day, but reading every change at every refresh costs too much: a changed page waits for the next
+ * period, so a page is read at most three times a day.
+ */
+const PERIOD_STARTS = ["12:00", "17:00"];
+
+function readingPeriod(now: Date): number {
+  const { time } = madridWallClock(now);
+  if (time < "06:00") return PERIOD_STARTS.length;
+  return PERIOD_STARTS.filter((start) => time >= start).length;
 }
 
 /** What a refresh's pages gave: its own reading, a reused one, or none. */
@@ -28,7 +54,7 @@ interface ReaderSummary {
   pages: number;
   /** Read by the model in this refresh. */
   read: number;
-  /** Today's clean reading, reused. */
+  /** Today's clean reading, reused: the page is unchanged, or was read this period. */
   reused: number;
   /** Read twice because the first reading failed a check. */
   retried: number;
@@ -88,9 +114,13 @@ export async function readDaily(
   { converse, now, previous, checks, log, provider, windDown }: DailyOptions,
 ): Promise<DailyReadings> {
   const today = cinemaDay(now);
-  const outcomes: (Outcome | undefined)[] = pages.map(({ url }) => {
+  const period = readingPeriod(now);
+  const digests = pages.map(({ html }) => pageDigest(html));
+  const outcomes: (Outcome | undefined)[] = pages.map(({ url }, index) => {
     const stored = previous[readingKey(url)];
-    return stored?.day === today ? { kind: "reused", reading: stored } : undefined;
+    return stored?.day === today && (stored.page === digests[index] || stored.period === period)
+      ? { kind: "reused", reading: stored }
+      : undefined;
   });
   const toRead = pages.flatMap((page, index) => (outcomes[index] ? [] : [{ ...page, index }]));
   const pool = mapPool(toRead, READERS, async ({ html, index }) => {
@@ -152,6 +182,8 @@ export async function readDaily(
     if (reading.usage.calls > 1) summary.retried += 1;
     const fresh: StoredReading = {
       day: today,
+      period,
+      page: digests[index] ?? "",
       title: reading.title,
       ...(reading.imdbId !== undefined && { imdb_id: reading.imdbId }),
       showings: reading.showings,
@@ -160,7 +192,7 @@ export async function readDaily(
       stored[key] = fresh;
       return used(fresh, now);
     }
-    // Not stored as today's: the next refresh reads the page again.
+    // Not stored: the next refresh reads the page again.
     summary.unresolved += 1;
     log.warn("reader_unresolved", {
       provider,

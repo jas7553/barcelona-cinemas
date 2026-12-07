@@ -97,5 +97,17 @@
       ]
     }
   ],
-  "events": []
+  "events": [
+    {
+      "event": "reconcile_summary",
+      "movies_in": 16,
+      "movies_out": 8,
+      "movies_merged": 8,
+      "showtimes_in": 16,
+      "showtimes_out": 8,
+      "showtimes_deduped": 8,
+      "cross_title_merge_count": 0,
+      "cross_title_merges": []
+    }
+  ]
 }

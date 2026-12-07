@@ -144,8 +144,7 @@ try {
   console.log(providerTable(refreshed.providers));
   console.log();
   console.log(
-    `reconcile: ${stats.raw_movie_count} films in, ${stats.collection_merged_count} merged in collection, ` +
-      `${stats.post_enrichment_merged_count} after enrichment: ${films.length} films, ` +
+    `reconcile: ${stats.raw_movie_count} films in, ${stats.collection_merged_count} merged: ${films.length} films, ` +
       `${countShowings(films)} showings`,
   );
   console.log(tmdbLine(refreshed));

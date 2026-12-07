@@ -132,11 +132,18 @@ body > footer {
   line-height: 1.2;
 }
 
-.logo .octagon {
+.block-logo {
   flex: none;
   inline-size: var(--size-logo-mark);
   block-size: var(--size-logo-mark);
-  color: var(--accent);
+}
+
+.block-logo-shape {
+  fill: var(--block);
+}
+
+.block-logo-letter {
+  fill: var(--block-letter);
 }
 
 body > header .bar {
@@ -576,6 +583,13 @@ main h1 {
   margin-block: calc(-1 * var(--space-3));
   padding-block: var(--space-3);
   color: var(--ink);
+}
+
+/* The link covers the poster too, so a hover underline would flash on the title from the poster. */
+@media (hover: hover) {
+  .card .card-title a:hover {
+    text-decoration-line: none;
+  }
 }
 
 .card-title a::after {

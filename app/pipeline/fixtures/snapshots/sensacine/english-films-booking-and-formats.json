@@ -4,20 +4,6 @@
       "title": "Supergirl",
       "showings": [
         {
-          "cinema": "Balmes",
-          "starts_at": "2026-06-29T16:00+02:00",
-          "version": "original",
-          "audio_lang": "en",
-          "subtitle_lang": "es",
-          "booking_url": "https://www.cinesa.es/compra/butacas/?showtimeId=012-51716",
-          "labels": {
-            "version": "original",
-            "audio": "ENGLISH",
-            "subtitles": "Spanish",
-            "format": "Digital"
-          }
-        },
-        {
           "cinema": "CinDiag",
           "starts_at": "2026-06-29T16:00+02:00",
           "version": "original",
@@ -29,21 +15,6 @@
             "audio": "ENGLISH",
             "subtitles": "Spanish",
             "format": "Digital"
-          }
-        },
-        {
-          "cinema": "Balmes",
-          "starts_at": "2026-06-29T21:10+02:00",
-          "version": "original",
-          "audio_lang": "en",
-          "subtitle_lang": "es",
-          "premium_format": "imax",
-          "booking_url": "https://www.cinesa.es/compra/butacas/?showtimeId=012-51718",
-          "labels": {
-            "version": "original",
-            "audio": "ENGLISH",
-            "subtitles": "Spanish",
-            "format": "Imax"
           }
         },
         {
@@ -59,19 +30,6 @@
             "audio": "ENGLISH",
             "subtitles": "Spanish",
             "format": "Imax"
-          }
-        },
-        {
-          "cinema": "CinDiag",
-          "starts_at": "2026-06-30T16:00+02:00",
-          "version": "original",
-          "audio_lang": "en",
-          "subtitle_lang": "es",
-          "booking_url": "https://www.cinesa.es/compra/butacas/?showtimeId=012-52000",
-          "labels": {
-            "version": "original",
-            "audio": "ENGLISH",
-            "subtitles": "Spanish"
           }
         }
       ]
@@ -141,6 +99,24 @@
       ]
     },
     {
+      "title": "Supergirl",
+      "showings": [
+        {
+          "cinema": "CinDiag",
+          "starts_at": "2026-06-30T16:00+02:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://www.cinesa.es/compra/butacas/?showtimeId=012-52000",
+          "labels": {
+            "version": "original",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish"
+          }
+        }
+      ]
+    },
+    {
       "title": "Template Film",
       "showings": [
         {
@@ -190,6 +166,40 @@
           "labels": {
             "version": "original",
             "audio": "ENGLISH",
+            "format": "Imax"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Supergirl",
+      "showings": [
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-06-29T16:00+02:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://www.cinesa.es/compra/butacas/?showtimeId=012-51716",
+          "labels": {
+            "version": "original",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          }
+        },
+        {
+          "cinema": "Balmes",
+          "starts_at": "2026-06-29T21:10+02:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "premium_format": "imax",
+          "booking_url": "https://www.cinesa.es/compra/butacas/?showtimeId=012-51718",
+          "labels": {
+            "version": "original",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
             "format": "Imax"
           }
         }

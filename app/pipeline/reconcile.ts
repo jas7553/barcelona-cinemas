@@ -1,6 +1,5 @@
 /**
- * Reconciliation: one film per identity. Runs on the providers' films before enrichment and on the
- * enriched films after it, when TMDb's imdb ids join copies listed under different titles. Where
+ * Reconciliation: one film per identity, over every provider's films before enrichment. Where
  * sources disagree on a film's showing, `preferOwnSource` picks between them.
  */
 import type { Cinema } from "../shared/listings.ts";
@@ -33,8 +32,6 @@ export function sameFilm(left: ScrapedFilm, right: ScrapedFilm): boolean {
   return normalizeTitle(left.title) === normalizeTitle(right.title);
 }
 
-export type ReconcileStage = "collection" | "post_enrichment";
-
 // Caps one log line however badly a run over-merges.
 const MAX_LOGGED_MERGES = 25;
 
@@ -44,13 +41,10 @@ const MAX_LOGGED_MERGES = 25;
  * it. A merged film answers to the title of every copy folded into it, so a copy without an imdb
  * id finds its film whatever order the copies arrive in.
  *
- * With `summary`, logs `reconcile_summary`, naming the merges across different titles: those are
+ * With `log`, logs `reconcile_summary`, naming the merges across different titles: those are
  * an imdb id match doing its job or an over-merge hiding a film.
  */
-export function reconcile<F extends ScrapedFilm>(
-  films: readonly F[],
-  summary?: { stage: ReconcileStage; log: Logger },
-): F[] {
+export function reconcile<F extends ScrapedFilm>(films: readonly F[], log?: Logger): F[] {
   const merged: F[] = [];
   const titles: Set<string>[] = [];
   const crossTitleMerges: string[] = [];
@@ -73,11 +67,10 @@ export function reconcile<F extends ScrapedFilm>(
     merged[index] = mergePair(existing, film);
     titles[index]?.add(title);
   }
-  if (summary) {
+  if (log) {
     const showingsIn = countShowings(films);
     const showingsOut = countShowings(merged);
-    summary.log.info("reconcile_summary", {
-      stage: summary.stage,
+    log.info("reconcile_summary", {
       movies_in: films.length,
       movies_out: merged.length,
       movies_merged: films.length - merged.length,
@@ -135,7 +128,7 @@ function compareShowings(a: ScrapedShowing, b: ScrapedShowing): number {
 // The fields a duplicate copy may or may not carry; each provider knows a different subset.
 const INFO_FIELDS = ["booking_url", "audio_lang", "subtitle_lang", "premium_format"] as const;
 
-function mergeShowingInfo(base: ScrapedShowing, other: ScrapedShowing): ScrapedShowing {
+function mergeShowingInfo<S extends ScrapedShowing>(base: S, other: S): S {
   let merged = base;
   for (const field of INFO_FIELDS) {
     const value = other[field];
@@ -153,11 +146,11 @@ function mergeShowingInfo(base: ScrapedShowing, other: ScrapedShowing): ScrapedS
  * but the info fields it lacks, which any later copy fills, so no booking link or format is lost
  * to provider order; `sources` names every copy's.
  */
-export function dedupShowings(
-  showings: readonly ScrapedShowing[],
-  key: (showing: ScrapedShowing) => string,
-): ScrapedShowing[] {
-  const deduped = new Map<string, ScrapedShowing>();
+export function dedupShowings<S extends ScrapedShowing>(
+  showings: readonly S[],
+  key: (showing: S) => string,
+): S[] {
+  const deduped = new Map<string, S>();
   for (const showing of showings) {
     const k = key(showing);
     const existing = deduped.get(k);

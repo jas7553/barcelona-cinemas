@@ -35,42 +35,6 @@
       "tmdb_match_version": 7
     }
   ],
-  "reconciled": [
-    {
-      "title": "Sentido y sensibilidad",
-      "showings": [
-        {
-          "cinema": "Verdi",
-          "starts_at": "2026-10-22T18:00+02:00",
-          "version": "original"
-        }
-      ],
-      "tmdb_id": 1503762,
-      "imdb_id": "tt13609648",
-      "year": 2026,
-      "poster_url": "https://image.tmdb.org/t/p/w342/poster.jpg",
-      "backdrop_url": "https://image.tmdb.org/t/p/w1280/backdrop.jpg",
-      "synopsis": "A hero's journey continues.",
-      "tagline": "Long live the fighters.",
-      "rating": 8.5,
-      "vote_count": 12345,
-      "runtime_mins": 166,
-      "genres": [
-        "Science Fiction",
-        "Adventure"
-      ],
-      "director": "Denis Villeneuve",
-      "cast": [
-        "Timothée Chalamet",
-        "Zendaya",
-        "Rebecca Ferguson"
-      ],
-      "english_title": "Sense and Sensibility",
-      "original_lang": "en",
-      "enriched_at": "2026-10-20T08:00:00.000Z",
-      "tmdb_match_version": 7
-    }
-  ],
   "stats": {
     "tmdb_enriched_count": 1,
     "tmdb_reenriched_count": 0,
@@ -96,18 +60,6 @@
       "tmdb_failure_count": 0,
       "tmdb_deferred_count": 0,
       "tmdb_details_refreshed_count": 0
-    },
-    {
-      "event": "reconcile_summary",
-      "stage": "post_enrichment",
-      "movies_in": 1,
-      "movies_out": 1,
-      "movies_merged": 0,
-      "showtimes_in": 1,
-      "showtimes_out": 1,
-      "showtimes_deduped": 0,
-      "cross_title_merge_count": 0,
-      "cross_title_merges": []
     }
   ],
   "warnings": []

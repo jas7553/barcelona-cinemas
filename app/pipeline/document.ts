@@ -1,12 +1,12 @@
 /**
- * The document stage: reconciled, enriched films and the registry's cinemas become the v2 document
+ * The document stage: enriched films and the registry's cinemas become the v2 document
  * (`app/shared/listings.ts`), carrying film ids and ended films over from the previous run.
  */
 import type { z } from "zod";
 import { Film, Listings, type Cinema, type Showing } from "../shared/listings.ts";
 import { addDays, cinemaDay } from "../shared/madrid.ts";
 import { filmId, shortHash } from "./film-id.ts";
-import { ownBookingLinks, preferOwnSource } from "./reconcile.ts";
+import { dedupShowings, ownBookingLinks, preferOwnSource } from "./reconcile.ts";
 import type { CinemaRegistry } from "./registry.ts";
 import type { EnrichedFilm } from "./tmdb.ts";
 import type { ScrapedShowing } from "./types.ts";
@@ -98,9 +98,6 @@ interface Group {
   showings: Showing[];
 }
 
-/** A film's showing, and the film's language. */
-type ListedShowing = DocumentShowing & { film_lang?: string };
-
 interface Window {
   now: Date;
   lastDay: string;
@@ -120,7 +117,8 @@ function heard(language: string | undefined): Showing["audio"] {
 }
 
 function toShowing(
-  { film_lang: originalLang, ...s }: ListedShowing,
+  s: DocumentShowing,
+  originalLang: string | undefined,
   { now, lastDay, cinemas }: Window,
 ): Showing | undefined {
   const cinema = cinemas.get(s.cinema);
@@ -147,40 +145,35 @@ function toShowing(
   };
 }
 
-/** One showing per cinema, start and version, in time order. */
-function dedupe(showings: readonly Showing[]): Showing[] {
-  const byKey = new Map<string, Showing>();
-  for (const s of showings) {
-    const key = `${s.cinema_id} ${s.starts_at} ${s.version}`;
-    if (!byKey.has(key)) byKey.set(key, s);
-  }
-  return [...byKey.values()].sort(
-    (a, b) =>
-      Date.parse(a.starts_at) - Date.parse(b.starts_at) ||
-      byString(a.cinema_id, b.cinema_id) ||
-      byString(a.version, b.version),
-  );
-}
+const byTime = (a: Showing, b: Showing): number =>
+  Date.parse(a.starts_at) - Date.parse(b.starts_at) ||
+  byString(a.cinema_id, b.cinema_id) ||
+  byString(a.version, b.version);
 
 /**
  * The films with a showing in the window, one per TMDb match or unmatched title, each preferring
- * its cinemas' own sources (`preferOwnSource`).
+ * its cinemas' own sources (`preferOwnSource`). An unmatched copy joins the match of a copy with its
+ * imdb id: its own lookup was put off or failed. One showing per cinema, start and version, any
+ * copy's booking link and audio kept (`dedupShowings`), in time order.
  */
 function groupFilms(films: readonly DocumentFilm[], window: Window): Group[] {
-  const groups = new Map<string, Omit<Group, "showings"> & { listed: ListedShowing[] }>();
+  const matchOf = new Map(
+    films.flatMap(({ imdb_id, tmdb_id }) =>
+      imdb_id === undefined || tmdb_id === undefined ? [] : [[imdb_id, tmdb_id] as const],
+    ),
+  );
+  const groups = new Map<string, Omit<Group, "showings">>();
   for (const film of films) {
     const title = film.title.trim();
-    const key = film.tmdb_id === undefined ? `title ${title}` : `tmdb ${film.tmdb_id}`;
+    const tmdbId = film.tmdb_id ?? matchOf.get(film.imdb_id ?? "");
+    const key = tmdbId === undefined ? `title ${title}` : `tmdb ${tmdbId}`;
     const group = groups.get(key) ?? {
-      ...(film.tmdb_id !== undefined && { tmdb_id: film.tmdb_id }),
+      ...(tmdbId !== undefined && { tmdb_id: tmdbId }),
       titles: [],
       films: [],
-      listed: [],
     };
     if (!group.titles.includes(title)) group.titles.push(title);
     group.films.push(film);
-    const lang = film.original_lang;
-    group.listed.push(...film.showings.map((s) => ({ ...s, ...(lang && { film_lang: lang }) })));
     groups.set(key, group);
   }
   const ownLinks = ownBookingLinks(
@@ -189,12 +182,18 @@ function groupFilms(films: readonly DocumentFilm[], window: Window): Group[] {
   );
   return [...groups.entries()]
     .sort(([a], [b]) => byString(a, b))
-    .flatMap(([, { listed, ...group }]) => {
-      const showings = dedupe(
-        preferOwnSource(listed, window.cinemas, ownLinks).flatMap(
-          (s) => toShowing(s, window) ?? [],
+    .flatMap(([, group]) => {
+      const lang = first(group.films, (f) => f.original_lang);
+      const showings = dedupShowings(
+        preferOwnSource(
+          group.films.flatMap((f) => f.showings),
+          window.cinemas,
+          ownLinks,
         ),
-      );
+        (s) => `${s.cinema} ${s.starts_at} ${s.version}`,
+      )
+        .flatMap((s) => toShowing(s, lang, window) ?? [])
+        .sort(byTime);
       return showings.length > 0
         ? [{ ...group, titles: group.titles.sort(byString), showings }]
         : [];
