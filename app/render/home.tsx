@@ -27,7 +27,6 @@ type Section = HomeView["sections"][number];
 const PICKER_NAMES: Readonly<Record<Picker["name"], string>> = {
   lang: "Language",
   date: "Date",
-  genre: "Genre",
   sort: "Order",
   seen: "Films I’ve seen",
 };

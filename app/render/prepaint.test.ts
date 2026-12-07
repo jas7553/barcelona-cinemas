@@ -19,7 +19,7 @@ describe("the pre-paint script", () => {
   it.each([
     ["/", ""],
     ["/", "seen=hide"],
-    ["/", "date=2026-11-30&genre=Horror"],
+    ["/", "date=2026-11-30&sort=popular"],
     ["/film/900008/", ""],
   ])("is the page's one inline script, before the stylesheet (%s?%s)", (path, query) => {
     const html = respond({ method: "GET", path, rawQuery: query }, NOW, DOC).body;

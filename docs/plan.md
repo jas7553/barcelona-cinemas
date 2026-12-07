@@ -119,7 +119,7 @@ There's no publish or render step. Enrichment is capped per run, with a larger o
 
 | Path | Behavior |
 |---|---|
-| `/?lang=all&date=…&genre=…&sort=popular&seen=hide` | Home; defaults are omitted from the query |
+| `/?lang=all&date=…&sort=popular&seen=hide` | Home; defaults are omitted from the query |
 | `/film/<id>/` | Film page; carries `?lang=all` when that's set |
 | `/cinemas/`, `/cinemas/#<id>` | Cinemas page; each cinema's address is its anchor |
 | `/about/`, `/privacy/` | About, Privacy |

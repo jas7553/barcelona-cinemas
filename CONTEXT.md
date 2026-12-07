@@ -40,7 +40,7 @@ The terms the code uses. Rules live in the file named with each term. The spec i
 - **Starting soon.** Nothing today; the first showing is after today.
 - All three are decided in `app/domain/home/sections.ts`; their card notes are in `app/domain/home/copy.ts`.
 - **Relevance.** The default sort: a weighted rating blended with popularity (`app/domain/home/sort.ts`, `npm run ranking`).
-- **Query.** Filters live in the URL: language, date, genre, sort, seen (`app/render/home-query.ts`, `app/domain/home/query.ts`).
+- **Query.** Filters live in the URL: language, date, sort, seen (`app/render/home-query.ts`, `app/domain/home/query.ts`).
 
 ## Seen
 

@@ -39,12 +39,9 @@ function target(url: string) {
 }
 
 describe("pages", () => {
-  it.each([["/"], ["/?lang=all&date=2026-11-24&genre=Drama&sort=popular&seen=hide"]])(
-    "%s is Home",
-    (url) => {
-      expect(routeOf(url)).toEqual({ kind: "home" });
-    },
-  );
+  it.each([["/"], ["/?lang=all&date=2026-11-24&sort=popular&seen=hide"]])("%s is Home", (url) => {
+    expect(routeOf(url)).toEqual({ kind: "home" });
+  });
 
   it.each([
     ["/cinemas/", "cinemas"],

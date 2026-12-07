@@ -5,7 +5,7 @@ import { addDays, cinemaDay } from "../../shared/madrid.ts";
 import { ALL_STALE } from "./copy.ts";
 import { DEFAULT_QUERY, type HomeQuery } from "./query.ts";
 import { DUBBED, NOW, TODAY, cinema, day, film, listings, showing } from "./test-doc.ts";
-import { type HomeView, homeView, listedDays, listedGenres } from "./view.ts";
+import { type HomeView, homeView, listedDays } from "./view.ts";
 
 const q = (over: Partial<HomeQuery> = {}): HomeQuery => ({ ...DEFAULT_QUERY, ...over });
 const HOUR = 3_600_000;
@@ -28,7 +28,6 @@ const films: Film[] = [
     "eng",
     [0, 1, 2, 3, 4, 5].map((d) => showing("verdi", day(d), "19:00")),
     {
-      genres: ["Drama", "Comedy"],
       popularity: 90,
       rating: { average: 7.5, votes: 4000 },
     },
@@ -37,7 +36,6 @@ const films: Film[] = [
     "eng2",
     [0, 2, 4].map((d) => showing("balmes", day(d), "21:00")),
     {
-      genres: ["Horror"],
       popularity: 10,
       rating: { average: 6, votes: 200 },
     },
@@ -45,16 +43,12 @@ const films: Film[] = [
   film(
     "dub",
     [0, 1, 5, 6].map((d) => showing("balmes", day(d), "17:00", DUBBED)),
-    {
-      genres: ["Animation"],
-    },
   ),
   film(
     "stale",
     [0, 1].map((d) => showing("zumzeig", day(d), "20:00")),
-    { genres: ["Western"] },
   ),
-  film("ended", [], { genres: ["Musical"] }),
+  film("ended", []),
 ];
 const doc = listings(cinemas, films);
 
@@ -161,61 +155,14 @@ describe("date filter", () => {
   });
 });
 
-describe("genre filter", () => {
-  it("keeps the films in that genre", () => {
-    expect(filmIds(homeView(doc, NOW, q({ genre: "Drama" })))).toEqual(["eng"]);
-    expect(filmIds(homeView(doc, NOW, q({ genre: "Comedy" })))).toEqual(["eng"]);
-    expect(filmIds(homeView(doc, NOW, q({ genre: "Horror" })))).toEqual(["eng2"]);
-  });
-
-  it("offers the genres of every listed film, in any language, sorted", () => {
-    expect(listedGenres(doc, NOW)).toEqual(["Animation", "Comedy", "Drama", "Horror"]);
-    const genre = homeView(doc, NOW, q({ genre: "Horror" })).pickers.find(
-      (p) => p.name === "genre",
-    );
-    expect(genre?.options).toEqual([
-      { value: "", label: "in all genres", selected: false },
-      { value: "Animation", label: "in Animation", selected: false },
-      { value: "Comedy", label: "in Comedy", selected: false },
-      { value: "Drama", label: "in Drama", selected: false },
-      { value: "Horror", label: "in Horror", selected: true },
-    ]);
-  });
-
-  it.each([
-    ["a stale cinema's film's genre", "Western"],
-    ["an ended film's genre", "Musical"],
-    ["a genre in no film", "Film-Noir"],
-    ["a genre in the wrong case", "drama"],
-  ])("treats %s as all genres", (_, genre) => {
-    const view = homeView(doc, NOW, q({ genre }));
-    expect(view.query.genre).toBeUndefined();
-    expect(filmIds(view).sort()).toEqual(["eng", "eng2"]);
-  });
-
-  it("offers a genre only dubbed films have, which English can then come up empty on", () => {
-    const view = homeView(doc, NOW, q({ genre: "Animation" }));
-    expect(view.query.genre).toBe("Animation");
-    expect(view.empty).toEqual({
-      kind: "nothing",
-      message: "Nothing in English in Animation.",
-      fix: { label: "Show all genres?", query: q(), href: "/" },
-    });
-  });
-});
-
 describe("sections", () => {
   const lc = cinema("lc", { published_through: day(3) });
   const d = listings(
     [...cinemas, lc],
     [
       ...films,
-      film("ending", [showing("lc", TODAY, "18:00"), showing("lc", day(1), "18:00")], {
-        genres: ["Drama"],
-      }),
-      film("soon", [showing("verdi", day(2), "19:00"), showing("verdi", day(6), "19:00")], {
-        genres: ["Drama"],
-      }),
+      film("ending", [showing("lc", TODAY, "18:00"), showing("lc", day(1), "18:00")]),
+      film("soon", [showing("verdi", day(2), "19:00"), showing("verdi", day(6), "19:00")]),
     ],
   );
 
@@ -240,15 +187,18 @@ describe("sections", () => {
     expect(homeView(doc, NOW, q()).sections.map((s) => s.id)).toEqual(["now-showing"]);
   });
 
-  it("decides sections and notes before the date and genre filters", () => {
+  it("decides sections and notes before the date filter", () => {
     const tomorrow = homeView(d, NOW, q({ date: day(1) }));
     expect(bySection(tomorrow)).toEqual({ "now-showing": ["eng"], "last-chance": ["ending"] });
     // The note counts both showings left, not just tomorrow's.
     expect(card(tomorrow, "ending")?.note).toBe("2 showings, all at Lc");
     expect(card(tomorrow, "ending")?.showings).toHaveLength(1);
 
-    const sunday = homeView(d, NOW, q({ date: day(2), genre: "Drama" }));
-    expect(bySection(sunday)).toEqual({ "now-showing": ["eng"], "starting-soon": ["soon"] });
+    const sunday = homeView(d, NOW, q({ date: day(2) }));
+    expect(bySection(sunday)).toEqual({
+      "now-showing": ["eng", "eng2"],
+      "starting-soon": ["soon"],
+    });
   });
 
   it("decides them after the language filter", () => {
@@ -312,11 +262,10 @@ describe("lead line", () => {
 describe("filter sentence", () => {
   it("reads as the brief's sentence by default", () => {
     const view = homeView(doc, NOW, q());
-    expect(view.pickers.map((p) => p.name)).toEqual(["lang", "date", "genre", "sort", "seen"]);
+    expect(view.pickers.map((p) => p.name)).toEqual(["lang", "date", "sort", "seen"]);
     expect(selected(view)).toEqual([
       "in English",
       "on any date",
-      "in all genres",
       "most relevant first",
       "including films I’ve seen",
     ]);
@@ -326,18 +275,16 @@ describe("filter sentence", () => {
     const view = homeView(doc, NOW, {
       lang: "all",
       date: day(1),
-      genre: "Drama",
       sort: "popular",
       seen: "hide",
     });
     expect(selected(view)).toEqual([
       "in any language",
       "tomorrow",
-      "in Drama",
       "most popular first",
       "hiding films I’ve seen",
     ]);
-    expect(view.href).toBe(`/?lang=all&date=${day(1)}&genre=Drama&sort=popular&seen=hide`);
+    expect(view.href).toBe(`/?lang=all&date=${day(1)}&sort=popular&seen=hide`);
   });
 
   it("offers each choice with its query value, the default's empty", () => {
@@ -362,24 +309,15 @@ describe("filter sentence", () => {
 
 describe("nothing matches: one sentence and the single change that fixes it", () => {
   it("relaxes the date first", () => {
-    const view = homeView(doc, NOW, q({ date: day(1), genre: "Horror", sort: "popular" }));
+    const view = homeView(doc, NOW, q({ date: day(6), sort: "popular" }));
     expect(view.empty).toEqual({
       kind: "nothing",
-      message: "Nothing in English tomorrow in Horror.",
+      message: "Nothing in English on Thursday 3.",
       fix: {
         label: "Show any date?",
-        query: q({ genre: "Horror", sort: "popular" }),
-        href: "/?genre=Horror&sort=popular",
+        query: q({ sort: "popular" }),
+        href: "/?sort=popular",
       },
-    });
-  });
-
-  it("then the genre, when any date still has nothing", () => {
-    const view = homeView(doc, NOW, q({ date: day(2), genre: "Animation" }));
-    expect(view.empty).toEqual({
-      kind: "nothing",
-      message: "Nothing in English on Sunday 29 in Animation.",
-      fix: { label: "Show all genres?", query: q({ date: day(2) }), href: `/?date=${day(2)}` },
     });
   });
 
@@ -393,13 +331,13 @@ describe("nothing matches: one sentence and the single change that fixes it", ()
       message: "Nothing in English.",
       fix: { label: "Show any language?", query: q({ lang: "all" }), href: "/?lang=all" },
     });
-    expect(homeView(dubbedOnly, NOW, q({ date: day(5), genre: "Animation" })).empty).toEqual({
+    expect(homeView(dubbedOnly, NOW, q({ date: day(5) })).empty).toEqual({
       kind: "nothing",
-      message: "Nothing in English on Wednesday 2 in Animation.",
+      message: "Nothing in English on Wednesday 2.",
       fix: {
         label: "Show any language?",
-        query: q({ lang: "all", date: day(5), genre: "Animation" }),
-        href: `/?lang=all&date=${day(5)}&genre=Animation`,
+        query: q({ lang: "all", date: day(5) }),
+        href: `/?lang=all&date=${day(5)}`,
       },
     });
   });
@@ -473,7 +411,7 @@ describe("all stale", () => {
 
   it.each([
     ["the defaults", q()],
-    ["any filter", q({ lang: "all", date: day(1), genre: "Drama" })],
+    ["any filter", q({ lang: "all", date: day(1) })],
   ])("says so for %s, even with a fresh cinema that lists nothing", (_, query) => {
     const view = homeView(allStale, NOW, query);
     expect(view.empty).toEqual({ kind: "stale", message: ALL_STALE });
