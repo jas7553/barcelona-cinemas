@@ -34,9 +34,9 @@ button {
 }
 
 /* Links: Ink, underlined on hover; Accent is kept for the times, which book. Accent is too close
-   to Ink to mark a link alone, so a link of words only is underlined, as are a film's links to
-   other sites; the rest carry an icon or sit in a nav. Every target is at least 44×44 (Apple HIG)
-   except a link inside a sentence. */
+   to Ink to mark a link alone, so a link of words only is underlined, as are a film's or a
+   cinema's links to other sites; the rest carry an icon or sit in a nav. Every target is at least
+   44×44 (Apple HIG) except a link inside a sentence. */
 
 a {
   color: var(--ink);
@@ -56,7 +56,8 @@ a {
 .home-fix a,
 .film-note a,
 .showtimes p a,
-.card-links a {
+.card-links a,
+.cinema-links a {
   text-decoration-line: underline;
 }
 
@@ -1042,8 +1043,8 @@ main h1 {
 .cinema-links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-block-start: var(--space-3);
+  column-gap: var(--space-4);
+  margin-block-start: var(--space-2);
 }
 
 .cinema-links a {
