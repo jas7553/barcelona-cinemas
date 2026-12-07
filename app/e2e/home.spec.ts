@@ -1,5 +1,6 @@
 // Home's own flows (brief: Home, States and edge cases; docs/plan.md §3 decision 8 and Browser).
 import type { Locator, Page } from "@playwright/test";
+import { LAYOUT_KEY } from "../shared/layout.ts";
 import { SEEN_KEY } from "../shared/seen.ts";
 import {
   ALL_STALE,
@@ -87,7 +88,7 @@ function visibleCards(page: Page): Promise<string[]> {
  * any other control in it is reported.
  */
 async function sentence(page: Page): Promise<string> {
-  const snapshot = await filterForm(page).ariaSnapshot();
+  const snapshot = await filterForm(page).locator(".sentence").ariaSnapshot();
   const words: string[] = [];
   for (const raw of snapshot.split("\n")) {
     const line = raw.trim();
@@ -357,6 +358,46 @@ test.describe("a picker change", () => {
     await expect(lang).toBeFocused();
     await page.keyboard.press(tab);
     await expect(picker(page, "date")).toBeFocused();
+  });
+});
+
+test.describe("the layout toggle", () => {
+  test("switches to List in place and keeps it on the device, not in the address", async ({
+    page,
+  }) => {
+    const layout = () => page.evaluate(() => document.documentElement.dataset["layout"]);
+    await page.goto("/");
+    expect(await layout()).toBe("grid");
+    await expect(card(page, LIGHTHOUSE).locator(".card-synopsis")).toBeHidden();
+    const list = page.getByRole("radio", { name: "List" });
+    await list.check();
+    expect(await layout()).toBe("list");
+    await expect(card(page, LIGHTHOUSE).locator(".card-synopsis")).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(list).toBeFocused();
+
+    await picker(page, "sort").selectOption("popular");
+    await expect(page).toHaveURL(/\/\?sort=popular$/);
+    await expect(card(page, LIGHTHOUSE).locator(".card-synopsis")).toBeVisible();
+
+    await page.reload();
+    expect(await layout()).toBe("list");
+    await expect(list).toBeChecked();
+    await page.getByRole("radio", { name: "Posters" }).check();
+    await expect(card(page, LIGHTHOUSE).locator(".card-synopsis")).toBeHidden();
+    await page.reload();
+    expect(await layout()).toBe("grid");
+  });
+
+  test("updates on Back from the bfcache when the layout changed since", async ({ page }) => {
+    await page.goto("/");
+    await page.goto(`/film/${LIGHTHOUSE}/`);
+    await page.evaluate((key) => {
+      localStorage.setItem(key, "list");
+    }, LAYOUT_KEY);
+    await page.goBack({ waitUntil: "commit" });
+    await expect(card(page, LIGHTHOUSE).locator(".card-synopsis")).toBeVisible();
+    await expect(page.getByRole("radio", { name: "List" })).toBeChecked();
   });
 });
 

@@ -12,7 +12,8 @@ import { type Card, type HomeView, homeView } from "../domain/home/view.ts";
 import type { Updated } from "../domain/updated.ts";
 import type { Film } from "../shared/listings.ts";
 import { fold } from "../shared/search.ts";
-import { SEEN_SCRIPT } from "../shared/seen.ts";
+import { LAYOUTS, type Layout } from "../shared/layout.ts";
+import { PRE_PAINT_SCRIPT } from "../shared/pre-paint.ts";
 import { parseHomeQuery } from "./home-query.ts";
 import {
   Credit,
@@ -24,6 +25,7 @@ import {
   seenIds,
   spaced,
 } from "./film-parts.tsx";
+import { LineIcon } from "./icons.tsx";
 import { type Assets, renderDocument } from "./layout.tsx";
 import type { PageContext } from "./pages.tsx";
 
@@ -44,6 +46,8 @@ const POSTER_SIZES =
   "(min-width: 74em) 12.8rem, (min-width: 60em) calc(20vw - 2rem), (min-width: 48.5em) calc(25vw - 2.125rem), (min-width: 34em) calc(33.4vw - 1.4rem), calc(50vw - 1.5rem)";
 /** The posters a phone shows before scrolling; the first is the LCP. */
 const EAGER_POSTERS = 2;
+/** Each layout's name and icon, as its radio in the toggle. */
+const LAYOUT_NAMES: Readonly<Record<Layout, string>> = { grid: "Posters", list: "List" };
 
 export function homePage(
   { now, query, doc }: PageContext,
@@ -59,18 +63,21 @@ export function homePage(
     return n === 0 ? "high" : n < EAGER_POSTERS ? undefined : "lazy";
   };
   return renderDocument(
-    { section: "films", updated, inlineScript: SEEN_SCRIPT },
+    { section: "films", updated, inlineScript: PRE_PAINT_SCRIPT },
     assets,
     <>
-      <div class="home-status" aria-live="polite" data-home-status="">
-        <Status view={view} />
+      <div class="home-head">
+        <div class="home-status" aria-live="polite" data-home-status="">
+          <Status view={view} />
+        </div>
+        {view.empty?.kind === "stale" ? null : (
+          <>
+            <Filters pickers={view.pickers} />
+            <LayoutToggle />
+          </>
+        )}
       </div>
-      {view.empty?.kind === "stale" ? null : (
-        <>
-          <Filters pickers={view.pickers} />
-          <Search />
-        </>
-      )}
+      {view.empty?.kind === "stale" ? null : <Search />}
       <div class="home-results" data-home-results="" data-href={view.href} data-hide-seen={hide}>
         {view.sections.map((section) => (
           <HomeSection key={section.id} section={section} lang={view.query.lang} load={load} />
@@ -144,6 +151,31 @@ function Filters({ pickers }: { pickers: readonly Picker[] }) {
         </button>
       </noscript>
     </form>
+  );
+}
+
+/**
+ * Posters or List, kept on the device (shared/layout.ts). Needs JavaScript: hidden until the
+ * pre-paint script shows it. Outside the filter form, so a change fetches nothing.
+ */
+function LayoutToggle() {
+  return (
+    <div class="layout-toggle" data-scripted="" hidden>
+      <div class="layout" role="radiogroup" aria-label="Layout">
+        {LAYOUTS.map((layout) => (
+          <label key={layout} title={LAYOUT_NAMES[layout]}>
+            <input
+              type="radio"
+              name="layout"
+              value={layout}
+              checked={layout === "grid"}
+              aria-label={LAYOUT_NAMES[layout]}
+            />
+            <LineIcon name={layout} />
+          </label>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -225,6 +257,11 @@ function FilmCard({ card, lang, load }: CardProps) {
         </h3>,
         <Facts film={film} />,
         film.genres && <p class="card-meta">{film.genres.join(", ")}</p>,
+        film.synopsis && (
+          <p class="card-synopsis" data-film-text="">
+            {film.synopsis}
+          </p>
+        ),
         film.tagline && (
           <p class="card-tagline" data-film-text="">
             {film.tagline}

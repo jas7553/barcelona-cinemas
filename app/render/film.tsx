@@ -23,7 +23,7 @@ import { allStale } from "../domain/home/showings.ts";
 import type { Updated } from "../domain/updated.ts";
 import type { Film } from "../shared/listings.ts";
 import { cinemaDay } from "../shared/madrid.ts";
-import { SEEN_SCRIPT } from "../shared/seen.ts";
+import { PRE_PAINT_SCRIPT } from "../shared/pre-paint.ts";
 import {
   Credit,
   ExternalLinks,
@@ -52,7 +52,7 @@ export function filmPage(
   const view = lang === "en" ? english : filmView(film, doc.cinemas, now, lang);
   const home = homeHref({ ...DEFAULT_QUERY, lang });
   return renderDocument(
-    { title: film.title, section: "films", within: true, updated, inlineScript: SEEN_SCRIPT },
+    { title: film.title, section: "films", within: true, updated, inlineScript: PRE_PAINT_SCRIPT },
     assets,
     <div class="film">
       <div class="film-card" data-film-card={film.id} data-ids={seenIds(film)}>

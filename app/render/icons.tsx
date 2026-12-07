@@ -141,7 +141,16 @@ export function CinemaIcon({ chain, code, name, size = 32 }: CinemaIconProps) {
   );
 }
 
-export const LINE_ICON_NAMES = ["star", "clock", "pin", "play", "external", "tick"] as const;
+export const LINE_ICON_NAMES = [
+  "star",
+  "clock",
+  "pin",
+  "play",
+  "external",
+  "tick",
+  "grid",
+  "list",
+] as const;
 type LineIconName = (typeof LINE_ICON_NAMES)[number];
 
 const LINE_ICONS: Readonly<Record<LineIconName, JSX.Element>> = {
@@ -163,6 +172,21 @@ const LINE_ICONS: Readonly<Record<LineIconName, JSX.Element>> = {
   play: <polygon points="8,5 19,12 8,19" />,
   external: <path d="M7 17 17 7M9 7h8v8" />,
   tick: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  grid: (
+    <>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1" />
+    </>
+  ),
+  list: (
+    <>
+      <rect x="4" y="4.5" width="5" height="5" rx="1" />
+      <rect x="4" y="14.5" width="5" height="5" rx="1" />
+      <path d="M12 7h8M12 17h8" />
+    </>
+  ),
 };
 
 interface LineIconProps {

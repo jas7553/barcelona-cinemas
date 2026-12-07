@@ -440,6 +440,25 @@ main h1 {
   margin-block-start: var(--space-1);
 }
 
+/* The lead line and the filter sentence on the left, the layout toggle on the right with its foot
+   level with the sentence's. */
+
+.home-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-5);
+}
+
+.home-head > * {
+  grid-column: 1;
+}
+
+.home-head > .layout-toggle {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: end;
+}
+
 /* The filter sentence. Each choice is a native picker sized to its word, underlined, its target
    44px tall: the extra height is below the word, and a negative margin keeps it out of the line's
    height, so it overlaps the next line rather than spreading the sentence. */
@@ -480,6 +499,63 @@ main h1 {
 @media (hover: hover) {
   .sentence select:hover {
     text-decoration-color: var(--ink);
+  }
+}
+
+/* Posters or List: two icons, the one the root's data-layout names filled in ink (so it's right
+   before the client checks its radio). Each radio covers its icon, so it takes the tap and the
+   focus. */
+
+.layout {
+  display: flex;
+  border: var(--hairline) solid var(--outline);
+  border-radius: var(--radius-poster);
+  color: var(--secondary);
+  font-size: var(--step-1);
+}
+
+/* Each icon's box is one of the sentence's lines tall, its border included; the rest of its 44px
+   target is padding above and below that a negative margin keeps out of the layout, as the
+   pickers' is. */
+.layout label {
+  --reach: calc(var(--target-reach) / 2 + var(--hairline));
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: calc(1lh - 2 * var(--hairline));
+  margin-block: calc(-1 * var(--reach));
+  padding-block: var(--reach);
+  background-clip: content-box;
+  cursor: pointer;
+}
+
+.layout input {
+  position: absolute;
+  inset: var(--reach) 0;
+  margin: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+:root[data-layout="grid"] .layout label:has([value="grid"]),
+:root[data-layout="list"] .layout label:has([value="list"]) {
+  background-color: var(--ink);
+  color: var(--surface);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .layout label:hover {
+    color: var(--ink);
+  }
+
+  :root[data-layout="grid"] .layout label:has([value="grid"]):hover,
+  :root[data-layout="list"] .layout label:has([value="list"]):hover {
+    color: var(--surface);
   }
 }
 
@@ -682,6 +758,60 @@ main h1 {
 
 .card-links a {
   gap: var(--space-1);
+}
+
+/* The List layout (shared/layout.ts): rows, a small poster beside the title, facts and synopsis
+   in place of the tagline. Its posters load at the grid's sizes, one srcset serving both. */
+
+.card-synopsis {
+  display: none;
+  margin-block-start: var(--space-2);
+  font-family: var(--font-serif);
+  line-height: 1.4;
+}
+
+:root[data-layout="list"] .card-synopsis {
+  display: block;
+}
+
+:root[data-layout="list"] .card-tagline {
+  display: none;
+}
+
+:root[data-layout="list"] .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+  gap: var(--space-6) var(--space-7);
+}
+
+:root[data-layout="list"] .card {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  align-content: start;
+  column-gap: var(--space-4);
+}
+
+:root[data-layout="list"] .card > * {
+  grid-column: 2;
+}
+
+:root[data-layout="list"] .card > .poster {
+  grid-row: 1 / span 12;
+  grid-column: 1;
+  align-self: start;
+}
+
+:root[data-layout="list"] .card-note {
+  margin-block-start: 0;
+}
+
+:root[data-layout="list"] .card-title {
+  margin-block-start: 0;
+  font-size: var(--step-2);
+}
+
+:root[data-layout="list"] .card-title a::after {
+  inset: 0 auto auto 0;
+  inline-size: 7rem;
 }
 
 /* The seen toggle, in the poster's corner. A tap presses it in and pops it back past its size. */
