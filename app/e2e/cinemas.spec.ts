@@ -97,6 +97,11 @@ test.describe("names, map and entries (brief, Cinemas page)", () => {
       await expect(website, cinema.id).toHaveAttribute("href", cinema.website_url);
       expect(await endsInArrow(directions), `${cinema.id} Directions ↗`).toBe(true);
       expect(await endsInArrow(website), `${cinema.id} Website ↗`).toBe(true);
+      for (const link of [directions, website]) {
+        // Links to other sites read as links, as a film's do: underlined words, not buttons.
+        await expect(link, cinema.id).toHaveCSS("text-decoration-line", "underline");
+        await expect(link, cinema.id).not.toHaveClass(/\bbutton\b/);
+      }
     }
   });
 

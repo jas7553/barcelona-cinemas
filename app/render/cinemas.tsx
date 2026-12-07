@@ -123,12 +123,12 @@ function CinemaEntry({ cinema, films, englishOnly, lang, allStale }: EntryProps)
         <p class="card-meta">{cinema.description}</p>
         {englishOnly && <p class="card-meta">{ENGLISH_ONLY}</p>}
         <p class="cinema-links">
-          <a class="button" href={directionsUrl(cinema)}>
+          <a href={directionsUrl(cinema)}>
             <LineIcon name="pin" />
             {DIRECTIONS}
             <ExternalIcon />
           </a>
-          <a class="button" href={cinema.website_url}>
+          <a href={cinema.website_url}>
             {WEBSITE}
             <ExternalIcon />
           </a>

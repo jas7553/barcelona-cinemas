@@ -72,7 +72,7 @@ What each page holds. Anything not written here follows the principles above.
 **Cinemas page**
 
 - A lead line saying how many cinemas are showing films, one static map of all cinemas with the cinema icons as pins, and a list of cinema names that jump to their entries.
-- Cinemas grouped by chain. Each entry: icon, name, neighborhood, a one-line description, Directions and Website buttons, and the posters of what it's showing.
+- Cinemas grouped by chain. Each entry: icon, name, neighborhood, a one-line description, Directions and Website links, and the posters of what it's showing.
 
 **About**
 
@@ -171,7 +171,7 @@ Fonts are served by the site itself, with no third-party requests. Text appears 
 
 **Controls**
 
-- Links: Ink, normal case, underlined on hover. Times are the only Accent links, since they book. A link of words only is underlined in Outline, as are a film's links to other sites (Trailer, IMDb, Letterboxd); other links with an icon and nav links are not. Footer links are Secondary.
+- Links: Ink, normal case, underlined on hover. Times are the only Accent links, since they book. A link of words only is underlined in Outline, as are a film's and a cinema's links to other sites (Trailer, IMDb, Letterboxd, Directions, Website); other links with an icon and nav links are not. Footer links are Secondary.
 - Buttons: chamfered outline (Outline color), Ink text; hover darkens the outline. Filled Ink only for an "on" state.
 - Home filters are native pickers; the visible part is the underlined word. The film page's cinema filter is a row of toggles with octagon ticks.
 - Motion: the seen toggle's springy press-and-pop sets the tone: quick, small, a slight overshoot, only in direct response to a tap. Off when reduced motion is set.
@@ -211,7 +211,7 @@ Tuning values, like the rating weight, are set against real listings.
 | Description | Multiplex | Cinemas page |
 | Location | Its position on the map | Pins on the Cinemas page map |
 | Maps place | Its entry in the maps service | Cinema name link, Directions |
-| Website | The cinema's own site | Website button, fallback booking link |
+| Website | The cinema's own site | Website link, fallback booking link |
 
 ## States and edge cases
 
