@@ -1,6 +1,7 @@
 export const MADRID_TZ = "Europe/Madrid";
 
-const wallClockFormat = new Intl.DateTimeFormat("en-CA", {
+// Pure, so a bundle that only needs addDays drops it.
+const wallClockFormat = /* @__PURE__ */ new Intl.DateTimeFormat("en-CA", {
   timeZone: MADRID_TZ,
   year: "numeric",
   month: "2-digit",
