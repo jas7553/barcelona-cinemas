@@ -502,6 +502,15 @@ main h1 {
   }
 }
 
+/* Focus shows as the underline in ink, thicker: Safari keeps a picked <select> :focus-visible, and
+   the global ring would box its tap-target padding too. The ring stays, transparent, for forced
+   colors. */
+.sentence select:focus-visible {
+  outline-color: transparent;
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: 3px;
+}
+
 /* Posters or List: two icons, the one the root's data-layout names filled in ink (so it's right
    before the client checks its radio). Each radio covers its icon, so it takes the tap and the
    focus. */
@@ -593,6 +602,12 @@ main h1 {
   .search input:hover {
     border-block-end-color: var(--ink);
   }
+}
+
+/* The input is border-box, so the thicker border moves nothing below it. */
+.search input:focus-visible {
+  outline-color: transparent;
+  border-block-end: 3px solid var(--ink);
 }
 
 /* Sections and the grid: posters at least --poster-min wide, up to five columns; rows sit

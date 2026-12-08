@@ -18,8 +18,9 @@ interface Stop {
  * - Tab reaches every visible, enabled focusable element, in DOM order, and
  *   each radio group once;
  * - each, focused by Tab, shows an outline at least 2px wide in Ink (brief,
- *   Controls: "a clearly visible Ink outline"). Only an outline counts, since
- *   it survives forced colors;
+ *   Controls: "a clearly visible Ink outline"), or keeps a transparent outline
+ *   (which forced colors paints) and shows an Ink underline or bottom border
+ *   at least 3px thick instead;
  * - the whole ring lies on the page, not past its edge, and off the text and
  *   graphics of any focusable element beside it. A ring may reach into the
  *   leading of a line above or below.
@@ -69,7 +70,22 @@ export async function checkFocus(page: Page): Promise<void> {
         return { order: -1, html: "", ring: false, color: "", clipped: [] };
       }
       const style = getComputedStyle(el);
-      const transparent = /^transparent$|[,/]\s*0(?:\.0*)?\)$/.test(style.outlineColor);
+      const isTransparent = (color: string) => /^transparent$|[,/]\s*0(?:\.0*)?\)$/.test(color);
+      const transparent = isTransparent(style.outlineColor);
+      const outline = style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2;
+      // A transparent outline stands in for a heavier underline or bottom border.
+      const line = [
+        {
+          width: style.textDecorationThickness,
+          color: style.textDecorationColor,
+          on: style.textDecorationLine.includes("underline"),
+        },
+        {
+          width: style.borderBottomWidth,
+          color: style.borderBottomColor,
+          on: style.borderBottomStyle !== "none",
+        },
+      ].find((l) => l.on && parseFloat(l.width) >= 3 && !isTransparent(l.color));
       // The ring's outer edge, in page coordinates.
       const reach = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
       const box = el.getBoundingClientRect();
@@ -105,8 +121,8 @@ export async function checkFocus(page: Page): Promise<void> {
       return {
         order: [...document.querySelectorAll("*")].indexOf(el),
         html: el.outerHTML.slice(0, 80),
-        ring: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2 && !transparent,
-        color: style.outlineColor,
+        ring: outline && (!transparent || line !== undefined),
+        color: transparent && line ? line.color : style.outlineColor,
         clipped,
       };
     });
