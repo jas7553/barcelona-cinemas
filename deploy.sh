@@ -119,8 +119,6 @@ sam validate
 
 echo "==> 1/7 Build assets and the error page (npm run build → dist/site/)"
 npm run build
-git diff --quiet HEAD -- app/render/assets.json \
-  || { echo "ERROR: the build changed app/render/assets.json; commit it, then deploy again"; exit 1; }
 
 [ -f dist/site/errors/5xx.html ] || { echo "ERROR: dist/site/errors/5xx.html not found — build may have failed"; exit 1; }
 [ -n "$(ls -A dist/site/assets 2>/dev/null)" ] || { echo "ERROR: dist/site/assets/ is empty — build may have failed"; exit 1; }

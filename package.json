@@ -8,11 +8,14 @@
   },
   "scripts": {
     "build": "tsx --tsconfig app/render/tsconfig.json app/render/build.ts",
+    "manifest": "tsx --tsconfig app/render/tsconfig.json app/render/manifest.ts",
     "serve": "npm run build && tsx --tsconfig app/render/tsconfig.json app/e2e/serve.ts",
+    "pretypecheck": "npm run manifest",
     "typecheck": "tsc -p app/shared && tsc -p app/domain && tsc -p app/pipeline && tsc -p app/render && tsc -p app/client && tsc -p app/fixture && tsc -p app/lint && tsc -p app/e2e && tsc -p app",
     "check": "npm run typecheck && eslint -c eslint.app.config.js app && stylelint \"app/**/*.css\" --allow-empty-input && depcruise app --config .dependency-cruiser.cjs && knip && npm run format:check",
     "format": "prettier --write app eslint.app.config.js .dependency-cruiser.cjs knip.json stylelint.config.mjs",
     "format:check": "prettier --check app eslint.app.config.js .dependency-cruiser.cjs knip.json stylelint.config.mjs",
+    "pretest": "npm run manifest",
     "test": "vitest run --config app/vitest.config.ts",
     "evals": "vitest run --config app/vitest.config.ts --silent=false app/pipeline/evals",
     "evals:tmdb": "tsx app/pipeline/evals/tmdb-cli.ts",
@@ -20,8 +23,11 @@
     "record": "tsx --env-file-if-exists=.env app/pipeline/record.ts",
     "refresh:local": "tsx --env-file-if-exists=.env app/pipeline/refresh-local.ts",
     "ranking": "tsx --tsconfig app/render/tsconfig.json app/render/ranking.ts",
+    "pree2e": "npm run manifest",
     "e2e": "playwright test -c app/e2e/playwright.config.ts",
+    "preshots": "npm run manifest",
     "shots": "playwright test -c app/e2e/tools.config.ts --project=shots",
+    "prebudgets": "npm run manifest",
     "budgets": "playwright test -c app/e2e/tools.config.ts --project=budgets"
   },
   "dependencies": {
