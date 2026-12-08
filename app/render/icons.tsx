@@ -150,6 +150,7 @@ export const LINE_ICON_NAMES = [
   "tick",
   "grid",
   "list",
+  "search",
 ] as const;
 type LineIconName = (typeof LINE_ICON_NAMES)[number];
 
@@ -185,6 +186,12 @@ const LINE_ICONS: Readonly<Record<LineIconName, JSX.Element>> = {
       <rect x="4" y="4.5" width="5" height="5" rx="1" />
       <rect x="4" y="14.5" width="5" height="5" rx="1" />
       <path d="M12 7h8M12 17h8" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 4.5 4.5" />
     </>
   ),
 };
