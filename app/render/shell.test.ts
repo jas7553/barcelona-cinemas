@@ -181,3 +181,45 @@ describe("Privacy", () => {
     expect(forget.attr("type")).toBe("button");
   });
 });
+
+describe("repeated icons", () => {
+  it.each(["/", "/film/900008/", "/cinemas/"])(
+    "on %s are drawn once, in a hidden sprite first in the body, and used by reference",
+    (path) => {
+      const $ = page(path);
+      const sprite = $(".icon-sprite");
+      expect(sprite).toHaveLength(1);
+      expect(sprite.attr("aria-hidden")).toBe("true");
+      expect($("body").children().first().is(sprite)).toBe(true);
+      const ids = sprite
+        .find("symbol")
+        .toArray()
+        .map((s) => `#${$(s).attr("id")}`);
+      const icons = $("svg.line-icon, svg.octagon").toArray();
+      expect(icons.length).toBeGreaterThan(0);
+      const hrefs = icons.map((icon) => {
+        const use = $(icon).children();
+        expect(use).toHaveLength(1);
+        expect(use.is("use")).toBe(true);
+        return use.attr("href");
+      });
+      // Every symbol is used and every use has its symbol, once.
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(new Set(hrefs)).toEqual(new Set(ids));
+    },
+  );
+
+  it("keep their names and boxes on the outer <svg>", () => {
+    const $ = page("/");
+    const external = $("svg[data-external-icon]").first();
+    expect(external.attr("role")).toBe("img");
+    expect(external.attr("aria-label")).toBe("opens another site");
+    expect(external.attr("viewBox")).toBe("0 0 24 24");
+    expect(external.attr("width")).toBe("24");
+    expect($('svg.octagon[aria-hidden="true"][width="28"] > use')).not.toHaveLength(0);
+  });
+
+  it("leave a page that draws none without a sprite", () => {
+    expect(page("/about/")(".icon-sprite")).toHaveLength(0);
+  });
+});

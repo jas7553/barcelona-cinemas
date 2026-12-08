@@ -350,35 +350,40 @@ main h1 {
 
 /* Icons */
 
-.octagon-filled .octagon-shape {
-  fill: currentcolor;
+.icon-sprite {
+  display: none;
+}
+
+/* An octagon's parts are drawn through <use>, where no selector reaches past the outer <svg>, so
+   their colors are custom properties set on it. */
+
+.octagon-filled {
+  --octagon-fill: currentcolor;
+  --octagon-stroke: none;
+  --octagon-mark: var(--on-fill);
 }
 
 .octagon-outlined {
+  --octagon-fill: none;
+  --octagon-stroke: currentcolor;
+  --octagon-mark: currentcolor;
+
   color: var(--outline);
 }
 
-.octagon-outlined .octagon-shape {
-  fill: none;
-  stroke: currentcolor;
+.octagon-shape {
+  fill: var(--octagon-fill);
+  stroke: var(--octagon-stroke);
 }
 
 .octagon-glyph {
-  fill: var(--on-fill);
+  fill: var(--octagon-mark);
 }
 
 .octagon-tick {
-  stroke: var(--on-fill);
+  stroke: var(--octagon-mark);
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.octagon-outlined .octagon-tick {
-  stroke: currentcolor;
-}
-
-.octagon-outlined .octagon-glyph {
-  fill: currentcolor;
 }
 
 .line-icon {
@@ -881,21 +886,16 @@ main h1 {
 }
 
 .seen-toggle .octagon {
+  --octagon-fill: var(--smoke);
+  --octagon-stroke: var(--on-fill);
+  --octagon-mark: var(--on-fill);
+
   vertical-align: middle;
 }
 
-.seen-toggle .octagon-shape {
-  fill: var(--smoke);
-  stroke: var(--on-fill);
-}
-
-.seen-toggle .octagon-tick {
-  stroke: var(--on-fill);
-}
-
-.seen-toggle[aria-pressed="true"] .octagon-shape {
-  fill: var(--ink);
-  stroke: var(--ink);
+.seen-toggle[aria-pressed="true"] .octagon {
+  --octagon-fill: var(--ink);
+  --octagon-stroke: var(--ink);
 }
 
 @keyframes seen-pop {
@@ -1000,15 +1000,10 @@ main h1 {
 }
 
 .toggles [aria-pressed="true"] .octagon {
+  --octagon-fill: currentcolor;
+  --octagon-mark: var(--on-fill);
+
   color: var(--ink);
-}
-
-.toggles [aria-pressed="true"] .octagon-shape {
-  fill: currentcolor;
-}
-
-.toggles [aria-pressed="true"] .octagon-tick {
-  stroke: var(--on-fill);
 }
 
 .showing-at > .button {
