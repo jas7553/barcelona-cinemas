@@ -25,6 +25,7 @@
     "ranking": "tsx --tsconfig app/render/tsconfig.json app/render/ranking.ts",
     "pree2e": "npm run manifest",
     "e2e": "playwright test -c app/e2e/playwright.config.ts",
+    "e2e:linux": "app/e2e/linux.sh",
     "preshots": "npm run manifest",
     "shots": "playwright test -c app/e2e/tools.config.ts --project=shots",
     "prebudgets": "npm run manifest",
