@@ -58,7 +58,7 @@ Other commands:
 - `npm run budgets`: gzip size budgets.
 - `npm run shots`: screenshots at five widths, written to `shots/`.
 
-Layout and font checks only count on Linux. CI runs them in the Playwright container.
+Layout and font checks only count on Linux. CI runs them in the Playwright container; `npm run e2e:linux -- cls.spec.ts` runs the same image locally (needs Docker; Linux `node_modules` stay in a Docker volume).
 
 The pre-commit hooks run `npm run check` and cfn-lint from `.venv`: `python3 -m venv .venv && .venv/bin/pip install pre-commit cfn-lint==1.56.1 && .venv/bin/pre-commit install`.
 
