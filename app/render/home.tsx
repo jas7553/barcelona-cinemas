@@ -73,11 +73,13 @@ export function homePage(
         {view.empty?.kind === "stale" ? null : (
           <>
             <Filters pickers={view.pickers} />
-            <LayoutToggle />
+            <div class="home-tools">
+              <Search />
+              <LayoutToggle />
+            </div>
           </>
         )}
       </div>
-      {view.empty?.kind === "stale" ? null : <Search />}
       <div class="home-results" data-home-results="" data-href={view.href} data-hide-seen={hide}>
         {view.sections.map((section) => (
           <HomeSection key={section.id} section={section} lang={view.query.lang} load={load} />
@@ -186,15 +188,18 @@ function LayoutToggle() {
 function Search() {
   return (
     <div class="search" role="search" data-scripted="" hidden>
-      <input
-        type="search"
-        aria-label={SEARCH_PLACEHOLDER}
-        placeholder={SEARCH_PLACEHOLDER}
-        autocomplete="off"
-        spellcheck={false}
-        enterkeyhint="search"
-        data-search-field=""
-      />
+      <label>
+        <LineIcon name="search" />
+        <input
+          type="search"
+          aria-label={SEARCH_PLACEHOLDER}
+          placeholder={SEARCH_PLACEHOLDER}
+          autocomplete="off"
+          spellcheck={false}
+          enterkeyhint="search"
+          data-search-field=""
+        />
+      </label>
     </div>
   );
 }

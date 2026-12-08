@@ -664,6 +664,13 @@ test.describe("search", () => {
     },
   );
 
+  test("narrows the cards in the List layout too", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("radio", { name: "List" }).check();
+    await field(page).fill("starfall");
+    await expect.poll(() => visibleCards(page)).toEqual([STARFALL]);
+  });
+
   test("keeps searching through a filter change, and a seen toggle", async ({ page }) => {
     await page.goto("/");
     await field(page).fill("starfall");

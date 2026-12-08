@@ -41,10 +41,10 @@ export const FIX_LABELS = {
 } as const;
 
 /**
- * The search field, below the filter sentence: its placeholder, and its name too, so a voice
+ * The search field, beside the layout toggle: its placeholder, and its name too, so a voice
  * command can say what it shows.
  */
-export const SEARCH_PLACEHOLDER = "Find a film, director or actor";
+export const SEARCH_PLACEHOLDER = "Film, director or actor";
 /** The single change offered when a search finds nothing under narrowing filters. */
 export const SEARCH_EVERY_FILM = "Search every film?";
 

@@ -62,7 +62,7 @@ What each page holds. Anything not written here follows the principles above.
 - Each card: the poster with the seen toggle in its corner; a short note (Last chance and Starting soon only); the title as text, with the year unless it's this year; rating and runtime; genres; tagline; director; IMDb and Letterboxd links. Cards keep full details on phones; a long scroll is fine. Seen films fade.
 - Filters apply to all three sections, and a section that filtering leaves empty isn't drawn. The lead line counts the films shown after filtering ("12 films showing in English").
 - Filter choices survive Back, a reload and a shared link.
-- Below the sentence, one search field ("Find a film, director or actor") narrows the cards the filters show, as you type, to films whose title, director or cast matches; it ignores case and accents, and each word typed must start a word ("hail mar" finds Project Hail Mary). The order stays; nothing is ranked. A film found by its cast alone shows "Starring …" on its card. The lead line counts the matches ("3 films match “cruz”"). The search stays on the device: it survives Back, but not a reload or a shared link.
+- Beside the layout toggle (below the sentence on a phone), one search field ("Film, director or actor") narrows the cards the filters show, as you type, to films whose title, director or cast matches; it ignores case and accents, and each word typed must start a word ("hail mar" finds Project Hail Mary). The order stays; nothing is ranked. A film found by its cast alone shows "Starring …" on its card. The lead line counts the matches ("3 films match “cruz”"). The search stays on the device: it survives Back, but not a reload or a shared link.
 
 **Film page**
 

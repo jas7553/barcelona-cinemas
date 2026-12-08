@@ -440,8 +440,8 @@ main h1 {
   margin-block-start: var(--space-1);
 }
 
-/* The lead line and the filter sentence on the left, the layout toggle on the right with its foot
-   level with the sentence's. */
+/* The lead line and the filter sentence on the left, the search and the layout toggle on the right
+   with their foot level with the sentence's; on a narrow screen, they take a row below it. */
 
 .home-head {
   display: grid;
@@ -453,10 +453,42 @@ main h1 {
   grid-column: 1;
 }
 
-.home-head > .layout-toggle {
+.home-head > .home-tools {
   grid-row: 1 / span 2;
   grid-column: 2;
   align-self: end;
+}
+
+.home-tools {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.home-tools > .search {
+  inline-size: 16rem;
+}
+
+@media (width < 60em) {
+  .home-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-head > .home-tools {
+    grid-row: auto;
+    grid-column: 1;
+  }
+
+  /* Only once the script shows them: without it, the empty row takes no space. */
+  .home-head > .home-tools:has(> :not([hidden])) {
+    margin-block-start: var(--space-4);
+  }
+
+  .home-tools > .search {
+    flex: 1;
+    min-inline-size: 0;
+    max-inline-size: 24rem;
+  }
 }
 
 /* The filter sentence. Each choice is a native picker sized to its word, underlined, its target
@@ -523,26 +555,20 @@ main h1 {
   font-size: var(--step-1);
 }
 
-/* Each icon's box is one of the sentence's lines tall, its border included; the rest of its 44px
-   target is padding above and below that a negative margin keeps out of the layout, as the
-   pickers' is. */
+/* Each icon's box is 44px tall with the border, as the search field beside it. */
 .layout label {
-  --reach: calc(var(--target-reach) / 2 + var(--hairline));
-
   position: relative;
   display: grid;
   place-items: center;
   inline-size: 2.75rem;
-  block-size: calc(1lh - 2 * var(--hairline));
-  margin-block: calc(-1 * var(--reach));
-  padding-block: var(--reach);
-  background-clip: content-box;
+  block-size: calc(2.75rem - 2 * var(--hairline));
   cursor: pointer;
 }
 
 .layout input {
   position: absolute;
-  inset: var(--reach) 0;
+  /* Over the toggle's border too, so the target is the full 44px. */
+  inset: calc(-1 * var(--hairline)) 0;
   margin: 0;
   border: 0;
   appearance: none;
@@ -572,21 +598,35 @@ main h1 {
   margin-block-start: var(--space-2);
 }
 
-/* The search field, below the sentence and in its type: underlined like a choice, the full
-   width on a phone. */
+/* The search field, beside the layout toggle and as tall: a quiet outlined box, a magnifier over
+   its start. */
 
 .search {
-  margin-block-start: var(--space-2);
-  font-size: var(--step-1);
+  color: var(--secondary);
+}
+
+.search label {
+  position: relative;
+  display: block;
+}
+
+.search .line-icon {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--space-3);
+  margin-block: auto;
+  pointer-events: none;
 }
 
 .search input {
-  inline-size: min(100%, 24em);
-  min-block-size: 2.75rem;
-  padding: 0;
-  border: 0;
-  border-block-end: 2px solid var(--outline);
-  border-radius: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 2.75rem;
+  padding-block: 0;
+  padding-inline-start: var(--space-6);
+  padding-inline-end: var(--space-2);
+  border: var(--hairline) solid var(--outline);
+  border-radius: var(--radius-poster);
   appearance: none;
   background: transparent;
   color: var(--ink);
@@ -600,14 +640,8 @@ main h1 {
 
 @media (hover: hover) {
   .search input:hover {
-    border-block-end-color: var(--ink);
+    border-color: var(--ink);
   }
-}
-
-/* The input is border-box, so the thicker border moves nothing below it. */
-.search input:focus-visible {
-  outline-color: transparent;
-  border-block-end: 3px solid var(--ink);
 }
 
 /* Sections and the grid: posters at least --poster-min wide, up to five columns; rows sit
@@ -798,7 +832,8 @@ main h1 {
   gap: var(--space-6) var(--space-7);
 }
 
-:root[data-layout="list"] .card {
+/* Not a hidden card: a display of its own would show it. */
+:root[data-layout="list"] .card:not([hidden]) {
   display: grid;
   grid-template-columns: 7rem 1fr;
   align-content: start;
