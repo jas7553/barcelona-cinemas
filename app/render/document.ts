@@ -11,9 +11,15 @@ export interface DocumentLoader {
   lastReadFailed(): boolean;
 }
 
+/**
+ * The document's text and ETag; "not-modified" when its ETag is still the one passed in; undefined
+ * if it doesn't exist.
+ */
+export type DocumentRead = { text: string; etag?: string | undefined } | "not-modified" | undefined;
+
 export interface DocumentLoaderOptions {
-  /** The document's text, or undefined if it doesn't exist. */
-  read: () => Promise<string | undefined>;
+  /** Takes the ETag of the last good document. */
+  read: (etag: string | undefined) => Promise<DocumentRead>;
   now: () => Date;
   log?: (message: string) => void;
   /** A read still unanswered after this long counts as failed. */
@@ -35,6 +41,7 @@ export function createDocumentLoader(options: DocumentLoaderOptions): DocumentLo
     readTimeoutMs = READ_TIMEOUT_MS,
   } = options;
   let good: Listings | undefined;
+  let goodEtag: string | undefined;
   /** When the last read started, successful or not: a failure waits as long as a success. */
   let readAt: number | undefined;
   let pending: Promise<Listings | undefined> | undefined;
@@ -49,17 +56,22 @@ export function createDocumentLoader(options: DocumentLoaderOptions): DocumentLo
     });
     failed = true;
     try {
-      const text = await Promise.race([read(), timeout]);
-      if (text === undefined) {
+      const result = await Promise.race([read(goodEtag), timeout]);
+      if (result === "not-modified") {
+        failed = false;
+        return good;
+      }
+      if (result === undefined) {
         log("document: missing, keeping the last good one");
         return good;
       }
-      const parsed = Listings.safeParse(JSON.parse(text));
+      const parsed = Listings.safeParse(JSON.parse(result.text));
       if (!parsed.success) {
         log(`document: fails the schema, keeping the last good one: ${parsed.error.message}`);
         return good;
       }
       good = parsed.data;
+      goodEtag = result.etag;
       failed = false;
     } catch (error) {
       log(`document: read failed, keeping the last good one: ${String(error)}`);

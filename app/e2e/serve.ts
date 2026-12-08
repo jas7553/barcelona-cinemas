@@ -72,10 +72,12 @@ const TYPES: Readonly<Record<string, string>> = {
 const BINARY = new Set([".png", ".ico", ".woff2"]);
 
 const loader = createDocumentLoader({
-  read: () =>
-    docFile === undefined
-      ? Promise.resolve(JSON.stringify(buildFixture(clock(), state)))
-      : readFile(docFile, "utf8"),
+  read: async () => ({
+    text:
+      docFile === undefined
+        ? JSON.stringify(buildFixture(clock(), state))
+        : await readFile(docFile, "utf8"),
+  }),
   now: () => new Date(),
 });
 

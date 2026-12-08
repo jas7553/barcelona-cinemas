@@ -246,7 +246,8 @@ Resources:
       PermissionsBoundary: !Sub "arn:aws:iam::${AWS::AccountId}:policy/${AWS::StackName}-boundary"
       LoggingConfig:
         LogGroup: !Ref RenderFunctionLogGroup
-      MemorySize: 1024
+      # One full vCPU: parsing the document and rendering are CPU-bound.
+      MemorySize: 1769
       # A page needs one S3 read at most: near 10 s it is stuck.
       Timeout: 10
       # Caps runaway concurrency (and the bill) far above one user's needs.

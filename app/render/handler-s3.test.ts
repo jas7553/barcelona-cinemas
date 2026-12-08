@@ -12,19 +12,38 @@ function s3Error(name: string, status: number) {
 }
 
 describe("reading the document from S3", () => {
-  it("reads v2/listings.json from the bucket", async () => {
-    const { s3, send } = client(() => Promise.resolve({ Body: { transformToString: () => "{}" } }));
-    await expect(s3DocumentReader(s3, "the-bucket")()).resolves.toBe("{}");
-    expect((send.mock.calls[0] as unknown as [{ input: unknown }])[0].input).toEqual({
+  const object = { Body: { transformToString: () => "{}" }, ETag: '"abc"' };
+
+  it("reads v2/listings.json from the bucket, with its ETag", async () => {
+    const { s3, send } = client(() => Promise.resolve(object));
+    await expect(s3DocumentReader(s3, "the-bucket")(undefined)).resolves.toEqual({
+      text: "{}",
+      etag: '"abc"',
+    });
+    expect((send.mock.calls[0] as unknown as [{ input: unknown }])[0].input).toStrictEqual({
       Bucket: "the-bucket",
       Key: "v2/listings.json",
+      IfNoneMatch: undefined,
     });
+  });
+
+  it("sends the ETag it is given as If-None-Match", async () => {
+    const { s3, send } = client(() => Promise.resolve(object));
+    await s3DocumentReader(s3, "the-bucket")('"abc"');
+    expect((send.mock.calls[0] as unknown as [{ input: unknown }])[0].input).toMatchObject({
+      IfNoneMatch: '"abc"',
+    });
+  });
+
+  it("a 304 reads as not modified", async () => {
+    const { s3 } = client(() => Promise.reject(s3Error("Unknown", 304)));
+    await expect(s3DocumentReader(s3, "the-bucket")('"abc"')).resolves.toBe("not-modified");
   });
 
   it("NoSuchKey reads as no document", async () => {
     const error = new NoSuchKey({ message: "missing", $metadata: { httpStatusCode: 404 } });
     const { s3 } = client(() => Promise.reject(error));
-    await expect(s3DocumentReader(s3, "the-bucket")()).resolves.toBeUndefined();
+    await expect(s3DocumentReader(s3, "the-bucket")(undefined)).resolves.toBeUndefined();
   });
 
   it.each([
@@ -33,12 +52,12 @@ describe("reading the document from S3", () => {
   ])("%s throws, for the loader to log", async (name, status) => {
     const error = s3Error(name.split(":")[0] ?? name, status);
     const { s3 } = client(() => Promise.reject(error));
-    await expect(s3DocumentReader(s3, "the-bucket")()).rejects.toBe(error);
+    await expect(s3DocumentReader(s3, "the-bucket")(undefined)).rejects.toBe(error);
   });
 
   it("throws without a bucket", async () => {
     const { s3, send } = client(() => Promise.resolve({}));
-    await expect(s3DocumentReader(s3, undefined)()).rejects.toThrow(/CACHE_BUCKET/);
+    await expect(s3DocumentReader(s3, undefined)(undefined)).rejects.toThrow(/CACHE_BUCKET/);
     expect(send).not.toHaveBeenCalled();
   });
 });

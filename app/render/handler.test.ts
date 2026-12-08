@@ -107,7 +107,8 @@ describe("keep-warm ping", () => {
       const loader = createDocumentLoader({
         read: () => {
           const next = reads.shift();
-          return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
+          if (next instanceof Error) return Promise.reject(next);
+          return Promise.resolve(next === undefined ? undefined : { text: next });
         },
         now: () => new Date(NOW.getTime() + elapsed),
         log: () => undefined,

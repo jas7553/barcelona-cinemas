@@ -1,19 +1,23 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildFixture } from "../fixture/build.ts";
-import { createDocumentLoader } from "./document.ts";
+import { createDocumentLoader, type DocumentRead } from "./document.ts";
 
 const START = new Date("2026-11-23T18:00:00+01:00").getTime();
 const FIRST = buildFixture(new Date(START));
 const SECOND = buildFixture(new Date(START + 3_600_000));
 const SECOND_TEXT = JSON.stringify(SECOND);
 
-type Read = () => Promise<string | undefined>;
+type Read = (etag: string | undefined) => Promise<DocumentRead>;
 
-function setup(...results: (string | undefined | Error)[]) {
+/** A string other than "not-modified" is a document without an ETag. */
+function setup(...results: (Exclude<DocumentRead, "not-modified"> | string | Error)[]) {
   let elapsed = 0;
   const read = vi.fn<Read>(() => {
     const next = results.shift();
-    return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
+    if (next instanceof Error) return Promise.reject(next);
+    return Promise.resolve(
+      typeof next === "string" && next !== "not-modified" ? { text: next } : next,
+    );
   });
   const log = vi.fn<(message: string) => void>();
   const loader = createDocumentLoader({ read, now: () => new Date(START + elapsed), log });
@@ -28,8 +32,8 @@ function setup(...results: (string | undefined | Error)[]) {
 }
 
 function deferred() {
-  let resolve: (value: string | undefined) => void = () => undefined;
-  const promise = new Promise<string | undefined>((r) => {
+  let resolve: (value: DocumentRead) => void = () => undefined;
+  const promise = new Promise<DocumentRead>((r) => {
     resolve = r;
   });
   return { promise, resolve };
@@ -71,6 +75,54 @@ describe("loading", () => {
     advance(59_999);
     await loader.get();
     expect(read).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("re-reading only a changed document", () => {
+  const first = { text: JSON.stringify(FIRST), etag: '"first"' };
+  const second = { text: SECOND_TEXT, etag: '"second"' };
+
+  it("the first read sends no ETag; a re-read sends the last good document's", async () => {
+    const { loader, read, advance } = setup(first, second, "not-modified");
+    await loader.get();
+    advance(60_001);
+    await loader.get();
+    advance(60_001);
+    await loader.get();
+    expect(read.mock.calls).toEqual([[undefined], ['"first"'], ['"second"']]);
+  });
+
+  it("unchanged keeps the document and isn't a failure", async () => {
+    const { loader, log, advance } = setup(first, "not-modified");
+    await loader.get();
+    advance(60_001);
+    await expect(loader.get()).resolves.toEqual(FIRST);
+    expect(loader.lastReadFailed()).toBe(false);
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it("unchanged after a failed read clears the failure", async () => {
+    const { loader, advance } = setup(first, new Error("S3 is down"), "not-modified");
+    await loader.get();
+    advance(60_001);
+    await loader.get();
+    expect(loader.lastReadFailed()).toBe(true);
+    advance(60_001);
+    await expect(loader.get()).resolves.toEqual(FIRST);
+    expect(loader.lastReadFailed()).toBe(false);
+  });
+
+  it.each([
+    ["fails the schema", { text: JSON.stringify({ ...FIRST, schema_version: 3 }), etag: '"bad"' }],
+    ["isn't JSON", { text: "{", etag: '"bad"' }],
+  ])("a document that %s keeps the last good ETag, so it is fetched again", async (_, bad) => {
+    const { loader, read, advance } = setup(first, bad, second);
+    await loader.get();
+    advance(60_001);
+    await expect(loader.get()).resolves.toEqual(FIRST);
+    advance(60_001);
+    await expect(loader.get()).resolves.toEqual(SECOND);
+    expect(read.mock.calls).toEqual([[undefined], ['"first"'], ['"first"']]);
   });
 });
 
@@ -165,7 +217,7 @@ describe("a read that doesn't answer", () => {
       let elapsed = 0;
       const read = vi
         .fn<Read>()
-        .mockResolvedValueOnce(JSON.stringify(FIRST))
+        .mockResolvedValueOnce({ text: JSON.stringify(FIRST) })
         .mockImplementationOnce(() => new Promise(() => undefined));
       const log = vi.fn<(message: string) => void>();
       const loader = createDocumentLoader({
@@ -193,9 +245,9 @@ describe("a read that doesn't answer", () => {
       const late = deferred();
       const read = vi
         .fn<Read>()
-        .mockResolvedValueOnce(JSON.stringify(FIRST))
+        .mockResolvedValueOnce({ text: JSON.stringify(FIRST) })
         .mockImplementationOnce(() => late.promise)
-        .mockResolvedValueOnce(SECOND_TEXT);
+        .mockResolvedValueOnce({ text: SECOND_TEXT });
       const loader = createDocumentLoader({
         read,
         now: () => new Date(START + elapsed),
@@ -207,7 +259,7 @@ describe("a read that doesn't answer", () => {
       const stalled = loader.get();
       await vi.advanceTimersByTimeAsync(4_000);
       await stalled;
-      late.resolve(SECOND_TEXT);
+      late.resolve({ text: SECOND_TEXT });
       await vi.advanceTimersByTimeAsync(0);
       elapsed += 1_000;
       await expect(loader.get()).resolves.toEqual(FIRST);
@@ -228,7 +280,7 @@ describe("concurrent requests share one read", () => {
     const read = vi.fn<Read>(() => pending.promise);
     const loader = createDocumentLoader({ read, now: () => new Date(START), log: vi.fn() });
     const both = Promise.all([loader.get(), loader.get()]);
-    pending.resolve(JSON.stringify(FIRST));
+    pending.resolve({ text: JSON.stringify(FIRST) });
     await expect(both).resolves.toEqual([FIRST, FIRST]);
     expect(read).toHaveBeenCalledTimes(1);
   });
@@ -238,7 +290,7 @@ describe("concurrent requests share one read", () => {
     const pending = deferred();
     const read = vi
       .fn<Read>()
-      .mockResolvedValueOnce(JSON.stringify(FIRST))
+      .mockResolvedValueOnce({ text: JSON.stringify(FIRST) })
       .mockImplementationOnce(() => pending.promise);
     const loader = createDocumentLoader({
       read,
@@ -248,7 +300,7 @@ describe("concurrent requests share one read", () => {
     await loader.get();
     elapsed = 60_001;
     const both = Promise.all([loader.get(), loader.get()]);
-    pending.resolve(SECOND_TEXT);
+    pending.resolve({ text: SECOND_TEXT });
     await expect(both).resolves.toEqual([SECOND, SECOND]);
     expect(read).toHaveBeenCalledTimes(2);
   });

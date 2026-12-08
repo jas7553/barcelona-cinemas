@@ -1,7 +1,13 @@
 /** The render Lambda: Function URL requests (payload v2) and keep-warm pings. */
-import { GetObjectCommand, NoSuchKey, S3Client, type S3ClientConfig } from "@aws-sdk/client-s3";
+import {
+  GetObjectCommand,
+  NoSuchKey,
+  S3Client,
+  type S3ClientConfig,
+  S3ServiceException,
+} from "@aws-sdk/client-s3";
 import { encode } from "./compress.ts";
-import { createDocumentLoader, type DocumentLoader } from "./document.ts";
+import { createDocumentLoader, type DocumentLoader, type DocumentRead } from "./document.ts";
 import { respond as renderCore } from "./respond.ts";
 
 export interface FunctionUrlEvent {
@@ -66,20 +72,26 @@ export function createHandler(
 const DOCUMENT_KEY = "v2/listings.json";
 
 /**
- * The document's text from S3, or undefined when there is none. The role may list the key, so S3
- * answers a missing one with NoSuchKey; anything else, AccessDenied included, is a fault and throws.
+ * The document from S3, fetched only if its ETag changed. The role may list the key, so S3 answers
+ * a missing one with NoSuchKey; anything else, AccessDenied included, is a fault and throws.
  */
 export function s3DocumentReader(
   client: Pick<S3Client, "send">,
   bucket: string | undefined,
-): () => Promise<string | undefined> {
-  return async () => {
+): (etag: string | undefined) => Promise<DocumentRead> {
+  return async (etag) => {
     if (!bucket) throw new Error("CACHE_BUCKET is not set");
     try {
-      const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: DOCUMENT_KEY }));
-      return await object.Body?.transformToString("utf-8");
+      const object = await client.send(
+        new GetObjectCommand({ Bucket: bucket, Key: DOCUMENT_KEY, IfNoneMatch: etag }),
+      );
+      const text = await object.Body?.transformToString("utf-8");
+      return text === undefined ? undefined : { text, etag: object.ETag };
     } catch (error) {
       if (error instanceof NoSuchKey) return undefined;
+      // The SDK throws on a 304, as an S3ServiceException named "Unknown".
+      if (error instanceof S3ServiceException && error.$metadata.httpStatusCode === 304)
+        return "not-modified";
       throw error;
     }
   };
