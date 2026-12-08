@@ -1,9 +1,45 @@
 /**
- * The site's shapes as inline SVG: the octagon, the cinema icons and the line icons. Colors come
+ * The site's shapes as SVG in the page: the octagon, the cinema icons and the line icons. Colors come
  * from classes in site.css, so the tokens stay the only raw values.
  */
 import type { JSX } from "preact";
+import { render } from "preact-render-to-string";
 import type { Cinema } from "../shared/listings.ts";
+
+/** The symbols drawn so far in `withSprite`'s render, by id. */
+let symbols: Map<string, { viewBox: string; shape: JSX.Element }> | undefined;
+
+/**
+ * Runs a render in which repeated icons draw once, as `<symbol>`s in a hidden sprite before the
+ * output, and each icon is a `<use>` of one. Outside it they draw inline.
+ */
+export function withSprite(renderBody: () => string): string {
+  const outer = symbols;
+  symbols = new Map();
+  try {
+    const body = renderBody();
+    if (symbols.size === 0) return body;
+    const sprite = render(
+      <svg class="icon-sprite" aria-hidden="true">
+        {[...symbols].map(([id, { viewBox, shape }]) => (
+          <symbol id={id} viewBox={viewBox}>
+            {shape}
+          </symbol>
+        ))}
+      </svg>,
+    );
+    return sprite + body;
+  } finally {
+    symbols = outer;
+  }
+}
+
+/** A `<use>` of the icon's symbol inside `withSprite`, else the shape itself. */
+function drawing(id: string, viewBox: string, shape: () => JSX.Element): JSX.Element {
+  if (symbols === undefined) return shape();
+  if (!symbols.has(id)) symbols.set(id, { viewBox, shape: shape() });
+  return <use href={`#${id}`} />;
+}
 
 /**
  * How far an octagon's corners are cut back, as a fraction of its side: about 1/8, and deeper at
@@ -69,28 +105,33 @@ interface OctagonProps {
 /** Decorative: whatever it marks is named by the word beside it. */
 export function Octagon({ size, variant = "filled", glyph, class: extra }: OctagonProps) {
   const stroke = 1.5;
+  const viewBox = `0 0 ${size} ${size}`;
   return (
     <svg
       class={["octagon", `octagon-${variant}`, extra].filter(Boolean).join(" ")}
       width={size}
       height={size}
-      viewBox={`0 0 ${size} ${size}`}
+      viewBox={viewBox}
       aria-hidden="true"
     >
-      <polygon
-        class="octagon-shape"
-        points={octagonPoints(size, variant === "outlined" ? stroke / 2 : 0)}
-        stroke-width={variant === "outlined" ? stroke : undefined}
-      />
-      {glyph === "play" ? <polygon class="octagon-glyph" points={playPoints(size)} /> : null}
-      {glyph === "tick" ? (
-        <path
-          class="octagon-tick"
-          d={tickPath(size)}
-          stroke-width={Math.max(1.5, size / 12)}
-          fill="none"
-        />
-      ) : null}
+      {drawing(`octagon-${size}-${variant}-${glyph ?? "plain"}`, viewBox, () => (
+        <>
+          <polygon
+            class="octagon-shape"
+            points={octagonPoints(size, variant === "outlined" ? stroke / 2 : 0)}
+            stroke-width={variant === "outlined" ? stroke : undefined}
+          />
+          {glyph === "play" ? <polygon class="octagon-glyph" points={playPoints(size)} /> : null}
+          {glyph === "tick" ? (
+            <path
+              class="octagon-tick"
+              d={tickPath(size)}
+              stroke-width={Math.max(1.5, size / 12)}
+              fill="none"
+            />
+          ) : null}
+        </>
+      ))}
     </svg>
   );
 }
@@ -196,6 +237,9 @@ const LINE_ICONS: Readonly<Record<LineIconName, JSX.Element>> = {
   ),
 };
 
+const lineDrawing = (name: LineIconName) =>
+  drawing(`icon-${name}`, "0 0 24 24", () => LINE_ICONS[name]);
+
 interface LineIconProps {
   name: LineIconName;
   /** A name for the icon itself; without one it is decorative, beside its word. */
@@ -210,7 +254,7 @@ export function LineIcon({ name, label }: LineIconProps) {
       : { role: "img" as const, "aria-label": label };
   return (
     <svg class="line-icon" viewBox="0 0 24 24" width="24" height="24" {...a11y}>
-      {LINE_ICONS[name]}
+      {lineDrawing(name)}
     </svg>
   );
 }
@@ -227,7 +271,7 @@ export function ExternalIcon() {
       aria-label="opens another site"
       data-external-icon=""
     >
-      {LINE_ICONS.external}
+      {lineDrawing("external")}
     </svg>
   );
 }

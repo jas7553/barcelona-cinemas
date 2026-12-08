@@ -1,7 +1,7 @@
 import { load } from "cheerio";
 import { render } from "preact-render-to-string";
 import { describe, expect, it } from "vitest";
-import { CinemaIcon, LineIcon, Octagon, chamferFor, octagonPoints } from "./icons.tsx";
+import { CinemaIcon, LineIcon, Octagon, chamferFor, octagonPoints, withSprite } from "./icons.tsx";
 
 const points = (list: string) => list.split(" ").map((pair) => pair.split(",").map(Number));
 
@@ -73,5 +73,35 @@ describe("line icons", () => {
     const named = load(render(<LineIcon name="external" label="opens another site" />))("svg");
     expect(named.attr("role")).toBe("img");
     expect(named.attr("aria-label")).toBe("opens another site");
+  });
+});
+
+describe("the sprite", () => {
+  it("draws each repeated icon once, as a symbol, and the icons as uses of it", () => {
+    const $ = load(
+      withSprite(() =>
+        render(
+          <p>
+            <LineIcon name="star" label="Rating" />
+            <LineIcon name="star" label="Rating" />
+            <Octagon size={28} variant="outlined" glyph="tick" />
+          </p>,
+        ),
+      ),
+    );
+    const ids = $("svg.icon-sprite symbol")
+      .toArray()
+      .map((s) => $(s).attr("id"));
+    expect(ids).toEqual(["icon-star", "octagon-28-outlined-tick"]);
+    const hrefs = $("p svg > use")
+      .toArray()
+      .map((u) => $(u).attr("href"));
+    expect(hrefs).toEqual(["#icon-star", "#icon-star", "#octagon-28-outlined-tick"]);
+    expect($("p svg").first().attr("aria-label")).toBe("Rating");
+  });
+
+  it("is left out of a render with no icons, and icons outside one draw inline", () => {
+    expect(withSprite(() => render(<p>Hi</p>))).toBe("<p>Hi</p>");
+    expect(render(<LineIcon name="star" />)).toContain("<polygon");
   });
 });
