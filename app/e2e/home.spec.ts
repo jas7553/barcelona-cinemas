@@ -505,6 +505,28 @@ test.describe("seen", () => {
     },
   );
 
+  test("blocks that need JavaScript take their room before the observer clears hidden", async ({
+    page,
+  }) => {
+    // The pre-paint sheet shows [data-scripted] at once; the MutationObserver that clears its
+    // hidden attribute can run after a paint in WebKit, so the layout mustn't depend on it.
+    for (const path of ["/", `/film/${LIGHTHOUSE}/`]) {
+      await page.goto(path);
+      const moved = await page.evaluate(() => {
+        const blocks = [...document.querySelectorAll<HTMLElement>("[data-scripted]")];
+        const below = document.querySelector("footer") ?? document.body.lastElementChild;
+        const top = () => below?.getBoundingClientRect().top;
+        const shown = top();
+        for (const b of blocks) b.hidden = true;
+        const before = top();
+        for (const b of blocks) b.hidden = false;
+        return { blocks: blocks.length, shown, before };
+      });
+      expect(moved.blocks, `[data-scripted] on ${path}`).toBeGreaterThan(0);
+      expect(moved.before, `what follows on ${path}, with hidden still set`).toBe(moved.shown);
+    }
+  });
+
   test("fades films marked seen before first paint, and keeps the ones it doesn't list", async ({
     page,
   }) => {

@@ -479,8 +479,9 @@ main h1 {
     grid-column: 1;
   }
 
-  /* Only once the script shows them: without it, the empty row takes no space. */
-  .home-head > .home-tools:has(> :not([hidden])) {
+  /* On the tools, not the row: without the script they're hidden and the row takes no space. Not
+     keyed on [hidden], which the script may clear only after a paint (seen.ts). */
+  .home-tools > * {
     margin-block-start: var(--space-4);
   }
 
