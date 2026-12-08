@@ -15,11 +15,20 @@ const ENTRIES = {
   script: "app/client/main.ts",
   stylesheet: "app/render/styles/site.css",
 } as const;
+/**
+ * What browsers ask for at fixed URLs whatever the page's head links, Safari on every visit:
+ * unhashed copies under `ROOT_DIR`, which deploy.sh uploads to the bucket's root.
+ */
+export const ROOT_FILES = {
+  "favicon.ico": "app/render/images/favicon.ico",
+  "apple-touch-icon.png": "app/render/images/apple-touch-icon.png",
+  "apple-touch-icon-precomposed.png": "app/render/images/apple-touch-icon.png",
+} as const;
+export const ROOT_DIR = path.join(SITE_DIR, "root");
 /** Files the pages link as they are. */
 const IMAGES = {
   icon: "app/render/images/favicon.svg",
   touchIcon: "app/render/images/apple-touch-icon.png",
-  favicon: "app/render/images/favicon.ico",
   tmdbLogo: "app/render/images/tmdb.svg",
 } as const satisfies Record<Exclude<keyof Assets, keyof typeof ENTRIES | "fonts">, string>;
 
@@ -33,7 +42,7 @@ export interface BuiltAssets {
   files: BuiltFile[];
 }
 
-/** In memory: the caller writes `files`, which are under `SITE_DIR/assets/`. */
+/** In memory: the caller writes `files`, which are under `SITE_DIR/assets/` and `ROOT_DIR`. */
 export async function bundleAssets(): Promise<BuiltAssets> {
   const result = await build({
     absWorkingDir: ROOT,
@@ -71,14 +80,19 @@ export async function bundleAssets(): Promise<BuiltAssets> {
     stylesheet: urlOf(ENTRIES.stylesheet),
     icon: await hashed(IMAGES.icon),
     touchIcon: await hashed(IMAGES.touchIcon),
-    favicon: await hashed(IMAGES.favicon),
     tmdbLogo: await hashed(IMAGES.tmdbLogo),
     fonts: Object.keys(result.metafile.outputs)
       .filter((output) => output.endsWith(".woff2"))
       .map((output) => `/assets/${path.basename(output)}`)
       .sort(),
   };
-  return { assets, files: [...result.outputFiles, ...images] };
+  const rootFiles = await Promise.all(
+    Object.entries(ROOT_FILES).map(async ([name, file]) => ({
+      path: path.join(ROOT_DIR, name),
+      contents: await readFile(path.join(ROOT, file)),
+    })),
+  );
+  return { assets, files: [...result.outputFiles, ...images, ...rootFiles] };
 }
 
 /** Writes assets.json, only when it changed, so a rebuild with no asset change touches nothing. */

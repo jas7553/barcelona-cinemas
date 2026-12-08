@@ -14,7 +14,7 @@ import { type ServerResponse, createServer } from "node:http";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { FIXTURE_STATES, LATE_NIGHT_NOW, buildFixture } from "../fixture/build.ts";
-import { SITE_DIR } from "../render/assets-build.ts";
+import { ROOT_DIR, ROOT_FILES, SITE_DIR } from "../render/assets-build.ts";
 import { type EncodedResponse, encode } from "../render/compress.ts";
 import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from "../render/csp.ts";
 import { createDocumentLoader } from "../render/document.ts";
@@ -54,8 +54,9 @@ const HEADERS: Readonly<Record<string, string>> = {
     .join("; "),
 };
 
-/** As deployed: hashed assets forever, the error page never. */
+/** As deployed: hashed assets forever, the unhashed icons a day, the error page never. */
 const IMMUTABLE = "public, max-age=31536000, immutable";
+const ROOT = "public, max-age=86400";
 const NOT_STORED = "no-store";
 
 const HTML = "text/html; charset=utf-8";
@@ -81,8 +82,17 @@ const loader = createDocumentLoader({
   now: () => new Date(),
 });
 
-/** A file under dist/site/assets/ or dist/site/errors/, or undefined for any other path. */
+/**
+ * A file under dist/site/assets/ or dist/site/errors/, or one of `ROOT_FILES`; undefined for any
+ * other path.
+ */
 async function staticFile(urlPath: string): Promise<EncodedResponse | RenderResponse | undefined> {
+  const name = urlPath.slice(1);
+  if (Object.hasOwn(ROOT_FILES, name)) {
+    const body = await readFile(path.join(ROOT_DIR, name));
+    const headers = { "content-type": TYPES[path.extname(name)] ?? "", "cache-control": ROOT };
+    return { status: 200, headers, body, encoded: false };
+  }
   const match = /^\/(assets|errors)\/([\w.-]+)$/.exec(urlPath);
   const type = match && TYPES[path.extname(urlPath)];
   if (!match || !type) return undefined;

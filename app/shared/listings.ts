@@ -11,7 +11,7 @@
  * - Images and trailers are stored as TMDb poster paths and YouTube keys: the renderer picks the
  *   poster sizes, and URLs can only point at `image.tmdb.org` and YouTube.
  */
-import { z } from "zod";
+import * as z from "zod";
 import { CHAINS } from "./chains.ts";
 import { madridWallClock } from "./madrid.ts";
 

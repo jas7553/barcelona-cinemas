@@ -58,6 +58,7 @@ for (const icon of ["/favicon.ico", "/apple-touch-icon.png", "/apple-touch-icon-
     const get = await request.get(icon);
     expect(get.status()).toBe(200);
     expect(get.headers()["content-type"]).toMatch(/^image\//);
+    expect(get.headers()["cache-control"]).toBe("public, max-age=86400");
     expect((await get.body()).length).toBeGreaterThan(0);
     const head = await request.head(icon);
     expect(head.status()).toBe(200);
