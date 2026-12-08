@@ -28,5 +28,6 @@ shots/
 .eslintcache
 *.tsbuildinfo
 
-# Built site (npm run build)
+# Built site (npm run build); the asset manifest (npm run manifest, which the scripts that need it run first)
 dist/
+app/render/assets.json

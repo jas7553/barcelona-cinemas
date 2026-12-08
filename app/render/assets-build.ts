@@ -1,6 +1,6 @@
 /** Bundles the client script and the stylesheet, its fonts and the images under content-hashed names. */
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { build } from "esbuild";
 import type { Assets } from "./layout.tsx";
@@ -9,6 +9,8 @@ const ROOT = path.join(import.meta.dirname, "../..");
 /** Where the built site goes: `assets/` and `errors/` are uploaded to S3 as they are. */
 export const SITE_DIR = path.join(ROOT, "dist/site");
 const ASSETS_DIR = path.join(SITE_DIR, "assets");
+/** The hashed asset URLs the renderer links: generated, never committed. */
+const MANIFEST = path.join(import.meta.dirname, "assets.json");
 const ENTRIES = {
   script: "app/client/main.ts",
   stylesheet: "app/render/styles/site.css",
@@ -77,4 +79,11 @@ export async function bundleAssets(): Promise<BuiltAssets> {
       .sort(),
   };
   return { assets, files: [...result.outputFiles, ...images] };
+}
+
+/** Writes assets.json, only when it changed, so a rebuild with no asset change touches nothing. */
+export async function writeManifest(assets: Assets): Promise<void> {
+  const manifest = `${JSON.stringify(assets, null, 2)}\n`;
+  const current = await readFile(MANIFEST, "utf8").catch(() => "");
+  if (current !== manifest) await writeFile(MANIFEST, manifest);
 }
