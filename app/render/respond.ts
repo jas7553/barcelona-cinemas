@@ -43,21 +43,8 @@ export function respond(
     };
   }
   const query = new URLSearchParams(request.rawQuery);
-  const icon = ICONS.get(request.path);
-  const target = icon ? redirectTo(icon) : route(request.path, query, doc);
-  const response = responseFor(target, now, query, doc);
+  const response = responseFor(route(request.path, query, doc), now, query, doc);
   return request.method === "HEAD" ? { ...response, body: "" } : response;
-}
-
-/** What browsers ask for whatever the page's head links: Safari on every visit. */
-const ICONS: ReadonlyMap<string, string> = new Map([
-  ["/favicon.ico", assets.favicon],
-  ["/apple-touch-icon.png", assets.touchIcon],
-  ["/apple-touch-icon-precomposed.png", assets.touchIcon],
-]);
-
-function redirectTo(location: string): Route {
-  return { kind: "redirect", status: 301, location };
 }
 
 function responseFor(

@@ -54,6 +54,10 @@ upload_static() {
     --cache-control "public, max-age=31536000, immutable"
   aws s3 sync dist/site/errors/ "s3://$1/errors/" --delete \
     --cache-control "no-store"
+  # Unhashed, so a day rather than immutable. Never --delete: at the bucket's
+  # root it would remove assets/ and errors/.
+  aws s3 sync dist/site/root/ "s3://$1/" \
+    --cache-control "public, max-age=86400"
 }
 
 ssm_parameter() {
@@ -122,6 +126,7 @@ npm run build
 
 [ -f dist/site/errors/5xx.html ] || { echo "ERROR: dist/site/errors/5xx.html not found — build may have failed"; exit 1; }
 [ -n "$(ls -A dist/site/assets 2>/dev/null)" ] || { echo "ERROR: dist/site/assets/ is empty — build may have failed"; exit 1; }
+[ -f dist/site/root/favicon.ico ] || { echo "ERROR: dist/site/root/favicon.ico not found — build may have failed"; exit 1; }
 
 echo "==> 2/7 SAM build (package Lambdas)"
 sam build

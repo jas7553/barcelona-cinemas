@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import { DEFAULT_QUERY, type HomeQuery } from "../domain/home/query.ts";
 import { isCalendarDay } from "../shared/madrid.ts";
 

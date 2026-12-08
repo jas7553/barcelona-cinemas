@@ -2,7 +2,7 @@
  * The Lambda bundle as `sam build` makes it, from template.yaml's esbuild settings, imported and
  * sent Function URL events: what a bundling setting breaks fails here rather than in production.
  */
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { brotliDecompressSync } from "node:zlib";
@@ -100,6 +100,12 @@ describe("the Lambda bundle", () => {
 
   afterAll(async () => {
     await rm(dir, { recursive: true, force: true });
+  });
+
+  // Loaded on every cold start. About 155 KB: `import { z } from "zod"` instead of
+  // `import * as z` brings in all of zod, locales included, and triples it.
+  it("stays small", async () => {
+    expect((await stat(path.join(dir, "handler.mjs"))).size).toBeLessThan(250_000);
   });
 
   it("renders a page, brotli-compressed and base64-encoded", async () => {

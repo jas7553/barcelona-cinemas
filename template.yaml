@@ -234,6 +234,7 @@ Resources:
         OutExtension:
           - .js=.mjs
         Target: node24
+        Minify: true
         Sourcemap: true
         External:
           - "@aws-sdk/*"
@@ -553,7 +554,7 @@ Resources:
             Preload: true
             Override: true
 
-  # Content-hashed assets carry their immutable Cache-Control from deploy.sh's
+  # Assets and the root icons carry their Cache-Control from deploy.sh's
   # upload, so a 403 or 404 for a missing asset isn't stamped immutable.
   StaticAssetsHeadersPolicy:
     Type: AWS::CloudFront::ResponseHeadersPolicy
@@ -700,6 +701,39 @@ Resources:
 
         CacheBehaviors:
           - PathPattern: /assets/*
+            TargetOriginId: FrontendS3
+            ViewerProtocolPolicy: redirect-to-https
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6    # AWS managed: CachingOptimized
+            ResponseHeadersPolicyId: !Ref StaticAssetsHeadersPolicy
+            AllowedMethods:
+              - GET
+              - HEAD
+
+          # ROOT_FILES in app/render/assets-build.ts: icons browsers ask for
+          # whatever the page links, served from the bucket's root so they
+          # never start a renderer.
+          - PathPattern: /favicon.ico
+            TargetOriginId: FrontendS3
+            ViewerProtocolPolicy: redirect-to-https
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6    # AWS managed: CachingOptimized
+            ResponseHeadersPolicyId: !Ref StaticAssetsHeadersPolicy
+            AllowedMethods:
+              - GET
+              - HEAD
+
+          - PathPattern: /apple-touch-icon.png
+            TargetOriginId: FrontendS3
+            ViewerProtocolPolicy: redirect-to-https
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6    # AWS managed: CachingOptimized
+            ResponseHeadersPolicyId: !Ref StaticAssetsHeadersPolicy
+            AllowedMethods:
+              - GET
+              - HEAD
+
+          - PathPattern: /apple-touch-icon-precomposed.png
             TargetOriginId: FrontendS3
             ViewerProtocolPolicy: redirect-to-https
             Compress: true

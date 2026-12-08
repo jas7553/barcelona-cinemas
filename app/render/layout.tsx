@@ -13,8 +13,6 @@ export interface Assets {
   /** The SVG favicon. */
   icon: string;
   touchIcon: string;
-  /** `/favicon.ico`'s target. */
-  favicon: string;
   tmdbLogo: string;
   /**
    * The stylesheet's web fonts, preloaded so they arrive before layout. All of them: a fallback
