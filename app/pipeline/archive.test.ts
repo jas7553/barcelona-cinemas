@@ -27,7 +27,7 @@ describe("runArchive", () => {
     );
     await archive.fetcher.get(FEED, { timeoutMs: 1 });
     await archive.fetcher.get(FILM, { timeoutMs: 1 });
-    archive.sink.page({ provider: "english", url: FILM, page: "d", outcome: "skipped" });
+    archive.sink.page({ provider: "english", url: FILM, showtimes: [], outcome: "skipped" });
     archive.films({ english: [{ title: "Alien", showings: [] }] });
 
     const { key, body, pages } = archive.bundle();

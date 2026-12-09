@@ -453,7 +453,7 @@ describe("runRefresh", () => {
       name: "verdi",
       fetch: async (ctx) => {
         const page = await ctx.fetcher.get(PAGE, { timeoutMs: 1 });
-        ctx.archive?.page({ provider: "verdi", url: page.url, page: "d1", outcome: "skipped" });
+        ctx.archive?.page({ provider: "verdi", url: page.url, showtimes: [], outcome: "skipped" });
         const film = { title: "Alien", showings: alien().showings };
         return { films: [film], cinemas: sourceCinemas(["Verdi"], [{ film, kinds: [] }], ctx.now) };
       },
