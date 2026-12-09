@@ -38,7 +38,7 @@ describe("parseShowtimeLabel", () => {
 const FEED = "https://listings.example.test/films";
 const catalog = (cards: string): string => `<div>${cards}</div>`;
 const chip = (label: string, tags = ""): string =>
-  `<a class="showtime-chip" data-showtime-label="${label}"><span class="showtime-chip-time">x</span>${tags}</a>`;
+  `<a class="showtime-chip" data-showtime-label="${label}"><span class="showtime-chip-time">${label.split(" ").at(-1) ?? ""}</span>${tags}</a>`;
 const tag = (text: string): string => `<span class="showtime-tag">${text}</span>`;
 const block = (name: string, chips: string): string =>
   `<div class="cinema-block"><h3 class="cinema-block-name"><a> ${name} </a></h3>${chips}</div>`;
@@ -163,7 +163,7 @@ describe("the real registry's english_cinema_bcn aliases", () => {
   });
 
   describe("in shadow", () => {
-    const fetchWithModel = async (times: readonly string[]) => {
+    const fetchWithModel = async (times: string) => {
       const { fetcher } = stubFetcher({
         [FEED]: catalog('<a class="film-card" data-title="Alien" href="/m/alien"></a>'),
         "https://listings.example.test/m/alien":
@@ -171,7 +171,7 @@ describe("the real registry's english_cinema_bcn aliases", () => {
       });
       const model = fakeModel({
         title: "Alien",
-        groups: [{ cinema: "Verdi", date: "Sun 29 Mar", times }],
+        groups: [{ cinema: "Verdi", times }],
       });
       const { log, events } = recordingLogger();
       const result = await englishCinemaBcnProvider({ feedUrl: FEED, converse: model }).fetch(
@@ -182,7 +182,7 @@ describe("the real registry's english_cinema_bcn aliases", () => {
     };
 
     it("returns the parser's films and the model's readings, logging no difference when they agree", async () => {
-      const { result, fields } = await fetchWithModel(["18:05", "21:00"]);
+      const { result, fields } = await fetchWithModel("T0-T1");
       expect(result.films[0]?.showings).toHaveLength(2);
       expect(Object.keys(result.readings ?? {})).toHaveLength(1);
       expect(fields("reader_summary")).toMatchObject({ read: 1, differences: 0, failed: false });
@@ -190,7 +190,7 @@ describe("the real registry's english_cinema_bcn aliases", () => {
     });
 
     it("logs what the model missed, by title", async () => {
-      const { result, fields } = await fetchWithModel(["18:05"]);
+      const { result, fields } = await fetchWithModel("T0");
       expect(result.films[0]?.showings).toHaveLength(2);
       expect(fields("reader_shadow_diff")).toMatchObject({ missed: 1, invented: 0 });
       expect(JSON.stringify(fields("reader_shadow_diff"))).not.toContain("listings.example.test");

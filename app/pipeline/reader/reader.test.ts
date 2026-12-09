@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readPage, type Converse } from "./reader.ts";
+import { parseRefs, readPage, type Converse } from "./reader.ts";
 
 const TODAY = "2026-11-28";
 
@@ -14,11 +14,13 @@ const PAGE = `<html><head><script type="application/ld+json">${JSON.stringify({
 </body></html>`;
 
 /** A model that answers each call with the next of `replies`, recording what it was sent. */
-function model(...replies: unknown[]): { converse: Converse; sent: string[] } {
+function model(...replies: unknown[]): { converse: Converse; sent: string[]; system: string[] } {
   const sent: string[] = [];
+  const system: string[] = [];
   let call = 0;
-  const converse: Converse = ({ messages }) => {
-    sent.push(JSON.stringify(messages.at(-1)));
+  const converse: Converse = (request) => {
+    sent.push(JSON.stringify(request.messages.at(-1)));
+    system.push(request.system);
     const input = replies[Math.min(call, replies.length - 1)];
     call += 1;
     return Promise.resolve({
@@ -26,17 +28,20 @@ function model(...replies: unknown[]): { converse: Converse; sent: string[] } {
       usage: { inputTokens: 100, outputTokens: 10 },
     });
   };
-  return { converse, sent };
+  return { converse, sent, system };
 }
 
-const reply = (...times: string[]) => ({
-  title: "Obsessió",
-  groups: [{ cinema: "", date: "dissabte 28 de novembre", times }],
+const reply = (times: string, cinema = "") => ({ title: "Obsessió", groups: [{ cinema, times }] });
+
+describe("parseRefs", () => {
+  it("expands ranges and keeps what isn't a reference", () => {
+    expect(parseRefs("T3-T5, T9,T10-11 X2 T4-T2")).toEqual([3, 4, 5, 9, 10, 11, "X2", "T4-T2"]);
+  });
 });
 
 describe("readPage", () => {
-  it("reads showtimes, links and labels, taking the film from the page's structured data", async () => {
-    const { converse, sent } = model(reply("20:20 L0 V.O. SUB. CASTELLÀ", "22:25 L1"));
+  it("sends the page with numbered showtimes and takes each one's date, time, label and link from it", async () => {
+    const { converse, sent, system } = model(reply("T0-T1"));
     const reading = await readPage(converse, PAGE, TODAY);
     expect(reading).toMatchObject({
       title: "Obsession",
@@ -60,160 +65,156 @@ describe("readPage", () => {
         booking_url: "https://tickets.test/seats/2/",
       },
     ]);
-    expect(sent[0]).toContain('href=\\"L0\\"');
+    expect(sent[0]).toContain('<a href=\\"L0\\" id=\\"T0\\">');
     expect(sent[0]).not.toContain("tickets.test");
+    expect(system[0]).toContain("Each showtime element has an id T0, T1…");
+    expect(system[0]).not.toContain(TODAY);
   });
 
-  it("leaves out a showtime the page doesn't show and asks again, naming it", async () => {
-    const { converse, sent } = model(
-      reply("20:20 L0", "22:25 L1", "23:59 L1"),
-      reply("20:20 L0", "22:25 L1"),
-    );
+  it("reads each showtime's cinema from the heading it names", async () => {
+    const page = `<body><h1>Alien</h1>
+<div><h3><a>Verdi</a></h3><a data-showtime-label="Sat 28 Nov 18:00">18:00</a></div>
+<div><h3><a>Mooby Balmes</a></h3><a data-showtime-label="Sun 29 Nov 21:00">21:00 Atmos</a></div></body>`;
+    const answer = {
+      title: "Alien",
+      groups: [
+        { cinema: "C1", times: "T0" },
+        { cinema: "C2", times: "T1" },
+      ],
+    };
+    const reading = await readPage(model(answer).converse, page, TODAY);
+    expect(reading.showings).toEqual([
+      { cinema: "Verdi", date: "2026-11-28", time: "18:00", labels: [] },
+      { cinema: "Mooby Balmes", date: "2026-11-29", time: "21:00", labels: ["Atmos"] },
+    ]);
+  });
+
+  it("accepts a cinema named verbatim when the page shows it", async () => {
+    const page = `<body><h1>Alien</h1><p>Cinemes Verdi</p><a data-showtime-label="Sat 28 Nov 18:00">18:00</a></body>`;
+    const ok = await readPage(model(reply("T0", "Cinemes Verdi")).converse, page, TODAY);
+    expect(ok.showings.map((s) => s.cinema)).toEqual(["Cinemes Verdi"]);
+    const made = await readPage(model(reply("T0", "Renoir")).converse, page, TODAY);
+    expect(made.problems).toContain('Renoir: T0: "Renoir" isn\'t on the page');
+  });
+
+  it("asks again, naming them, about references the page doesn't have and showtimes listed twice", async () => {
+    const { converse, sent } = model(reply("T0-T2,T1, X"), reply("T0-T1"));
     const reading = await readPage(converse, PAGE, TODAY);
-    expect(sent[1]).toContain('\\"23:59\\" isn\'t on the page');
+    expect(JSON.parse(sent[1] ?? "")).toMatchObject({
+      content: [
+        {
+          toolResult: {
+            content: [
+              {
+                text: expect.stringContaining(
+                  'no showtime T2\nT1 is listed more than once\n"X" isn\'t a showtime id',
+                ) as string,
+              },
+            ],
+          },
+        },
+      ],
+    });
     expect(reading.showings.map((s) => s.time)).toEqual(["20:20", "22:25"]);
-    expect(reading).toMatchObject({ problems: [], firstProblems: 1, usage: { calls: 2 } });
+    expect(reading).toMatchObject({ problems: [], firstProblems: 3, usage: { calls: 2 } });
   });
 
-  it("asks again when fewer showtimes come back than the page shows", async () => {
-    const { converse, sent } = model(reply("20:20 L0"), reply("20:20 L0", "22:25 L1"));
+  it("asks again, naming them, when showtimes the page shows are left out", async () => {
+    const { converse, sent } = model(reply("T0"), reply("T0-T1"));
     const reading = await readPage(converse, PAGE, TODAY);
-    expect(sent[1]).toContain("the page shows 2 times but 1 were recorded");
+    expect(sent[1]).toContain("T1 aren't recorded");
     expect(reading.showings).toHaveLength(2);
   });
 
   it("keeps the better reading when asking again doesn't help", async () => {
-    const { converse } = model(reply("20:20 L0", "22:25 L1", "23:59 L1"), reply("20:20 L0"));
+    const { converse } = model(reply("T0-T1,T7"), reply("T0"));
     const reading = await readPage(converse, PAGE, TODAY);
     expect(reading.showings).toHaveLength(2);
-    expect(reading.problems).toEqual([
-      'dissabte 28 de novembre "23:59 L1": "23:59" isn\'t on the page',
+    expect(reading.problems).toEqual(["no showtime T7"]);
+  });
+
+  it("rejects a cinema the site doesn't know, or a heading the page doesn't have", async () => {
+    const known = { knownCinema: (name: string) => name === "Verdi" };
+    const unknown = await readPage(model(reply("T0-T1", "C0")).converse, PAGE, TODAY, known);
+    expect(unknown.showings).toEqual([]);
+    expect(unknown.problems[0]).toBe('C0: T0: unknown cinema "Obsessió"');
+    const missing = await readPage(model(reply("T0-T1", "C4")).converse, PAGE, TODAY);
+    expect(missing.problems[0]).toBe("C4: T0: no heading C4");
+  });
+
+  it("falls back to the nearest date before a showtime with none of its own", async () => {
+    const page = `<body><h1>Alien</h1><div>Sun 29 Nov</div><a>18:00</a><a>20:00</a><div>Mon 30 Nov</div><a>18:00</a></body>`;
+    const reading = await readPage(model(reply("T0-T2")).converse, page, TODAY);
+    expect(reading.showings.map((s) => `${s.date} ${s.time}`)).toEqual([
+      "2026-11-29 18:00",
+      "2026-11-29 20:00",
+      "2026-11-30 18:00",
     ]);
   });
 
-  it("drops a link reference the page doesn't have, keeping the showing unless links are required", async () => {
-    const answer = reply("20:20 L0", "22:25 L9");
-    const loose = await readPage(model(answer).converse, PAGE, TODAY);
-    expect(loose.showings.map((s) => s.booking_url)).toEqual([
-      "https://tickets.test/seats/1/",
-      undefined,
-    ]);
-    const strict = await readPage(model(answer).converse, PAGE, TODAY, { requireLink: true });
-    expect(strict.showings.map((s) => s.time)).toEqual(["20:20"]);
-  });
-
-  it("rejects a cinema the site doesn't know", async () => {
-    const answer = {
-      title: "Obsessió",
-      groups: [
-        { cinema: "Obsessió", date: "dissabte 28 de novembre", times: ["20:20 L0", "22:25 L1"] },
-      ],
-    };
-    const reading = await readPage(model(answer).converse, PAGE, TODAY, {
-      knownCinema: (name) => name === "Verdi",
-    });
-    expect(reading.showings).toEqual([]);
+  it("reports a showtime with no date it can read", async () => {
+    const page = "<body><h1>Obsessió</h1><a>18:00</a></body>";
+    const reading = await readPage(model(reply("T0")).converse, page, TODAY);
+    expect(reading).toMatchObject({ showings: [], problems: ["T0: no date for it"] });
   });
 
   it("decodes a doubly escaped title and doesn't ask again over a title alone", async () => {
     const page = "<body><h1>Night &amp; Day</h1><div>28 Nov</div><a>20:20</a></body>";
-    const answer = {
-      title: "Night &amp;amp; Day",
-      groups: [{ cinema: "", date: "28 Nov", times: ["20:20"] }],
-    };
+    const answer = { title: "Night &amp;amp; Day", groups: [{ cinema: "", times: "T0" }] };
     const reading = await readPage(model(answer).converse, page, TODAY);
     expect(reading).toMatchObject({ title: "Night & Day", problems: [], usage: { calls: 1 } });
   });
 
   it("reports a title the page doesn't show when there's no structured data", async () => {
     const page = "<body><h1>Night</h1><div>28 Nov</div><a>20:20</a></body>";
-    const answer = { title: "Day", groups: [{ cinema: "", date: "28 Nov", times: ["20:20"] }] };
+    const answer = { title: "Day", groups: [{ cinema: "", times: "T0" }] };
     const reading = await readPage(model(answer).converse, page, TODAY);
     expect(reading.problems).toEqual(['the title "Day" isn\'t on the page']);
     expect(reading.usage.calls).toBe(1);
   });
 
   describe("on a source whose showtimes are all links", () => {
-    // Trimmed from Verdi's Kotodama page: a special session announced in the synopsis, and one
-    // linked showtime.
+    // Trimmed from Verdi's Kotodama page: a special session announced in the synopsis, a linked
+    // showtime, and a sold-out one, which has no link.
     const KOTODAMA = `<body><h1>Kotodama, el camino del espejo</h1>
 <p style="color:#EC623E;"><b>DIVENDRES 4 de DESEMBRE a les 20:15H</b></p>
 <section class="performances-vert" x-data="PerformanceFilter">
 <div><time><span>dilluns</span><strong>07 DE DES</strong><small>2026</small></time></div>
 <div><a href="https://verdibcn.admit-one.eu/seats/223418/" x-show="!isPast(&#039;20261207113000&#039;)" x-cloak target="_blank"><time>11:30</time><small>V.O. SUB. CASTELLÀ</small></a></div>
-</section></body>`;
-    const MONDAY = "dilluns 07 DE DES 2026";
-    const kotodama = (...groups: { date: string; times: string[] }[]) => ({
-      title: "Kotodama, el camino del espejo",
-      groups: groups.map((group) => ({ cinema: "", ...group })),
-    });
-    const strict = { requireLink: true };
-
-    it("takes a missing link reference from the one link starting with that time", async () => {
-      const answer = kotodama({ date: MONDAY, times: ["11:30 V.O. SUB. CASTELLÀ"] });
-      const reading = await readPage(model(answer).converse, KOTODAMA, "2026-12-06", strict);
-      expect(reading).toMatchObject({ problems: [], usage: { calls: 1 } });
-      expect(reading.showings).toEqual([
-        {
-          cinema: "",
-          date: "2026-12-07",
-          time: "11:30",
-          labels: ["V.O. SUB. CASTELLÀ"],
-          booking_url: "https://verdibcn.admit-one.eu/seats/223418/",
-        },
-      ]);
-    });
-
-    it("drops a time no link starts with, without a problem", async () => {
-      const answer = kotodama(
-        { date: "DIVENDRES 4 de DESEMBRE", times: ["20:15H"] },
-        { date: MONDAY, times: ["11:30 L0 V.O. SUB. CASTELLÀ"] },
-      );
-      const reading = await readPage(model(answer).converse, KOTODAMA, "2026-12-03", strict);
-      expect(reading).toMatchObject({ problems: [], usage: { calls: 1 } });
-      expect(reading.showings.map((s) => s.time)).toEqual(["11:30"]);
-    });
-
-    it("doesn't let a dropped time stand in for a missed showtime", async () => {
-      const answer = kotodama({ date: "DIVENDRES 4 de DESEMBRE", times: ["20:15H"] });
-      const { converse, sent } = model(answer);
-      const reading = await readPage(converse, KOTODAMA, "2026-12-03", strict);
-      expect(sent[1]).toContain("the page shows 1 times but 0 were recorded");
-      expect(reading.showings).toEqual([]);
-    });
-
-    it("doesn't count a sold-out showing, which has no link", async () => {
-      // Trimmed from Verdi's Idda page.
-      const idda = `<body><h1>Idda</h1>
-<section class="performances-vert" x-data="PerformanceFilter">
-<div><time><span>diumenge</span><strong>13 DE DES</strong><small>2026</small></time></div>
 <div><span class="sold-out"><time>19:15</time><small>V.O. SUB. CASTELLÀ</small><strong>EXHAURIDES</strong></span></div>
 </section></body>`;
-      const reading = await readPage(
-        model({ title: "Idda", groups: [] }).converse,
-        idda,
-        "2026-12-07",
-        strict,
-      );
-      expect(reading).toMatchObject({ showings: [], problems: [], usage: { calls: 1 } });
+    const strict = { requireLink: true };
+    const kotodama = (times: string) => ({
+      title: "Kotodama, el camino del espejo",
+      groups: [{ cinema: "", times }],
     });
 
-    it("still reports a missing reference when several links start with that time", async () => {
-      const page = KOTODAMA.replace(
-        "</section>",
-        `<div><time><span>dimarts</span><strong>08 DE DES</strong><small>2026</small></time></div>
-<div><a href="https://verdibcn.admit-one.eu/seats/223419/"><time>11:30</time></a></div></section>`,
-      );
-      const answer = kotodama(
-        { date: MONDAY, times: ["11:30 V.O. SUB. CASTELLÀ"] },
-        { date: "dimarts 08 DE DES 2026", times: ["11:30"] },
-      );
-      const reading = await readPage(model(answer).converse, page, "2026-12-06", strict);
+    it("leaves out an unlinked showtime, without a problem, and doesn't require it", async () => {
+      for (const times of ["T0-T1", "T0"]) {
+        const reading = await readPage(
+          model(kotodama(times)).converse,
+          KOTODAMA,
+          "2026-12-06",
+          strict,
+        );
+        expect(reading).toMatchObject({ problems: [], usage: { calls: 1 } });
+        expect(reading.showings).toEqual([
+          {
+            cinema: "",
+            date: "2026-12-07",
+            time: "11:30",
+            labels: ["V.O. SUB. CASTELLÀ"],
+            booking_url: "https://verdibcn.admit-one.eu/seats/223418/",
+          },
+        ]);
+      }
+    });
+
+    it("asks again when a linked showtime is left out", async () => {
+      const { converse, sent } = model(kotodama("T1"));
+      const reading = await readPage(converse, KOTODAMA, "2026-12-03", strict);
+      expect(sent[1]).toContain("T0 aren't recorded");
       expect(reading.showings).toEqual([]);
-      expect(reading.problems).toEqual([
-        `${MONDAY} "11:30 V.O. SUB. CASTELLÀ": no link reference`,
-        'dimarts 08 DE DES 2026 "11:30": no link reference',
-      ]);
     });
   });
 });

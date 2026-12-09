@@ -1,7 +1,9 @@
 /**
- * Reads a listing page's showtimes with a Bedrock model. The model only copies what the page shows;
- * every value it returns is checked against the page, and the page is asked about once more, naming
- * the problems, when a showing fails a check or fewer showtimes come back than the page shows.
+ * Reads a listing page's showtimes with a Bedrock model. The page's showtime elements and headings
+ * are numbered; the model only says which showtimes are the film's and under which cinema, by
+ * reference, and code takes each showtime's date, time, labels and link from its element. The page
+ * is asked about once more, naming the problems, when a reference fails a check or a showtime the
+ * page shows is left out.
  */
 import {
   ConverseCommand,
@@ -10,8 +12,8 @@ import {
   type Message,
 } from "@aws-sdk/client-bedrock-runtime";
 import { z } from "zod";
-import { cleanHtml } from "./clean.ts";
-import { pageDates, parseDateText } from "./dates.ts";
+import { cleanHtml, type Showtime } from "./clean.ts";
+import { parseDateText } from "./dates.ts";
 import { structuredFilm } from "./structured.ts";
 
 const READER_MODEL = "global.amazon.nova-2-lite-v1:0";
@@ -29,26 +31,20 @@ const SCHEMA = {
     },
     groups: {
       type: "array",
-      description: "The film's showtimes, grouped by cinema and date",
+      description: "The film's showtimes, one group per cinema heading they're listed under",
       items: {
         type: "object",
-        required: ["cinema", "date", "times"],
+        required: ["cinema", "times"],
         properties: {
           cinema: {
             type: "string",
             description:
-              'The name of the cinema the showtimes are listed under, verbatim; "" if the page names none',
-          },
-          date: {
-            type: "string",
-            description:
-              "The text giving these showtimes' date, verbatim: the showtimes' own date if they carry one (an attribute counts), otherwise the nearest date heading above them",
+              'The id of the cinema heading the showtimes are listed under (id="C2" gives C2); the cinema\'s name verbatim if no heading with an id names it; "" if the page names no cinema',
           },
           times: {
-            type: "array",
-            items: { type: "string" },
+            type: "string",
             description:
-              'One entry per showtime: its start time, then its link reference if the showtime is a link (href="L12" gives L12), then every other word printed on it (VOSE, Atmos, CASTELLÀ…), all verbatim and space-separated, e.g. "21:20 L12 Atmos"',
+              'The ids of the showtime elements listed under that cinema (id="T3" gives T3), comma-separated, a run of consecutive ids as a range: "T3-T9,T20"',
           },
         },
       },
@@ -56,18 +52,15 @@ const SCHEMA = {
   },
 };
 
-function systemPrompt(today: string): string {
-  return [
-    "You copy cinema showtimes off a cleaned HTML page from a Barcelona cinema listing site.",
-    `Today is ${today} in Barcelona.`,
-    "The page is about one film: record only the showtimes of the page's film, ignoring other films it mentions.",
-    "Record every showtime as its own entry, including a cinema's only showtime on a day. Never merge, summarise or skip.",
-    "Keep going to the last date on the page, even where a day has a single showtime.",
-    "Copy every value character for character as the page writes it: never translate, reformat, complete or correct.",
-    "Never invent a showtime, a name or a link reference.",
-    `Answer only by calling ${TOOL}.`,
-  ].join("\n");
-}
+const SYSTEM_PROMPT = [
+  "You sort a film's showtimes by cinema on a cleaned HTML page from a Barcelona cinema listing site.",
+  "Each showtime element has an id T0, T1…; each heading has an id C0, C1….",
+  "The page is about one film: record only the showtimes of the page's film, ignoring other films it mentions.",
+  "Put every one of the film's showtimes in exactly one group, under the cinema heading it is listed under. Never skip one or list one twice.",
+  "Keep going to the last showtime on the page.",
+  "Never invent an id.",
+  `Answer only by calling ${TOOL}.`,
+].join("\n");
 
 /** One request to the model. */
 interface ReaderRequest {
@@ -100,7 +93,7 @@ export function bedrockConverse(client: BedrockRuntimeClient, modelId = READER_M
             {
               toolSpec: {
                 name: TOOL,
-                description: "Records the film and every one of its showtimes on the page",
+                description: "Records the film and which showtimes on the page are its, by cinema",
                 inputSchema: { json: SCHEMA },
               },
             },
@@ -161,7 +154,10 @@ function decode(text: string): string {
 const onPage = (page: string, value: string): boolean =>
   page.includes(value.replace(/\s+/g, " ").trim().toLowerCase());
 
-const Group = z.object({ cinema: z.string(), date: z.string(), times: z.array(z.string()) });
+const Group = z.object({
+  cinema: z.string(),
+  times: z.union([z.string(), z.array(z.string()).transform((refs) => refs.join(","))]),
+});
 
 interface Checked {
   title: string;
@@ -175,27 +171,40 @@ interface Checked {
 interface Page {
   /** Decoded, whitespace-collapsed and lowercased, for finding copied values. */
   text: string;
-  links: readonly string[];
-  /** The links of the page's anchors by the `HH:MM` their text starts with. */
-  linksByTime: ReadonlyMap<string, ReadonlySet<string>>;
-  dates: ReadonlySet<string>;
+  showtimes: readonly Showtime[];
+  headings: readonly string[];
   today: string;
-  showtimes: number;
-  linkedShowtimes: number;
 }
 
-function linksByTime(text: string, links: readonly string[]): Map<string, Set<string>> {
-  const byTime = new Map<string, Set<string>>();
-  for (const [, ref = "", hours = "", minutes = ""] of text.matchAll(
-    /<a href="L(\d+)"[^>]*>\s*(\d{1,2})[:.h](\d{2})\b/gi,
-  )) {
-    const url = links[Number(ref)];
-    if (url === undefined) continue;
-    const time = `${hours.padStart(2, "0")}:${minutes}`;
-    byTime.set(time, (byTime.get(time) ?? new Set()).add(url));
-  }
-  return byTime;
+/** `"T3-T5,T9"` as `[3, 4, 5, 9]`, keeping as text a part that isn't a reference or a range. */
+export function parseRefs(refs: string): (number | string)[] {
+  return refs
+    .split(/[\s,]+/)
+    .filter((part) => part !== "")
+    .flatMap((part): (number | string)[] => {
+      const range = /^T(\d+)(?:\s*-\s*T?(\d+))?$/i.exec(part);
+      if (!range) return [part];
+      const first = Number(range[1]);
+      const last = range[2] === undefined ? first : Number(range[2]);
+      if (last < first) return [part];
+      return Array.from({ length: last - first + 1 }, (_, offset) => first + offset);
+    });
 }
+
+/** A showtime's date: from its own attributes, else the nearest text before it that reads as one. */
+function dateOf(showtime: Showtime, today: string): string | undefined {
+  for (const hint of showtime.dateHints) {
+    const date = parseDateText(hint, today);
+    if (date !== undefined) return date;
+  }
+  return undefined;
+}
+
+/** Showtimes the reply must use: every timed one, or only linked ones where a showing needs a link. */
+const required = (showtime: Showtime, checks: PageChecks): boolean =>
+  checks.requireLink ? showtime.linked : showtime.timed;
+
+const MAX_MISSING = 20;
 
 /** One reply's showings, keeping those that pass every check. */
 function check(input: unknown, page: Page, checks: PageChecks): Checked {
@@ -207,79 +216,68 @@ function check(input: unknown, page: Page, checks: PageChecks): Checked {
   }
   const problems: string[] = [];
   const showings: PageShowing[] = [];
-  let entries = 0;
+  const used = new Set<number>();
   for (const item of parsed.data.groups) {
     const group = Group.safeParse(item);
     if (!group.success) {
       problems.push(`malformed group ${JSON.stringify(item)}`);
       continue;
     }
-    const cinema = decode(group.data.cinema);
-    const dateText = decode(group.data.date);
-    const groupIssues = [
-      ...(cinema !== "" && !onPage(page.text, cinema) ? [`"${cinema}" isn't on the page`] : []),
-      ...(checks.knownCinema && !checks.knownCinema(cinema) ? [`unknown cinema "${cinema}"`] : []),
-    ];
-    const date = parseDateText(dateText, page.today);
-    // A date may be rewritten ("2026-11-29" for "Sun 29 Nov"), as long as the page shows it.
-    if (date === undefined) groupIssues.push(`can't read the date "${dateText}"`);
-    else if (!onPage(page.text, dateText) && !page.dates.has(date))
-      groupIssues.push(`"${dateText}" isn't on the page`);
-    for (const entry of group.data.times) {
-      const where = [cinema, dateText, `"${entry}"`].filter((part) => part !== "").join(" ");
-      const time = /^(\d{1,2})[:.h](\d{2})(?:\s*h\b)?\s*(.*)$/i.exec(decode(entry).trim());
-      if (time === null) {
-        entries += 1;
-        problems.push(`${where}: can't read the time`);
+    const ref = group.data.cinema.trim();
+    const heading = /^C(\d+)$/i.exec(ref);
+    const cinema = heading ? page.headings[Number(heading[1])] : decode(ref);
+    const groupIssues =
+      cinema === undefined
+        ? [`no heading ${ref}`]
+        : [
+            ...(!heading && cinema !== "" && !onPage(page.text, cinema)
+              ? [`"${cinema}" isn't on the page`]
+              : []),
+            ...(checks.knownCinema && !checks.knownCinema(cinema)
+              ? [`unknown cinema "${cinema}"`]
+              : []),
+          ];
+    const where = ref === "" ? "" : `${ref}: `;
+    for (const index of parseRefs(group.data.times)) {
+      if (typeof index === "string") {
+        problems.push(`${where}"${index}" isn't a showtime id`);
         continue;
       }
-      const [, hours = "", minutes = "", rest = ""] = time;
-      const hhmm = `${hours.padStart(2, "0")}:${minutes}`;
-      const words = rest.split(/\s+/).filter((word) => word !== "");
-      const refs = words.filter((word) => /^L\d+$/.test(word));
-      const anchored = [...(page.linksByTime.get(hhmm) ?? [])];
-      // Where every showtime is a link, a time no link starts with isn't a showing (a special
-      // session announced in the synopsis); it isn't counted, so it can't stand in for one missed.
-      if (checks.requireLink && refs.length === 0 && anchored.length === 0) continue;
-      entries += 1;
-      const labels = words.filter((word) => !/^L\d+$/.test(word));
-      const issues = [
-        ...groupIssues,
-        ...[`${hours}:${minutes}`, ...labels]
-          .filter(
-            (value) => !onPage(page.text, value) && !onPage(page.text, value.replace(":", ".")),
-          )
-          .map((value) => `"${value}" isn't on the page`),
-      ];
-      // A reference the page doesn't have is dropped, keeping the showing, unless a link is required.
-      // The model sometimes leaves out a reference; the one link starting with its time stands in.
-      const url =
-        refs.length === 1
-          ? page.links[Number(refs[0]?.slice(1))]
-          : checks.requireLink && refs.length === 0 && anchored.length === 1
-            ? anchored[0]
-            : undefined;
-      if (refs.length > 0 && url === undefined) {
-        problems.push(`${where}: no such link reference; link dropped`);
+      const showtime = page.showtimes[index];
+      if (showtime === undefined) {
+        problems.push(`${where}no showtime T${String(index)}`);
+        continue;
       }
-      if (checks.requireLink && url === undefined) issues.push("no link reference");
-      if (issues.length > 0 || date === undefined) {
-        problems.push(`${where}: ${issues.join("; ")}`);
+      if (used.has(index)) {
+        problems.push(`T${String(index)} is listed more than once`);
+        continue;
+      }
+      used.add(index);
+      // Where showings need a link, an unlinked showtime (sold out) isn't one.
+      if (checks.requireLink && showtime.link === undefined) continue;
+      const date = dateOf(showtime, page.today);
+      const issues = [...groupIssues, ...(date === undefined ? ["no date for it"] : [])];
+      if (issues.length > 0 || cinema === undefined || date === undefined) {
+        problems.push(`${where}T${String(index)}: ${issues.join("; ")}`);
         continue;
       }
       showings.push({
         cinema,
         date,
-        time: hhmm,
-        labels: labels.length > 0 ? [labels.join(" ")] : [],
-        ...(url !== undefined && { booking_url: url }),
+        time: showtime.time,
+        labels: showtime.label !== "" ? [showtime.label] : [],
+        ...(showtime.link !== undefined && { booking_url: showtime.link }),
       });
     }
   }
-  const shown = checks.requireLink ? page.linkedShowtimes : page.showtimes;
-  if (entries < shown) {
+  const missing = page.showtimes.flatMap((showtime, index) =>
+    required(showtime, checks) && !used.has(index) ? [`T${String(index)}`] : [],
+  );
+  if (missing.length > 0) {
+    const more =
+      missing.length > MAX_MISSING ? ` and ${String(missing.length - MAX_MISSING)} more` : "";
     problems.push(
-      `the page shows ${String(shown)} times but ${String(entries)} were recorded: ` +
+      `${missing.slice(0, MAX_MISSING).join(", ")}${more} aren't recorded: ` +
         "check every cinema on every date through the end of the page",
     );
   }
@@ -312,24 +310,19 @@ export async function readPage(
   today: string,
   checks: PageChecks = {},
 ): Promise<PageReading> {
-  const { text, links, showtimes, linkedShowtimes } = cleanHtml(html);
-  const searchable = decode(text).replace(/\s+/g, " ").toLowerCase();
+  const { text, showtimes, headings } = cleanHtml(html);
   const page: Page = {
-    text: searchable,
-    links,
-    linksByTime: linksByTime(text, links),
-    dates: pageDates(searchable, today),
-    today,
+    text: decode(text).replace(/\s+/g, " ").toLowerCase(),
     showtimes,
-    linkedShowtimes,
+    headings,
+    today,
   };
-  const system = systemPrompt(today);
   const messages: Message[] = [{ role: "user", content: [{ text }] }];
   const usage = { calls: 0, inputTokens: 0, outputTokens: 0 };
   let best: Checked | undefined;
   let firstProblems: number | undefined;
   for (let round = 0; round < 2; round += 1) {
-    const reply = await converse({ system, messages });
+    const reply = await converse({ system: SYSTEM_PROMPT, messages });
     usage.calls += 1;
     usage.inputTokens += reply.usage.inputTokens;
     usage.outputTokens += reply.usage.outputTokens;
@@ -353,8 +346,8 @@ export async function readPage(
               content: [
                 {
                   text:
-                    `These entries failed checks against the page:\n${reading.problems.slice(0, 40).join("\n")}\n` +
-                    `Call ${TOOL} again with the complete, corrected list of every showtime, copying values verbatim.`,
+                    `These failed checks against the page:\n${reading.problems.slice(0, 40).join("\n")}\n` +
+                    `Call ${TOOL} again with the complete, corrected grouping of every one of the film's showtimes.`,
                 },
               ],
             },

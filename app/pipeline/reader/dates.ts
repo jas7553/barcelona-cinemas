@@ -81,20 +81,3 @@ function nextOccurrence(
   const candidate = iso(thisYear, month, day);
   return valid(candidate >= addDays(today, -1) ? candidate : iso(thisYear + 1, month, day));
 }
-
-/** Every date a page shows, in any of the forms `parseDateText` reads. */
-export function pageDates(page: string, today: string): Set<string> {
-  const folded = page.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  const candidates = [
-    ...folded.matchAll(/\b\d{8}(?:\d{4}|\d{6})?\b/g),
-    ...folded.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g),
-    ...folded.matchAll(/\b\d{1,2}(?:\s+de)?\s+[a-z]{2,}\.?(?:\s+(?:de\s+)?\d{4})?/g),
-    ...folded.matchAll(/\b[a-z]{3,}\.?\s+\d{1,2}\b(?:,?\s+\d{4})?/g),
-  ];
-  return new Set(
-    candidates.flatMap(([text]) => {
-      const date = parseDateText(text, today);
-      return date === undefined ? [] : [date];
-    }),
-  );
-}

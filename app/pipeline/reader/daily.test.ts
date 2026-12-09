@@ -24,9 +24,14 @@ function model(reply?: (html: string) => readonly string[] | Error): {
   const converse: Converse = ({ messages }) => {
     calls += 1;
     const html = JSON.stringify(messages[0]);
-    const answer = reply?.(html) ?? [...html.matchAll(/>\s*(\d\d:\d\d)/g)].map(([, t]) => t ?? "");
+    const shown = new Map(
+      [...html.matchAll(/id=\\"(T\d+)\\"[^>]*>\s*(\d\d:\d\d)/g)].map(([, ref, time]) => [
+        time,
+        ref,
+      ]),
+    );
+    const answer = reply?.(html) ?? [...shown.keys()];
     if (answer instanceof Error) return Promise.reject(answer);
-    const links = [...html.matchAll(/href=\\"(L\d+)\\"/g)].map(([, ref]) => ref ?? "");
     return Promise.resolve({
       content: [
         {
@@ -38,8 +43,7 @@ function model(reply?: (html: string) => readonly string[] | Error): {
               groups: [
                 {
                   cinema: "",
-                  date: "dissabte 28 de novembre",
-                  times: answer.map((time, i) => `${time} ${links[i] ?? ""}`.trim()),
+                  times: answer.map((time) => shown.get(time)).join(","),
                 },
               ],
             },

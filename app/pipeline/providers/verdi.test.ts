@@ -145,10 +145,7 @@ describe("verdiProvider", () => {
     );
     const model = fakeModel({
       title: "Obsession",
-      groups: [
-        { cinema: "", date: "20260628183000", times: ["18:30 L0 V.O. SUB. CASTELLÀ"] },
-        { cinema: "", date: "20260628203000", times: ["20:30 L1 V.O. SUB. CASTELLÀ"] },
-      ],
+      groups: [{ cinema: "", times: "T0-T1" }],
     });
     const { log, events } = recordingLogger();
     const result = await verdiProvider({ converse: model }).fetch(context(fetcher, { log }));
