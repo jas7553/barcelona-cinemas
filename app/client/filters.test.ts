@@ -3,9 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setUpFilters } from "./filters.ts";
 import { SEEN_KEY } from "../shared/seen.ts";
 
-function home(lead: string, href: string, sort = ""): string {
+function home(lead: string, href: string, sort = "", symbols = ["icon-search"]): string {
   const selected = (value: string) => (value === sort ? " selected" : "");
+  const sprite = symbols.map((id) => `<symbol id="${id}" viewBox="0 0 24 24"></symbol>`).join("");
   return `
+    <svg class="icon-sprite" aria-hidden="true">${sprite}</svg>
     <div data-home-status aria-live="polite"><h1>${lead}</h1></div>
     <form data-filters>
       <select name="lang"><option value="" selected>in English</option><option value="all">in any language</option></select>
@@ -50,6 +52,23 @@ describe("a picker change", () => {
       "5 films showing in English results",
     );
     expect(redraws).toHaveBeenCalledOnce();
+  });
+
+  it("adds the symbols the new results use that the page lacks, once each", async () => {
+    const load = vi.fn(() =>
+      answer(home("5 films showing", "/?lang=all", "", ["icon-search", "icon-star", "icon-clock"])),
+    );
+    setUpFilters(document, load);
+    const search = document.getElementById("icon-search");
+
+    pick("lang", "all");
+    await vi.waitFor(() => {
+      expect(location.search).toBe("?lang=all");
+    });
+
+    const ids = [...document.querySelectorAll(".icon-sprite symbol")].map((symbol) => symbol.id);
+    expect(ids).toEqual(["icon-search", "icon-star", "icon-clock"]);
+    expect(document.getElementById("icon-search")).toBe(search);
   });
 
   it("drops a change overtaken by the next", async () => {
