@@ -182,14 +182,24 @@ RENDER_ERROR=$(aws lambda invoke \
 
 echo "==> 7/7 Refresh the listings document (TypeScript refresh, about 2 min)"
 # Read timeout above RefreshFunction's 300 s Timeout, and one attempt: a
-# re-sent invoke would start a second refresh.
-REFRESH_ERROR=$(AWS_MAX_ATTEMPTS=1 aws lambda invoke \
-  --cli-read-timeout 330 \
-  --function-name "$(stack_resource RefreshFunction)" \
-  --payload '{"source":"deploy"}' \
-  --cli-binary-format raw-in-base64-out \
-  --query FunctionError --output text \
-  /tmp/barcelona-refresh-response.json)
+# re-sent invoke would start a second refresh. Throttled means a scheduled
+# refresh holds the one reserved slot, so wait for it (up to 5 min).
+REFRESH_FUNCTION=$(stack_resource RefreshFunction)
+for TRY in {1..11}; do
+  if REFRESH_ERROR=$(AWS_MAX_ATTEMPTS=1 aws lambda invoke \
+    --cli-read-timeout 330 \
+    --function-name "$REFRESH_FUNCTION" \
+    --payload '{"source":"deploy"}' \
+    --cli-binary-format raw-in-base64-out \
+    --query FunctionError --output text \
+    /tmp/barcelona-refresh-response.json 2>/tmp/barcelona-refresh-stderr.txt); then
+    break
+  fi
+  cat /tmp/barcelona-refresh-stderr.txt >&2
+  grep -q TooManyRequestsException /tmp/barcelona-refresh-stderr.txt && [ "$TRY" -lt 11 ] || exit 1
+  echo "    a refresh is already running; retrying in 30 s"
+  sleep 30
+done
 echo "    $(cat /tmp/barcelona-refresh-response.json)"
 [ "$REFRESH_ERROR" = "None" ] \
   || { echo "ERROR: the refresh failed ($REFRESH_ERROR); the previous document stays published"; exit 1; }

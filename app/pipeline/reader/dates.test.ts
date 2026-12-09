@@ -16,11 +16,27 @@ describe("parseDateText", () => {
     ["Today Sat · Nov 28", "2026-11-28"],
     ["Mañana", "2026-11-29"],
     ["demà", "2026-11-29"],
+    ["dimarts 01 DE DES 2026", "2026-12-01"],
+    ["dijous 3 de desembre 2026", "2026-12-03"],
+    ["Sun 13 Sept", "2027-09-13"],
+    ["Sat 7 Mar", "2027-03-07"],
+    ["Mar 9", "2027-03-09"],
   ])("reads %s", (text, date) => {
     expect(parseDateText(text, TODAY)).toBe(date);
   });
 
-  it.each(["Tonight", "Tue", "31 Nov 2026", "Sala 3"])("can't read %s", (text) => {
+  it.each([
+    "Tonight",
+    "Tue",
+    "31 Nov 2026",
+    "Sala 3",
+    "Martes 15",
+    "Mié 9",
+    "12 desde",
+    "2 agotadas",
+    "4 mayores",
+    "desde 12",
+  ])("can't read %s", (text) => {
     expect(parseDateText(text, TODAY)).toBeUndefined();
   });
 });
@@ -29,5 +45,10 @@ describe("pageDates", () => {
   it("finds the dates a page shows in any form", () => {
     const page = "dissabte 28 de novembre … Thu · Dec 3 … x-show=\"!ispast('20261204180000')\"";
     expect([...pageDates(page, TODAY)].sort()).toEqual(["2026-11-28", "2026-12-03", "2026-12-04"]);
+  });
+
+  it("doesn't take a number and a word for a date", () => {
+    const page = "Sala 12 desde las 4 mayores 2 agotadas dimarts 01 de des 2026";
+    expect([...pageDates(page, TODAY)]).toEqual(["2026-12-01"]);
   });
 });

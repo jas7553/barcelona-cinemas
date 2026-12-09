@@ -1,30 +1,29 @@
 /** Reads a date as a listing page writes it, in English, Spanish or Catalan, into `YYYY-MM-DD`. */
 import { addDays, isCalendarDay } from "../../shared/madrid.ts";
 
-/** Month by the first three letters of its name in any of the three languages. */
-const MONTHS: Readonly<Record<string, number>> = {
-  jan: 1,
-  ene: 1,
-  gen: 1,
-  feb: 2,
-  mar: 3,
-  apr: 4,
-  abr: 4,
-  may: 5,
-  mai: 5,
-  jun: 6,
-  jul: 7,
-  aug: 8,
-  ago: 8,
-  ag: 8,
-  sep: 9,
-  set: 9,
-  oct: 10,
-  nov: 11,
-  dec: 12,
-  dic: 12,
-  des: 12,
-};
+/** Month names in English, Spanish and Catalan, accent-folded. */
+const MONTH_NAMES: readonly (readonly string[])[] = [
+  ["january", "enero", "gener"],
+  ["february", "febrero", "febrer"],
+  ["march", "marzo", "marc"],
+  ["april", "abril"],
+  ["may", "mayo", "maig"],
+  ["june", "junio", "juny"],
+  ["july", "julio", "juliol"],
+  ["august", "agosto", "agost"],
+  ["september", "septiembre", "setiembre", "setembre"],
+  ["october", "octubre"],
+  ["november", "noviembre", "novembre"],
+  ["december", "diciembre", "desembre"],
+];
+
+/** A month's name or an abbreviation of at least three letters ("ag" for agost), so "martes" and "mayores" aren't months. */
+function monthOf(word: string): number | undefined {
+  if (word === "ag") return 8;
+  if (word.length < 3) return undefined;
+  const index = MONTH_NAMES.findIndex((names) => names.some((name) => name.startsWith(word)));
+  return index === -1 ? undefined : index + 1;
+}
 
 const RELATIVE: Readonly<Record<string, number>> = {
   today: 0,
@@ -53,9 +52,9 @@ export function parseDateText(text: string, today: string): string | undefined {
   }
   const dayMatch = /\b(\d{1,2})\b/.exec(folded);
   const day = dayMatch?.[1];
-  // After the day, so a weekday ("martes") isn't read as a month ("mar").
+  // After the day, so a weekday ("mar 1 de diciembre") isn't read as a month.
   const month = [...folded.slice(dayMatch?.index ?? 0).matchAll(/\b([a-z]{2,})/g)]
-    .map(([, word = ""]) => MONTHS[word.slice(0, 3)] ?? MONTHS[word.slice(0, 2)])
+    .map(([, word = ""]) => monthOf(word))
     .find((value) => value !== undefined);
   if (day === undefined || month === undefined) return monthFirst(folded, today);
   return nextOccurrence(today, month, Number(day), /\b(20\d{2})\b/.exec(folded)?.[1]);
@@ -64,7 +63,7 @@ export function parseDateText(text: string, today: string): string | undefined {
 /** "Tue Dec 1", "Dec 1 2026": the month before the day. */
 function monthFirst(folded: string, today: string): string | undefined {
   for (const [, word = "", day = ""] of folded.matchAll(/\b([a-z]{3,})\.?\s+(\d{1,2})\b/g)) {
-    const month = MONTHS[word.slice(0, 3)];
+    const month = monthOf(word);
     if (month === undefined) continue;
     return nextOccurrence(today, month, Number(day), /\b(20\d{2})\b/.exec(folded)?.[1]);
   }
