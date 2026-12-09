@@ -7,7 +7,6 @@
   "movies": [
     {
       "title": "Sense and Sensibility",
-      "imdb_id": "tt0114388",
       "showings": [
         {
           "cinema": "Verdi",
