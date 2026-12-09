@@ -1,16 +1,17 @@
 /**
- * The model reader across a refresh: a page is read once a cinema day, and again at the first
- * refresh of a later reading period if it has changed; otherwise the refresh reuses its reading,
- * minus the showtimes that have started. A reading with problems, or a page the model couldn't read, falls back to the page's
- * last clean reading.
+ * The model reader across a refresh: a page is read once a cinema day, and again whenever it gains a
+ * showtime; otherwise the refresh reuses its reading, minus the showtimes that have started. A
+ * reading with problems, or a page the model couldn't read, falls back to the page's last clean
+ * reading.
  */
+import { load } from "cheerio";
 import { createHash } from "node:crypto";
-import { cinemaDay, madridWallClock } from "../../shared/madrid.ts";
+import { cinemaDay } from "../../shared/madrid.ts";
 import { MAX_FAILED_SHARE } from "../errors.ts";
 import type { Logger } from "../log.ts";
 import { showingStart } from "../normalize.ts";
 import { mapPool } from "../providers/support.ts";
-import type { StoredReading, StoredReadings } from "../types.ts";
+import type { ArchiveSink, StoredReading, StoredReadings } from "../types.ts";
 import { cleanHtml } from "./clean.ts";
 import { readPage, type Converse, type PageChecks, type PageShowing } from "./reader.ts";
 
@@ -19,28 +20,47 @@ export function readingKey(url: string): string {
   return createHash("sha256").update(url).digest("hex").slice(0, 32);
 }
 
-/** A digest of what the model would read on the page, so markup it never sees changes nothing. */
-function pageDigest(html: string): string {
-  const { text, links } = cleanHtml(html);
-  return createHash("sha256")
-    .update(text)
-    .update("\0")
-    .update(links.join("\n"))
-    .digest("hex")
-    .slice(0, 32);
-}
+/** Matches the reader's count check: an element whose text starts with a time is a showtime. */
+const SHOWTIME = /^\s*\d{1,2}[:.h]\d{2}\b/i;
 
 /**
- * Where the cinema day's reading periods begin (Madrid time). Cinemas change showtimes during the
- * day, but reading every change at every refresh costs too much: a changed page waits for the next
- * period, so a page is read at most three times a day.
+ * A short hash per showtime on the page: the element as the model sees it (its attributes carry the
+ * date) with its link and the nearest heading before it (the cinema). Other text changes nothing.
  */
-const PERIOD_STARTS = ["12:00", "17:00"];
+function pageShowtimes(html: string): string[] {
+  const { text, links } = cleanHtml(html);
+  const $ = load(text);
+  const hashes: string[] = [];
+  let heading = "";
+  $("*").each((_, element) => {
+    if (!("tagName" in element)) return;
+    if (/^h[1-6]$/.test(element.tagName)) heading = $(element).text().trim();
+    const first = element.firstChild;
+    if (first === null || !("data" in first) || !SHOWTIME.test(first.data)) return;
+    const block = $.html(element).replace(/href="L(\d+)"/g, (_, ref: string) => {
+      return `href="${links[Number(ref)] ?? ""}"`;
+    });
+    hashes.push(
+      createHash("sha256")
+        .update(block)
+        .update("\0")
+        .update(heading)
+        .digest("base64url")
+        .slice(0, 8),
+    );
+  });
+  return hashes;
+}
 
-function readingPeriod(now: Date): number {
-  const { time } = madridWallClock(now);
-  if (time < "06:00") return PERIOD_STARTS.length;
-  return PERIOD_STARTS.filter((start) => time >= start).length;
+/** Whether every showtime on the page was on it when it was read, so the reading still holds. */
+function nothingGained(now: readonly string[], read: readonly string[]): boolean {
+  const left = new Map<string, number>();
+  for (const hash of read) left.set(hash, (left.get(hash) ?? 0) + 1);
+  return now.every((hash) => {
+    const count = left.get(hash) ?? 0;
+    left.set(hash, count - 1);
+    return count > 0;
+  });
 }
 
 /** What a refresh's pages gave: its own reading, a reused one, or none. */
@@ -54,7 +74,7 @@ interface ReaderSummary {
   pages: number;
   /** Read by the model in this refresh. */
   read: number;
-  /** Today's clean reading, reused: the page is unchanged, or was read this period. */
+  /** Today's clean reading, reused: the page has gained no showtime since. */
   reused: number;
   /** Read twice because the first reading failed a check. */
   retried: number;
@@ -86,6 +106,7 @@ export interface DailyOptions {
   provider: string;
   /** When it aborts, no new page is read and pages still being read are left behind. */
   windDown?: AbortSignal | undefined;
+  archive?: ArchiveSink | undefined;
 }
 
 /** About 10 s for a source's pages; more at once risks Bedrock throttling. */
@@ -109,27 +130,37 @@ type Outcome =
   | { kind: "error"; error: unknown }
   | { kind: "skipped" };
 
+const errorText = (error: unknown): string =>
+  error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+
 export async function readDaily(
   pages: readonly { url: string; html: string }[],
-  { converse, now, previous, checks, log, provider, windDown }: DailyOptions,
+  { converse, now, previous, checks, log, provider, windDown, archive }: DailyOptions,
 ): Promise<DailyReadings> {
   const today = cinemaDay(now);
-  const period = readingPeriod(now);
-  const digests = pages.map(({ html }) => pageDigest(html));
+  const showtimes = pages.map(({ html }) => pageShowtimes(html));
   const outcomes: (Outcome | undefined)[] = pages.map(({ url }, index) => {
     const stored = previous[readingKey(url)];
-    return stored?.day === today && (stored.page === digests[index] || stored.period === period)
+    return stored?.day === today &&
+      stored.showtimes !== undefined &&
+      nothingGained(showtimes[index] ?? [], stored.showtimes)
       ? { kind: "reused", reading: stored }
       : undefined;
   });
+  const replies: unknown[][][] = pages.map(() => []);
   const toRead = pages.flatMap((page, index) => (outcomes[index] ? [] : [{ ...page, index }]));
   const pool = mapPool(toRead, READERS, async ({ html, index }) => {
     if (windDown?.aborted) {
       outcomes[index] = { kind: "skipped" };
       return;
     }
+    const reading: Converse = async (request) => {
+      const reply = await converse(request);
+      replies[index]?.push(reply.content);
+      return reply;
+    };
     try {
-      outcomes[index] = { kind: "read", reading: await readPage(converse, html, today, checks) };
+      outcomes[index] = { kind: "read", reading: await readPage(reading, html, today, checks) };
     } catch (error) {
       outcomes[index] = { kind: "error", error };
     }
@@ -182,8 +213,7 @@ export async function readDaily(
     if (reading.usage.calls > 1) summary.retried += 1;
     const fresh: StoredReading = {
       day: today,
-      period,
-      page: digests[index] ?? "",
+      showtimes: showtimes[index] ?? [],
       title: reading.title,
       ...(reading.imdbId !== undefined && { imdb_id: reading.imdbId }),
       showings: reading.showings,
@@ -201,6 +231,18 @@ export async function readDaily(
       problems: reading.problems.slice(0, 10),
     });
     return used(last ?? fresh, now);
+  });
+  pages.forEach(({ url }, index) => {
+    const outcome = outcomes[index] ?? { kind: "skipped" };
+    archive?.page({
+      provider,
+      url,
+      showtimes: showtimes[index] ?? [],
+      outcome: outcome.kind,
+      ...((outcome.kind === "read" || outcome.kind === "reused") && { reading: outcome.reading }),
+      ...(outcome.kind === "read" && { replies: replies[index] ?? [] }),
+      ...(outcome.kind === "error" && { error: errorText(outcome.error) }),
+    });
   });
   const attempted = summary.read + summary.errors;
   const failed = attempted > 0 && summary.errors > attempted * MAX_FAILED_SHARE;

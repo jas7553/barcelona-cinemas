@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import { Listings } from "../shared/listings.ts";
+import type { RunArchive, UploadArchive } from "./archive.ts";
 import { CollectionError, realTimer, type ProviderReport, type Timer } from "./collect.ts";
 import type { Diagnose } from "./diagnostics.ts";
 import { diffDocuments } from "./diff.ts";
@@ -32,6 +33,9 @@ export const LOOKUP_RESERVE_MS = 120_000;
  */
 export const COLLECTION_RESERVE_MS = 150_000;
 
+/** The archive is skipped with less than this left: building and uploading it takes a few seconds. */
+export const ARCHIVE_RESERVE_MS = 15_000;
+
 export interface RunInput {
   store: Store;
   log: Logger;
@@ -45,6 +49,8 @@ export interface RunInput {
   /** Time left before the run's limit, in ms. */
   remainingMs: () => number;
   diagnose: Diagnose;
+  /** Keeps the providers' pages and the model's readings; see `archive.ts`. */
+  archive?: { start: (config: SourceConfig) => RunArchive; upload: UploadArchive };
   collect?: typeof collectAndEnrich;
   build?: typeof buildDocument;
   timer?: Timer;
@@ -130,6 +136,30 @@ function issueList(error: unknown): string[] {
   return error.issues.slice(0, 10).map((issue) => `${issue.path.join(".")}: ${issue.message}`);
 }
 
+/** Never fails the run, and never logs what the archive holds. */
+async function storeArchive(
+  archive: RunArchive,
+  upload: UploadArchive,
+  remainingMs: () => number,
+  log: Logger,
+): Promise<void> {
+  const remaining_ms = remainingMs();
+  if (remaining_ms < ARCHIVE_RESERVE_MS) {
+    log.warn("archive_skipped", { remaining_ms });
+    return;
+  }
+  try {
+    const { key, body, pages } = archive.bundle();
+    await upload(key, body);
+    log.info("archive_written", { key, bytes: body.byteLength, pages });
+  } catch (error) {
+    log.warn("archive_failed", {
+      error_type: error instanceof Error ? error.name : typeof error,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
 export async function runRefresh(input: RunInput): Promise<RunSummary> {
   const { store, metrics, now, registry, timer = realTimer } = input;
   const { collect = collectAndEnrich, build = buildDocument } = input;
@@ -141,6 +171,7 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
     reader: new Map(),
   };
   const log = observing(input.log, observed);
+  let archive: RunArchive | undefined;
 
   function invalid(error: unknown): never {
     log.error("document_invalid", { issues: issueList(error) });
@@ -166,6 +197,7 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
       // Without matches every film's id would turn into a slug.
       throw new Error("no TMDb API key: refusing to publish unmatched films");
     }
+    archive = input.archive?.start(config);
     const [stateText, documentText] = await Promise.all([
       store.read(STATE_KEY),
       store.read(DOCUMENT_KEY),
@@ -182,11 +214,20 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
       collectionDeadlineMs: Math.max(0, input.remainingMs() - COLLECTION_RESERVE_MS),
       timer,
       ...(input.retry && { retry: input.retry }),
+      ...(archive && { providerFetcher: archive.fetcher, archive: archive.sink }),
     }).catch(async (error: unknown) => {
       if (error instanceof CollectionError) await reportProviders(error.providers);
       throw error;
     });
     await reportProviders(refreshed.providers);
+    archive?.films(
+      Object.fromEntries(
+        refreshed.providers.flatMap(({ provider, source }) => {
+          const films = refreshed.snapshots[provider]?.films;
+          return source === "fresh" && films ? [[provider, films]] : [];
+        }),
+      ),
+    );
 
     const previous = previousDocument && {
       listings: previousDocument,
@@ -258,6 +299,9 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
     });
     throw error;
   } finally {
+    if (archive && input.archive) {
+      await storeArchive(archive, input.archive.upload, input.remainingMs, log);
+    }
     metrics.flush();
   }
 }

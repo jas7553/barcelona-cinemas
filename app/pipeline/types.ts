@@ -5,7 +5,7 @@
 import type { Showing } from "../shared/listings.ts";
 import type { Fetcher } from "./http.ts";
 import type { Logger } from "./log.ts";
-import type { PageShowing } from "./reader/reader.ts";
+import type { PageReading, PageShowing } from "./reader/reader.ts";
 import type { CinemaRegistry } from "./registry.ts";
 
 /** `none`: there is no dialogue, so the film's language says nothing about what's heard. */
@@ -114,6 +114,26 @@ export interface ProviderContext extends PipelineContext {
    * one that can return part of its listings stops asking and returns what it read.
    */
   windDown?: AbortSignal;
+  /** Where the model reader's pages go for the run's archive. */
+  archive?: ArchiveSink;
+}
+
+/** A page the model reader was given, and what came of it. */
+export interface ArchivedPage {
+  provider: string;
+  url: string;
+  /** The page's showtime fingerprint as the model read it. */
+  showtimes: string[];
+  outcome: "read" | "reused" | "error" | "skipped";
+  /** Read: with the problems left after any retry. Reused: the stored reading. */
+  reading?: PageReading | StoredReading;
+  /** Each reply's content in turn, retries included. */
+  replies?: unknown[][];
+  error?: string;
+}
+
+export interface ArchiveSink {
+  page(entry: ArchivedPage): void;
 }
 
 export interface Provider {
@@ -129,10 +149,8 @@ export interface Provider {
 export interface StoredReading {
   /** The cinema day it was read. */
   day: string;
-  /** The reading period of that day it was read in. */
-  period?: number;
-  /** A digest of the page as the model read it. */
-  page?: string;
+  /** The page's showtimes as the model read it, hashed (`pageShowtimes`). */
+  showtimes?: string[];
   title: string;
   imdb_id?: string;
   showings: PageShowing[];

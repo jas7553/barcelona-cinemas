@@ -9,7 +9,7 @@ import { englishCinemaBcnProvider } from "./providers/englishCinemaBcn.ts";
 import { secondaryProvider } from "./providers/secondary.ts";
 import { sensacineProvider, type SensacineOptions } from "./providers/sensacine.ts";
 import { verdiProvider, type VerdiOptions } from "./providers/verdi.ts";
-import { recordingFetcher } from "./recordings.ts";
+import { recordingFetcher, type Recorder, type StandIn } from "./recordings.ts";
 import type { Converse } from "./reader/reader.ts";
 import type { CinemaRegistry } from "./registry.ts";
 import { enrichIfKeyed } from "./tmdb.ts";
@@ -89,6 +89,28 @@ const SECRET_URLS: readonly (keyof typeof STAND_INS)[] = [
   "secondaryListingsUrl",
 ];
 
+type SecretStandIn = StandIn & { key: keyof typeof STAND_INS };
+
+/** Each secret URL `config` holds, and the stand-in a recording stores in its place. */
+export function secretStandIns(config: SourceConfig): SecretStandIn[] {
+  return SECRET_URLS.flatMap((key) => {
+    const secret = config[key];
+    return secret === undefined ? [] : [{ key, secret, standIn: STAND_INS[key] }];
+  });
+}
+
+/** A `case.json` that replays a recording made at `now`, as `readReplayCase` reads it. */
+export function replayCase(
+  recorder: Recorder,
+  secrets: readonly SecretStandIn[],
+  now: Date,
+): { now: string; config: Record<string, string> } {
+  return {
+    now: now.toISOString(),
+    config: Object.fromEntries(secrets.map(({ key, secret }) => [key, recorder.stored(secret)])),
+  };
+}
+
 export interface RecordOptions {
   outDir: string;
   now: Date;
@@ -117,10 +139,7 @@ export async function recordSources(
       `${outDir} isn't empty (${String(strays.length)} entries); record into a new directory`,
     );
   }
-  const secrets = SECRET_URLS.flatMap((key) => {
-    const secret = config[key];
-    return secret === undefined ? [] : [{ key, secret, standIn: STAND_INS[key] }];
-  });
+  const secrets = secretStandIns(config);
   const recorder = recordingFetcher(fetcher, secrets);
   const ctx: PipelineContext = { fetcher: recorder.fetcher, now, registry, log };
   const failed: string[] = [];
@@ -152,11 +171,8 @@ export async function recordSources(
   const previousCase = existsSync(casePath)
     ? z.record(z.string(), z.unknown()).parse(JSON.parse(readFileSync(casePath, "utf8")))
     : {};
-  const replayConfig = Object.fromEntries(
-    secrets.map(({ key, secret }) => [key, recorder.stored(secret)]),
-  );
   recorder.save(outDir, {
-    "case.json": { ...previousCase, now: now.toISOString(), config: replayConfig },
+    "case.json": { ...previousCase, ...replayCase(recorder, secrets, now) },
   });
   return failed;
 }
