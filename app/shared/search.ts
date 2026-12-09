@@ -1,7 +1,8 @@
 /**
  * Home's search: text folded so that case, accents and punctuation don't matter, and a query that
- * matches when each of its words starts a word of the text. The renderer folds each card's text
- * (`searchText`) and the client folds the query, with the same function.
+ * matches when each of its words starts a word of the text. The renderer indexes each card's text
+ * with `searchText`, which adds each word joined across apostrophes and hyphens; the client folds
+ * the query with `fold`.
  */
 
 /** Letters that have no accent to drop, as someone typing without them would write them. */
