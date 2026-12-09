@@ -10,7 +10,7 @@ import { MAX_FAILED_SHARE } from "../errors.ts";
 import type { Logger } from "../log.ts";
 import { showingStart } from "../normalize.ts";
 import { mapPool } from "../providers/support.ts";
-import type { StoredReading, StoredReadings } from "../types.ts";
+import type { ArchiveSink, StoredReading, StoredReadings } from "../types.ts";
 import { cleanHtml } from "./clean.ts";
 import { readPage, type Converse, type PageChecks, type PageShowing } from "./reader.ts";
 
@@ -86,6 +86,7 @@ export interface DailyOptions {
   provider: string;
   /** When it aborts, no new page is read and pages still being read are left behind. */
   windDown?: AbortSignal | undefined;
+  archive?: ArchiveSink | undefined;
 }
 
 /** About 10 s for a source's pages; more at once risks Bedrock throttling. */
@@ -109,9 +110,12 @@ type Outcome =
   | { kind: "error"; error: unknown }
   | { kind: "skipped" };
 
+const errorText = (error: unknown): string =>
+  error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+
 export async function readDaily(
   pages: readonly { url: string; html: string }[],
-  { converse, now, previous, checks, log, provider, windDown }: DailyOptions,
+  { converse, now, previous, checks, log, provider, windDown, archive }: DailyOptions,
 ): Promise<DailyReadings> {
   const today = cinemaDay(now);
   const period = readingPeriod(now);
@@ -122,14 +126,20 @@ export async function readDaily(
       ? { kind: "reused", reading: stored }
       : undefined;
   });
+  const replies: unknown[][][] = pages.map(() => []);
   const toRead = pages.flatMap((page, index) => (outcomes[index] ? [] : [{ ...page, index }]));
   const pool = mapPool(toRead, READERS, async ({ html, index }) => {
     if (windDown?.aborted) {
       outcomes[index] = { kind: "skipped" };
       return;
     }
+    const reading: Converse = async (request) => {
+      const reply = await converse(request);
+      replies[index]?.push(reply.content);
+      return reply;
+    };
     try {
-      outcomes[index] = { kind: "read", reading: await readPage(converse, html, today, checks) };
+      outcomes[index] = { kind: "read", reading: await readPage(reading, html, today, checks) };
     } catch (error) {
       outcomes[index] = { kind: "error", error };
     }
@@ -201,6 +211,20 @@ export async function readDaily(
       problems: reading.problems.slice(0, 10),
     });
     return used(last ?? fresh, now);
+  });
+  pages.forEach(({ url }, index) => {
+    const outcome = outcomes[index] ?? { kind: "skipped" };
+    archive?.page({
+      provider,
+      url,
+      page: digests[index] ?? "",
+      outcome: outcome.kind,
+      ...((outcome.kind === "read" || outcome.kind === "reused") && { reading: outcome.reading }),
+      ...((outcome.kind === "read" || outcome.kind === "error") && {
+        replies: replies[index] ?? [],
+      }),
+      ...(outcome.kind === "error" && { error: errorText(outcome.error) }),
+    });
   });
   const attempted = summary.read + summary.errors;
   const failed = attempted > 0 && summary.errors > attempted * MAX_FAILED_SHARE;

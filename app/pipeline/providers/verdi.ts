@@ -315,7 +315,7 @@ export function verdiProvider({ slugs: onlySlugs, converse }: VerdiOptions = {})
         pages: readonly { url: string; html: string }[],
         parsed: readonly ScrapedFilm[],
         converse: Converse,
-        { previousReadings = {}, windDown }: ProviderContext,
+        { previousReadings = {}, windDown, archive }: ProviderContext,
       ) => {
         const readings = await readDaily(pages, {
           converse,
@@ -325,6 +325,7 @@ export function verdiProvider({ slugs: onlySlugs, converse }: VerdiOptions = {})
           log,
           provider: VERDI,
           windDown,
+          archive,
         });
         const read = readings.pages.flatMap((reading): VerdiFilm[] =>
           reading === undefined
