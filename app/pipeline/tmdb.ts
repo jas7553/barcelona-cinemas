@@ -354,8 +354,9 @@ function isFresh(
 }
 
 /**
- * Finds a film's earlier result by imdb id, else by its listed or English title. Under one key, a
- * match wins over a miss.
+ * Finds a film's earlier result by imdb id, else by its listed or English title, unless that
+ * result carries a different imdb id from the film's: a namesake is left to findMatch. Under one
+ * key, a match wins over a miss.
  *
  * Titles are folded, not normalized as reconciliation does: the quotes in '"Wuthering Heights"'
  * (2026) are all that tell it from an earlier match for "Wuthering Heights" (1992).
@@ -378,7 +379,6 @@ function previousIndex(
     const byId = film.imdb_id ? byImdb.get(film.imdb_id) : undefined;
     if (byId) return byId;
     const hit = byTitle.get(foldTitle(film.title));
-    // A namesake under another imdb id is a different film: leave it to findMatch.
     if (hit?.imdb_id && film.imdb_id && hit.imdb_id !== film.imdb_id) return undefined;
     return hit;
   };
