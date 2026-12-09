@@ -78,10 +78,10 @@ export function unpackBundle(body: Uint8Array, dir: string): void {
   for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
 }
 
-export type UploadArchive = (key: string, body: Uint8Array) => Promise<void>;
+export type UploadArchive = (key: string, body: Uint8Array, signal: AbortSignal) => Promise<void>;
 
 export function s3Archive(client: Pick<S3Client, "send">, bucket: string): UploadArchive {
-  return async (key, body) => {
+  return async (key, body, signal) => {
     await client.send(
       new PutObjectCommand({
         Bucket: bucket,
@@ -89,6 +89,7 @@ export function s3Archive(client: Pick<S3Client, "send">, bucket: string): Uploa
         Body: body,
         ContentType: "application/gzip",
       }),
+      { abortSignal: signal },
     );
   };
 }

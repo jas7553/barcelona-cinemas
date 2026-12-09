@@ -159,6 +159,14 @@ describe("readDaily", () => {
       expect(times(result.pages[0])).toEqual(["22:30", "23:00"]);
     });
 
+    it("reads the page again when it gained a showtime after other text in its element", async () => {
+      const { calls } = await reread(
+        html("", "<p>Sala 2<br>20:00</p>"),
+        html("", "<p>Sala 2<br>20:00</p>", "<p>Sala 2<br>22:00</p>"),
+      );
+      expect(calls).toBe(1);
+    });
+
     it("reads the page again when a showtime moved to another cinema", async () => {
       const { calls } = await reread(
         html("", at("Verdi", "22:30")),
