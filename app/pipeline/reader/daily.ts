@@ -20,8 +20,8 @@ export function readingKey(url: string): string {
   return createHash("sha256").update(url).digest("hex").slice(0, 32);
 }
 
-/** Matches the reader's count check: an element whose text starts with a time is a showtime. */
-const SHOWTIME = /^\s*\d{1,2}[:.h]\d{2}\b/i;
+/** As in the reader's count check: an element with a text that starts with a time is a showtime. */
+const SHOWTIME = /^\s*\d{1,2}[:.h]\d{2}\b/;
 
 /**
  * A short hash per showtime on the page: the element as the model sees it (its attributes carry the
@@ -35,8 +35,7 @@ function pageShowtimes(html: string): string[] {
   $("*").each((_, element) => {
     if (!("tagName" in element)) return;
     if (/^h[1-6]$/.test(element.tagName)) heading = $(element).text().trim();
-    const first = element.firstChild;
-    if (first === null || !("data" in first) || !SHOWTIME.test(first.data)) return;
+    if (!element.children.some((child) => "data" in child && SHOWTIME.test(child.data))) return;
     const block = $.html(element).replace(/href="L(\d+)"/g, (_, ref: string) => {
       return `href="${links[Number(ref)] ?? ""}"`;
     });
@@ -240,7 +239,9 @@ export async function readDaily(
       showtimes: showtimes[index] ?? [],
       outcome: outcome.kind,
       ...((outcome.kind === "read" || outcome.kind === "reused") && { reading: outcome.reading }),
-      ...(outcome.kind === "read" && { replies: replies[index] ?? [] }),
+      ...((outcome.kind === "read" || outcome.kind === "error") && {
+        replies: replies[index] ?? [],
+      }),
       ...(outcome.kind === "error" && { error: errorText(outcome.error) }),
     });
   });
