@@ -60,7 +60,7 @@ function systemPrompt(today: string): string {
   return [
     "You copy cinema showtimes off a cleaned HTML page from a Barcelona cinema listing site.",
     `Today is ${today} in Barcelona.`,
-    "The page is about one film, named in its main heading: record only that film's showtimes, ignoring other films it mentions.",
+    "The page is about one film: record only the showtimes of the page's film, ignoring other films it mentions.",
     "Record every showtime as its own entry, including a cinema's only showtime on a day. Never merge, summarise or skip.",
     "Keep going to the last date on the page, even where a day has a single showtime.",
     "Copy every value character for character as the page writes it: never translate, reformat, complete or correct.",
@@ -180,6 +180,8 @@ interface Page {
   linksByTime: ReadonlyMap<string, ReadonlySet<string>>;
   dates: ReadonlySet<string>;
   today: string;
+  showtimes: number;
+  linkedShowtimes: number;
 }
 
 function linksByTime(text: string, links: readonly string[]): Map<string, Set<string>> {
@@ -274,15 +276,7 @@ function check(input: unknown, page: Page, checks: PageChecks): Checked {
       });
     }
   }
-  // Elements whose text starts with a time are, on a listing page, nearly always its showtimes.
-  // Where showings need a link, only linked ones count: a sold-out showing shows its time unlinked.
-  const shown = (
-    page.text.match(
-      checks.requireLink
-        ? /<a href="l\d+"[^>]*>\s*\d{1,2}[:.h]\d{2}\b/g
-        : />\s*\d{1,2}[:.]\d{2}\b/g,
-    ) ?? []
-  ).length;
+  const shown = checks.requireLink ? page.linkedShowtimes : page.showtimes;
   if (entries < shown) {
     problems.push(
       `the page shows ${String(shown)} times but ${String(entries)} were recorded: ` +
@@ -318,7 +312,7 @@ export async function readPage(
   today: string,
   checks: PageChecks = {},
 ): Promise<PageReading> {
-  const { text, links } = cleanHtml(html);
+  const { text, links, showtimes, linkedShowtimes } = cleanHtml(html);
   const searchable = decode(text).replace(/\s+/g, " ").toLowerCase();
   const page: Page = {
     text: searchable,
@@ -326,6 +320,8 @@ export async function readPage(
     linksByTime: linksByTime(text, links),
     dates: pageDates(searchable, today),
     today,
+    showtimes,
+    linkedShowtimes,
   };
   const system = systemPrompt(today);
   const messages: Message[] = [{ role: "user", content: [{ text }] }];
