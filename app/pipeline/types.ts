@@ -122,8 +122,8 @@ export interface ProviderContext extends PipelineContext {
 export interface ArchivedPage {
   provider: string;
   url: string;
-  /** A digest of the page as the model read it. */
-  page: string;
+  /** The page's showtime fingerprint as the model read it. */
+  showtimes: string[];
   outcome: "read" | "reused" | "error" | "skipped";
   /** Read: with the problems left after any retry. Reused: the stored reading. */
   reading?: PageReading | StoredReading;

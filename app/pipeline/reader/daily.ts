@@ -237,7 +237,7 @@ export async function readDaily(
     archive?.page({
       provider,
       url,
-      page: digests[index] ?? "",
+      showtimes: showtimes[index] ?? [],
       outcome: outcome.kind,
       ...((outcome.kind === "read" || outcome.kind === "reused") && { reading: outcome.reading }),
       ...((outcome.kind === "read" || outcome.kind === "error") && {
