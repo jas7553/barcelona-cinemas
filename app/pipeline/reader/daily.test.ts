@@ -139,6 +139,17 @@ describe("readDaily", () => {
       expect(times(result.pages[0])).toEqual(["22:30"]);
     });
 
+    it("reuses the reading when the page lost its first showtime, renumbering the rest", async () => {
+      const chip = (time: string) =>
+        `<a href="https://t.test/${time}" data-showtime-label="Sat 28 Nov ${time}">${time}</a>`;
+      const { calls, result } = await reread(
+        html("", "<h3>Verdi</h3>", chip("22:15"), chip("22:45"), "<h3>Arenas</h3>", chip("23:00")),
+        html("", "<h3>Verdi</h3>", chip("22:45"), "<h3>Arenas</h3>", chip("23:00")),
+      );
+      expect(calls).toBe(0);
+      expect(times(result.pages[0])).toEqual(["22:15", "22:45", "23:00"]);
+    });
+
     it("reads the page again when it gained a showtime, even at the last refresh", async () => {
       const { calls, result } = await reread(
         html("", at("Verdi", "22:30")),

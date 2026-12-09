@@ -20,12 +20,10 @@ export function readingKey(url: string): string {
   return createHash("sha256").update(url).digest("hex").slice(0, 32);
 }
 
-/** Matches the reader's count check: an element whose text starts with a time is a showtime. */
-const SHOWTIME = /^\s*\d{1,2}[:.h]\d{2}\b/i;
-
 /**
  * A short hash per showtime on the page: the element as the model sees it (its attributes carry the
- * date) with its link and the nearest heading before it (the cinema). Other text changes nothing.
+ * date) with its link and the nearest heading before it (the cinema). Other text changes nothing,
+ * nor do the positional `T`/`C` ids, so a showtime dropping off leaves the others' hashes alone.
  */
 function pageShowtimes(html: string): string[] {
   const { text, links } = cleanHtml(html);
@@ -35,11 +33,10 @@ function pageShowtimes(html: string): string[] {
   $("*").each((_, element) => {
     if (!("tagName" in element)) return;
     if (/^h[1-6]$/.test(element.tagName)) heading = $(element).text().trim();
-    const first = element.firstChild;
-    if (first === null || !("data" in first) || !SHOWTIME.test(first.data)) return;
-    const block = $.html(element).replace(/href="L(\d+)"/g, (_, ref: string) => {
-      return `href="${links[Number(ref)] ?? ""}"`;
-    });
+    if (!/^T\d+$/.test(element.attribs["id"] ?? "")) return;
+    const block = $.html(element)
+      .replace(/ id="[TC]\d+"/g, "")
+      .replace(/href="L(\d+)"/g, (_, ref: string) => `href="${links[Number(ref)] ?? ""}"`);
     hashes.push(
       createHash("sha256")
         .update(block)
