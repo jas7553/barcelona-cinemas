@@ -14,7 +14,7 @@ import { cleanHtml } from "./clean.ts";
 import { pageDates, parseDateText } from "./dates.ts";
 import { structuredFilm } from "./structured.ts";
 
-const READER_MODEL = "global.amazon.nova-2-lite-v1:0";
+export const READER_MODEL = "global.amazon.nova-2-lite-v1:0";
 
 const TOOL = "record_showings";
 
@@ -68,6 +68,9 @@ function systemPrompt(today: string): string {
     `Answer only by calling ${TOOL}.`,
   ].join("\n");
 }
+
+/** What a reply depends on besides the request, for a cache to key on. */
+export const READER_SCHEMA = SCHEMA;
 
 /** One request to the model. */
 interface ReaderRequest {

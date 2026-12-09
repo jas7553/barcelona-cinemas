@@ -55,6 +55,7 @@ Other commands:
 - `npm test`: unit, property and guardrail tests.
 - `npm run evals`: the TMDb matching, event and version-label evals, with output.
 - `npm run evals:tmdb`: the TMDb eval from the command line.
+- `npm run evals:llm-parse -- parse`: scores the model page reader against the providers on the recordings (`full-*` in `app/pipeline/fixtures/recorded/`, untracked: copy them into a worktree, or pass `--recording` a directory, a run archive bundle or `s3://…`). Calls Bedrock, so it needs credentials that can; replies are cached in `.cache/llm-parse/`, and `--offline` uses only those. `pair --recording <earlier> --recording <later>` scores a later refresh's reading of the second; `measure` estimates input tokens. Options are in `app/pipeline/evals/llm-parse/cli.ts`.
 - `npm run e2e`: Playwright on every page and state: html-validate, axe, assertions, layout.
 - `npm run budgets`: gzip size budgets.
 - `npm run shots`: screenshots at five widths, written to `shots/`.
