@@ -150,7 +150,7 @@ async function storeArchive(
   }
   try {
     const { key, body, pages } = archive.bundle();
-    await upload(key, body);
+    await upload(key, body, AbortSignal.timeout(ARCHIVE_RESERVE_MS - 5_000));
     log.info("archive_written", { key, bytes: body.byteLength, pages });
   } catch (error) {
     log.warn("archive_failed", {
@@ -299,9 +299,9 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
     });
     throw error;
   } finally {
+    metrics.flush();
     if (archive && input.archive) {
       await storeArchive(archive, input.archive.upload, input.remainingMs, log);
     }
-    metrics.flush();
   }
 }

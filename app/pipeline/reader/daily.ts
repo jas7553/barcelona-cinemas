@@ -220,7 +220,9 @@ export async function readDaily(
       page: digests[index] ?? "",
       outcome: outcome.kind,
       ...((outcome.kind === "read" || outcome.kind === "reused") && { reading: outcome.reading }),
-      ...(outcome.kind === "read" && { replies: replies[index] ?? [] }),
+      ...((outcome.kind === "read" || outcome.kind === "error") && {
+        replies: replies[index] ?? [],
+      }),
       ...(outcome.kind === "error" && { error: errorText(outcome.error) }),
     });
   });
