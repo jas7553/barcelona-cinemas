@@ -91,9 +91,9 @@ describe("pagesOf", () => {
 describe("restructure", () => {
   it("renames data attributes, reorders their dates and swaps containers and headings", () => {
     const html = restructure(
-      '<div><h3>Verdi</h3><a data-showtime-label="Sun 29 Nov 12:00">12:00</a></div>',
+      '<div><h3>Verdi</h3><a data-showtime-label="Sun 29 Nov 12:00" data-sala-label="VP">12:00</a></div>',
     );
-    expect(html).toContain('<section><h5>Verdi</h5><a data-v19="29 Nov (Sun) 12:00">');
+    expect(html).toContain('<section><h5>Verdi</h5><a data-v1="29 Nov (Sun) 12:00" data-v2="VP">');
     expect(html).not.toContain("data-showtime-label");
   });
 });
@@ -183,6 +183,15 @@ describe("scoring", () => {
     expect(result.unresolved).toBe(2);
     const calls = pages.length + result.retried;
     expect(result.tokens).toEqual({ input: 100 * calls, output: 10 * calls });
+  });
+
+  it("with a limit, scores only the films on the pages read", async () => {
+    // Ghost Film's page, then Dune's: Hail Mary's showings are on a page left unread.
+    const pages = pagesOf(scored).reverse();
+    const result = await scoreParse(pages, scored, "english_cinema_bcn", fakeModel, registry, 2);
+    expect(result.pages).toBe(2);
+    expect(result.score.missed).toBe(0);
+    expect(result.score.matched).toBeGreaterThan(0);
   });
 
   it("reads Verdi with its sala lookups", async () => {

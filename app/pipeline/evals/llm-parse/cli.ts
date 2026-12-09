@@ -55,6 +55,7 @@ if (specs.length === 0) {
 if (command === "pair" && specs.length !== 2) {
   throw new Error("pair needs exactly two --recording: the earlier, then the later");
 }
+if (command === "pair" && values.limit !== undefined) throw new Error("pair takes no --limit");
 const sources = values.source === "all" ? SourceArg.options : [SourceArg.parse(values.source)];
 const recordings = await Promise.all(
   specs.map(async (spec) => {
@@ -130,11 +131,12 @@ if (command === "measure") {
                 registry,
               )
             : await scoreParse(
-                of(target.pages, source).slice(0, limit),
+                of(target.pages, source),
                 target.dir,
                 source,
                 converse,
                 registry,
+                limit,
               );
       } catch (error) {
         console.log(`${name} ${source}: skipped (${String(error)})`);

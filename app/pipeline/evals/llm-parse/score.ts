@@ -16,6 +16,7 @@ import {
   type Score,
   type Showing,
 } from "../../reader/compare.ts";
+import { cleanHtml } from "../../reader/clean.ts";
 import { readDaily } from "../../reader/daily.ts";
 import { readPage, type Converse, type PageChecks, type PageShowing } from "../../reader/reader.ts";
 import { replayFetcher } from "../../recordings.ts";
@@ -144,15 +145,22 @@ export interface SourceResult {
   seconds: number;
 }
 
-/** Reads every page from scratch. */
+/** Reads every page from scratch, or the first `limit`, scored only on the films they name. */
 export async function scoreParse(
-  pages: readonly Page[],
+  allPages: readonly Page[],
   dir: string,
   source: Source,
   converse: Converse,
   registry: CinemaRegistry,
+  limit = Infinity,
 ): Promise<SourceResult> {
+  const pages = allPages.slice(0, limit);
   const expected = await providerFilms(source, dir, registry);
+  let scored = expected;
+  if (pages.length < allPages.length) {
+    const texts = pages.map((page) => foldTitle(cleanHtml(page.html).text));
+    scored = expected.filter((film) => texts.some((text) => text.includes(foldTitle(film.title))));
+  }
   const rules = rulesFor(source, registry, expected);
   const today = cinemaDay(readReplayCase(dir).now);
   const started = Date.now();
@@ -161,9 +169,7 @@ export async function scoreParse(
   );
   const seconds = (Date.now() - started) / 1000;
   const lines: string[] = [];
-  const score = compare(fromProvider(expected), filmsOf(readings, rules), (line) =>
-    lines.push(line),
-  );
+  const score = compare(fromProvider(scored), filmsOf(readings, rules), (line) => lines.push(line));
   return {
     pages: pages.length,
     read: pages.length,

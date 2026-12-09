@@ -7,13 +7,14 @@ import { load } from "cheerio";
  */
 export function restructure(html: string): string {
   const $ = load(html);
+  let renamed = 0;
   $("*").each((_, element) => {
     if (!("attribs" in element)) return;
     for (const [name, value] of Object.entries(element.attribs)) {
       if (!/^(data-|x-)/.test(name)) continue;
       $(element).removeAttr(name);
       $(element).attr(
-        `data-v${String(name.length)}`,
+        `data-v${String((renamed += 1))}`,
         value.replace(/^(\w{3}) (\d{1,2}) (\w{3})/, "$2 $3 ($1)"),
       );
     }
