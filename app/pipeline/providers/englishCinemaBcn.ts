@@ -89,7 +89,7 @@ async function shadowRead(
   pages: readonly { url: string; html: string }[],
   parsed: readonly ScrapedFilm[],
   converse: Converse,
-  { now, log, registry, previousReadings = {}, windDown }: ProviderContext,
+  { now, log, registry, previousReadings = {}, windDown, archive }: ProviderContext,
 ) {
   const aliasLookup = buildCinemaAliasLookup(registry, ENGLISH_CINEMA_BCN);
   const readings = await readDaily(pages, {
@@ -102,6 +102,7 @@ async function shadowRead(
     log,
     provider: ENGLISH_CINEMA_BCN,
     windDown,
+    archive,
   });
   const films = readings.pages.flatMap((reading) => {
     if (reading === undefined) return [];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { recordingLogger } from "../providers/testFetcher.ts";
-import type { StoredReading } from "../types.ts";
+import type { ArchivedPage, StoredReading } from "../types.ts";
 import { readDaily, readingKey } from "./daily.ts";
 import type { Converse } from "./reader.ts";
 
@@ -229,6 +229,25 @@ describe("readDaily", () => {
     expect(calls()).toBe(0);
     expect(times(result.pages[0])).toEqual(["21:00"]);
     expect(result.summary).toMatchObject({ skipped: 1, read: 0 });
+  });
+
+  it("archives each page with what came of it, every reply of a retried reading included", async () => {
+    const { converse } = model((html) =>
+      html.includes("bad") ? new Error("throttled") : ["20:00"],
+    );
+    const reused = { ...stored(TODAY, "21:00"), period: 0 };
+    const archived: ArchivedPage[] = [];
+    await readDaily([page("short", ["20:00", "22:00"]), page("same", []), page("bad", [])], {
+      ...options(converse, { [readingKey("same")]: reused }).options,
+      archive: { page: (entry) => archived.push(entry) },
+    });
+    expect(archived).toMatchObject([
+      { provider: "p", url: "short", outcome: "read", reading: { problems: [expect.any(String)] } },
+      { url: "same", outcome: "reused", reading: reused },
+      { url: "bad", outcome: "error", error: "Error: throttled" },
+    ]);
+    expect(archived[0]?.replies).toHaveLength(2);
+    expect(archived[0]?.page).toMatch(/^[0-9a-f]{32}$/);
   });
 
   it("leaves behind a read still running when the collection winds down", async () => {

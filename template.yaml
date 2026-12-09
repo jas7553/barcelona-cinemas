@@ -45,6 +45,31 @@ Resources:
               NewerNoncurrentVersions: 3
               NoncurrentDays: 7    # 7 days to notice and recover from a bad write
 
+  # ── S3: archive bucket ────────────────────────────────────────────────────
+
+  # Each refresh's pages and the model's readings of them (runs/), a private
+  # corpus for scoring the reader. No name: the generated one starts with the
+  # stack's, as the deploy role's boundary requires. Kept if the stack goes.
+  ArchiveBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireAfterAYear
+            Status: Enabled
+            ExpirationInDays: 365
+
   # ── S3: frontend bucket ───────────────────────────────────────────────────
 
   FrontendBucket:
@@ -131,6 +156,7 @@ Resources:
         Variables:
           NODE_OPTIONS: --enable-source-maps
           CACHE_BUCKET: !Ref CacheBucket
+          ARCHIVE_BUCKET: !Ref ArchiveBucket
           TMDB_SSM_PARAMETER: /barcelona-movie-db/tmdb-api-key
           LISTINGS_FEED_SSM_PARAMETER: /barcelona-movie-db/listings-feed-url
           SECONDARY_LISTINGS_SSM_PARAMETER: /barcelona-movie-db/secondary-listings-url
@@ -152,6 +178,11 @@ Resources:
               Resource:
                 - !Sub "${CacheBucket.Arn}/v2/listings.json"
                 - !Sub "${CacheBucket.Arn}/v2/state.json"
+            - Sid: WriteArchive
+              Effect: Allow
+              Action:
+                - s3:PutObject
+              Resource: !Sub "${ArchiveBucket.Arn}/runs/*"
             # Without it a missing key answers 403 instead of 404, and a cold
             # start can't be told from a permissions fault.
             - Sid: ListCache
@@ -790,3 +821,7 @@ Outputs:
   CacheBucketName:
     Description: S3 bucket for the listings documents
     Value: !Ref CacheBucket
+
+  ArchiveBucketName:
+    Description: S3 bucket for each refresh's pages and readings
+    Value: !Ref ArchiveBucket

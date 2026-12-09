@@ -5,6 +5,7 @@
 import { BedrockRuntimeClient } from "@aws-sdk/client-bedrock-runtime";
 import { S3Client } from "@aws-sdk/client-s3";
 import { GetParametersCommand, SSMClient } from "@aws-sdk/client-ssm";
+import { runArchive, s3Archive } from "./archive.ts";
 import { liveDiagnose } from "./diagnostics.ts";
 import { liveFetcher } from "./http.ts";
 import { consoleLogger } from "./log.ts";
@@ -77,12 +78,14 @@ export async function handler(event: unknown, context: LambdaContext) {
   const bucket = process.env["CACHE_BUCKET"];
   if (!bucket) throw new Error("CACHE_BUCKET is unset");
   const fetcher = liveFetcher();
+  const now = new Date();
+  const archiveBucket = process.env["ARCHIVE_BUCKET"];
   return runRefresh({
     store: s3Store(s3, bucket),
     log,
     metrics: emfMetrics({ Trigger: trigger }),
     fetcher,
-    now: new Date(),
+    now,
     registry: loadRegistry(),
     config: async () => {
       const { config, missing } = sourceConfigFromEnv(
@@ -97,5 +100,12 @@ export async function handler(event: unknown, context: LambdaContext) {
     providers: (config) => liveSources.providers.map((build) => build(config)),
     remainingMs: () => context.getRemainingTimeInMillis(),
     diagnose: liveDiagnose(fetcher),
+    ...(archiveBucket && {
+      archive: {
+        start: (config) =>
+          runArchive(fetcher, config, { runId: context.awsRequestId, trigger, now }),
+        upload: s3Archive(s3, archiveBucket),
+      },
+    }),
   });
 }

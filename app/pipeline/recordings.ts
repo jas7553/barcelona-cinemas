@@ -244,15 +244,30 @@ function strings(value: unknown): string[] {
   return [];
 }
 
+/** `value` with `storedBody` applied to every string in it, keys aside. */
+function storedStrings(secrets: readonly Secret[], value: unknown): unknown {
+  if (typeof value === "string") return storedBody(secrets, value);
+  if (Array.isArray(value)) return value.map((item) => storedStrings(secrets, item));
+  if (typeof value === "object" && value !== null) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, storedStrings(secrets, item)]),
+    );
+  }
+  return value;
+}
+
 export interface Recorder {
   /** Passes every request to the wrapped fetcher and keeps each response. */
   fetcher: Fetcher;
   /** `url` as the recording stores it: what replaying it should ask for. */
   stored(url: string): string;
   /**
-   * Writes what was kept so far to `dir`, in the order the responses arrived, beside `documents`
-   * (JSON, by file name). Writes nothing, and throws, if any of it still holds a secret.
+   * What was kept so far, by file name, in the order the responses arrived, beside `documents`
+   * (JSON, by file name) with each secret URL in their strings moved to its stand-in. Throws if any
+   * of it still holds a secret.
    */
+  files(documents?: Readonly<Record<string, unknown>>): Map<string, string>;
+  /** Writes `files(documents)` to `dir`, or nothing if that throws. */
   save(dir: string, documents?: Readonly<Record<string, unknown>>): void;
 }
 
@@ -264,49 +279,52 @@ export function recordingFetcher(inner: Fetcher, standIns: readonly StandIn[] = 
   const secrets = standIns.map(secretOf);
   const stored = (url: string): string => storedUrl(secrets, url);
   const kept: { url: string; response: FetchResponse }[] = [];
+  const files = (documents: Readonly<Record<string, unknown>> = {}): Map<string, string> => {
+    const out = new Map<string, string>();
+    const manifest = kept.map(({ url: request, response }, i): ManifestEntry => {
+      const url = stored(request);
+      const finalUrl = stored(response.url);
+      const file = `${String(i + 1).padStart(4, "0")}-${new URL(url).hostname}${extension(response.contentType)}`;
+      out.set(file, storedBody(secrets, response.text));
+      return {
+        method: "GET",
+        url,
+        status: response.status,
+        contentType: response.contentType,
+        file,
+        ...(finalUrl !== url && { finalUrl }),
+      };
+    });
+    const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
+    out.set("manifest.json", json(manifest));
+    const checked: [string, string[]][] = [...out].map(([name, text]) => [name, [name, text]]);
+    for (const [name, value] of Object.entries(documents)) {
+      const document = storedStrings(secrets, value);
+      checked.push([name, [name, ...strings(document)]]);
+      out.set(name, json(document));
+    }
+    for (const [name, texts] of checked) {
+      const found = leak(secrets, texts.join("\n"));
+      if (found !== undefined) {
+        throw new Error(`recording not written: ${name} holds ${found}`);
+      }
+    }
+    return out;
+  };
   return {
     stored,
+    files,
+    save(dir, documents) {
+      const written = files(documents);
+      mkdirSync(dir, { recursive: true });
+      for (const [name, text] of written) writeFileSync(join(dir, name), text);
+    },
     fetcher: {
       async get(url, options) {
         const response = await inner.get(url, options);
         kept.push({ url, response });
         return response;
       },
-    },
-    save(dir, documents = {}) {
-      const files = new Map<string, string>();
-      const manifest = kept.map(({ url: request, response }, i): ManifestEntry => {
-        const url = stored(request);
-        const finalUrl = stored(response.url);
-        const file = `${String(i + 1).padStart(4, "0")}-${new URL(url).hostname}${extension(response.contentType)}`;
-        files.set(file, storedBody(secrets, response.text));
-        return {
-          method: "GET",
-          url,
-          status: response.status,
-          contentType: response.contentType,
-          file,
-          ...(finalUrl !== url && { finalUrl }),
-        };
-      });
-      const checked: [string, string[]][] = [...files].map(([name, text]) => [name, [name, text]]);
-      checked.push(["manifest.json", strings(manifest)]);
-      for (const [name, value] of Object.entries(documents)) {
-        checked.push([name, [name, ...strings(value)]]);
-      }
-      for (const [name, texts] of checked) {
-        const found = leak(secrets, texts.join("\n"));
-        if (found !== undefined) {
-          throw new Error(`recording not written: ${name} holds ${found}`);
-        }
-      }
-      mkdirSync(dir, { recursive: true });
-      for (const [name, text] of files) writeFileSync(join(dir, name), text);
-      const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
-      writeFileSync(join(dir, "manifest.json"), json(manifest));
-      for (const [name, value] of Object.entries(documents)) {
-        writeFileSync(join(dir, name), json(value));
-      }
     },
   };
 }

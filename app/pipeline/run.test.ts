@@ -1,7 +1,11 @@
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { Listings } from "../shared/listings.ts";
 import { CollectionError, type ProviderReport, type Timer } from "./collect.ts";
 import type { Diagnose } from "./diagnostics.ts";
+import { runArchive, unpackBundle, type UploadArchive } from "./archive.ts";
 import { buildDocument } from "./document.ts";
 import { reportPartialFailure } from "./errors.ts";
 import type { Fetcher } from "./http.ts";
@@ -11,10 +15,12 @@ import { recordingLogger } from "./providers/testFetcher.ts";
 import { collectAndEnrich, type Refreshed } from "./refresh.ts";
 import { parseRegistry } from "./registry.ts";
 import {
+  ARCHIVE_RESERVE_MS,
   COLLECTION_RESERVE_MS,
   DocumentInvalidError,
   LOOKUP_RESERVE_MS,
   runRefresh,
+  type RunInput,
 } from "./run.ts";
 import { readState } from "./state.ts";
 import { DOCUMENT_KEY, STATE_KEY, type Store } from "./store.ts";
@@ -111,6 +117,7 @@ interface Options {
   fetcher?: Fetcher;
   /** A write to a key in it fails, once. */
   failWrites?: Set<string>;
+  archive?: RunInput["archive"];
 }
 
 function harness(options: Options = {}) {
@@ -163,6 +170,7 @@ function harness(options: Options = {}) {
       collect,
       build,
       timer: instant,
+      ...(options.archive && { archive: options.archive }),
     });
   return {
     files,
@@ -437,5 +445,94 @@ describe("runRefresh", () => {
     });
     expect(h.metrics()[0]).toMatchObject({ ProviderPartialFailure: 2, UnmatchedFilms: 1 });
     expect(h.writes).toEqual([STATE_KEY, DOCUMENT_KEY]);
+  });
+
+  describe("archive", () => {
+    const PAGE = "https://cinema.example.test/film/alien";
+    const verdi: Provider = {
+      name: "verdi",
+      fetch: async (ctx) => {
+        const page = await ctx.fetcher.get(PAGE, { timeoutMs: 1 });
+        ctx.archive?.page({ provider: "verdi", url: page.url, page: "d1", outcome: "skipped" });
+        const film = { title: "Alien", showings: alien().showings };
+        return { films: [film], cinemas: sourceCinemas(["Verdi"], [{ film, kinds: [] }], ctx.now) };
+      },
+    };
+    const fetcher: Fetcher = {
+      get: (url) =>
+        Promise.resolve(
+          url.startsWith(PAGE)
+            ? { url, status: 200, contentType: "text/html", text: "<h1>Alien</h1>" }
+            : { url, status: 200, contentType: "application/json", text: '{"results":[]}' },
+        ),
+    };
+    const archived = (options: Partial<Options> = {}) => {
+      const upload = vi.fn<UploadArchive>(() => Promise.resolve());
+      const h = harness({
+        collect: collectAndEnrich,
+        providers: [verdi],
+        fetcher,
+        archive: {
+          start: (config) =>
+            runArchive(fetcher, config, { runId: "run-1", trigger: "schedule", now: NOW }),
+          upload,
+        },
+        ...options,
+      });
+      const unpacked = (): string => {
+        const [key, body] = upload.mock.calls[0] ?? [];
+        expect(key).toBe("runs/2026-11-24/0600-run-1.json.gz");
+        const dir = mkdtempSync(join(tmpdir(), "archive-"));
+        unpackBundle(body ?? new Uint8Array(), dir);
+        return dir;
+      };
+      return { h, upload, unpacked };
+    };
+
+    it("uploads the providers' requests, not TMDb's, with each page and provider's films", async () => {
+      const { h, unpacked } = archived();
+      await h.run();
+      const dir = unpacked();
+      const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8")) as {
+        url: string;
+      }[];
+      expect(manifest.map(({ url }) => url)).toEqual([PAGE]);
+      const run = JSON.parse(readFileSync(join(dir, "run.json"), "utf8")) as Record<
+        string,
+        unknown
+      >;
+      expect(run).toMatchObject({
+        run_id: "run-1",
+        trigger: "schedule",
+        pages: [{ provider: "verdi", url: PAGE, outcome: "skipped" }],
+        films: { verdi: [{ title: "Alien" }] },
+      });
+      expect(h.event("archive_written")).toMatchObject({ pages: 1 });
+    });
+
+    it("uploads a failed run's archive too", async () => {
+      const { h, upload } = archived({
+        build: () => {
+          throw new Error("broken");
+        },
+      });
+      await expect(h.run()).rejects.toThrow(DocumentInvalidError);
+      expect(upload).toHaveBeenCalledOnce();
+    });
+
+    it("logs a failed upload without failing the run", async () => {
+      const { h, upload } = archived();
+      upload.mockRejectedValueOnce(new Error("AccessDenied"));
+      await expect(h.run()).resolves.toMatchObject({ film_count: 1 });
+      expect(h.event("archive_failed")).toMatchObject({ error: "AccessDenied" });
+    });
+
+    it("is skipped with too little time left", async () => {
+      const { h, upload } = archived();
+      h.setRemainingMs(ARCHIVE_RESERVE_MS - 1);
+      await h.run();
+      expect(upload).not.toHaveBeenCalled();
+      expect(h.event("archive_skipped")).toBeDefined();
+    });
   });
 });

@@ -26,7 +26,8 @@ import {
   type PreviousEnrichment,
 } from "./tmdb.ts";
 import type { CinemaStatus } from "./document.ts";
-import type { PipelineContext, Provider } from "./types.ts";
+import type { Fetcher } from "./http.ts";
+import type { ArchiveSink, PipelineContext, Provider } from "./types.ts";
 import { resolveVersions } from "./versions.ts";
 
 export interface RefreshInput {
@@ -41,6 +42,9 @@ export interface RefreshInput {
   timer?: Timer;
   /** See `CollectOptions.deadlineMs`. */
   collectionDeadlineMs: number;
+  /** The providers' fetcher, when not `ctx.fetcher`, which TMDb lookups use regardless. */
+  providerFetcher?: Fetcher;
+  archive?: ArchiveSink;
 }
 
 /**
@@ -81,13 +85,20 @@ export async function collectAndEnrich(
     retry,
     timer = realTimer,
     collectionDeadlineMs,
+    providerFetcher,
+    archive,
   }: RefreshInput,
 ): Promise<Refreshed> {
   const started = timer.now();
   const previousFilms = Object.values(previousSnapshots).flatMap(({ films }) => films);
   const collection = await collect(
     providers,
-    { ...ctx, previousFilms },
+    {
+      ...ctx,
+      ...(providerFetcher && { fetcher: providerFetcher }),
+      ...(archive && { archive }),
+      previousFilms,
+    },
     {
       previousSnapshots,
       timer,
