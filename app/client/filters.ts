@@ -9,6 +9,8 @@ const FORM = "form[data-filters]";
 const STATUS = "[data-home-status]";
 /** The sections, carrying the canonical address of what they show in `data-href`. */
 const RESULTS = "[data-home-results]";
+/** The hidden `<symbol>`s a page's icons `<use>`: only those its own render drew (render/icons.tsx). */
+const SPRITE = ".icon-sprite";
 
 /** The address the form submits to, without the choices left at their defaults (""). */
 function addressOf(form: HTMLFormElement): string {
@@ -54,6 +56,10 @@ async function swapTo(
   const nextResults = next.querySelector<HTMLElement>(RESULTS);
   if (!status || !results || !nextStatus || !nextResults) {
     throw new Error(`${address} has no results to swap in`);
+  }
+  const sprite = root.querySelector(SPRITE);
+  for (const symbol of next.querySelectorAll(`${SPRITE} symbol`)) {
+    if (!root.getElementById(symbol.id)) sprite?.append(symbol);
   }
   // Children only, so the live region stays and announces the new lead line.
   status.replaceChildren(...nextStatus.childNodes);

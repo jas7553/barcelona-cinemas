@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fold, matches } from "./search.ts";
+import { fold, matches, searchText } from "./search.ts";
 
 describe("fold", () => {
   it.each([
@@ -33,10 +33,28 @@ describe("matches", () => {
     expect(matches(text, fold(query))).toBe(expected);
   });
 
-  it("splits words at punctuation on both sides, so a hyphen must be typed as a break", () => {
-    const title = fold("Spider-Man: Across the Spider-Verse");
+  it("splits words at punctuation, and in a card's text also joins them across ' · and -", () => {
+    const title = searchText("Spider-Man: Across the Spider-Verse");
     expect(matches(title, fold("spider-man"))).toBe(true);
     expect(matches(title, fold("spider man"))).toBe(true);
-    expect(matches(title, fold("spiderman"))).toBe(false);
+    expect(matches(title, fold("spiderman"))).toBe(true);
+    expect(matches(title, fold("man"))).toBe(true);
+  });
+
+  it.each([
+    ["Ocean's Eleven", "oceans"],
+    ["Ocean's Eleven", "ocean's"],
+    ["WALL·E", "walle"],
+    ["La col·lecció", "colleccio"],
+    ["La col·lecció", "col leccio"],
+  ])("%s finds %j", (text, query) => {
+    expect(matches(searchText(text), fold(query))).toBe(true);
+  });
+});
+
+describe("searchText", () => {
+  it("lists each word once", () => {
+    expect(searchText("Ocean's Eleven")).toBe("ocean s eleven oceans");
+    expect(searchText("Jean-Pierre Jean")).toBe("jean pierre jeanpierre");
   });
 });

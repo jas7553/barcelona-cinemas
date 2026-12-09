@@ -126,6 +126,25 @@ function posterOpacity(page: Page, id: string): Promise<number> {
     }, FILM_CARD);
 }
 
+/** Whether every icon in the results has its symbol in the page, and a shown card's draws. */
+async function resultIconsDraw(page: Page): Promise<void> {
+  const shown = "[data-home-results] [data-film-card]:not([hidden])";
+  await expect(page.locator(shown).first()).toBeVisible();
+  const icons = await page.evaluate((shown) => {
+    const uses = [...document.querySelectorAll<SVGUseElement>("[data-home-results] use")];
+    return {
+      count: uses.length,
+      missing: uses
+        .map((use) => use.getAttribute("href") ?? "")
+        .filter((href) => !document.getElementById(href.slice(1))),
+      width: document.querySelector<SVGUseElement>(`${shown} use`)?.getBBox().width ?? 0,
+    };
+  }, shown);
+  expect(icons.count).toBeGreaterThan(0);
+  expect(icons.missing).toEqual([]);
+  expect(icons.width).toBeGreaterThan(0);
+}
+
 async function markSeen(page: Page, ids: readonly string[]): Promise<void> {
   await page.addInitScript(
     ([key, list]) => {
@@ -359,6 +378,16 @@ test.describe("a picker change", () => {
     await page.keyboard.press(tab);
     await expect(picker(page, "date")).toBeFocused();
   });
+  test(
+    "from a page with no cards, brings the icons the new cards use",
+    WEBKIT,
+    async ({ page }) => {
+      await page.goto(`/?date=${addDays(TODAY, NO_ENGLISH_DAY)}`);
+      await picker(page, "lang").selectOption("all");
+      await expect(page).toHaveURL(/\/\?lang=all&date=/);
+      await resultIconsDraw(page);
+    },
+  );
 });
 
 test.describe("the layout toggle", () => {
@@ -615,6 +644,20 @@ test.describe("seen", () => {
     if (browserName === "chromium") expect(await shifts()).toBeLessThan(0.02);
   });
 
+  test("hiding films I've seen hides them in the List layout too", async ({ page }) => {
+    await page.addInitScript((key) => {
+      localStorage.setItem(key, "list");
+    }, LAYOUT_KEY);
+    await markSeen(page, [STARFALL]);
+    await page.goto("/?seen=hide");
+    // Before the observer sets hidden, only the pre-paint sheet hides the card.
+    const display = await card(page, STARFALL).evaluate((c: HTMLElement) => {
+      c.hidden = false;
+      return getComputedStyle(c).display;
+    });
+    expect(display).toBe("none");
+  });
+
   test("hiding them all says so, with a way to show seen films", async ({ page }) => {
     await markSeen(page, FIXTURE_FILM_IDS);
     const frames = await recordFrames(page, STARFALL);
@@ -721,6 +764,18 @@ test.describe("search", () => {
     await expect(field(page)).toBeFocused();
     await expect.poll(() => visibleCards(page)).toEqual([STARFALL]);
   });
+
+  test(
+    "offering every film from a page with no cards brings their icons",
+    WEBKIT,
+    async ({ page }) => {
+      await page.goto(`/?date=${addDays(TODAY, NO_ENGLISH_DAY)}`);
+      await field(page).fill("starfall");
+      await control(page, SEARCH_EVERY_FILM).click();
+      await expect(page).toHaveURL(/\/\?lang=all$/);
+      await resultIconsDraw(page);
+    },
+  );
 
   test("survives leaving for a film and coming Back, but not a reload", async ({ page }) => {
     await page.addInitScript(() => {

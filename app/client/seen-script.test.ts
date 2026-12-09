@@ -85,6 +85,10 @@ describe("the pre-paint script", () => {
     expect(showSeen()?.hidden).toBe(true);
   });
 
+  it("hides seen cards over any layout's display", () => {
+    expect(SEEN_SCRIPT).toContain("[data-hide-seen] :is('+m+'){display:none!important}");
+  });
+
   it("shows a control that needs JavaScript as it is added", async () => {
     document.body.innerHTML = "";
     document.body.insertAdjacentHTML("beforeend", "<div data-scripted hidden></div>");
