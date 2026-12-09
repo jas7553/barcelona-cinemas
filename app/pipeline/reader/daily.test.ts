@@ -97,30 +97,78 @@ describe("readDaily", () => {
     expect(result.summary).toMatchObject({ read: 0, reused: 1 });
   });
 
-  it("reads a changed page again at the first refresh of a later period, not within the period", async () => {
-    const at = (iso: string, converse: Converse) => ({
-      ...options(converse).options,
-      now: new Date(iso),
+  describe("a page changed since today's reading", () => {
+    /** Read at 10:00 Madrid, then the changed page at 22:00. */
+    async function reread(before: string, after: string) {
+      const first = await readDaily(
+        [{ url: "u", html: before }],
+        options(model().converse).options,
+      );
+      const late = model();
+      const result = await readDaily([{ url: "u", html: after }], {
+        ...options(late.converse, first.stored).options,
+        now: new Date("2026-11-28T21:00:00Z"),
+      });
+      return { calls: late.calls(), result, first };
+    }
+    const html = (other: string, ...showtimes: string[]) =>
+      `<html><body><h1>Alien</h1><p>${other}</p><div>dissabte 28 de novembre</div>${showtimes.join("")}</body></html>`;
+    const at = (cinema: string, time: string) =>
+      `<h3>${cinema}</h3><a href="https://t.test/${time}" data-showtime-label="Sat 28 Nov ${time}">${time}</a>`;
+
+    it("reuses the reading when only other text changed", async () => {
+      const { calls, result, first } = await reread(
+        html("Thu 18:30 · Mooby Balmes, 120 screenings", at("Verdi", "22:30")),
+        html("Fri 17:00 · Mooby Balmes, 128 screenings", at("Verdi", "22:30")),
+      );
+      expect(calls).toBe(0);
+      expect(result.stored).toEqual(first.stored);
+      expect(result.summary).toMatchObject({ read: 0, reused: 1 });
     });
-    // 07:00, 11:00 and 12:00 in Madrid.
-    const morning = await readDaily(
-      [page("u", ["20:00"])],
-      at("2026-11-28T06:00:00Z", model().converse),
-    );
-    const late = model();
-    const sameMorning = await readDaily([page("u", ["20:30"])], {
-      ...at("2026-11-28T10:00:00Z", late.converse),
-      previous: morning.stored,
+
+    it("reuses the reading when the page only lost showtimes", async () => {
+      const { calls, result } = await reread(
+        html("", at("Verdi", "20:00"), at("Verdi", "22:30")),
+        html("", at("Verdi", "22:30")),
+      );
+      expect(calls).toBe(0);
+      expect(times(result.pages[0])).toEqual(["22:30"]);
     });
-    expect(late.calls()).toBe(0);
-    expect(times(sameMorning.pages[0])).toEqual(["20:00"]);
-    const noon = model();
-    const result = await readDaily([page("u", ["20:30"])], {
-      ...at("2026-11-28T11:00:00Z", noon.converse),
-      previous: sameMorning.stored,
+
+    it("reads the page again when it gained a showtime, even at the last refresh", async () => {
+      const { calls, result } = await reread(
+        html("", at("Verdi", "22:30")),
+        html("", at("Verdi", "22:30"), at("Verdi", "23:00")),
+      );
+      expect(calls).toBe(1);
+      expect(times(result.pages[0])).toEqual(["22:30", "23:00"]);
     });
-    expect(noon.calls()).toBe(1);
-    expect(times(result.pages[0])).toEqual(["20:30"]);
+
+    it("reads the page again when it gained a showtime after other text in its element", async () => {
+      const { calls } = await reread(
+        html("", "<p>Sala 2<br>20:00</p>"),
+        html("", "<p>Sala 2<br>20:00</p>", "<p>Sala 2<br>22:00</p>"),
+      );
+      expect(calls).toBe(1);
+    });
+
+    it("reads the page again when a showtime moved to another cinema", async () => {
+      const { calls } = await reread(
+        html("", at("Verdi", "22:30")),
+        html("", at("Arenas", "22:30")),
+      );
+      expect(calls).toBe(1);
+    });
+  });
+
+  it("reads a page again once when today's reading has no showtimes to compare", async () => {
+    const { converse, calls } = model();
+    const previous = { [readingKey("u")]: stored(TODAY, "20:00") };
+    const result = await readDaily([page("u", ["20:00"])], options(converse, previous).options);
+    expect(calls()).toBe(1);
+    const again = model();
+    await readDaily([page("u", ["20:00"])], options(again.converse, result.stored).options);
+    expect(again.calls()).toBe(0);
   });
 
   it("reads a page again on a new cinema day, even unchanged", async () => {
@@ -195,7 +243,7 @@ describe("readDaily", () => {
     const { converse } = model((html) =>
       html.includes("bad") ? new Error("throttled") : ["20:00"],
     );
-    const reused = { ...stored(TODAY, "21:00"), period: 0 };
+    const reused = { ...stored(TODAY, "21:00"), showtimes: [] };
     const archived: ArchivedPage[] = [];
     await readDaily([page("short", ["20:00", "22:00"]), page("same", []), page("bad", [])], {
       ...options(converse, { [readingKey("same")]: reused }).options,
@@ -207,7 +255,7 @@ describe("readDaily", () => {
       { url: "bad", outcome: "error", error: "Error: throttled" },
     ]);
     expect(archived[0]?.replies).toHaveLength(2);
-    expect(archived[0]?.page).toMatch(/^[0-9a-f]{32}$/);
+    expect(archived[0]?.showtimes.length).toBeGreaterThan(0);
   });
 
   it("leaves behind a read still running when the collection winds down", async () => {
