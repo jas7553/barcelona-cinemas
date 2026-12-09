@@ -34,7 +34,11 @@ function pageShowtimes(html: string): string[] {
     if (!("tagName" in element)) return;
     if (/^h[1-6]$/.test(element.tagName)) heading = $(element).text().trim();
     if (!/^T\d+$/.test(element.attribs["id"] ?? "")) return;
-    const block = $.html(element)
+    // A showtime sharing its element is wrapped in a bare span; the element's attributes carry its date.
+    const wrapped = element.tagName === "span" && Object.keys(element.attribs).length === 1;
+    const parent = wrapped && element.parent && "attribs" in element.parent ? element.parent : null;
+    const shared = parent ? JSON.stringify({ ...parent.attribs, id: undefined }) : "";
+    const block = (shared + $.html(element))
       .replace(/ id="[TC]\d+"/g, "")
       .replace(/href="L(\d+)"/g, (_, ref: string) => `href="${links[Number(ref)] ?? ""}"`);
     hashes.push(

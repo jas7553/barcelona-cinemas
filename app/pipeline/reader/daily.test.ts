@@ -166,6 +166,12 @@ describe("readDaily", () => {
       );
       expect(calls).toBe(1);
     });
+
+    it("reads the page again when an element holding several showtimes changed its date", async () => {
+      const day = (date: string) => `<h3>Verdi</h3><div data-day="${date}">22:00<br>23:00</div>`;
+      const { calls } = await reread(html("", day("20261128")), html("", day("20261129")));
+      expect(calls).toBe(1);
+    });
   });
 
   it("reads a page again once when today's reading has no showtimes to compare", async () => {

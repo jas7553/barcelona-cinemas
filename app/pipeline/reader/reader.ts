@@ -176,9 +176,12 @@ interface Page {
   today: string;
 }
 
+const MAX_RANGE = 1000;
+
 /** `"T3-T5,T9"` as `[3, 4, 5, 9]`, keeping as text a part that isn't a reference or a range. */
 export function parseRefs(refs: string): (number | string)[] {
   return refs
+    .replace(/\s*[-–]\s*/g, "-")
     .split(/[\s,]+/)
     .filter((part) => part !== "")
     .flatMap((part): (number | string)[] => {
@@ -186,7 +189,7 @@ export function parseRefs(refs: string): (number | string)[] {
       if (!range) return [part];
       const first = Number(range[1]);
       const last = range[2] === undefined ? first : Number(range[2]);
-      if (last < first) return [part];
+      if (last < first || last - first > MAX_RANGE) return [part];
       return Array.from({ length: last - first + 1 }, (_, offset) => first + offset);
     });
 }
@@ -277,7 +280,7 @@ function check(input: unknown, page: Page, checks: PageChecks): Checked {
     const more =
       missing.length > MAX_MISSING ? ` and ${String(missing.length - MAX_MISSING)} more` : "";
     problems.push(
-      `${missing.slice(0, MAX_MISSING).join(", ")}${more} aren't recorded: ` +
+      `not recorded: ${missing.slice(0, MAX_MISSING).join(", ")}${more}; ` +
         "check every cinema on every date through the end of the page",
     );
   }

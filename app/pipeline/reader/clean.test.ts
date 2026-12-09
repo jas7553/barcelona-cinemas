@@ -126,4 +126,9 @@ describe("cleanHtml", () => {
       '<h3 id="C1"><a>Cinemes Verdi</a></h3><div><a data-showtime-label="Sat 28 Nov 18:00" id="T0">',
     );
   });
+
+  it("reads the time from its own text when other text comes first in its element", () => {
+    const { showtimes } = cleanHtml("<div>Sala 3<br>20:00</div>");
+    expect(showtimes.map(({ time, label }) => [time, label])).toEqual([["20:00", ""]]);
+  });
 });

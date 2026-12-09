@@ -35,7 +35,19 @@ const reply = (times: string, cinema = "") => ({ title: "Obsessió", groups: [{ 
 
 describe("parseRefs", () => {
   it("expands ranges and keeps what isn't a reference", () => {
-    expect(parseRefs("T3-T5, T9,T10-11 X2 T4-T2")).toEqual([3, 4, 5, 9, 10, 11, "X2", "T4-T2"]);
+    expect(parseRefs("T3-T5, T9,T10-11 X2 T4-T2 T12 – T13")).toEqual([
+      3,
+      4,
+      5,
+      9,
+      10,
+      11,
+      "X2",
+      "T4-T2",
+      12,
+      13,
+    ]);
+    expect(parseRefs("T0-T4294967296")).toEqual(["T0-T4294967296"]);
   });
 });
 
@@ -122,7 +134,7 @@ describe("readPage", () => {
   it("asks again, naming them, when showtimes the page shows are left out", async () => {
     const { converse, sent } = model(reply("T0"), reply("T0-T1"));
     const reading = await readPage(converse, PAGE, TODAY);
-    expect(sent[1]).toContain("T1 aren't recorded");
+    expect(sent[1]).toContain("not recorded: T1;");
     expect(reading.showings).toHaveLength(2);
   });
 
@@ -213,7 +225,7 @@ describe("readPage", () => {
     it("asks again when a linked showtime is left out", async () => {
       const { converse, sent } = model(kotodama("T1"));
       const reading = await readPage(converse, KOTODAMA, "2026-12-03", strict);
-      expect(sent[1]).toContain("T0 aren't recorded");
+      expect(sent[1]).toContain("not recorded: T0;");
       expect(reading.showings).toEqual([]);
     });
   });

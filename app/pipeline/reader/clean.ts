@@ -129,7 +129,9 @@ function numberShowtimes($: CheerioAPI, found: readonly Found[], links: readonly
   const perElement = new Map<Element, number>();
   for (const { element } of found) perElement.set(element, (perElement.get(element) ?? 0) + 1);
   return found.map(({ element, text, timed, linked }, index): Showtime => {
-    const own = perElement.get(element) === 1 ? collapse($(element).text()) : collapse(text.data);
+    const whole = collapse($(element).text());
+    const own =
+      perElement.get(element) === 1 && STARTS_WITH_TIME.test(whole) ? whole : collapse(text.data);
     const [match = "", hours = "", minutes = ""] = STARTS_WITH_TIME.exec(own) ?? [];
     const ref =
       $(element).closest("a[href]").attr("href") ?? $(element).find("a[href]").attr("href");
