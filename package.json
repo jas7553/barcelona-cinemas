@@ -21,6 +21,7 @@
     "evals:tmdb": "tsx app/pipeline/evals/tmdb-cli.ts",
     "fixture": "tsx app/fixture/write.ts",
     "record": "tsx --env-file-if-exists=.env app/pipeline/record.ts",
+    "corpus:unpack": "tsx app/pipeline/corpus-unpack.ts",
     "refresh:local": "tsx --env-file-if-exists=.env app/pipeline/refresh-local.ts",
     "ranking": "tsx --tsconfig app/render/tsconfig.json app/render/ranking.ts",
     "pree2e": "npm run manifest",
