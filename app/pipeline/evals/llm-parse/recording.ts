@@ -29,10 +29,13 @@ export function localRecordings(root = RECORDED): string[] {
     .map((name) => join(root, name));
 }
 
-/** The recording's files by name, `manifest.json` and `case.json` among them. */
-const Bundle = z.looseObject({
-  recording: z.record(
-    z.string().regex(/^[\w.-]+$/, "a bundle's file names have no directories"),
+/** The recording's files by name, `manifest.json`, `case.json` and `run.json` among them. */
+const Bundle = z.object({
+  files: z.record(
+    z
+      .string()
+      .regex(/^[\w.-]+$/, "a bundle's file names have no directories")
+      .refine((name) => name !== "." && name !== "..", "a bundle's file names have no directories"),
     z.string(),
   ),
 });
@@ -41,10 +44,10 @@ const Bundle = z.looseObject({
 export function unpackBundle(bytes: Uint8Array, name: string): string {
   const gzipped = bytes[0] === 0x1f && bytes[1] === 0x8b;
   const text = (gzipped ? gunzipSync(bytes) : Buffer.from(bytes)).toString("utf8");
-  const { recording } = Bundle.parse(JSON.parse(text));
+  const { files } = Bundle.parse(JSON.parse(text));
   const dir = join(mkdtempSync(join(tmpdir(), "llm-parse-")), basename(name).replace(/\..*$/, ""));
   mkdirSync(dir);
-  for (const [file, body] of Object.entries(recording)) writeFileSync(join(dir, file), body);
+  for (const [file, body] of Object.entries(files)) writeFileSync(join(dir, file), body);
   return dir;
 }
 

@@ -135,11 +135,17 @@ describe("recordings", () => {
   });
 
   it("unpacks a run archive bundle into a recording that replays", async () => {
-    const recording = Object.fromEntries(
+    const files = Object.fromEntries(
       readdirSync(ENGLISH).map((file) => [file, readFileSync(join(ENGLISH, file), "utf8")]),
     );
+    files["run.json"] = JSON.stringify({
+      run_id: "run",
+      trigger: "schedule",
+      pages: [],
+      films: {},
+    });
     const file = join(tempDir(), "0600-run.json.gz");
-    writeFileSync(file, gzipSync(JSON.stringify({ run_id: "run", recording })));
+    writeFileSync(file, gzipSync(JSON.stringify({ files })));
     const dir = await recordingDir(file);
     expect(dir).not.toBe(ENGLISH);
     expect(pagesOf(dir)).toEqual(pagesOf(ENGLISH));
@@ -150,7 +156,7 @@ describe("recordings", () => {
   });
 
   it("refuses a bundle naming a file outside its directory", () => {
-    const bytes = Buffer.from(JSON.stringify({ recording: { "../escape.json": "{}" } }));
+    const bytes = Buffer.from(JSON.stringify({ files: { "../escape.json": "{}" } }));
     expect(() => unpackBundle(bytes, "bad.json")).toThrow();
   });
 
