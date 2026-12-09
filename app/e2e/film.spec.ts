@@ -411,6 +411,19 @@ test.describe("Showing at (brief, Film page; States: many cinemas)", () => {
     await expect(seenToggle(page, STARFALL)).toHaveAttribute("aria-pressed", "false");
     expect(await page.evaluate((key) => localStorage.getItem(key), SEEN_KEY)).toBeNull();
   });
+  test("a day row hidden by the filter leaves the next shown one without a rule above", async ({
+    page,
+  }) => {
+    await page.goto(entry("many-cinemas").path);
+    const borders = await page.evaluate((marker) => {
+      const days = [...document.querySelectorAll<HTMLElement>(`[${marker}]`)];
+      if (days[0]) days[0].hidden = true;
+      return days.slice(1, 3).map((d) => getComputedStyle(d).borderTopWidth);
+    }, FILM_DAY);
+    expect(borders).toHaveLength(2);
+    expect(borders[0]).toBe("0px");
+    expect(borders[1]).not.toBe("0px");
+  });
 });
 
 test.describe("ended (decided: kept 30 days)", () => {

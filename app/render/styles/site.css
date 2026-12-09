@@ -1094,7 +1094,7 @@ main h1 {
   padding-block: var(--space-2);
 }
 
-.film-day + .film-day {
+.film-day:not([hidden]) ~ .film-day {
   border-block-start: var(--hairline) solid var(--rule);
 }
 
