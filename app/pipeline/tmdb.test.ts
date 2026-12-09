@@ -237,6 +237,42 @@ describe("enrich", () => {
       expect(stats.tmdb_cache_hit_count).toBe(1);
       expect(films[0]?.tmdb_id).toBe(7);
     });
+
+    const nosferatu: PreviousEnrichment = {
+      title: "Nosferatu",
+      tmdb_id: 653,
+      imdb_id: "tt0013442",
+      year: 1922,
+      enriched_at: NOW.toISOString(),
+      tmdb_match_version: TMDB_MATCH_VERSION,
+    };
+
+    it("doesn't reuse by title a match whose imdb id differs", async () => {
+      const fetcher = fakeTmdb({
+        "/search/movie?query=Nosferatu": [
+          ok({ results: [{ id: 426063, title: "Nosferatu", release_date: "2024-12-25" }] }),
+        ],
+        "/movie/426063": [ok({ id: 426063, title: "Nosferatu", imdb_id: "tt5040012" })],
+      });
+      const film = { ...listing("Nosferatu"), imdb_id: "tt5040012", year: 2024 };
+      const { films, stats } = await enrich([film], context(fetcher), {
+        apiKey: "k",
+        previous: [nosferatu],
+      });
+      expect(films[0]?.tmdb_id).toBe(426063);
+      expect(stats.tmdb_cache_hit_count).toBe(0);
+    });
+
+    it("still reuses by title for a listing without an imdb id", async () => {
+      const fetcher = fakeTmdb({});
+      const { films, stats } = await enrich([listing("Nosferatu")], context(fetcher), {
+        apiKey: "k",
+        previous: [nosferatu],
+      });
+      expect(fetcher.urls).toEqual([]);
+      expect(stats.tmdb_cache_hit_count).toBe(1);
+      expect(films[0]?.tmdb_id).toBe(653);
+    });
   });
 
   describe("a match", () => {

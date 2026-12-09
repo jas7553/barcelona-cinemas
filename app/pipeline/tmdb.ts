@@ -374,8 +374,14 @@ function previousIndex(
     if (film.english_title) put(byTitle, foldTitle(film.english_title), film);
   }
   for (const film of previous) put(byTitle, foldTitle(film.title), film);
-  return (film) =>
-    (film.imdb_id ? byImdb.get(film.imdb_id) : undefined) ?? byTitle.get(foldTitle(film.title));
+  return (film) => {
+    const byId = film.imdb_id ? byImdb.get(film.imdb_id) : undefined;
+    if (byId) return byId;
+    const hit = byTitle.get(foldTitle(film.title));
+    // A namesake under another imdb id is a different film: leave it to findMatch.
+    if (hit?.imdb_id && film.imdb_id && hit.imdb_id !== film.imdb_id) return undefined;
+    return hit;
+  };
 }
 
 function englishKey(film: EnrichedFilm): string {
