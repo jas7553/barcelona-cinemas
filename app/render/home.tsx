@@ -11,7 +11,7 @@ import { homeHref } from "../domain/home/query.ts";
 import { type Card, type HomeView, homeView } from "../domain/home/view.ts";
 import type { Updated } from "../domain/updated.ts";
 import type { Film } from "../shared/listings.ts";
-import { fold } from "../shared/search.ts";
+import { searchText } from "../shared/search.ts";
 import { LAYOUTS, type Layout } from "../shared/layout.ts";
 import { PRE_PAINT_SCRIPT } from "../shared/pre-paint.ts";
 import { parseHomeQuery } from "./home-query.ts";
@@ -243,8 +243,8 @@ function FilmCard({ card, lang, load }: CardProps) {
       class="card"
       data-film-card={film.id}
       data-ids={seenIds(film)}
-      data-search={fold([film.title, ...(film.directors ?? [])].join(" "))}
-      data-search-cast={film.cast && fold(film.cast.join(" "))}
+      data-search={searchText([film.title, ...(film.directors ?? [])].join(" "))}
+      data-search-cast={film.cast && searchText(film.cast.join(" "))}
     >
       {spaced(
         <div class="poster">
