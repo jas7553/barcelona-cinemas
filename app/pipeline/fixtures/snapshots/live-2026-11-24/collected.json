@@ -363,9 +363,24 @@
       ]
     },
     {
-      "title": "Sesión Teta: Fatherland",
-      "imdb_id": "tt37304295",
+      "title": "Fatherland",
       "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T20:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222843",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH, FRENCH, GERMAN",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
         {
           "cinema": "VP",
           "starts_at": "2026-12-10T11:30+01:00",
@@ -808,7 +823,8 @@
             "verdi"
           ]
         }
-      ]
+      ],
+      "imdb_id": "tt37304295"
     },
     {
       "title": "Alberi erranti",
@@ -2351,27 +2367,6 @@
           "labels": {
             "version": "original_st",
             "audio": "FRENCH",
-            "subtitles": "Spanish",
-            "format": "Digital"
-          },
-          "sources": [
-            "sensacine"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Fatherland",
-      "showings": [
-        {
-          "cinema": "Verdi",
-          "starts_at": "2026-11-25T20:30+01:00",
-          "version": "original",
-          "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222843",
-          "labels": {
-            "version": "original_st",
-            "audio": "ENGLISH, FRENCH, GERMAN",
             "subtitles": "Spanish",
             "format": "Digital"
           },

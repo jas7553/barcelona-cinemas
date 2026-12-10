@@ -160,10 +160,15 @@ interface Session {
   soldOut: boolean;
 }
 
-function sessionsOf(event: Event): Session[] {
-  return event.performances.flatMap((raw) => {
+/** The event's sessions, and how many performances couldn't be read. */
+function sessionsOf(event: Event): { sessions: Session[]; unreadable: number } {
+  let unreadable = 0;
+  const sessions = event.performances.flatMap((raw) => {
     const performance = Performance.safeParse(raw);
-    if (!performance.success) return [];
+    if (!performance.success) {
+      unreadable += 1;
+      return [];
+    }
     const { code, time, data } = performance.data;
     const [, year, month, day, hour, minute] = STAMP.exec(time) ?? [];
     return [
@@ -175,6 +180,7 @@ function sessionsOf(event: Event): Session[] {
       },
     ];
   });
+  return { sessions, unreadable };
 }
 
 export function verdiProvider(): Provider {
@@ -193,20 +199,42 @@ export function verdiProvider(): Provider {
       const entry = await getOk(fetcher, `${VERDI_BASE}/api/get-events`, {
         timeoutMs: EVENTS_TIMEOUT_MS,
       });
-      const events = parseJson(entry.text, Events, "get-events").result.flatMap((raw) => {
+      let unreadableEvents = 0;
+      let unreadablePerformances = 0;
+      const read = parseJson(entry.text, Events, "get-events").result.flatMap((raw) => {
         const event = Event.safeParse(raw);
         const title = event.success ? event.data.title_locale_name?.trim() : undefined;
-        if (!event.success || !title) return [];
+        if (!event.success || !title) {
+          unreadableEvents += 1;
+          return [];
+        }
         const label = eventLabel(event.data);
+        const { sessions, unreadable } = sessionsOf(event.data);
+        unreadablePerformances += unreadable;
         return [
           {
             title,
             imdbid: event.data.imdbid?.trim() ?? "",
             label,
             kinds: [foldLabel(label), event.data.subtype ?? ""],
-            sessions: sessionsOf(event.data),
+            sessions,
           },
         ];
+      });
+      if (unreadableEvents + unreadablePerformances > 0) {
+        log.warn("verdi_unreadable", {
+          provider: VERDI,
+          event_count: unreadableEvents,
+          performance_count: unreadablePerformances,
+        });
+      }
+      // A special session ("Sesión Teta: Fatherland", tt37304295-2) goes under its film's title, so
+      // it merges with the film and with other sources' listings of it.
+      const titles = new Map(read.map(({ imdbid, title }) => [imdbid, title]));
+      const events = read.map((event) => {
+        const base = IMDB_ID.exec(event.imdbid)?.[0];
+        const title = base === undefined ? undefined : titles.get(base);
+        return title === undefined ? event : { ...event, title };
       });
       const films = events.filter((event) => !isEvent(event));
 

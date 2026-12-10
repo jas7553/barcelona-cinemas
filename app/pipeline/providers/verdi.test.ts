@@ -154,6 +154,41 @@ describe("verdiProvider", () => {
     ]);
   });
 
+  it("lists a special session under its film's title when get-events has the film", async () => {
+    const { result } = await fetchWith({
+      [EVENTS]: events(
+        event({ imdbid: "tt37304295-2", title_locale_name: "Sesión Teta: Fatherland" }),
+        event({
+          imdbid: "tt37304295",
+          title_locale_name: "Fatherland",
+          performances: [performance("2", "202603282030")],
+        }),
+      ),
+      [byImdbId("tt37304295-2")]: halls(["1", "Sala 4"]),
+      [byImdbId("tt37304295")]: halls(["2", "Sala 1"]),
+    });
+    expect(
+      result.films.map(({ title, imdb_id, showings }) => [title, imdb_id, showings.length]),
+    ).toEqual([["Fatherland", "tt37304295", 2]]);
+  });
+
+  it("counts the events and performances it can't read", async () => {
+    const { result, logged } = await fetchWith({
+      [EVENTS]: events(
+        event({ performances: [performance("1", "202603281830"), { code: "2", time: "soon" }] }),
+        event({ title_locale_name: " " }),
+      ),
+      [byImdbId("tt12345678")]: halls(["1", "Sala 3"]),
+    });
+    expect(result.films[0]?.showings).toHaveLength(1);
+    expect(logged.find(({ event }) => event === "verdi_unreadable")?.fields).toEqual({
+      provider: "verdi",
+      event_count: 1,
+      performance_count: 1,
+    });
+    expect(logged.map(({ event }) => event)).not.toContain("provider_partial_failure");
+  });
+
   it("merges a title's versions, looking its salas up once", async () => {
     const { result, requests } = await fetchWith({
       [EVENTS]: events(
