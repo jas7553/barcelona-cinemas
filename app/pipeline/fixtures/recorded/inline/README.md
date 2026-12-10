@@ -13,7 +13,8 @@ frozen instant) and, by kind:
 
 - `english_cinema_bcn`, `secondary`: `config.listingsFeedUrl` / `config.secondaryListingsUrl`
   (the secret URLs, replaced by `*.example.test` stand-ins).
-- `verdi`: optional `salaMap` ({session id: cinema key}, the cached map the provider is seeded with).
+- `verdi`: optional `salaMap` ({session code: cinema key}, the cached map the provider is seeded with).
+  Its cases are the live API's responses of 2026-12-10, narrowed to a few events.
 - `sensacine`: `sensacine.ids` (cinema key to theatre id, in order) and
   `sensacine.daysAhead`: the theatres and days the provider is narrowed to.
 - `tmdb`: `movies` (provider films, input to enrichment), optional `cached` (the previous
@@ -25,8 +26,7 @@ All cases use the repo's `cinemas.json` (snapshot: `../../cinemas.json`).
 TMDb URLs are stored without the credential parameter, the others in request order.
 
 Live sets (`../live-<date>/`) use the same manifest format; their `case.json` has
-`now`, `sensacine.{ids,daysAhead}` and `verdi.slugs` (the film pages the provider is
-narrowed to; the cartellera body is stored whole). Their snapshot is
+`now` and `sensacine.{ids,daysAhead}`. Their snapshot is
 `../../snapshots/live-<date>/collected.json`.
 
 ## Cases and the old Python tests they came from
@@ -89,16 +89,8 @@ narrowed to; the cartellera body is stored whole). Their snapshot is
 - `tmdb-rank/spanish-first-run-window`: test_enricher.py (test_a_recent_namesake_long_out_in_spain_is_not_a_first_run)
 - `tmdb-rank/tv-movie-alone-matches-nothing`: test_enricher.py (test_tv_movies_never_match)
 - `tmdb-rank/tv-movie-never-matches`: test_enricher.py (test_tv_movies_never_match)
-- `verdi/all-salas-unresolved-fails`: test_verdi_provider.py (test_fetch_skips_showtime_when_sala_lookup_fails)
-- `verdi/cartellera-down`: test_verdi_provider.py (test_fetch_raises_when_cartellera_fetch_fails)
-- `verdi/film-page-variants`: test_verdi_provider.py (test_extract_film_meta_handles_same_as_as_list, test_extract_film_meta_tolerates_json_ld_array_root, test_extract_film_meta_returns_none_when_no_ldjson, test_fetch_skips_a_film_whose_page_fails_and_reports_it)
-- `verdi/one-slot-without-sala-is-left-out`: test_verdi_provider.py (test_fetch_leaves_out_a_showtime_without_a_sala_and_reports_it)
-- `verdi/sala-map-any-session-in-slot`: test_verdi_provider.py (test_fetch_uses_cached_sala_from_any_session_in_the_slot)
-- `verdi/sala-map-miss-falls-back-to-lookup`: test_verdi_provider.py (test_fetch_falls_back_to_lookup_for_sessions_absent_from_cache)
-- `verdi/sala-map-skips-network`: test_verdi_provider.py (test_fetch_skips_network_when_session_is_in_cached_sala_map, test_cached_sala_map_extracts_session_ids_from_booking_urls)
-- `verdi/same-film-on-several-pages`: test_verdi_provider.py (test_fetch_skips_a_film_whose_page_fails_and_reports_it)
-- `verdi/slot-lookup-once-per-time`: test_verdi_provider.py (test_fetch_deduplicates_same_time_slot_sala_lookup)
-- `verdi/slot-resolved-from-latest-session`: test_verdi_provider.py (test_a_slot_is_resolved_from_its_latest_session_not_one_that_has_started)
-- `verdi/verdi-and-verdi-park-same-film`: test_verdi_provider.py (test_fetch_returns_vo_movie_with_booking_url, test_fetch_assigns_vp_cinema_key_for_letter_sala)
-- `verdi/verdi-park-sala`: test_verdi_provider.py (test_fetch_assigns_vp_cinema_key_for_letter_sala, test_resolve_cinema_key_returns_vp_for_letter_sala)
-- `verdi/vo-sessions-verdi-sala`: test_verdi_provider.py (test_fetch_returns_vo_movie_with_booking_url, test_resolve_cinema_key_returns_verdi_for_numeric_sala, test_is_vo_true_for_vo_prefix, test_is_vo_false_for_dubbed)
+- `verdi/events-and-salas`: live API (both cinemas, versions, blank version, opera, sold out, suffixed and short IMDb ids)
+- `verdi/get-events-down`: live API (get-events failing fails the provider)
+- `verdi/most-unplaced-fails`: live API (most sessions without a sala fails the fetch)
+- `verdi/one-lookup-fails`: live API (one failed sala lookup leaves out only its event's sessions)
+- `verdi/sala-map-skips-network`: live API (salas known from the previous films need no lookup)

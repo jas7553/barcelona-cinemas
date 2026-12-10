@@ -45,10 +45,10 @@ describe("cleanHtml", () => {
     );
   });
 
-  it("counts the texts starting with a time, and those that are links", () => {
+  it("counts the texts starting with a time", () => {
     const page = cleanHtml(
       '<body><section><a href="https://t.test/1">20h20</a><a href="https://t.test/2">22:25</a><div>16:00<br>18:00</div><p>Runs 1h45</p></section></body>',
     );
-    expect([page.showtimes, page.linkedShowtimes]).toEqual([3, 2]);
+    expect(page.showtimes).toBe(3);
   });
 });

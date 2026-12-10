@@ -1,0 +1,8 @@
+{
+  "description": "Fatherland at both cinemas and its Teta session under a suffixed id; La bola negra in three versions, merged into one film; Cartas de Estado and Burundanga with a blank version, read from their subtitles and original language; an opera, left out; Meditar with one sold-out session, kept and marked; MCIB's short IMDb id, dropped, its sala already known from the previous refresh. Recorded 2026-12-10, narrowed to these events, with the bulky fields the provider doesn't read (synopses, cast, reviews, translations) removed.",
+  "source": "live API, recorded 2026-12-10",
+  "now": "2026-12-10T10:00:00+01:00",
+  "salaMap": {
+    "223435": "Verdi"
+  }
+}

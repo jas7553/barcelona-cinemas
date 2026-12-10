@@ -134,6 +134,7 @@ function mergeShowingInfo<S extends ScrapedShowing>(base: S, other: S): S {
     const value = other[field];
     if (value && !merged[field]) merged = { ...merged, [field]: value };
   }
+  if (other.sold_out) merged = { ...merged, sold_out: true };
   if (other.labels) merged = { ...merged, labels: { ...other.labels, ...merged.labels } };
   if (other.sources) {
     merged = { ...merged, sources: [...new Set([...(merged.sources ?? []), ...other.sources])] };
@@ -144,7 +145,7 @@ function mergeShowingInfo<S extends ScrapedShowing>(base: S, other: S): S {
 /**
  * Collapses showings with the same `key`, in first-seen order. The first copy supplies everything
  * but the info fields it lacks, which any later copy fills, so no booking link or format is lost
- * to provider order; `sources` names every copy's.
+ * to provider order; `sources` names every copy's, and any copy's sold-out mark stands.
  */
 export function dedupShowings<S extends ScrapedShowing>(
   showings: readonly S[],

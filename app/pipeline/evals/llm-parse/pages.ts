@@ -6,10 +6,7 @@ import { readReplayCase } from "../../sources.ts";
 
 const Manifest = z.array(z.object({ url: z.string(), file: z.string() }));
 
-export type Source = "english_cinema_bcn" | "verdi";
-
 export interface Page {
-  source: Source;
   url: string;
   html: string;
 }
@@ -22,15 +19,9 @@ export function pagesOf(dir: string): Page[] {
   const pages = new Map<string, Page>();
   for (const { url, file } of manifest) {
     const { hostname, pathname } = new URL(url);
-    const source =
-      hostname === feedHost && pathname.startsWith("/m/")
-        ? "english_cinema_bcn"
-        : hostname === "barcelona.cines-verdi.com" && pathname !== "/cartellera"
-          ? "verdi"
-          : undefined;
-    if (source === undefined) continue;
+    if (hostname !== feedHost || !pathname.startsWith("/m/")) continue;
     pages.delete(url);
-    pages.set(url, { source, url, html: readFileSync(join(dir, file), "utf8") });
+    pages.set(url, { url, html: readFileSync(join(dir, file), "utf8") });
   }
   return [...pages.values()];
 }

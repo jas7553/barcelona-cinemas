@@ -1,0 +1,109 @@
+{
+ "id": 8405,
+ "ts": 1796888945,
+ "result": {
+  "id": 8405,
+  "name": "Burundanga",
+  "locale_name": "Burundanga",
+  "release_date": "2026-12-04",
+  "title_id": 8405,
+  "year": "2026",
+  "type_data": null,
+  "runtime": "88",
+  "country_name": "SPAIN",
+  "country_name_es": "España",
+  "imdbid": "tt38999949",
+  "events": [
+   {
+    "performances": [
+     {
+      "id": 1891007,
+      "performance_code": "223365",
+      "schedule_date": "20261210",
+      "time": "20261210180500",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "1",
+      "price_card": "2MAJU",
+      "period": "2%BA pase",
+      "day_type": "1",
+      "run_time": "88",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1891024,
+      "performance_code": "223354",
+      "schedule_date": "20261210",
+      "time": "20261210223000",
+      "hall_code": "01",
+      "hall_name": "Sala 1",
+      "allocated": "1",
+      "price_card": "2MAJU",
+      "period": "4%BA pase",
+      "day_type": "1",
+      "run_time": "88",
+      "plan_code": "6-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     }
+    ],
+    "id": 11974644,
+    "code": "117900",
+    "locale_title": "Burundanga (Original Catalán)",
+    "short_name": "burundanga",
+    "audio": "DIGITAL",
+    "projection": "Digital 2D",
+    "earliest_performance": "20261204180500",
+    "latest_performance": "20261211223000",
+    "version": "",
+    "language": false,
+    "theater_id": 46,
+    "showcase": false,
+    "coming_soon": false,
+    "release_date": "20261204",
+    "priority": "9999",
+    "subtitles_lang": "",
+    "wdiscode": "02J609",
+    "woriginalversio": "Catalán",
+    "wprovinceversio": "Original",
+    "wsecondlanguage": "Catalán",
+    "wfeatureversion": "Original Catalán",
+    "wfechafin": false,
+    "wfeaturetype": "Largo",
+    "wfnationality": "ESPANA",
+    "wfilmorigin": "Española",
+    "wlanguagesubtitles": "Sin subtítulos",
+    "wsubtitles": false,
+    "wrecomena": false,
+    "wigualdad": false,
+    "rated": "12",
+    "title_rated": "12",
+    "subtype": "movie",
+    "hoh": false,
+    "coming_soon_for": []
+   }
+  ],
+  "langs": [
+   [
+    9,
+    "Catalán"
+   ]
+  ]
+ }
+}

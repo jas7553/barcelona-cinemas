@@ -3,12 +3,10 @@
  * model's showings, interpreted with the pipeline's own rules, set against the provider's.
  */
 import { cinemaDay } from "../../../shared/madrid.ts";
-import { isEvent } from "../../events.ts";
 import type { Logger } from "../../log.ts";
 import { showingStart } from "../../normalize.ts";
 import { englishCinemaBcnProvider } from "../../providers/englishCinemaBcn.ts";
 import { mapPool } from "../../providers/support.ts";
-import { salaMapFromFilms, verdiProvider, verdiVersion } from "../../providers/verdi.ts";
 import {
   compare,
   fromProvider,
@@ -29,23 +27,16 @@ import {
 } from "../../registry.ts";
 import { readReplayCase } from "../../sources.ts";
 import type { ScrapedFilm, StoredReadings } from "../../types.ts";
-import type { Page, Source } from "./pages.ts";
+import type { Page } from "./pages.ts";
 
 const quiet: Logger = { info: () => undefined, warn: () => undefined, error: () => undefined };
 
 /** As many pages at once as the refresh reads. */
 const READERS = 6;
 
-async function providerFilms(
-  source: Source,
-  dir: string,
-  registry: CinemaRegistry,
-): Promise<ScrapedFilm[]> {
+async function providerFilms(dir: string, registry: CinemaRegistry): Promise<ScrapedFilm[]> {
   const { now, config } = readReplayCase(dir);
-  const provider =
-    source === "verdi"
-      ? verdiProvider(config.verdi)
-      : englishCinemaBcnProvider({ feedUrl: config.listingsFeedUrl });
+  const provider = englishCinemaBcnProvider({ feedUrl: config.listingsFeedUrl });
   const result = await provider.fetch({
     fetcher: replayFetcher(dir),
     now,
@@ -59,14 +50,10 @@ async function providerFilms(
 /** How the pipeline's own rules read a source's verbatim showings. */
 interface SourceRules extends PageChecks {
   /** A showing as the pipeline would list it; `undefined` to leave it out. */
-  read: (showing: PageShowing, title: string) => Showing | undefined;
+  read: (showing: PageShowing) => Showing | undefined;
 }
 
-function rulesFor(
-  source: Source,
-  registry: CinemaRegistry,
-  expected: readonly ScrapedFilm[],
-): SourceRules {
+function rulesFor(registry: CinemaRegistry): SourceRules {
   const at = (s: PageShowing, cinema: string, version: string): Showing | undefined => {
     const starts_at = showingStart(s.date, s.time);
     return starts_at === undefined
@@ -78,28 +65,14 @@ function rulesFor(
           ...(s.booking_url !== undefined && { booking_url: s.booking_url }),
         };
   };
-  if (source === "english_cinema_bcn") {
-    const aliases = buildCinemaAliasLookup(registry, source);
-    return {
-      knownCinema: (name) => aliases.has(normalizeAlias(name)) || isDroppedCinema(name),
-      // The site lists only showings in English.
-      read: (s) =>
-        isDroppedCinema(s.cinema)
-          ? undefined
-          : at(s, aliases.get(normalizeAlias(s.cinema)) ?? `?${s.cinema}`, "original"),
-    };
-  }
-  // Which of Verdi's cinemas a session is at comes from Admit One, which code looks up: here, the
-  // provider's own lookups.
-  const salas = salaMapFromFilms(expected);
+  const aliases = buildCinemaAliasLookup(registry, "english_cinema_bcn");
   return {
-    requireLink: true,
-    read: (s, title) => {
-      if (s.labels.some((label) => isEvent({ title, kinds: [label] }))) return undefined;
-      const id = /\/seats\/(\d+)\//.exec(s.booking_url ?? "")?.[1];
-      const version = s.labels.map(verdiVersion).find((reading) => reading !== undefined)?.version;
-      return at(s, (id && salas.get(id)) ?? "?", version ?? "unknown");
-    },
+    knownCinema: (name) => aliases.has(normalizeAlias(name)) || isDroppedCinema(name),
+    // The site lists only showings in English.
+    read: (s) =>
+      isDroppedCinema(s.cinema)
+        ? undefined
+        : at(s, aliases.get(normalizeAlias(s.cinema)) ?? `?${s.cinema}`, "original"),
   };
 }
 
@@ -113,7 +86,7 @@ function filmsOf(readings: readonly (Reading | undefined)[], rules: SourceRules)
   const films: Films = new Map();
   for (const reading of readings) {
     if (reading === undefined) continue;
-    const showings = reading.showings.flatMap((s) => rules.read(s, reading.title) ?? []);
+    const showings = reading.showings.flatMap((s) => rules.read(s) ?? []);
     if (showings.length === 0) continue;
     const key = foldTitle(reading.title);
     const film = films.get(key) ?? {
@@ -149,19 +122,18 @@ export interface SourceResult {
 export async function scoreParse(
   allPages: readonly Page[],
   dir: string,
-  source: Source,
   converse: Converse,
   registry: CinemaRegistry,
   limit = Infinity,
 ): Promise<SourceResult> {
   const pages = allPages.slice(0, limit);
-  const expected = await providerFilms(source, dir, registry);
+  const expected = await providerFilms(dir, registry);
   let scored = expected;
   if (pages.length < allPages.length) {
     const texts = pages.map((page) => foldTitle(cleanHtml(page.html).text));
     scored = expected.filter((film) => texts.some((text) => text.includes(foldTitle(film.title))));
   }
-  const rules = rulesFor(source, registry, expected);
+  const rules = rulesFor(registry);
   const today = cinemaDay(readReplayCase(dir).now);
   const started = Date.now();
   const readings = await mapPool(pages, READERS, (page) =>
@@ -201,7 +173,6 @@ const upcoming = (films: readonly ScrapedFilm[], now: Date): ScrapedFilm[] =>
 export async function scorePair(
   first: { pages: readonly Page[]; dir: string },
   second: { pages: readonly Page[]; dir: string },
-  source: Source,
   converse: Converse,
   registry: CinemaRegistry,
 ): Promise<SourceResult> {
@@ -216,15 +187,11 @@ export async function scorePair(
       previous,
       checks: rules,
       log: quiet,
-      provider: source,
+      provider: "english_cinema_bcn",
     });
-  const before = await read(
-    first,
-    rulesFor(source, registry, await providerFilms(source, first.dir, registry)),
-    {},
-  );
-  const expected = await providerFilms(source, second.dir, registry);
-  const rules = rulesFor(source, registry, expected);
+  const rules = rulesFor(registry);
+  const before = await read(first, rules, {});
+  const expected = await providerFilms(second.dir, registry);
   const started = Date.now();
   const after = await read(second, rules, before.stored);
   const seconds = (Date.now() - started) / 1000;

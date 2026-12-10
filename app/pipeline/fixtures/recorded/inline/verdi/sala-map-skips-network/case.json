@@ -1,11 +1,40 @@
 {
-  "description": "A session already in the cached sala map costs no seat request: its VP assignment is reused.",
-  "source": [
-    "tests/test_verdi_provider.py::test_fetch_skips_network_when_session_is_in_cached_sala_map",
-    "tests/test_verdi_provider.py::test_cached_sala_map_extracts_session_ids_from_booking_urls"
-  ],
-  "now": "2026-06-28T10:00:00+02:00",
+  "description": "Every Fatherland session is placed by the previous refresh's films: no sala lookup. Recorded 2026-12-10, narrowed to these events, with the bulky fields the provider doesn't read (synopses, cast, reviews, translations) removed.",
+  "source": "live API, recorded 2026-12-10",
+  "now": "2026-12-10T10:00:00+01:00",
   "salaMap": {
-    "700001": "VP"
+    "223414": "VP",
+    "223372": "VP",
+    "223379": "VP",
+    "223376": "VP",
+    "223381": "VP",
+    "223672": "VP",
+    "223461": "VP",
+    "223466": "VP",
+    "223473": "VP",
+    "223467": "VP",
+    "223677": "Verdi",
+    "223484": "VP",
+    "223483": "VP",
+    "223482": "Verdi",
+    "223519": "VP",
+    "223527": "VP",
+    "223509": "Verdi",
+    "223682": "VP",
+    "223556": "VP",
+    "223557": "VP",
+    "223558": "VP",
+    "223559": "VP",
+    "223590": "VP",
+    "223598": "VP",
+    "223599": "VP",
+    "223621": "VP",
+    "223622": "VP",
+    "223623": "VP",
+    "223624": "VP",
+    "223641": "VP",
+    "223640": "VP",
+    "223639": "VP",
+    "223638": "VP"
   }
 }

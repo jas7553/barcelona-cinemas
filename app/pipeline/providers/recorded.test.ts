@@ -32,7 +32,7 @@ function build(kind: Kind, config: SourceConfig): Provider {
     case "sensacine":
       return sensacineProvider(config.sensacine);
     case "verdi":
-      return verdiProvider(config.verdi);
+      return verdiProvider();
   }
 }
 

@@ -23,7 +23,6 @@ import { scorePair, scoreParse } from "./score.ts";
 
 const INLINE = "app/pipeline/fixtures/recorded/inline";
 const ENGLISH = join(INLINE, "english_cinema_bcn/catalog-multi-film");
-const LIVE = "app/pipeline/fixtures/recorded/live-2026-11-24";
 
 const tempDir = (): string => mkdtempSync(join(tmpdir(), "llm-parse-test-"));
 
@@ -67,24 +66,11 @@ const fakeModel: Converse = ({ messages }) => {
 
 describe("pagesOf", () => {
   it("keeps the English feed's film pages, not its index", () => {
-    expect(pagesOf(ENGLISH).map((page) => [page.source, page.url])).toEqual([
-      [
-        "english_cinema_bcn",
-        "https://listings.example.test/m/project-hail-mary/in-english-in-barcelona",
-      ],
-      [
-        "english_cinema_bcn",
-        "https://listings.example.test/m/dune-part-three/in-english-in-barcelona",
-      ],
-      ["english_cinema_bcn", "https://listings.example.test/m/ghost-film"],
+    expect(pagesOf(ENGLISH).map((page) => page.url)).toEqual([
+      "https://listings.example.test/m/project-hail-mary/in-english-in-barcelona",
+      "https://listings.example.test/m/dune-part-three/in-english-in-barcelona",
+      "https://listings.example.test/m/ghost-film",
     ]);
-  });
-
-  it("keeps Verdi's film pages, not the cartellera or Admit One", () => {
-    const pages = pagesOf(LIVE);
-    expect(pages.length).toBeGreaterThan(0);
-    expect(pages.every((page) => page.source === "verdi")).toBe(true);
-    expect(pages.map((page) => new URL(page.url).pathname)).not.toContain("/cartellera");
   });
 });
 
@@ -177,7 +163,7 @@ describe("scoring", () => {
 
   it("scores a reading against the provider, with its tokens", async () => {
     const pages = pagesOf(scored);
-    const result = await scoreParse(pages, scored, "english_cinema_bcn", fakeModel, registry);
+    const result = await scoreParse(pages, scored, fakeModel, registry);
     // Six distinct showings; the unknown cinema's is left out, and so is the page only it is on.
     expect(result.score).toMatchObject({ matched: 6, missed: 0, invented: 0, versionWrong: 0 });
     expect(result.unresolved).toBe(2);
@@ -188,21 +174,15 @@ describe("scoring", () => {
   it("with a limit, scores only the films on the pages read", async () => {
     // Ghost Film's page, then Dune's: Hail Mary's showings are on a page left unread.
     const pages = pagesOf(scored).reverse();
-    const result = await scoreParse(pages, scored, "english_cinema_bcn", fakeModel, registry, 2);
+    const result = await scoreParse(pages, scored, fakeModel, registry, 2);
     expect(result.pages).toBe(2);
     expect(result.score.missed).toBe(0);
     expect(result.score.matched).toBeGreaterThan(0);
   });
 
-  it("reads Verdi with its sala lookups", async () => {
-    const result = await scoreParse(pagesOf(LIVE), LIVE, "verdi", fakeModel, registry);
-    expect(result.score.matched).toBe(0);
-    expect(result.score.missed).toBeGreaterThan(0);
-  });
-
   it("in a pair, reuses the earlier recording's clean readings", async () => {
     const recording = { pages: pagesOf(scored), dir: scored };
-    const result = await scorePair(recording, recording, "english_cinema_bcn", fakeModel, registry);
+    const result = await scorePair(recording, recording, fakeModel, registry);
     expect(result.score).toMatchObject({ matched: 6, missed: 0, invented: 0 });
     // Only the pages left with problems are read again.
     expect(result.read).toBe(2);

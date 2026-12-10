@@ -8,7 +8,7 @@ import type { Logger } from "./log.ts";
 import { englishCinemaBcnProvider } from "./providers/englishCinemaBcn.ts";
 import { secondaryProvider } from "./providers/secondary.ts";
 import { sensacineProvider, type SensacineOptions } from "./providers/sensacine.ts";
-import { verdiProvider, type VerdiOptions } from "./providers/verdi.ts";
+import { verdiProvider } from "./providers/verdi.ts";
 import { recordingFetcher, type Recorder, type StandIn } from "./recordings.ts";
 import type { Converse } from "./reader/reader.ts";
 import type { CinemaRegistry } from "./registry.ts";
@@ -20,10 +20,9 @@ export interface SourceConfig {
   listingsFeedUrl?: string;
   secondaryListingsUrl?: string;
   tmdbApiKey?: string;
-  /** Narrows the public sources to the pages a recording holds. */
-  verdi?: VerdiOptions;
+  /** Narrows SensaCine to the pages a recording holds. */
   sensacine?: SensacineOptions;
-  /** The page reader's model: with it, the English feed and Verdi also read their pages with it. */
+  /** The page reader's model: with it, the English feed also reads its pages with it. */
   converse?: Converse;
 }
 
@@ -70,8 +69,7 @@ export const liveSources: LiveSources = {
         ...(config.converse && { converse: config.converse }),
       }),
     (config) => secondaryProvider({ listingsUrl: config.secondaryListingsUrl }),
-    (config) =>
-      verdiProvider({ ...config.verdi, ...(config.converse && { converse: config.converse }) }),
+    () => verdiProvider(),
     (config) => sensacineProvider(config.sensacine),
   ],
   enrich: async (films, ctx, { tmdbApiKey }) =>
@@ -190,7 +188,6 @@ const ReplayCase = z.looseObject({
       secondaryListingsUrl: z.string().optional(),
     })
     .optional(),
-  verdi: z.object({ slugs: z.array(z.string()) }).optional(),
   sensacine: z
     .object({ ids: z.record(z.string(), z.string()), daysAhead: z.int().positive() })
     .optional(),
@@ -204,7 +201,6 @@ export function readReplayCase(dir: string): { now: Date; config: SourceConfig }
   const {
     now,
     config = {},
-    verdi,
     sensacine,
   } = ReplayCase.parse(JSON.parse(readFileSync(join(dir, "case.json"), "utf8")));
   return {
@@ -214,7 +210,6 @@ export function readReplayCase(dir: string): { now: Date; config: SourceConfig }
       ...(config.secondaryListingsUrl !== undefined && {
         secondaryListingsUrl: config.secondaryListingsUrl,
       }),
-      ...(verdi && { verdi }),
       ...(sensacine && { sensacine }),
     },
   };

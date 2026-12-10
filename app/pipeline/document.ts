@@ -55,7 +55,14 @@ export interface CinemaStatus {
 
 type DocumentShowing = Pick<
   ScrapedShowing,
-  "cinema" | "starts_at" | "version" | "audio_lang" | "spoken" | "booking_url" | "sources"
+  | "cinema"
+  | "starts_at"
+  | "version"
+  | "audio_lang"
+  | "spoken"
+  | "booking_url"
+  | "sources"
+  | "sold_out"
 >;
 
 /** A reconciled, enriched film, events already left out. */
@@ -123,7 +130,7 @@ function toShowing(
 ): Showing | undefined {
   const cinema = cinemas.get(s.cinema);
   const start = new Date(s.starts_at);
-  if (cinema === undefined || s.version === undefined) return undefined;
+  if (cinema === undefined || s.version === undefined || s.sold_out) return undefined;
   if (start.getTime() <= now.getTime() || cinemaDay(start) > lastDay) return undefined;
   const audio =
     s.audio_lang === "none"

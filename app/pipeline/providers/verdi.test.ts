@@ -1,86 +1,354 @@
 import { describe, expect, it } from "vitest";
 import { HttpError, PartialFetchError } from "../errors.ts";
 import type { ScrapedFilm } from "../types.ts";
-import {
-  context,
-  fakeModel,
-  recordingLogger,
-  stubFetcher,
-  TIMEOUT,
-  type Page,
-} from "./testFetcher.ts";
-import { extractFilmMeta, parseSessions, salaMapFromFilms, slots, verdiProvider } from "./verdi.ts";
+import { context, recordingLogger, stubFetcher, TIMEOUT, type Page } from "./testFetcher.ts";
+import { ProviderParseError } from "./support.ts";
+import { salaMapFromFilms, verdiProvider } from "./verdi.ts";
 
+const API = "https://barcelona.cines-verdi.com/api";
+const EVENTS = `${API}/get-events`;
 const SEATS = "https://verdibcn.admit-one.eu/seats";
-const FILM_BASE = "https://barcelona.cines-verdi.com";
+const byImdbId = (id: string) => `${API}/get-event-by-imdbid/${id}`;
 
-const ldJson = (sameAs: unknown = "https://www.imdb.com/title/tt12345678", name = "Obsession") =>
-  `<script type="application/ld+json">${JSON.stringify({
-    "@graph": [
-      { "@type": "MovieTheater", name: "Cinemes Verdi" },
-      { "@type": "Movie", name, sameAs },
-    ],
-  })}</script>`;
-
-const button = (id: number, day: number, time: string, label = "V.O. SUB. CASTELLÀ") =>
-  `<a href="${SEATS}/${id}/" x-show="!isPast(&#039;202606${String(day).padStart(2, "0")}${time.replace(":", "")}00&#039;)" x-cloak><time>${time}</time><small>${label}</small></a>`;
-
-describe("extractFilmMeta", () => {
-  it("reads the title and IMDb id", () => {
-    expect(extractFilmMeta(ldJson())).toEqual({ title: "Obsession", imdbId: "tt12345678" });
-  });
-
-  it("reads sameAs as a list of URLs", () => {
-    expect(
-      extractFilmMeta(ldJson(["https://x.test/", "https://www.imdb.com/title/tt99/"]))?.imdbId,
-    ).toBe("tt99");
-  });
-
-  it("has no IMDb id when sameAs is another kind of value", () => {
-    expect(extractFilmMeta(ldJson(7))).toEqual({ title: "Obsession", imdbId: undefined });
-  });
-
-  it("is undefined without JSON-LD, with an array root, or with invalid JSON", () => {
-    expect(extractFilmMeta("<html></html>")).toBeUndefined();
-    expect(
-      extractFilmMeta('<script type="application/ld+json">[{"@type":"Movie","name":"X"}]</script>'),
-    ).toBeUndefined();
-    expect(extractFilmMeta('<script type="application/ld+json">{oops</script>')).toBeUndefined();
-  });
+const performance = (code: string, time: string, available: unknown = false) => ({
+  code,
+  time,
+  data: { tickets: { prices: ["600"] }, available },
 });
 
-describe("parseSessions", () => {
-  it("reads every session, dubbed ones too, with the button's own label", () => {
-    expect(
-      parseSessions(button(100001, 28, "18:30") + button(100003, 28, "16:00", " CASTELLÀ ")),
-    ).toEqual([
+const event = (overrides: Record<string, unknown> = {}) => ({
+  imdbid: "tt12345678",
+  title_locale_name: "Obsession",
+  version: "V.O. SUB. CASTELLANO",
+  subtype: "movie",
+  wlanguagesubtitles: "Castellano",
+  wfeatureversion: "Original Otras Lenguas",
+  performances: [performance("1", "202603281830")],
+  ...overrides,
+});
+
+const events = (...list: unknown[]) => JSON.stringify({ id: null, ts: 1, result: list });
+
+const halls = (...sessions: [code: string, hall: string][]) =>
+  JSON.stringify({
+    result: {
+      imdbid: "tt12345678",
+      events: [
+        {
+          performances: sessions.map(([performance_code, hall_name]) => ({
+            performance_code,
+            hall_name,
+          })),
+        },
+      ],
+    },
+  });
+
+const fetchWith = async (pages: Record<string, Page>, overrides = {}) => {
+  const { fetcher, requests } = stubFetcher(pages);
+  const { log, events: logged } = recordingLogger();
+  const result = await verdiProvider().fetch(context(fetcher, { log, ...overrides }));
+  return { result, requests: requests.map(({ url }) => url), logged };
+};
+
+describe("verdiProvider", () => {
+  it("places each session at the cinema its sala names, with its booking link", async () => {
+    const { result } = await fetchWith({
+      [EVENTS]: events(
+        event({
+          performances: [performance("1", "202603281830"), performance("2", "202603291130")],
+        }),
+      ),
+      [byImdbId("tt12345678")]: halls(["1", "Sala 3"], ["2", "Sala C V.Park"]),
+    });
+    expect(result.films).toEqual([
       {
-        date: "2026-06-28",
-        time: "18:30",
-        id: "100001",
-        bookingUrl: `${SEATS}/100001/`,
-        label: "V.O. SUB. CASTELLÀ",
-      },
-      {
-        date: "2026-06-28",
-        time: "16:00",
-        id: "100003",
-        bookingUrl: `${SEATS}/100003/`,
-        label: "CASTELLÀ",
+        title: "Obsession",
+        imdb_id: "tt12345678",
+        showings: [
+          {
+            cinema: "Verdi",
+            starts_at: "2026-03-28T18:30+01:00",
+            version: "original",
+            subtitle_lang: "es",
+            booking_url: `${SEATS}/1/`,
+            labels: { version: "V.O. SUB. CASTELLANO" },
+          },
+          {
+            cinema: "VP",
+            starts_at: "2026-03-29T11:30+02:00",
+            version: "original",
+            subtitle_lang: "es",
+            booking_url: `${SEATS}/2/`,
+            labels: { version: "V.O. SUB. CASTELLANO" },
+          },
+        ],
       },
     ]);
   });
-});
 
-describe("slots", () => {
-  it("groups session ids by time, latest date first", () => {
-    const sessions = parseSessions(
-      button(1, 26, "20:00") +
-        button(2, 28, "20:00") +
-        button(3, 27, "20:00") +
-        button(4, 26, "18:00"),
+  it("marks a sold-out session and keeps it", async () => {
+    const { result } = await fetchWith({
+      [EVENTS]: events(
+        event({
+          performances: [performance("1", "202603281830"), performance("2", "202603282030", "2")],
+        }),
+      ),
+      [byImdbId("tt12345678")]: halls(["1", "Sala 3"], ["2", "Sala 3"]),
+    });
+    expect(result.films[0]?.showings.map(({ sold_out }) => sold_out)).toEqual([undefined, true]);
+  });
+
+  it("reads a blank version from the subtitles, or without them from the original language", async () => {
+    const { result, logged } = await fetchWith({
+      [EVENTS]: events(
+        event({ version: "" }),
+        event({
+          imdbid: "tt23456789",
+          title_locale_name: "Burundanga",
+          version: "",
+          wlanguagesubtitles: "Sin subtítulos",
+          wfeatureversion: "Original Catalán",
+          performances: [performance("2", "202603282030")],
+        }),
+        event({
+          imdbid: "tt34567890",
+          title_locale_name: "Unsaid",
+          version: "",
+          wlanguagesubtitles: "Sin subtítulos",
+          wfeatureversion: "Doblada Castellano",
+          performances: [performance("3", "202603282130")],
+        }),
+      ),
+      [byImdbId("tt12345678")]: halls(["1", "Sala 3"]),
+      [byImdbId("tt23456789")]: halls(["2", "Sala 3"]),
+      [byImdbId("tt34567890")]: halls(["3", "Sala 3"]),
+    });
+    expect(
+      result.films.map(({ title, showings: [s] }) => [title, s?.labels?.version, s?.spoken]),
+    ).toEqual([
+      ["Obsession", "V.O. SUB. CASTELLANO", undefined],
+      ["Burundanga", "CATALÁN", "ca"],
+    ]);
+    expect(logged.find(({ event }) => event === "version_unknown")?.fields).toMatchObject({
+      showing_count: 1,
+    });
+  });
+
+  it("takes the IMDb id's prefix, and none from an id too short to be a film's", async () => {
+    const { result } = await fetchWith({
+      [EVENTS]: events(
+        event({ imdbid: "tt37304295-2", title_locale_name: "Sesión Teta: Fatherland" }),
+        event({
+          imdbid: "tt44892",
+          title_locale_name: "MCIB: Cortometrajes",
+          performances: [performance("2", "202603282030")],
+        }),
+      ),
+      [byImdbId("tt37304295-2")]: halls(["1", "Sala 4"]),
+      [byImdbId("tt44892")]: halls(["2", "Sala 1"]),
+    });
+    expect(result.films.map(({ title, imdb_id }) => [title, imdb_id])).toEqual([
+      ["Sesión Teta: Fatherland", "tt37304295"],
+      ["MCIB: Cortometrajes", undefined],
+    ]);
+  });
+
+  it("lists a special session under its film's title when get-events has the film", async () => {
+    const { result } = await fetchWith({
+      [EVENTS]: events(
+        event({ imdbid: "tt37304295-2", title_locale_name: "Sesión Teta: Fatherland" }),
+        event({
+          imdbid: "tt37304295",
+          title_locale_name: "Fatherland",
+          performances: [performance("2", "202603282030")],
+        }),
+      ),
+      [byImdbId("tt37304295-2")]: halls(["1", "Sala 4"]),
+      [byImdbId("tt37304295")]: halls(["2", "Sala 1"]),
+    });
+    expect(
+      result.films.map(({ title, imdb_id, showings }) => [title, imdb_id, showings.length]),
+    ).toEqual([["Fatherland", "tt37304295", 2]]);
+  });
+
+  it("counts the events and performances it can't read", async () => {
+    const { result, logged } = await fetchWith({
+      [EVENTS]: events(
+        event({ performances: [performance("1", "202603281830"), { code: "2", time: "soon" }] }),
+        event({ title_locale_name: " " }),
+      ),
+      [byImdbId("tt12345678")]: halls(["1", "Sala 3"]),
+    });
+    expect(result.films[0]?.showings).toHaveLength(1);
+    expect(logged.find(({ event }) => event === "verdi_unreadable")?.fields).toEqual({
+      provider: "verdi",
+      event_count: 1,
+      performance_count: 1,
+    });
+    expect(logged.map(({ event }) => event)).not.toContain("provider_partial_failure");
+  });
+
+  it("merges a title's versions, looking its salas up once", async () => {
+    const { result, requests } = await fetchWith({
+      [EVENTS]: events(
+        event({ version: "CASTELLANO" }),
+        event({ performances: [performance("2", "202603282030")] }),
+      ),
+      [byImdbId("tt12345678")]: halls(["1", "Sala B V.Park"], ["2", "Sala 2"]),
+    });
+    expect(result.films).toHaveLength(1);
+    expect(result.films[0]?.showings.map(({ cinema, spoken }) => [cinema, spoken])).toEqual([
+      ["VP", "es"],
+      ["Verdi", undefined],
+    ]);
+    expect(requests).toEqual([EVENTS, byImdbId("tt12345678")]);
+  });
+
+  it("leaves an opera out, says so, and looks up no sala for it", async () => {
+    const { result, requests, logged } = await fetchWith({
+      [EVENTS]: events(
+        event({ title_locale_name: "Andrea Chénier", version: "OPERA", subtype: "opera" }),
+      ),
+    });
+    expect(result.films).toEqual([]);
+    expect(requests).toEqual([EVENTS]);
+    expect(logged.find(({ event }) => event === "events_excluded")?.fields).toMatchObject({
+      titles: ["Andrea Chénier"],
+    });
+  });
+
+  it("takes salas from the previous films and looks up only events with a session they lack", async () => {
+    const previousFilms: ScrapedFilm[] = [
+      {
+        title: "T",
+        showings: [
+          {
+            cinema: "VP",
+            starts_at: "2026-03-27T18:30+01:00",
+            version: "original",
+            booking_url: `${SEATS}/1/`,
+          },
+        ],
+      },
+    ];
+    const { result, requests } = await fetchWith(
+      {
+        [EVENTS]: events(
+          event(),
+          event({
+            imdbid: "tt23456789",
+            title_locale_name: "Other",
+            performances: [performance("2", "202603282030")],
+          }),
+        ),
+        [byImdbId("tt23456789")]: halls(["2", "Sala 1"]),
+      },
+      { previousFilms },
     );
-    expect(slots({ title: "T", imdbId: undefined, sessions })).toEqual([["2", "3", "1"], ["4"]]);
+    expect(result.films.map(({ showings: [s] }) => s?.cinema)).toEqual(["VP", "Verdi"]);
+    expect(requests).toEqual([EVENTS, byImdbId("tt23456789")]);
+  });
+
+  const fiveFilms = (lookup: Page): Record<string, Page> => ({
+    [EVENTS]: events(
+      ...["1", "2", "3", "4", "5"].map((n) =>
+        event({
+          imdbid: `tt1000000${n}`,
+          title_locale_name: `Film ${n}`,
+          performances: [performance(n, "202603282030")],
+        }),
+      ),
+    ),
+    ...Object.fromEntries(
+      ["1", "2", "3", "4"].map((n) => [byImdbId(`tt1000000${n}`), halls([n, "Sala 1"])]),
+    ),
+    [byImdbId("tt10000005")]: lookup,
+  });
+
+  it("leaves out an event whose lookup fails, or names no sala, and counts its sessions", async () => {
+    for (const lookup of [TIMEOUT, halls(["9", "Sala 1"])] as Page[]) {
+      const { result, logged } = await fetchWith(fiveFilms(lookup));
+      expect(result.films).toHaveLength(4);
+      expect(
+        logged.find(({ event }) => event === "provider_partial_failure")?.fields,
+      ).toMatchObject({ kind: "showtimes without a sala", failed_count: 1, total_count: 5 });
+    }
+  });
+
+  it("repeats only the failed lookups when the same provider fetches again", async () => {
+    const stub = stubFetcher(fiveFilms(TIMEOUT));
+    const provider = verdiProvider();
+    await provider.fetch(context(stub.fetcher));
+    stub.requests.length = 0;
+    await provider.fetch(context(stub.fetcher));
+    expect(stub.requests.map(({ url }) => url)).toEqual([EVENTS, byImdbId("tt10000005")]);
+  });
+
+  it("fails when most sessions have no sala", async () => {
+    const { fetcher } = stubFetcher({
+      [EVENTS]: events(
+        event({
+          performances: [performance("1", "202603281830"), performance("2", "202603282030")],
+        }),
+      ),
+      [byImdbId("tt12345678")]: { status: 500 },
+    });
+    await expect(verdiProvider().fetch(context(fetcher))).rejects.toBeInstanceOf(PartialFetchError);
+  });
+
+  it("fails when get-events does, or isn't the events", async () => {
+    const down = stubFetcher({ [EVENTS]: { status: 503 } });
+    await expect(verdiProvider().fetch(context(down.fetcher))).rejects.toBeInstanceOf(HttpError);
+    for (const body of ["<html></html>", JSON.stringify({ result: "none" })]) {
+      const { fetcher } = stubFetcher({ [EVENTS]: body });
+      await expect(verdiProvider().fetch(context(fetcher))).rejects.toBeInstanceOf(
+        ProviderParseError,
+      );
+    }
+  });
+
+  it("keeps get-events as the entry page for diagnostics", async () => {
+    const { result } = await fetchWith({ [EVENTS]: events() });
+    expect(result).toMatchObject({ films: [], entry: { url: EVENTS, status: 200 } });
+  });
+
+  describe("published through", () => {
+    const now = new Date("2026-03-28T10:00:00+01:00");
+    const pages = (otherStart: string) => ({
+      [EVENTS]: events(
+        event({
+          performances: ["28", "29", "30", "31"].map((day, i) =>
+            performance(String(i + 1), `202603${day}1830`),
+          ),
+        }),
+        event({
+          imdbid: "tt23456789",
+          title_locale_name: "Other",
+          performances: [performance("9", otherStart)],
+        }),
+      ),
+      [byImdbId("tt12345678")]: halls(
+        ["1", "Sala 1"],
+        ["2", "Sala 1"],
+        ["3", "Sala 1"],
+        ["4", "Sala 1"],
+      ),
+      [byImdbId("tt23456789")]: { status: 500 },
+    });
+
+    it("stops both cinemas the day before a session yet to start whose sala is unknown", async () => {
+      const { result } = await fetchWith(pages("202603301600"), { now });
+      expect(result.cinemas).toEqual({
+        Verdi: { published_through: "2026-03-29", lost_from: "2026-03-30" },
+        VP: { lost_from: "2026-03-30" },
+      });
+    });
+
+    it("isn't cut by a started session without a sala", async () => {
+      const { result } = await fetchWith(pages("202603280900"), { now });
+      expect(result.cinemas).toEqual({ Verdi: { published_through: "2026-03-31" }, VP: {} });
+    });
   });
 });
 
@@ -94,7 +362,7 @@ describe("salaMapFromFilms", () => {
     })),
   });
 
-  it("reads session ids from Verdi and Verdi Park booking URLs", () => {
+  it("reads session codes from Verdi and Verdi Park booking URLs", () => {
     expect(
       salaMapFromFilms([
         film([
@@ -120,296 +388,5 @@ describe("salaMapFromFilms", () => {
         ]),
       ]).size,
     ).toBe(0);
-  });
-
-  it("is empty on a cold start", () => {
-    expect(salaMapFromFilms([]).size).toBe(0);
-  });
-});
-
-describe("verdiProvider", () => {
-  const cartellera = (...slugs: string[]) =>
-    slugs.map((s) => `<a href="${s}" class="group"></a>`).join("");
-  const SEAT_VERDI = "<p>Cines Verdi Barcelona | Sala 3</p>";
-
-  const pages = (extra: Record<string, Page> = {}) => ({
-    [`${FILM_BASE}/cartellera`]: cartellera("/obsession"),
-    [`${FILM_BASE}/obsession`]:
-      ldJson() + button(100001, 28, "18:30") + button(100002, 28, "20:30"),
-    ...extra,
-  });
-
-  it("in shadow, places the model's sessions at the salas and compares them with the parser's", async () => {
-    const { fetcher, requests } = stubFetcher(
-      pages({ [`${SEATS}/100001/`]: SEAT_VERDI, [`${SEATS}/100002/`]: SEAT_VERDI }),
-    );
-    const model = fakeModel({
-      title: "Obsession",
-      groups: [
-        { cinema: "", date: "20260628183000", times: ["18:30 L0 V.O. SUB. CASTELLÀ"] },
-        { cinema: "", date: "20260628203000", times: ["20:30 L1 V.O. SUB. CASTELLÀ"] },
-      ],
-    });
-    const { log, events } = recordingLogger();
-    const result = await verdiProvider({ converse: model }).fetch(context(fetcher, { log }));
-    expect(result.films[0]?.showings).toHaveLength(2);
-    expect(Object.keys(result.readings ?? {})).toHaveLength(1);
-    expect(events.find(({ event }) => event === "reader_summary")?.fields).toMatchObject({
-      read: 1,
-      differences: 0,
-    });
-    // Every session's sala was known from the parser's lookups.
-    expect(requests.filter(({ url }) => url.startsWith(SEATS))).toHaveLength(2);
-  });
-
-  it("looks up the sala with the 3 s timeout, one request per time slot", async () => {
-    const { fetcher, requests } = stubFetcher(
-      pages({ [`${SEATS}/100001/`]: SEAT_VERDI, [`${SEATS}/100002/`]: SEAT_VERDI }),
-    );
-    const { films } = await verdiProvider().fetch(context(fetcher));
-    expect(films[0]?.showings.map(({ cinema }) => cinema)).toEqual(["Verdi", "Verdi"]);
-    expect(
-      requests.filter(({ url }) => url.startsWith(SEATS)).map(({ timeoutMs }) => timeoutMs),
-    ).toEqual([3000, 3000]);
-  });
-
-  it("keeps the raw label and resolves Verdi Park from a letter sala", async () => {
-    const { fetcher } = stubFetcher(
-      pages({
-        [`${SEATS}/100001/`]: "Cines Verdi Barcelona | Sala D V.Park",
-        [`${SEATS}/100002/`]: "Sala D V.Park",
-      }),
-    );
-    const { films } = await verdiProvider().fetch(context(fetcher));
-    expect(films[0]?.showings[0]).toMatchObject({
-      cinema: "VP",
-      subtitle_lang: "es",
-      booking_url: `${SEATS}/100001/`,
-      labels: { version: "V.O. SUB. CASTELLÀ" },
-    });
-  });
-
-  it("lists every language, naming the language heard and no subtitles for a Spanish label", async () => {
-    const { fetcher } = stubFetcher(
-      pages({
-        [`${FILM_BASE}/obsession`]:
-          ldJson() + button(100001, 28, "18:30") + button(100009, 28, "16:00", "CASTELLÀ"),
-        [`${SEATS}/100001/`]: SEAT_VERDI,
-        [`${SEATS}/100009/`]: SEAT_VERDI,
-      }),
-    );
-    const { films } = await verdiProvider().fetch(context(fetcher));
-    expect(
-      films[0]?.showings.map(({ version, audio_lang, spoken, subtitle_lang }) => ({
-        version,
-        audio_lang,
-        spoken,
-        subtitle_lang,
-      })),
-    ).toEqual([
-      { version: "original", audio_lang: undefined, spoken: undefined, subtitle_lang: "es" },
-      { version: "original", audio_lang: "other", spoken: "es", subtitle_lang: undefined },
-    ]);
-  });
-
-  it("reads the Spanish spelling and no-dialogue labels, and leaves opera out", async () => {
-    const { fetcher } = stubFetcher(
-      pages({
-        [`${FILM_BASE}/obsession`]:
-          ldJson() +
-          button(100001, 28, "16:00", "CATALÁN") +
-          button(100002, 28, "17:00", "Castellano") +
-          button(100003, 28, "18:00", "SENSE DIÀLEGS") +
-          button(100004, 28, "19:00", "OPERA"),
-        ...Object.fromEntries([1, 2, 3, 4].map((n) => [`${SEATS}/10000${n}/`, SEAT_VERDI])),
-      }),
-    );
-    const { log, events } = recordingLogger();
-    const { films } = await verdiProvider().fetch(context(fetcher, { log }));
-    expect(
-      films[0]?.showings.map(({ version, audio_lang, spoken }) => ({
-        version,
-        audio_lang,
-        spoken,
-      })),
-    ).toEqual([
-      { version: "original", audio_lang: "other", spoken: "ca" },
-      { version: "original", audio_lang: "other", spoken: "es" },
-      { version: "original", audio_lang: "none", spoken: undefined },
-    ]);
-    expect(events.map(({ event }) => event)).not.toContain("version_unknown");
-  });
-
-  it("drops a film whose sessions are all opera, and says so", async () => {
-    const { fetcher } = stubFetcher(
-      pages({
-        [`${FILM_BASE}/obsession`]: ldJson() + button(100001, 28, "18:30", "OPERA"),
-        [`${SEATS}/100001/`]: SEAT_VERDI,
-      }),
-    );
-    const { log, events } = recordingLogger();
-    const { films } = await verdiProvider().fetch(context(fetcher, { log }));
-    expect(films).toEqual([]);
-    expect(events.map(({ event }) => event)).toContain("events_excluded");
-  });
-
-  it("leaves out a session whose label it can't read, but counts it as listed", async () => {
-    const { fetcher } = stubFetcher(
-      pages({
-        [`${FILM_BASE}/obsession`]:
-          ldJson() + button(100001, 28, "18:30") + button(100009, 29, "16:00", "3D"),
-        [`${SEATS}/100001/`]: SEAT_VERDI,
-        [`${SEATS}/100009/`]: "Sala D V.Park",
-      }),
-    );
-    const result = await verdiProvider().fetch(
-      context(fetcher, { now: new Date("2026-06-28T10:00:00+02:00") }),
-    );
-    expect(result.films[0]?.showings.map(({ booking_url }) => booking_url)).toEqual([
-      `${SEATS}/100001/`,
-    ]);
-    expect(result.cinemas).toEqual({
-      Verdi: { published_through: "2026-06-28" },
-      VP: { published_through: "2026-06-29" },
-    });
-  });
-
-  it("leaves out sessions with no sala, whether the page errors or names none", async () => {
-    const { fetcher } = stubFetcher(
-      pages({
-        [`${FILM_BASE}/obsession`]:
-          ldJson() +
-          button(1, 28, "14:00") +
-          button(2, 28, "16:00") +
-          button(3, 28, "18:00") +
-          button(4, 28, "20:00") +
-          button(5, 28, "22:00"),
-        [`${SEATS}/1/`]: SEAT_VERDI,
-        [`${SEATS}/2/`]: SEAT_VERDI,
-        [`${SEATS}/3/`]: SEAT_VERDI,
-        [`${SEATS}/4/`]: SEAT_VERDI,
-        [`${SEATS}/5/`]: "<p>session expired</p>",
-      }),
-    );
-    const { log, events } = recordingLogger();
-    const { films } = await verdiProvider().fetch(context(fetcher, { log }));
-    expect(films[0]?.showings).toHaveLength(4);
-    expect(events.find(({ event }) => event === "provider_partial_failure")?.fields).toMatchObject({
-      kind: "showtimes without a sala",
-      failed_count: 1,
-      total_count: 5,
-    });
-  });
-
-  it("repeats only the failed lookups when the same provider fetches again", async () => {
-    const stub = stubFetcher(
-      pages({
-        [`${FILM_BASE}/obsession`]:
-          ldJson() +
-          button(1, 28, "14:00") +
-          button(2, 28, "16:00") +
-          button(3, 28, "18:00") +
-          button(4, 28, "20:00") +
-          button(5, 28, "22:00"),
-        [`${SEATS}/1/`]: SEAT_VERDI,
-        [`${SEATS}/2/`]: SEAT_VERDI,
-        [`${SEATS}/3/`]: SEAT_VERDI,
-        [`${SEATS}/4/`]: SEAT_VERDI,
-        [`${SEATS}/5/`]: TIMEOUT,
-      }),
-    );
-    const provider = verdiProvider();
-    await provider.fetch(context(stub.fetcher));
-    stub.requests.length = 0;
-    await provider.fetch(context(stub.fetcher));
-    expect(stub.requests.map(({ url }) => url).filter((url) => url.startsWith(SEATS))).toEqual([
-      `${SEATS}/5/`,
-    ]);
-  });
-
-  it("takes a session's sala from the previous films and looks up only the rest", async () => {
-    const { fetcher, requests } = stubFetcher(pages({ [`${SEATS}/100002/`]: SEAT_VERDI }));
-    const previousFilms: ScrapedFilm[] = [
-      {
-        title: "T",
-        showings: [
-          {
-            cinema: "VP",
-            starts_at: "2026-06-27T18:30+02:00",
-            version: "original",
-            booking_url: `${SEATS}/100001/`,
-          },
-        ],
-      },
-    ];
-    const { films } = await verdiProvider().fetch(context(fetcher, { previousFilms }));
-    expect(films[0]?.showings.map(({ cinema }) => cinema)).toEqual(["VP", "Verdi"]);
-    expect(requests.map(({ url }) => url).filter((url) => url.startsWith(SEATS))).toEqual([
-      `${SEATS}/100002/`,
-    ]);
-  });
-
-  it("fails when the cartellera does", async () => {
-    const { fetcher } = stubFetcher({ [`${FILM_BASE}/cartellera`]: { status: 503 } });
-    await expect(verdiProvider().fetch(context(fetcher))).rejects.toBeInstanceOf(HttpError);
-  });
-
-  it("fails when every film page does, the share lost being past the limit", async () => {
-    const { fetcher } = stubFetcher({
-      [`${FILM_BASE}/cartellera`]: cartellera("/obsession"),
-      [`${FILM_BASE}/obsession`]: TIMEOUT,
-    });
-    await expect(verdiProvider().fetch(context(fetcher))).rejects.toBeInstanceOf(PartialFetchError);
-  });
-
-  it("keeps the cartellera as the entry page for diagnostics", async () => {
-    const { fetcher } = stubFetcher({ [`${FILM_BASE}/cartellera`]: "" });
-    const result = await verdiProvider().fetch(context(fetcher));
-    expect(result).toMatchObject({
-      films: [],
-      entry: { url: `${FILM_BASE}/cartellera`, status: 200 },
-    });
-  });
-
-  describe("published through", () => {
-    const now = new Date("2026-06-28T10:00:00+02:00");
-    // Four film pages, so one lost stays under the share that fails the fetch.
-    const films = (other: Page) => ({
-      [`${FILM_BASE}/cartellera`]: cartellera("/obsession", "/other", "/alpha", "/beta"),
-      [`${FILM_BASE}/alpha`]: ldJson(undefined, "Alpha"),
-      [`${FILM_BASE}/beta`]: ldJson(undefined, "Beta"),
-      [`${FILM_BASE}/obsession`]:
-        ldJson() + button(1, 28, "18:30") + button(2, 29, "18:30") + button(3, 30, "18:30"),
-      [`${FILM_BASE}/other`]: other,
-      [`${SEATS}/3/`]: SEAT_VERDI,
-    });
-
-    it("is nothing at either cinema when a film page is lost, which could list any day", async () => {
-      const { fetcher } = stubFetcher(films({ status: 500 }));
-      const result = await verdiProvider().fetch(context(fetcher, { now }));
-      expect(result.films[0]?.showings).toHaveLength(3);
-      expect(result.cinemas).toEqual({
-        Verdi: { lost_from: "2026-06-28" },
-        VP: { lost_from: "2026-06-28" },
-      });
-    });
-
-    it("stops both cinemas the day before a session yet to start whose sala is unknown", async () => {
-      const { fetcher } = stubFetcher(films(ldJson(undefined, "Other") + button(9, 30, "16:00")));
-      const result = await verdiProvider().fetch(context(fetcher, { now }));
-      expect(result.cinemas).toEqual({
-        Verdi: { published_through: "2026-06-29", lost_from: "2026-06-30" },
-        VP: { lost_from: "2026-06-30" },
-      });
-    });
-
-    it("isn't cut by a started session Admit One no longer names a sala for", async () => {
-      const { fetcher } = stubFetcher(films(ldJson(undefined, "Other") + button(9, 28, "09:00")));
-      const result = await verdiProvider().fetch(context(fetcher, { now }));
-      expect(result.cinemas).toEqual({
-        Verdi: { published_through: "2026-06-30" },
-        VP: {},
-      });
-    });
   });
 });

@@ -92,7 +92,7 @@ export async function handler(event: unknown, context: LambdaContext) {
         await resolveSecrets(process.env, readParameters),
       );
       if (missing.length > 0) log.warn("config_missing", { names: missing });
-      // `shadow`: the model reads the English feed's and Verdi's pages beside their parsers.
+      // `shadow`: the model reads the English feed's pages beside its parser.
       return process.env["PAGE_READER"] === "shadow"
         ? { ...config, converse: bedrockConverse(bedrock) }
         : config;

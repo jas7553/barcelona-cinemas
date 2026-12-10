@@ -1,0 +1,37 @@
+[
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/api/get-events",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "file": "01-barcelona-cines-verdi-com-api-get-events.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/api/get-event-by-imdbid/tt37304295",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "file": "02-barcelona-cines-verdi-com-api-get-event-by-imdbid-tt37304295.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/api/get-event-by-imdbid/tt37304295-2",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "file": "03-barcelona-cines-verdi-com-api-get-event-by-imdbid-tt37304295-2.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/api/get-event-by-imdbid/tt32888226",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "file": "04-barcelona-cines-verdi-com-api-get-event-by-imdbid-tt32888226.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/api/get-event-by-imdbid/tt35511966",
+    "status": 500,
+    "contentType": "application/json; charset=utf-8",
+    "file": "05-barcelona-cines-verdi-com-api-get-event-by-imdbid-tt35511966.json"
+  }
+]

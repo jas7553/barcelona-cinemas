@@ -1,0 +1,9 @@
+[
+  {
+    "method": "GET",
+    "url": "https://barcelona.cines-verdi.com/api/get-events",
+    "status": 503,
+    "contentType": "application/json; charset=utf-8",
+    "file": "01-barcelona-cines-verdi-com-api-get-events.txt"
+  }
+]

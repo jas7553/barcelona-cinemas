@@ -53,6 +53,8 @@ export interface ScrapedShowing {
   subtitle_lang?: SubtitleLang;
   premium_format?: PremiumFormat;
   booking_url?: string;
+  /** Kept in the refresh state, never published. */
+  sold_out?: true;
   labels?: SourceLabels;
   /** The providers that listed it, by name; set by `collect`. */
   sources?: readonly string[];

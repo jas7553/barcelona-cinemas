@@ -286,12 +286,12 @@ describe("recordSources", () => {
 
     it("keeps what an earlier case.json held beside the config it replaces", async () => {
       const outDir = mkdtempSync(join(tmpdir(), "record-"));
-      const verdi = { slugs: ["/alien"] };
+      const sensacine = { ids: { Verdi: "E0608" }, daysAhead: 2 };
       writeFileSync(
         join(outDir, "case.json"),
         JSON.stringify({
           now: "2020-01-01T00:00:00Z",
-          verdi,
+          sensacine,
           config: { secondaryListingsUrl: "x" },
         }),
       );
@@ -301,10 +301,10 @@ describe("recordSources", () => {
       expectClean(outDir);
       expect(JSON.parse(readFileSync(join(outDir, "case.json"), "utf8"))).toEqual({
         now: now.toISOString(),
-        verdi,
+        sensacine,
         config: { listingsFeedUrl: "https://listings-feed.example.test/feed" },
       });
-      expect(readReplayCase(outDir).config.verdi).toEqual(verdi);
+      expect(readReplayCase(outDir).config.sensacine).toEqual(sensacine);
     });
   });
 });

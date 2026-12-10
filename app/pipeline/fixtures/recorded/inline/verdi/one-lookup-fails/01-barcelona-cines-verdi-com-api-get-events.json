@@ -1,0 +1,1424 @@
+{
+ "id": null,
+ "ts": 1796888910,
+ "result": [
+  {
+   "id": 11976397,
+   "code": "116197",
+   "locale_title": "Cartas de Estado (VOSE)",
+   "short_name": "cartas de estado",
+   "title_id": 8413,
+   "rating": "3.98",
+   "year": "2026",
+   "pauses": [],
+   "hidden": [],
+   "standalone": [],
+   "imdbid": "tt32888226",
+   "title_slug": "cartas-de-estado",
+   "original_slug": "yellow-letters",
+   "title_name": "Yellow Letters",
+   "title_locale_name": "Cartas de Estado",
+   "runtime": "127",
+   "youtube_link": "WcXLKPI-Yb4",
+   "audio": "DIGITAL",
+   "projection": "Digital 2D",
+   "earliest_performance": "20261211113000",
+   "latest_performance": "20261218201500",
+   "version": "",
+   "language": null,
+   "theater_id": 46,
+   "showcase": false,
+   "coming_soon": false,
+   "release_date": "20261211",
+   "priority": "9999",
+   "hoh": false,
+   "title_release_date": "2026-12-11",
+   "subtitles_lang": "",
+   "wdiscode": "02J861",
+   "woriginalversio": "Otras Lenguas",
+   "wprovinceversio": "Original",
+   "wsecondlanguage": "Otras Lenguas",
+   "wfeatureversion": "Original Otras Lenguas",
+   "wrecomena": null,
+   "wigualdad": null,
+   "wfechafin": null,
+   "wfeaturetype": "Largo",
+   "wfnationality": "ALEMANIA",
+   "wfilmorigin": "Comunitaria",
+   "wlanguagesubtitles": "Castellano",
+   "wsubtitles": null,
+   "rated": "12",
+   "title_rated": "12",
+   "subtype": "movie",
+   "coming_soon_for": null,
+   "performances_count": 26,
+   "performances_min_time": "20261211113000",
+   "performances_max_time": "20261217201500",
+   "performances": [
+    {
+     "id": 1898824,
+     "code": "223673",
+     "time": "202612111130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "700",
+        "650"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898401,
+     "code": "223449",
+     "time": "202612111600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898415,
+     "code": "223450",
+     "time": "202612111820",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898421,
+     "code": "223451",
+     "time": "202612112015",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898826,
+     "code": "223674",
+     "time": "202612121130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "700",
+        "650"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898432,
+     "code": "223479",
+     "time": "202612121600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898447,
+     "code": "223480",
+     "time": "202612121820",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898453,
+     "code": "223481",
+     "time": "202612122015",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898829,
+     "code": "223680",
+     "time": "202612131130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "700",
+        "650"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898468,
+     "code": "223507",
+     "time": "202612131600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898479,
+     "code": "223508",
+     "time": "202612131820",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898484,
+     "code": "223511",
+     "time": "202612132015",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898833,
+     "code": "223681",
+     "time": "202612141130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898498,
+     "code": "223544",
+     "time": "202612141600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898511,
+     "code": "223545",
+     "time": "202612141820",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898517,
+     "code": "223551",
+     "time": "202612142015",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898815,
+     "code": "223684",
+     "time": "202612151130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "700",
+        "650",
+        "550"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898538,
+     "code": "223578",
+     "time": "202612151600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750",
+        "550"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898548,
+     "code": "223579",
+     "time": "202612151820",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750",
+        "550"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898551,
+     "code": "223585",
+     "time": "202612152015",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750",
+        "550"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898565,
+     "code": "223609",
+     "time": "202612161600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898576,
+     "code": "223610",
+     "time": "202612161820",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898582,
+     "code": "223613",
+     "time": "202612162015",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898597,
+     "code": "223660",
+     "time": "202612171600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898612,
+     "code": "223661",
+     "time": "202612171820",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898617,
+     "code": "223655",
+     "time": "202612172015",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    }
+   ],
+   "country_name": "GERMANY",
+   "country_name_es": "Alemania",
+   "main_event_id": null,
+   "event_release_date": "20261218",
+   "sequence": "009999-b-a-0001-20261211--car"
+  },
+  {
+   "id": 11974713,
+   "code": "114537",
+   "locale_title": "Fatherland (VOSE)",
+   "short_name": "...",
+   "title_id": 8533,
+   "rating": "5.00",
+   "year": "2026",
+   "pauses": [],
+   "hidden": [],
+   "standalone": [],
+   "imdbid": "tt37304295",
+   "title_slug": "fatherland",
+   "original_slug": "fatherland",
+   "title_name": "Fatherland",
+   "title_locale_name": "Fatherland",
+   "runtime": "82",
+   "youtube_link": "sN5o7VZ2Has",
+   "audio": "DIGITAL",
+   "projection": "Digital 2D",
+   "earliest_performance": "20261125203000",
+   "latest_performance": "20261218224000",
+   "version": "V.O. SUB. CASTELLANO",
+   "language": "Alemán",
+   "theater_id": 46,
+   "showcase": false,
+   "coming_soon": false,
+   "release_date": "20261204",
+   "priority": "9",
+   "hoh": false,
+   "title_release_date": "2026-12-04",
+   "subtitles_lang": "",
+   "wdiscode": "02J1098",
+   "woriginalversio": "Alemán",
+   "wprovinceversio": "Original",
+   "wsecondlanguage": "Otras Lenguas",
+   "wfeatureversion": "Original Otras Lenguas",
+   "wrecomena": "0",
+   "wigualdad": "0",
+   "wfechafin": "",
+   "wfeaturetype": "Largo",
+   "wfnationality": "ALEMANIA",
+   "wfilmorigin": "Comunitaria",
+   "wlanguagesubtitles": "Castellano",
+   "wsubtitles": "",
+   "rated": "12",
+   "title_rated": "12",
+   "subtype": "movie",
+   "coming_soon_for": null,
+   "performances_count": 33,
+   "performances_min_time": "20261210113000",
+   "performances_max_time": "20261217224000",
+   "performances": [
+    {
+     "id": 1891540,
+     "code": "223414",
+     "time": "202612101130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "700",
+        "650"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1891002,
+     "code": "223372",
+     "time": "202612101600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1891012,
+     "code": "223379",
+     "time": "202612101820",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1891019,
+     "code": "223376",
+     "time": "202612102040",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1891496,
+     "code": "223381",
+     "time": "202612102245",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898823,
+     "code": "223672",
+     "time": "202612111130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "700",
+        "650"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898407,
+     "code": "223461",
+     "time": "202612111600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898417,
+     "code": "223466",
+     "time": "202612111830",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898423,
+     "code": "223473",
+     "time": "202612112035",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898431,
+     "code": "223467",
+     "time": "202612112245",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898825,
+     "code": "223677",
+     "time": "202612121130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "700",
+        "650"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898435,
+     "code": "223484",
+     "time": "202612121600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898445,
+     "code": "223483",
+     "time": "202612121810",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898455,
+     "code": "223482",
+     "time": "202612122045",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898467,
+     "code": "223519",
+     "time": "202612131600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898478,
+     "code": "223527",
+     "time": "202612131810",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898487,
+     "code": "223509",
+     "time": "202612132045",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898832,
+     "code": "223682",
+     "time": "202612141130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898499,
+     "code": "223556",
+     "time": "202612141600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898512,
+     "code": "223557",
+     "time": "202612141830",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898519,
+     "code": "223558",
+     "time": "202612142035",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898526,
+     "code": "223559",
+     "time": "202612142240",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898541,
+     "code": "223590",
+     "time": "202612151600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750",
+        "550"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898549,
+     "code": "223598",
+     "time": "202612151830",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750",
+        "550"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898553,
+     "code": "223599",
+     "time": "202612152035",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750",
+        "550"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898561,
+     "code": "223621",
+     "time": "202612161600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898577,
+     "code": "223622",
+     "time": "202612161830",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898585,
+     "code": "223623",
+     "time": "202612162035",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898593,
+     "code": "223624",
+     "time": "202612162240",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898604,
+     "code": "223641",
+     "time": "202612171600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898613,
+     "code": "223640",
+     "time": "202612171830",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898620,
+     "code": "223639",
+     "time": "202612172035",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898628,
+     "code": "223638",
+     "time": "202612172240",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    }
+   ],
+   "country_name": "GERMANY",
+   "country_name_es": "Alemania",
+   "main_event_id": null,
+   "event_release_date": "20261204",
+   "sequence": "000009-a-b-0006-20261204--fat"
+  },
+  {
+   "id": 11961432,
+   "code": "112110",
+   "locale_title": "La bola negra",
+   "short_name": "...",
+   "title_id": 8214,
+   "rating": "5.00",
+   "year": "2026",
+   "pauses": [],
+   "hidden": [],
+   "standalone": [],
+   "imdbid": "tt35511966",
+   "title_slug": "la-bola-negra",
+   "original_slug": "the-black-ball",
+   "title_name": "The Black Ball",
+   "title_locale_name": "La bola negra",
+   "runtime": "159",
+   "youtube_link": "nXkdGP4VVWI",
+   "audio": "DIGITAL",
+   "projection": "Digital 2D",
+   "earliest_performance": "20260925113000",
+   "latest_performance": "20261218195500",
+   "version": "CASTELLANO",
+   "language": "Castellano",
+   "theater_id": 46,
+   "showcase": false,
+   "coming_soon": false,
+   "release_date": "20260925",
+   "priority": "7",
+   "hoh": false,
+   "title_release_date": "2026-09-25",
+   "subtitles_lang": "",
+   "wdiscode": "02J1442",
+   "woriginalversio": "Castellano",
+   "wprovinceversio": "Original",
+   "wsecondlanguage": "Castellano",
+   "wfeatureversion": "Original Castellano",
+   "wrecomena": "0",
+   "wigualdad": "0",
+   "wfechafin": "",
+   "wfeaturetype": "Largo",
+   "wfnationality": "ESPANA",
+   "wfilmorigin": "Española",
+   "wlanguagesubtitles": "Sin subtítulos",
+   "wsubtitles": "",
+   "rated": "16",
+   "title_rated": "16",
+   "subtype": "movie",
+   "coming_soon_for": null,
+   "performances_count": 6,
+   "performances_min_time": "20261210200000",
+   "performances_max_time": "20261217195500",
+   "performances": [
+    {
+     "id": 1891495,
+     "code": "223380",
+     "time": "202612102000",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898449,
+     "code": "223501",
+     "time": "202612121950",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898481,
+     "code": "223529",
+     "time": "202612131950",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898659,
+     "code": "223671",
+     "time": "202612141955",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898579,
+     "code": "223636",
+     "time": "202612161955",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898615,
+     "code": "223637",
+     "time": "202612171955",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    }
+   ],
+   "country_name": "SPAIN",
+   "country_name_es": "España",
+   "main_event_id": null,
+   "event_release_date": "20260925",
+   "sequence": "000007-b-b-0285-20260925--la-"
+  },
+  {
+   "id": 11973637,
+   "code": "115540",
+   "locale_title": "La bola negra (VOSE)",
+   "short_name": "bola negra",
+   "title_id": 8214,
+   "rating": "5.00",
+   "year": "2026",
+   "pauses": [],
+   "hidden": [],
+   "standalone": [],
+   "imdbid": "tt35511966",
+   "title_slug": "la-bola-negra",
+   "original_slug": "the-black-ball",
+   "title_name": "The Black Ball",
+   "title_locale_name": "La bola negra",
+   "runtime": "159",
+   "youtube_link": "nXkdGP4VVWI",
+   "audio": "DIGITAL",
+   "projection": "Digital 2D",
+   "earliest_performance": "20261016160000",
+   "latest_performance": "20261211160000",
+   "version": "V.O. SUB. CASTELLANO",
+   "language": "",
+   "theater_id": 46,
+   "showcase": false,
+   "coming_soon": false,
+   "release_date": "20260925",
+   "priority": "7",
+   "hoh": false,
+   "title_release_date": "2026-09-25",
+   "subtitles_lang": "",
+   "wdiscode": "02J1442",
+   "woriginalversio": "Castellano",
+   "wprovinceversio": "Original",
+   "wsecondlanguage": "Castellano",
+   "wfeatureversion": "Original Castellano",
+   "wrecomena": "0",
+   "wigualdad": "0",
+   "wfechafin": "",
+   "wfeaturetype": "Largo",
+   "wfnationality": "ESPANA",
+   "wfilmorigin": "Española",
+   "wlanguagesubtitles": "Castellano",
+   "wsubtitles": "",
+   "rated": "16",
+   "title_rated": "16",
+   "subtype": "movie",
+   "coming_soon_for": null,
+   "performances_count": 1,
+   "performances_min_time": "20261210160000",
+   "performances_max_time": "20261210160000",
+   "performances": [
+    {
+     "id": 1890998,
+     "code": "223351",
+     "time": "202612101600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    }
+   ],
+   "country_name": "SPAIN",
+   "country_name_es": "España",
+   "main_event_id": null,
+   "event_release_date": "20260925",
+   "sequence": "000007-b-b-0285-20260925--la-"
+  },
+  {
+   "id": 11964799,
+   "code": "115538",
+   "locale_title": "La bola negra (VOSI)",
+   "short_name": "La bola negra VOSI",
+   "title_id": 8214,
+   "rating": "5.00",
+   "year": "2026",
+   "pauses": [],
+   "hidden": [],
+   "standalone": [],
+   "imdbid": "tt35511966",
+   "title_slug": "la-bola-negra",
+   "original_slug": "the-black-ball",
+   "title_name": "The Black Ball",
+   "title_locale_name": "La bola negra",
+   "runtime": "159",
+   "youtube_link": "nXkdGP4VVWI",
+   "audio": "DIGITAL",
+   "projection": "Digital 2D",
+   "earliest_performance": "20261003223000",
+   "latest_performance": "20261218222000",
+   "version": "V.O. SUB. INGLÉS",
+   "language": "",
+   "theater_id": 46,
+   "showcase": false,
+   "coming_soon": false,
+   "release_date": "20260925",
+   "priority": "7",
+   "hoh": false,
+   "title_release_date": "2026-09-25",
+   "subtitles_lang": "",
+   "wdiscode": "02J1442",
+   "woriginalversio": "Castellano",
+   "wprovinceversio": "Original",
+   "wsecondlanguage": "Castellano",
+   "wfeatureversion": "Original Castellano",
+   "wrecomena": "0",
+   "wigualdad": "0",
+   "wfechafin": "",
+   "wfeaturetype": "Largo",
+   "wfnationality": "ESPANA",
+   "wfilmorigin": "Española",
+   "wlanguagesubtitles": "Otras Lenguas",
+   "wsubtitles": "",
+   "rated": "16",
+   "title_rated": "16",
+   "subtype": "movie",
+   "coming_soon_for": null,
+   "performances_count": 8,
+   "performances_min_time": "20261210221500",
+   "performances_max_time": "20261217222000",
+   "performances": [
+    {
+     "id": 1891022,
+     "code": "223383",
+     "time": "202612102215",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898426,
+     "code": "223460",
+     "time": "202612112220",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898456,
+     "code": "223536",
+     "time": "202612122220",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898488,
+     "code": "223537",
+     "time": "202612132220",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898522,
+     "code": "223555",
+     "time": "202612142220",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898555,
+     "code": "223589",
+     "time": "202612152220",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750",
+        "550"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898588,
+     "code": "223620",
+     "time": "202612162220",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898623,
+     "code": "223659",
+     "time": "202612172220",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    }
+   ],
+   "country_name": "SPAIN",
+   "country_name_es": "España",
+   "main_event_id": null,
+   "event_release_date": "20260925",
+   "sequence": "000007-b-b-0285-20260925--la-"
+  },
+  {
+   "id": 11973932,
+   "code": "117719",
+   "locale_title": "Sessió TETA: Fatherland (VOSE)",
+   "short_name": "Fatherland",
+   "title_id": 9075,
+   "rating": null,
+   "year": "2026",
+   "pauses": [],
+   "hidden": [],
+   "standalone": [],
+   "imdbid": "tt37304295-2",
+   "title_slug": "sesion-teta-fatherland",
+   "original_slug": "fatherland",
+   "title_name": "Fatherland",
+   "title_locale_name": "Sesión Teta: Fatherland",
+   "runtime": "82",
+   "youtube_link": "sN5o7VZ2Has",
+   "audio": "DIGITAL",
+   "projection": "Digital 2D",
+   "earliest_performance": "20261227113000",
+   "latest_performance": "20261229113000",
+   "version": "V.O. SUB. CASTELLANO",
+   "language": "Alemán",
+   "theater_id": 46,
+   "showcase": false,
+   "coming_soon": false,
+   "release_date": "20261227",
+   "priority": "9",
+   "hoh": false,
+   "title_release_date": "2026-12-27",
+   "subtitles_lang": "",
+   "wdiscode": "02J1098",
+   "woriginalversio": "Alemán",
+   "wprovinceversio": "Original",
+   "wsecondlanguage": "Otras Lenguas",
+   "wfeatureversion": "Original Otras Lenguas",
+   "wrecomena": "0",
+   "wigualdad": "0",
+   "wfechafin": "",
+   "wfeaturetype": "Largo",
+   "wfnationality": "ALEMANIA",
+   "wfilmorigin": "Comunitaria",
+   "wlanguagesubtitles": "Castellano",
+   "wsubtitles": "",
+   "rated": "12",
+   "title_rated": "12",
+   "subtype": "movie",
+   "coming_soon_for": null,
+   "performances_count": 1,
+   "performances_min_time": "20261227113000",
+   "performances_max_time": "20261227113000",
+   "performances": [
+    {
+     "id": 1881289,
+     "code": "223109",
+     "time": "202612271130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "700",
+        "650"
+       ]
+      },
+      "available": false
+     }
+    }
+   ],
+   "country_name": "GERMANY",
+   "country_name_es": "Alemania",
+   "main_event_id": null,
+   "event_release_date": "20261227",
+   "sequence": "000009-b-a-0017-20261227--ses"
+  }
+ ]
+}

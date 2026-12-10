@@ -81,6 +81,11 @@ describe("validateFilms: showings", () => {
     expect(onlyShowing({ premium_format: "4dx" })).toEqual(showing());
   });
 
+  it("keeps a sold-out mark and drops any other value", () => {
+    expect(onlyShowing({ sold_out: true })).toEqual(showing({ sold_out: true }));
+    expect(onlyShowing({ sold_out: "2" })).toEqual(showing());
+  });
+
   it("keeps a valid booking URL", () => {
     const booking_url = "https://tickets.example/?perfCode=1";
     expect(onlyShowing({ booking_url })).toEqual(showing({ booking_url }));

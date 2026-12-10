@@ -23,16 +23,12 @@ export interface CleanPage {
   links: string[];
   /** Texts starting with a time: on a listing page, nearly always its showtimes. */
   showtimes: number;
-  /** Links whose text starts with a time (a sold-out showing shows its time unlinked). */
-  linkedShowtimes: number;
 }
 
 interface Showtime {
   element: Element;
   /** Its text starts with `HH:MM` or `HH.MM`. */
   timed: boolean;
-  /** It is a link whose text starts with a time, `20h20` included. */
-  linked: boolean;
 }
 
 /** Each text starting with a time, as its element. */
@@ -43,11 +39,12 @@ function showtimeElements($: CheerioAPI): Showtime[] {
     for (const child of element.children) {
       if (!("data" in child) || !/^\s*\d{1,2}[:.h]\d{2}\b/.test(child.data)) continue;
       const timed = /^\s*\d{1,2}[:.]\d{2}\b/.test(child.data);
+      // A link whose text starts with a time, `20h20` included, is a showtime too.
       const linked =
         element.name === "a" &&
         element.attribs["href"] !== undefined &&
         element.firstChild === child;
-      if (timed || linked) found.push({ element, timed, linked });
+      if (timed || linked) found.push({ element, timed });
     }
   });
   return found;
@@ -120,6 +117,5 @@ export function cleanHtml(html: string): CleanPage {
     text: kept.map((node) => $.html(node)).join(""),
     links,
     showtimes: showtimes.filter(({ timed }) => timed).length,
-    linkedShowtimes: showtimes.filter(({ linked }) => linked).length,
   };
 }

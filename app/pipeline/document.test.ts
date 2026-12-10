@@ -59,7 +59,7 @@ const showing = (
   cinema: string,
   date: string,
   time: string,
-  extra: Partial<VersionAudio> & { booking_url?: string } = {},
+  extra: Partial<VersionAudio> & { booking_url?: string; sold_out?: true } = {},
 ): ListedShowing => ({ cinema, starts_at: madridIso(date, time), version: "original", ...extra });
 
 const film = (
@@ -227,6 +227,19 @@ describe("buildDocument", () => {
       ]);
       return allShowings(built)[0]?.audio;
     };
+
+    it("never publishes a sold-out showing, though another source lists it", () => {
+      const built = build(NOW, [
+        film("Alien", [
+          showing("Verdi", "2026-11-25", "18:00", { sold_out: true }),
+          showing("Verdi", "2026-11-25", "18:00"),
+          showing("Verdi", "2026-11-25", "20:00"),
+        ]),
+      ]);
+      expect(allShowings(built).map((s) => s.starts_at)).toEqual([
+        madridIso("2026-11-25", "20:00"),
+      ]);
+    });
 
     it("never publishes a showing whose version is unknown", () => {
       const unlabelled: ListedShowing = {
