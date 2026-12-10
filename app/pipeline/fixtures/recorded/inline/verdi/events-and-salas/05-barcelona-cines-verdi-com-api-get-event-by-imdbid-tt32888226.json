@@ -1,0 +1,665 @@
+{
+ "id": 8413,
+ "ts": 1796888942,
+ "result": {
+  "id": 8413,
+  "name": "Yellow Letters",
+  "locale_name": "Cartas de Estado",
+  "release_date": "2026-12-11",
+  "title_id": 8413,
+  "year": "2026",
+  "type_data": null,
+  "runtime": "127",
+  "country_name": "GERMANY",
+  "country_name_es": "Alemania",
+  "imdbid": "tt32888226",
+  "events": [
+   {
+    "performances": [
+     {
+      "id": 1898824,
+      "performance_code": "223673",
+      "schedule_date": "20261211",
+      "time": "20261211113000",
+      "hall_code": "SalaC",
+      "hall_name": "Sala C V.Park",
+      "allocated": "1",
+      "price_card": "MATINALACF",
+      "period": "Matinal",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "18-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "700",
+         "650"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898401,
+      "performance_code": "223449",
+      "schedule_date": "20261211",
+      "time": "20261211160000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "1",
+      "price_card": "2VIERNESACF",
+      "period": "1er pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898415,
+      "performance_code": "223450",
+      "schedule_date": "20261211",
+      "time": "20261211182000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "1",
+      "price_card": "2VIERNESACF",
+      "period": "2%BA pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898421,
+      "performance_code": "223451",
+      "schedule_date": "20261211",
+      "time": "20261211201500",
+      "hall_code": "04",
+      "hall_name": "Sala 4",
+      "allocated": "1",
+      "price_card": "2VIERNESACF",
+      "period": "3er pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "10-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898826,
+      "performance_code": "223674",
+      "schedule_date": "20261212",
+      "time": "20261212113000",
+      "hall_code": "01",
+      "hall_name": "Sala 1",
+      "allocated": "1",
+      "price_card": "MATINALACF",
+      "period": "Matinal",
+      "day_type": "2",
+      "run_time": "127",
+      "plan_code": "6-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "700",
+         "650"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898432,
+      "performance_code": "223479",
+      "schedule_date": "20261212",
+      "time": "20261212160000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "1",
+      "price_card": "3FINFESACF",
+      "period": "1er pase",
+      "day_type": "2",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898447,
+      "performance_code": "223480",
+      "schedule_date": "20261212",
+      "time": "20261212182000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "1",
+      "price_card": "3FINFESACF",
+      "period": "2%BA pase",
+      "day_type": "2",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898453,
+      "performance_code": "223481",
+      "schedule_date": "20261212",
+      "time": "20261212201500",
+      "hall_code": "04",
+      "hall_name": "Sala 4",
+      "allocated": "1",
+      "price_card": "3FINFESACF",
+      "period": "3er pase",
+      "day_type": "2",
+      "run_time": "127",
+      "plan_code": "10-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898829,
+      "performance_code": "223680",
+      "schedule_date": "20261213",
+      "time": "20261213113000",
+      "hall_code": "05",
+      "hall_name": "Sala 5",
+      "allocated": "1",
+      "price_card": "MATINALACF",
+      "period": "Matinal",
+      "day_type": "2",
+      "run_time": "127",
+      "plan_code": "15-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "700",
+         "650"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898468,
+      "performance_code": "223507",
+      "schedule_date": "20261213",
+      "time": "20261213160000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "1",
+      "price_card": "3FINFESACF",
+      "period": "1er pase",
+      "day_type": "2",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898479,
+      "performance_code": "223508",
+      "schedule_date": "20261213",
+      "time": "20261213182000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "1",
+      "price_card": "3FINFESACF",
+      "period": "2%BA pase",
+      "day_type": "2",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898484,
+      "performance_code": "223511",
+      "schedule_date": "20261213",
+      "time": "20261213201500",
+      "hall_code": "04",
+      "hall_name": "Sala 4",
+      "allocated": "1",
+      "price_card": "3FINFESACF",
+      "period": "3er pase",
+      "day_type": "2",
+      "run_time": "127",
+      "plan_code": "10-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898833,
+      "performance_code": "223681",
+      "schedule_date": "20261214",
+      "time": "20261214113000",
+      "hall_code": "SalaC",
+      "hall_name": "Sala C V.Park",
+      "allocated": "1",
+      "price_card": "1ESPECACF",
+      "period": "Matinal",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "18-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "590",
+         "540"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898498,
+      "performance_code": "223544",
+      "schedule_date": "20261214",
+      "time": "20261214160000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "1",
+      "price_card": "1ESPECACF",
+      "period": "1er pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "590",
+         "540"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898511,
+      "performance_code": "223545",
+      "schedule_date": "20261214",
+      "time": "20261214182000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "1",
+      "price_card": "1ESPECACF",
+      "period": "2%BA pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "590",
+         "540"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898517,
+      "performance_code": "223551",
+      "schedule_date": "20261214",
+      "time": "20261214201500",
+      "hall_code": "04",
+      "hall_name": "Sala 4",
+      "allocated": "1",
+      "price_card": "1ESPECACF",
+      "period": "3er pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "10-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "590",
+         "540"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898815,
+      "performance_code": "223684",
+      "schedule_date": "20261215",
+      "time": "20261215113000",
+      "hall_code": "SalaC",
+      "hall_name": "Sala C V.Park",
+      "allocated": "",
+      "price_card": "MATINALACF",
+      "period": "Matinal",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "18-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "700",
+         "650",
+         "550"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898538,
+      "performance_code": "223578",
+      "schedule_date": "20261215",
+      "time": "20261215160000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "",
+      "price_card": "2MAJUACF",
+      "period": "1er pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750",
+         "550"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898548,
+      "performance_code": "223579",
+      "schedule_date": "20261215",
+      "time": "20261215182000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "",
+      "price_card": "2MAJUACF",
+      "period": "2%BA pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750",
+         "550"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898551,
+      "performance_code": "223585",
+      "schedule_date": "20261215",
+      "time": "20261215201500",
+      "hall_code": "04",
+      "hall_name": "Sala 4",
+      "allocated": "",
+      "price_card": "2MAJUACF",
+      "period": "3er pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "10-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750",
+         "550"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898565,
+      "performance_code": "223609",
+      "schedule_date": "20261216",
+      "time": "20261216160000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "1",
+      "price_card": "2MAJUACF",
+      "period": "1er pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898576,
+      "performance_code": "223610",
+      "schedule_date": "20261216",
+      "time": "20261216182000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "1",
+      "price_card": "2MAJUACF",
+      "period": "2%BA pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898582,
+      "performance_code": "223613",
+      "schedule_date": "20261216",
+      "time": "20261216201500",
+      "hall_code": "04",
+      "hall_name": "Sala 4",
+      "allocated": "1",
+      "price_card": "2MAJUACF",
+      "period": "3er pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "10-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898597,
+      "performance_code": "223660",
+      "schedule_date": "20261217",
+      "time": "20261217160000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "1",
+      "price_card": "2MAJUACF",
+      "period": "1er pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898612,
+      "performance_code": "223661",
+      "schedule_date": "20261217",
+      "time": "20261217182000",
+      "hall_code": "03",
+      "hall_name": "Sala 3",
+      "allocated": "1",
+      "price_card": "2MAJUACF",
+      "period": "2%BA pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "8-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898617,
+      "performance_code": "223655",
+      "schedule_date": "20261217",
+      "time": "20261217201500",
+      "hall_code": "05",
+      "hall_name": "Sala 5",
+      "allocated": "1",
+      "price_card": "2MAJUACF",
+      "period": "3er pase",
+      "day_type": "1",
+      "run_time": "127",
+      "plan_code": "15-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     }
+    ],
+    "id": 11976397,
+    "code": "116197",
+    "locale_title": "Cartas de Estado (VOSE)",
+    "short_name": "cartas de estado",
+    "audio": "DIGITAL",
+    "projection": "Digital 2D",
+    "earliest_performance": "20261211113000",
+    "latest_performance": "20261218201500",
+    "version": "",
+    "language": false,
+    "theater_id": 46,
+    "showcase": false,
+    "coming_soon": false,
+    "release_date": "20261218",
+    "priority": "9999",
+    "subtitles_lang": "",
+    "wdiscode": "02J861",
+    "woriginalversio": "Otras Lenguas",
+    "wprovinceversio": "Original",
+    "wsecondlanguage": "Otras Lenguas",
+    "wfeatureversion": "Original Otras Lenguas",
+    "wfechafin": false,
+    "wfeaturetype": "Largo",
+    "wfnationality": "ALEMANIA",
+    "wfilmorigin": "Comunitaria",
+    "wlanguagesubtitles": "Castellano",
+    "wsubtitles": false,
+    "wrecomena": false,
+    "wigualdad": false,
+    "rated": "12",
+    "title_rated": "12",
+    "subtype": "movie",
+    "hoh": false,
+    "coming_soon_for": []
+   }
+  ],
+  "langs": [
+   [
+    42,
+    "Turco"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+  "error": {
+    "name": "HttpError",
+    "message": "HTTP 503 from https://barcelona.cines-verdi.com/api/get-events"
+  },
+  "requests": [
+    "https://barcelona.cines-verdi.com/api/get-events"
+  ],
+  "events": [
+    {
+      "level": "info",
+      "event": "verdi_sala_map_seeded",
+      "provider": "verdi",
+      "session_count": 0
+    }
+  ]
+}

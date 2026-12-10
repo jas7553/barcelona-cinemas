@@ -148,6 +148,15 @@ describe("dedupShowings", () => {
       ["secondary", "sensacine", "english_cinema_bcn"],
     ]);
   });
+
+  it("keeps a sold-out mark from any copy", () => {
+    for (const copies of [
+      [showing({ sold_out: true }), showing()],
+      [showing(), showing({ sold_out: true })],
+    ]) {
+      expect(dedupShowings(copies, key).map(({ sold_out }) => sold_out)).toEqual([true]);
+    }
+  });
 });
 
 describe("preferOwnSource", () => {

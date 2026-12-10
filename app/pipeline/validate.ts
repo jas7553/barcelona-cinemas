@@ -95,6 +95,7 @@ function validShowing(raw: unknown, discards: Discards): ScrapedShowing | undefi
   const subtitle_lang = field("subtitle_lang", SubtitleLang);
   const premium_format = field("premium_format", PremiumFormat);
   const booking_url = field("booking_url", BookingUrl);
+  const sold_out = field("sold_out", z.literal(true));
   const labels = field("labels", Labels);
   return {
     cinema,
@@ -106,6 +107,7 @@ function validShowing(raw: unknown, discards: Discards): ScrapedShowing | undefi
     ...(subtitle_lang !== undefined && { subtitle_lang }),
     ...(premium_format !== undefined && { premium_format }),
     ...(booking_url !== undefined && { booking_url }),
+    ...(sold_out !== undefined && { sold_out }),
     ...(labels !== undefined && { labels }),
   };
 }

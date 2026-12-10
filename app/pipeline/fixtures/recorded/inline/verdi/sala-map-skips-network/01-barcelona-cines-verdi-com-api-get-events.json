@@ -1,0 +1,531 @@
+{
+ "id": null,
+ "ts": 1796888910,
+ "result": [
+  {
+   "id": 11974713,
+   "code": "114537",
+   "locale_title": "Fatherland (VOSE)",
+   "short_name": "...",
+   "title_id": 8533,
+   "rating": "5.00",
+   "year": "2026",
+   "pauses": [],
+   "hidden": [],
+   "standalone": [],
+   "imdbid": "tt37304295",
+   "title_slug": "fatherland",
+   "original_slug": "fatherland",
+   "title_name": "Fatherland",
+   "title_locale_name": "Fatherland",
+   "runtime": "82",
+   "youtube_link": "sN5o7VZ2Has",
+   "audio": "DIGITAL",
+   "projection": "Digital 2D",
+   "earliest_performance": "20261125203000",
+   "latest_performance": "20261218224000",
+   "version": "V.O. SUB. CASTELLANO",
+   "language": "Alemán",
+   "theater_id": 46,
+   "showcase": false,
+   "coming_soon": false,
+   "release_date": "20261204",
+   "priority": "9",
+   "hoh": false,
+   "title_release_date": "2026-12-04",
+   "subtitles_lang": "",
+   "wdiscode": "02J1098",
+   "woriginalversio": "Alemán",
+   "wprovinceversio": "Original",
+   "wsecondlanguage": "Otras Lenguas",
+   "wfeatureversion": "Original Otras Lenguas",
+   "wrecomena": "0",
+   "wigualdad": "0",
+   "wfechafin": "",
+   "wfeaturetype": "Largo",
+   "wfnationality": "ALEMANIA",
+   "wfilmorigin": "Comunitaria",
+   "wlanguagesubtitles": "Castellano",
+   "wsubtitles": "",
+   "rated": "12",
+   "title_rated": "12",
+   "subtype": "movie",
+   "coming_soon_for": null,
+   "performances_count": 33,
+   "performances_min_time": "20261210113000",
+   "performances_max_time": "20261217224000",
+   "performances": [
+    {
+     "id": 1891540,
+     "code": "223414",
+     "time": "202612101130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "700",
+        "650"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1891002,
+     "code": "223372",
+     "time": "202612101600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1891012,
+     "code": "223379",
+     "time": "202612101820",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1891019,
+     "code": "223376",
+     "time": "202612102040",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1891496,
+     "code": "223381",
+     "time": "202612102245",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898823,
+     "code": "223672",
+     "time": "202612111130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "700",
+        "650"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898407,
+     "code": "223461",
+     "time": "202612111600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898417,
+     "code": "223466",
+     "time": "202612111830",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898423,
+     "code": "223473",
+     "time": "202612112035",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898431,
+     "code": "223467",
+     "time": "202612112245",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898825,
+     "code": "223677",
+     "time": "202612121130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "700",
+        "650"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898435,
+     "code": "223484",
+     "time": "202612121600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898445,
+     "code": "223483",
+     "time": "202612121810",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898455,
+     "code": "223482",
+     "time": "202612122045",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898467,
+     "code": "223519",
+     "time": "202612131600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898478,
+     "code": "223527",
+     "time": "202612131810",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898487,
+     "code": "223509",
+     "time": "202612132045",
+     "data": {
+      "tickets": {
+       "prices": [
+        "750",
+        "900"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898832,
+     "code": "223682",
+     "time": "202612141130",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898499,
+     "code": "223556",
+     "time": "202612141600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898512,
+     "code": "223557",
+     "time": "202612141830",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898519,
+     "code": "223558",
+     "time": "202612142035",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898526,
+     "code": "223559",
+     "time": "202612142240",
+     "data": {
+      "tickets": {
+       "prices": [
+        "590",
+        "540"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898541,
+     "code": "223590",
+     "time": "202612151600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750",
+        "550"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898549,
+     "code": "223598",
+     "time": "202612151830",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750",
+        "550"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898553,
+     "code": "223599",
+     "time": "202612152035",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750",
+        "550"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898561,
+     "code": "223621",
+     "time": "202612161600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898577,
+     "code": "223622",
+     "time": "202612161830",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898585,
+     "code": "223623",
+     "time": "202612162035",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898593,
+     "code": "223624",
+     "time": "202612162240",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898604,
+     "code": "223641",
+     "time": "202612171600",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898613,
+     "code": "223640",
+     "time": "202612171830",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898620,
+     "code": "223639",
+     "time": "202612172035",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    },
+    {
+     "id": 1898628,
+     "code": "223638",
+     "time": "202612172240",
+     "data": {
+      "tickets": {
+       "prices": [
+        "600",
+        "750"
+       ]
+      },
+      "available": false
+     }
+    }
+   ],
+   "country_name": "GERMANY",
+   "country_name_es": "Alemania",
+   "main_event_id": null,
+   "event_release_date": "20261204",
+   "sequence": "000009-a-b-0006-20261204--fat"
+  }
+ ]
+}

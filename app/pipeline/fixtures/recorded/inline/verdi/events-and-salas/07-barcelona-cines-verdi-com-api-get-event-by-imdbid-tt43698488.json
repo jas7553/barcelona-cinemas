@@ -1,0 +1,433 @@
+{
+ "id": 9052,
+ "ts": 1796888952,
+ "result": {
+  "id": 9052,
+  "name": "Meditar",
+  "locale_name": "Meditar",
+  "release_date": "2026-12-11",
+  "title_id": 9052,
+  "year": "2025",
+  "type_data": null,
+  "runtime": "83",
+  "country_name": "SPAIN",
+  "country_name_es": "España",
+  "imdbid": "tt43698488",
+  "events": [
+   {
+    "performances": [
+     {
+      "id": 1898416,
+      "performance_code": "223469",
+      "schedule_date": "20261211",
+      "time": "20261211182500",
+      "hall_code": "SalaC",
+      "hall_name": "Sala C V.Park",
+      "allocated": "1",
+      "price_card": "2VIERNESACF",
+      "period": "2%BA pase",
+      "day_type": "1",
+      "run_time": "83",
+      "plan_code": "18-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1884246,
+      "performance_code": "223121",
+      "schedule_date": "20261211",
+      "time": "20261211201500",
+      "hall_code": "SalaB",
+      "hall_name": "Sala B V.Park",
+      "allocated": "1",
+      "price_card": "2VIERNESACF",
+      "period": "3er pase",
+      "day_type": "1",
+      "run_time": "83",
+      "plan_code": "17-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": "2"
+      }
+     },
+     {
+      "id": 1894266,
+      "performance_code": "223441",
+      "schedule_date": "20261212",
+      "time": "20261212113000",
+      "hall_code": "02",
+      "hall_name": "Sala 2",
+      "allocated": "1",
+      "price_card": "MATINALACF",
+      "period": "Matinal",
+      "day_type": "2",
+      "run_time": "83",
+      "plan_code": "7-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "700",
+         "650"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898434,
+      "performance_code": "223496",
+      "schedule_date": "20261212",
+      "time": "20261212160000",
+      "hall_code": "SalaC",
+      "hall_name": "Sala C V.Park",
+      "allocated": "1",
+      "price_card": "3FINFESACF",
+      "period": "1er pase",
+      "day_type": "2",
+      "run_time": "83",
+      "plan_code": "18-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898443,
+      "performance_code": "223490",
+      "schedule_date": "20261212",
+      "time": "20261212180500",
+      "hall_code": "05",
+      "hall_name": "Sala 5",
+      "allocated": "1",
+      "price_card": "3FINFESACF",
+      "period": "2%BA pase",
+      "day_type": "2",
+      "run_time": "83",
+      "plan_code": "15-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898461,
+      "performance_code": "223491",
+      "schedule_date": "20261212",
+      "time": "20261212223500",
+      "hall_code": "05",
+      "hall_name": "Sala 5",
+      "allocated": "1",
+      "price_card": "3FINFESACF",
+      "period": "4%BA pase",
+      "day_type": "2",
+      "run_time": "83",
+      "plan_code": "15-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1894267,
+      "performance_code": "223442",
+      "schedule_date": "20261213",
+      "time": "20261213113000",
+      "hall_code": "02",
+      "hall_name": "Sala 2",
+      "allocated": "1",
+      "price_card": "MATINALACF",
+      "period": "Matinal",
+      "day_type": "2",
+      "run_time": "83",
+      "plan_code": "7-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "700",
+         "650"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898466,
+      "performance_code": "223523",
+      "schedule_date": "20261213",
+      "time": "20261213160000",
+      "hall_code": "SalaC",
+      "hall_name": "Sala C V.Park",
+      "allocated": "1",
+      "price_card": "3FINFESACF",
+      "period": "1er pase",
+      "day_type": "2",
+      "run_time": "83",
+      "plan_code": "18-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898474,
+      "performance_code": "223516",
+      "schedule_date": "20261213",
+      "time": "20261213180500",
+      "hall_code": "05",
+      "hall_name": "Sala 5",
+      "allocated": "1",
+      "price_card": "3FINFESACF",
+      "period": "2%BA pase",
+      "day_type": "2",
+      "run_time": "83",
+      "plan_code": "15-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898494,
+      "performance_code": "223517",
+      "schedule_date": "20261213",
+      "time": "20261213223500",
+      "hall_code": "05",
+      "hall_name": "Sala 5",
+      "allocated": "1",
+      "price_card": "1ESPECACF",
+      "period": "4%BA pase",
+      "day_type": "2",
+      "run_time": "83",
+      "plan_code": "15-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "590",
+         "540"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898510,
+      "performance_code": "223561",
+      "schedule_date": "20261214",
+      "time": "20261214181500",
+      "hall_code": "SalaD",
+      "hall_name": "Sala D V.Park",
+      "allocated": "1",
+      "price_card": "1ESPECACF",
+      "period": "2%BA pase",
+      "day_type": "1",
+      "run_time": "83",
+      "plan_code": "19-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "590",
+         "540"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898540,
+      "performance_code": "223595",
+      "schedule_date": "20261215",
+      "time": "20261215160000",
+      "hall_code": "SalaC",
+      "hall_name": "Sala C V.Park",
+      "allocated": "",
+      "price_card": "2MAJUACF",
+      "period": "1er pase",
+      "day_type": "1",
+      "run_time": "83",
+      "plan_code": "18-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750",
+         "550"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898547,
+      "performance_code": "223587",
+      "schedule_date": "20261215",
+      "time": "20261215181500",
+      "hall_code": "05",
+      "hall_name": "Sala 5",
+      "allocated": "",
+      "price_card": "2MAJUACF",
+      "period": "2%BA pase",
+      "day_type": "1",
+      "run_time": "83",
+      "plan_code": "15-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750",
+         "550"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898575,
+      "performance_code": "223635",
+      "schedule_date": "20261216",
+      "time": "20261216181500",
+      "hall_code": "SalaD",
+      "hall_name": "Sala D V.Park",
+      "allocated": "1",
+      "price_card": "2MAJUACF",
+      "period": "2%BA pase",
+      "day_type": "1",
+      "run_time": "83",
+      "plan_code": "19-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898590,
+      "performance_code": "223608",
+      "schedule_date": "20261216",
+      "time": "20261216223000",
+      "hall_code": "02",
+      "hall_name": "Sala 2",
+      "allocated": "1",
+      "price_card": "2MAJUACF",
+      "period": "4%BA pase",
+      "day_type": "1",
+      "run_time": "83",
+      "plan_code": "7-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898611,
+      "performance_code": "223644",
+      "schedule_date": "20261217",
+      "time": "20261217181500",
+      "hall_code": "SalaD",
+      "hall_name": "Sala D V.Park",
+      "allocated": "1",
+      "price_card": "2MAJUACF",
+      "period": "2%BA pase",
+      "day_type": "1",
+      "run_time": "83",
+      "plan_code": "19-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     }
+    ],
+    "id": 11974201,
+    "code": "117547",
+    "locale_title": "Meditar",
+    "short_name": "...",
+    "audio": "DIGITAL",
+    "projection": "Digital 2D",
+    "earliest_performance": "20261211182500",
+    "latest_performance": "20261218181500",
+    "version": "CASTELLANO",
+    "language": "Castellano",
+    "theater_id": 46,
+    "showcase": false,
+    "coming_soon": false,
+    "release_date": "20261211",
+    "priority": "9",
+    "subtitles_lang": "",
+    "wdiscode": "02J861",
+    "woriginalversio": "Castellano",
+    "wprovinceversio": "Original",
+    "wsecondlanguage": "Castellano",
+    "wfeatureversion": "Original Castellano",
+    "wfechafin": "",
+    "wfeaturetype": "Largo",
+    "wfnationality": "ESPANA",
+    "wfilmorigin": "Española",
+    "wlanguagesubtitles": "Sin subtítulos",
+    "wsubtitles": "",
+    "wrecomena": "0",
+    "wigualdad": "0",
+    "rated": "N/D",
+    "title_rated": "N/D",
+    "subtype": "movie",
+    "hoh": false,
+    "coming_soon_for": []
+   }
+  ],
+  "langs": [
+   [
+    8,
+    "Castellano"
+   ]
+  ]
+ }
+}

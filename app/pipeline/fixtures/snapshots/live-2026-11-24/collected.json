@@ -19,52 +19,17 @@
   ],
   "films": [
     {
-      "title": "Fatherland",
-      "showings": [
-        {
-          "cinema": "VP",
-          "starts_at": "2026-11-25T20:30+01:00",
-          "version": "original",
-          "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222843/",
-          "labels": {
-            "version": "V.O. SUB. CASTELLÀ"
-          },
-          "sources": [
-            "verdi"
-          ]
-        },
-        {
-          "cinema": "Verdi",
-          "starts_at": "2026-11-25T20:30+01:00",
-          "version": "original",
-          "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222843",
-          "labels": {
-            "version": "original_st",
-            "audio": "ENGLISH, FRENCH, GERMAN",
-            "subtitles": "Spanish",
-            "format": "Digital"
-          },
-          "sources": [
-            "sensacine"
-          ]
-        }
-      ],
-      "imdb_id": "tt37304295"
-    },
-    {
-      "title": "F. Espectador: Cartas de Estado",
+      "title": "Cartas de Estado",
       "imdb_id": "tt32888226",
       "showings": [
         {
           "cinema": "VP",
-          "starts_at": "2026-11-24T11:30+01:00",
+          "starts_at": "2026-12-11T11:30+01:00",
           "version": "original",
           "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222846/",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223673/",
           "labels": {
-            "version": "V.O. SUB. CASTELLÀ"
+            "version": "V.O. SUB. CASTELLANO"
           },
           "sources": [
             "verdi"
@@ -72,12 +37,324 @@
         },
         {
           "cinema": "Verdi",
-          "starts_at": "2026-11-24T20:30+01:00",
+          "starts_at": "2026-12-11T16:00+01:00",
           "version": "original",
           "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222847/",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223449/",
           "labels": {
-            "version": "V.O. SUB. CASTELLÀ"
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-11T18:20+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223450/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-11T20:15+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223451/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-12T11:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223674/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-12T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223479/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-12T18:20+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223480/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-12T20:15+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223481/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-13T11:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223680/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-13T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223507/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-13T18:20+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223508/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-13T20:15+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223511/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-14T11:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223681/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-14T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223544/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-14T18:20+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223545/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-14T20:15+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223551/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-15T11:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223684/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-15T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223578/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-15T18:20+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223579/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-15T20:15+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223585/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-16T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223609/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-16T18:20+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223610/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-16T20:15+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223613/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-17T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223660/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-17T18:20+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223661/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-17T20:15+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223655/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
           },
           "sources": [
             "verdi"
@@ -86,16 +363,134 @@
       ]
     },
     {
-      "title": "Canaletto y el arte de Venecia",
+      "title": "Sesión Teta: Fatherland",
+      "imdb_id": "tt37304295",
       "showings": [
         {
           "cinema": "VP",
-          "starts_at": "2026-11-25T11:30+01:00",
+          "starts_at": "2026-12-10T11:30+01:00",
           "version": "original",
           "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222829/",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223414/",
           "labels": {
-            "version": "V.O. SUB. CASTELLÀ"
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-10T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223372/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-10T18:20+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223379/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-10T20:40+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223376/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-10T22:45+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223381/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-11T11:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223672/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-11T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223461/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-11T18:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223466/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-11T20:35+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223473/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-11T22:45+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223467/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
           },
           "sources": [
             "verdi"
@@ -103,197 +498,337 @@
         },
         {
           "cinema": "Verdi",
-          "starts_at": "2026-11-25T11:30+01:00",
+          "starts_at": "2026-12-12T11:30+01:00",
           "version": "original",
-          "audio_lang": "en",
           "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222829",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223677/",
           "labels": {
-            "version": "original_st",
-            "audio": "ENGLISH",
-            "subtitles": "Spanish",
-            "format": "Digital"
+            "version": "V.O. SUB. CASTELLANO"
           },
           "sources": [
-            "sensacine"
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-12T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223484/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-12T18:10+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223483/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
           ]
         },
         {
           "cinema": "Verdi",
-          "starts_at": "2026-11-25T18:15+01:00",
+          "starts_at": "2026-12-12T20:45+01:00",
           "version": "original",
           "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222812/",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223482/",
           "labels": {
-            "version": "V.O. SUB. CASTELLÀ",
-            "audio": "ENGLISH",
-            "subtitles": "Spanish",
-            "format": "Digital"
+            "version": "V.O. SUB. CASTELLANO"
           },
           "sources": [
-            "verdi",
-            "sensacine"
-          ],
-          "audio_lang": "en"
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-13T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223519/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-13T18:10+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223527/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-13T20:45+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223509/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-14T11:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223682/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-14T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223556/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-14T18:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223557/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-14T20:35+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223558/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-14T22:40+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223559/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-15T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223590/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-15T18:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223598/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-15T20:35+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223599/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-16T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223621/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-16T18:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223622/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-16T20:35+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223623/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-16T22:40+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223624/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-17T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223641/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-17T18:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223640/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-17T20:35+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223639/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "VP",
+          "starts_at": "2026-12-17T22:40+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223638/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-27T11:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223109/",
+          "labels": {
+            "version": "V.O. SUB. CASTELLANO"
+          },
+          "sources": [
+            "verdi"
+          ]
         }
-      ],
-      "imdb_id": "tt7829440"
+      ]
     },
     {
-      "title": "Adolescencia, sexo y muerte en Campamento Miasma",
+      "title": "Alberi erranti",
+      "imdb_id": "tt43663444",
       "showings": [
         {
           "cinema": "VP",
-          "starts_at": "2026-11-24T22:30+01:00",
+          "starts_at": "2026-12-15T21:30+01:00",
           "version": "original",
           "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222729/",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/223440/",
+          "sold_out": true,
           "labels": {
-            "version": "V.O. SUB. CASTELLÀ"
-          },
-          "sources": [
-            "verdi"
-          ]
-        },
-        {
-          "cinema": "Verdi",
-          "starts_at": "2026-11-24T22:30+01:00",
-          "version": "original",
-          "audio_lang": "en",
-          "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222729",
-          "labels": {
-            "version": "original_st",
-            "audio": "ENGLISH",
-            "subtitles": "Spanish",
-            "format": "Digital"
-          },
-          "sources": [
-            "sensacine"
-          ]
-        },
-        {
-          "cinema": "VP",
-          "starts_at": "2026-11-25T22:30+01:00",
-          "version": "original",
-          "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222784/",
-          "labels": {
-            "version": "V.O. SUB. CASTELLÀ"
-          },
-          "sources": [
-            "verdi"
-          ]
-        },
-        {
-          "cinema": "Verdi",
-          "starts_at": "2026-11-25T22:30+01:00",
-          "version": "original",
-          "audio_lang": "en",
-          "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222784",
-          "labels": {
-            "version": "original_st",
-            "audio": "ENGLISH",
-            "subtitles": "Spanish",
-            "format": "Digital"
-          },
-          "sources": [
-            "sensacine"
-          ]
-        },
-        {
-          "cinema": "VP",
-          "starts_at": "2026-11-26T22:30+01:00",
-          "version": "original",
-          "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222808/",
-          "labels": {
-            "version": "V.O. SUB. CASTELLÀ"
+            "version": "V.O. SUB. CASTELLANO"
           },
           "sources": [
             "verdi"
           ]
         }
-      ],
-      "imdb_id": "tt35298123"
-    },
-    {
-      "title": "Diarios de Ozu",
-      "showings": [
-        {
-          "cinema": "VP",
-          "starts_at": "2026-11-24T16:00+01:00",
-          "version": "original",
-          "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222734/",
-          "labels": {
-            "version": "V.O. SUB. CASTELLÀ"
-          },
-          "sources": [
-            "verdi"
-          ]
-        },
-        {
-          "cinema": "Verdi",
-          "starts_at": "2026-11-24T16:00+01:00",
-          "version": "original",
-          "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222734",
-          "labels": {
-            "version": "original_st",
-            "audio": "ENGLISH, JAPANESE",
-            "subtitles": "Spanish",
-            "format": "Digital"
-          },
-          "sources": [
-            "sensacine"
-          ]
-        },
-        {
-          "cinema": "VP",
-          "starts_at": "2026-11-25T16:00+01:00",
-          "version": "original",
-          "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222841/",
-          "labels": {
-            "version": "V.O. SUB. CASTELLÀ"
-          },
-          "sources": [
-            "verdi"
-          ]
-        },
-        {
-          "cinema": "Verdi",
-          "starts_at": "2026-11-25T16:00+01:00",
-          "version": "original",
-          "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222841",
-          "labels": {
-            "version": "original_st",
-            "audio": "ENGLISH, JAPANESE",
-            "subtitles": "Spanish",
-            "format": "Digital"
-          },
-          "sources": [
-            "sensacine"
-          ]
-        },
-        {
-          "cinema": "VP",
-          "starts_at": "2026-11-26T16:00+01:00",
-          "version": "original",
-          "subtitle_lang": "es",
-          "booking_url": "https://verdibcn.admit-one.eu/seats/222803/",
-          "labels": {
-            "version": "V.O. SUB. CASTELLÀ"
-          },
-          "sources": [
-            "verdi"
-          ]
-        }
-      ],
-      "imdb_id": "tt18259698"
+      ]
     },
     {
       "title": "Los Juegos del Hambre: Amanecer en la cosecha",
@@ -1711,6 +2246,82 @@
       ]
     },
     {
+      "title": "Diarios de Ozu",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222734",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH, JAPANESE",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T16:00+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222841",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH, JAPANESE",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Adolescencia, sexo y muerte en Campamento Miasma",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-24T22:30+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222729",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T22:30+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222784",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
       "title": "Iron Boy",
       "showings": [
         {
@@ -1740,6 +2351,66 @@
           "labels": {
             "version": "original_st",
             "audio": "FRENCH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Fatherland",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T20:30+01:00",
+          "version": "original",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222843",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH, FRENCH, GERMAN",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Canaletto y el arte de Venecia",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T11:30+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222829",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
+            "subtitles": "Spanish",
+            "format": "Digital"
+          },
+          "sources": [
+            "sensacine"
+          ]
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-11-25T18:15+01:00",
+          "version": "original",
+          "audio_lang": "en",
+          "subtitle_lang": "es",
+          "booking_url": "https://verdibcn.admit-one.eu/seats/222812",
+          "labels": {
+            "version": "original_st",
+            "audio": "ENGLISH",
             "subtitles": "Spanish",
             "format": "Digital"
           },

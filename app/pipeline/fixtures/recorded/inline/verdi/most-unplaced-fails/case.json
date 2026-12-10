@@ -1,0 +1,5 @@
+{
+  "description": "Fatherland's sala lookup answers 500, leaving most sessions without a sala: the fetch fails. Recorded 2026-12-10, narrowed to these events, with the bulky fields the provider doesn't read (synopses, cast, reviews, translations) removed.",
+  "source": "live API, recorded 2026-12-10",
+  "now": "2026-12-10T10:00:00+01:00"
+}

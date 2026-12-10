@@ -1,0 +1,5 @@
+{
+  "description": "get-events answering 503 fails the fetch.",
+  "source": "live API, recorded 2026-12-10",
+  "now": "2026-12-10T10:00:00+01:00"
+}

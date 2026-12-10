@@ -1,0 +1,34 @@
+{
+  "error": {
+    "name": "PartialFetchError",
+    "message": "verdi lost 33 of 59 showtimes without a sala"
+  },
+  "requests": [
+    "https://barcelona.cines-verdi.com/api/get-event-by-imdbid/tt32888226",
+    "https://barcelona.cines-verdi.com/api/get-event-by-imdbid/tt37304295",
+    "https://barcelona.cines-verdi.com/api/get-events"
+  ],
+  "events": [
+    {
+      "level": "info",
+      "event": "verdi_sala_map_seeded",
+      "provider": "verdi",
+      "session_count": 0
+    },
+    {
+      "level": "warn",
+      "event": "verdi_sala_lookup_failed",
+      "provider": "verdi",
+      "imdb_id": "tt37304295",
+      "error": "HttpError: HTTP 500 from https://barcelona.cines-verdi.com/api/get-event-by-imdbid/tt37304295"
+    },
+    {
+      "level": "warn",
+      "event": "provider_partial_failure",
+      "provider": "verdi",
+      "kind": "showtimes without a sala",
+      "failed_count": 33,
+      "total_count": 59
+    }
+  ]
+}

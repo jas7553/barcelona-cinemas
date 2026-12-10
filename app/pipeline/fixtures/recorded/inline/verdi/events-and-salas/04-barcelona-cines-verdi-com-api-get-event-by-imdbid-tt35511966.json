@@ -1,0 +1,485 @@
+{
+ "id": 8214,
+ "ts": 1796888939,
+ "result": {
+  "id": 8214,
+  "name": "The Black Ball",
+  "locale_name": "La bola negra",
+  "release_date": "2026-09-25",
+  "title_id": 8214,
+  "year": "2026",
+  "type_data": null,
+  "runtime": "159",
+  "country_name": "SPAIN",
+  "country_name_es": "España",
+  "imdbid": "tt35511966",
+  "events": [
+   {
+    "performances": [
+     {
+      "id": 1891495,
+      "performance_code": "223380",
+      "schedule_date": "20261210",
+      "time": "20261210200000",
+      "hall_code": "SalaB",
+      "hall_name": "Sala B V.Park",
+      "allocated": "1",
+      "price_card": "2MAJU",
+      "period": "3er pase",
+      "day_type": "1",
+      "run_time": "159",
+      "plan_code": "17-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898449,
+      "performance_code": "223501",
+      "schedule_date": "20261212",
+      "time": "20261212195000",
+      "hall_code": "SalaD",
+      "hall_name": "Sala D V.Park",
+      "allocated": "1",
+      "price_card": "3FINFES",
+      "period": "3er pase",
+      "day_type": "2",
+      "run_time": "159",
+      "plan_code": "19-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898481,
+      "performance_code": "223529",
+      "schedule_date": "20261213",
+      "time": "20261213195000",
+      "hall_code": "SalaD",
+      "hall_name": "Sala D V.Park",
+      "allocated": "1",
+      "price_card": "3FINFES",
+      "period": "3er pase",
+      "day_type": "2",
+      "run_time": "159",
+      "plan_code": "19-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898659,
+      "performance_code": "223671",
+      "schedule_date": "20261214",
+      "time": "20261214195500",
+      "hall_code": "SalaD",
+      "hall_name": "Sala D V.Park",
+      "allocated": "1",
+      "price_card": "1ESPEC",
+      "period": "3er pase",
+      "day_type": "1",
+      "run_time": "159",
+      "plan_code": "19-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "590",
+         "540"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898579,
+      "performance_code": "223636",
+      "schedule_date": "20261216",
+      "time": "20261216195500",
+      "hall_code": "SalaD",
+      "hall_name": "Sala D V.Park",
+      "allocated": "1",
+      "price_card": "2MAJU",
+      "period": "3er pase",
+      "day_type": "1",
+      "run_time": "159",
+      "plan_code": "19-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898615,
+      "performance_code": "223637",
+      "schedule_date": "20261217",
+      "time": "20261217195500",
+      "hall_code": "SalaD",
+      "hall_name": "Sala D V.Park",
+      "allocated": "1",
+      "price_card": "2MAJU",
+      "period": "3er pase",
+      "day_type": "1",
+      "run_time": "159",
+      "plan_code": "19-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     }
+    ],
+    "id": 11961432,
+    "code": "112110",
+    "locale_title": "La bola negra",
+    "short_name": "...",
+    "audio": "DIGITAL",
+    "projection": "Digital 2D",
+    "earliest_performance": "20260925113000",
+    "latest_performance": "20261218195500",
+    "version": "CASTELLANO",
+    "language": "Castellano",
+    "theater_id": 46,
+    "showcase": false,
+    "coming_soon": false,
+    "release_date": "20260925",
+    "priority": "7",
+    "subtitles_lang": "",
+    "wdiscode": "02J1442",
+    "woriginalversio": "Castellano",
+    "wprovinceversio": "Original",
+    "wsecondlanguage": "Castellano",
+    "wfeatureversion": "Original Castellano",
+    "wfechafin": "",
+    "wfeaturetype": "Largo",
+    "wfnationality": "ESPANA",
+    "wfilmorigin": "Española",
+    "wlanguagesubtitles": "Sin subtítulos",
+    "wsubtitles": "",
+    "wrecomena": "0",
+    "wigualdad": "0",
+    "rated": "16",
+    "title_rated": "16",
+    "subtype": "movie",
+    "hoh": false,
+    "coming_soon_for": []
+   },
+   {
+    "performances": [
+     {
+      "id": 1891022,
+      "performance_code": "223383",
+      "schedule_date": "20261210",
+      "time": "20261210221500",
+      "hall_code": "SalaC",
+      "hall_name": "Sala C V.Park",
+      "allocated": "1",
+      "price_card": "2MAJU",
+      "period": "4%BA pase",
+      "day_type": "1",
+      "run_time": "159",
+      "plan_code": "18-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898426,
+      "performance_code": "223460",
+      "schedule_date": "20261211",
+      "time": "20261211222000",
+      "hall_code": "05",
+      "hall_name": "Sala 5",
+      "allocated": "1",
+      "price_card": "2VIERN",
+      "period": "4%BA pase",
+      "day_type": "1",
+      "run_time": "159",
+      "plan_code": "15-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898456,
+      "performance_code": "223536",
+      "schedule_date": "20261212",
+      "time": "20261212222000",
+      "hall_code": "02",
+      "hall_name": "Sala 2",
+      "allocated": "1",
+      "price_card": "3FINFES",
+      "period": "4%BA pase",
+      "day_type": "2",
+      "run_time": "159",
+      "plan_code": "7-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "750",
+         "900"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898488,
+      "performance_code": "223537",
+      "schedule_date": "20261213",
+      "time": "20261213222000",
+      "hall_code": "02",
+      "hall_name": "Sala 2",
+      "allocated": "1",
+      "price_card": "1ESPEC",
+      "period": "4%BA pase",
+      "day_type": "2",
+      "run_time": "159",
+      "plan_code": "7-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "590",
+         "540"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898522,
+      "performance_code": "223555",
+      "schedule_date": "20261214",
+      "time": "20261214222000",
+      "hall_code": "05",
+      "hall_name": "Sala 5",
+      "allocated": "1",
+      "price_card": "1ESPEC",
+      "period": "4%BA pase",
+      "day_type": "1",
+      "run_time": "159",
+      "plan_code": "15-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "590",
+         "540"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898555,
+      "performance_code": "223589",
+      "schedule_date": "20261215",
+      "time": "20261215222000",
+      "hall_code": "05",
+      "hall_name": "Sala 5",
+      "allocated": "",
+      "price_card": "2MAJU",
+      "period": "4%BA pase",
+      "day_type": "1",
+      "run_time": "159",
+      "plan_code": "15-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750",
+         "550"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898588,
+      "performance_code": "223620",
+      "schedule_date": "20261216",
+      "time": "20261216222000",
+      "hall_code": "05",
+      "hall_name": "Sala 5",
+      "allocated": "1",
+      "price_card": "2MAJU",
+      "period": "4%BA pase",
+      "day_type": "1",
+      "run_time": "159",
+      "plan_code": "15-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     },
+     {
+      "id": 1898623,
+      "performance_code": "223659",
+      "schedule_date": "20261217",
+      "time": "20261217222000",
+      "hall_code": "04",
+      "hall_name": "Sala 4",
+      "allocated": "1",
+      "price_card": "2MAJU",
+      "period": "4%BA pase",
+      "day_type": "1",
+      "run_time": "159",
+      "plan_code": "10-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     }
+    ],
+    "id": 11964799,
+    "code": "115538",
+    "locale_title": "La bola negra (VOSI)",
+    "short_name": "La bola negra VOSI",
+    "audio": "DIGITAL",
+    "projection": "Digital 2D",
+    "earliest_performance": "20261003223000",
+    "latest_performance": "20261218222000",
+    "version": "V.O. SUB. INGLÉS",
+    "language": "",
+    "theater_id": 46,
+    "showcase": false,
+    "coming_soon": false,
+    "release_date": "20260925",
+    "priority": "7",
+    "subtitles_lang": "",
+    "wdiscode": "02J1442",
+    "woriginalversio": "Castellano",
+    "wprovinceversio": "Original",
+    "wsecondlanguage": "Castellano",
+    "wfeatureversion": "Original Castellano",
+    "wfechafin": "",
+    "wfeaturetype": "Largo",
+    "wfnationality": "ESPANA",
+    "wfilmorigin": "Española",
+    "wlanguagesubtitles": "Otras Lenguas",
+    "wsubtitles": "",
+    "wrecomena": "0",
+    "wigualdad": "0",
+    "rated": "16",
+    "title_rated": "16",
+    "subtype": "movie",
+    "hoh": false,
+    "coming_soon_for": []
+   },
+   {
+    "performances": [
+     {
+      "id": 1890998,
+      "performance_code": "223351",
+      "schedule_date": "20261210",
+      "time": "20261210160000",
+      "hall_code": "SalaD",
+      "hall_name": "Sala D V.Park",
+      "allocated": "1",
+      "price_card": "2MAJU",
+      "period": "1er pase",
+      "day_type": "1",
+      "run_time": "159",
+      "plan_code": "19-1",
+      "data": {
+       "tickets": {
+        "prices": [
+         "600",
+         "750"
+        ]
+       },
+       "available": false
+      }
+     }
+    ],
+    "id": 11973637,
+    "code": "115540",
+    "locale_title": "La bola negra (VOSE)",
+    "short_name": "bola negra",
+    "audio": "DIGITAL",
+    "projection": "Digital 2D",
+    "earliest_performance": "20261016160000",
+    "latest_performance": "20261211160000",
+    "version": "V.O. SUB. CASTELLANO",
+    "language": "",
+    "theater_id": 46,
+    "showcase": false,
+    "coming_soon": false,
+    "release_date": "20260925",
+    "priority": "7",
+    "subtitles_lang": "",
+    "wdiscode": "02J1442",
+    "woriginalversio": "Castellano",
+    "wprovinceversio": "Original",
+    "wsecondlanguage": "Castellano",
+    "wfeatureversion": "Original Castellano",
+    "wfechafin": "",
+    "wfeaturetype": "Largo",
+    "wfnationality": "ESPANA",
+    "wfilmorigin": "Española",
+    "wlanguagesubtitles": "Castellano",
+    "wsubtitles": "",
+    "wrecomena": "0",
+    "wigualdad": "0",
+    "rated": "16",
+    "title_rated": "16",
+    "subtype": "movie",
+    "hoh": false,
+    "coming_soon_for": []
+   }
+  ],
+  "langs": [
+   [
+    8,
+    "Castellano"
+   ]
+  ]
+ }
+}

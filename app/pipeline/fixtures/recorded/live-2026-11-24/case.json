@@ -1,5 +1,5 @@
 {
-  "description": "Live recording of the public sources: Verdi cartellera + film and admit-one seat pages, SensaCine theatre pages. The providers are narrowed to the recorded slugs/theatres/days.",
+  "description": "Live recording of the public sources. SensaCine theatre pages, recorded 2026-11-24, narrowed to the recorded theatres and days. Verdi's API, recorded 2026-12-10 after the switch from its pages: get-events narrowed by hand to four events (Fatherland and its Teta session, Cartas de Estado, Alberi erranti, sold out) and their get-event-by-imdbid sala lookups.",
   "source": "tests/parity/record.py",
   "recordedAt": "2026-11-24T07:51:01+01:00",
   "now": "2026-11-24T10:00:00+01:00",
@@ -12,14 +12,5 @@
       "Malda": "E0682"
     },
     "daysAhead": 2
-  },
-  "verdi": {
-    "slugs": [
-      "/fatherland",
-      "/f-espectador-cartas-de-estado",
-      "/canaletto-y-el-arte-de-venecia",
-      "/adolescencia-sexo-y-muerte-en-campamento-miasma",
-      "/diarios-de-ozu"
-    ]
   }
 }
