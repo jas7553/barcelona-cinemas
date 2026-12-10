@@ -16,7 +16,7 @@ import { cleanHtml, type Showtime } from "./clean.ts";
 import { parseDateText } from "./dates.ts";
 import { structuredFilm } from "./structured.ts";
 
-const READER_MODEL = "global.amazon.nova-2-lite-v1:0";
+export const READER_MODEL = "global.amazon.nova-2-lite-v1:0";
 
 const TOOL = "record_showings";
 
@@ -61,6 +61,9 @@ const SYSTEM_PROMPT = [
   "Never invent an id.",
   `Answer only by calling ${TOOL}.`,
 ].join("\n");
+
+/** What a reply depends on besides the request, for a cache to key on. */
+export const READER_SCHEMA = SCHEMA;
 
 /** One request to the model. */
 interface ReaderRequest {
