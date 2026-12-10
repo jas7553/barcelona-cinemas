@@ -267,6 +267,7 @@ How each slice is built and reviewed is §8, with the detail in two local skills
 - **The reference HTML validator (vnu):** needs Java; html-validate already runs on every page × state.
 - **Separate staging:** you chose in-place.
 - **Pre-commit running e2e:** too slow; CI runs it.
+- **WAF, X-Ray, and more than one CloudWatch dashboard:** paid. The single dashboard (`Dashboard` in `template.yaml`) stays within the free tier: at most 50 metrics.
 
 ## 8. Build loop
 

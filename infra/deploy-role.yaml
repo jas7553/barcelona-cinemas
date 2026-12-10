@@ -324,6 +324,14 @@ Resources:
                   - cloudwatch:UntagResource
                 Resource: !Sub "arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:${AppStackName}-*"
 
+              - Sid: AppDashboard
+                Effect: Allow
+                Action:
+                  - cloudwatch:DeleteDashboards
+                  - cloudwatch:GetDashboard
+                  - cloudwatch:PutDashboard
+                Resource: !Sub "arn:aws:cloudwatch::${AWS::AccountId}:dashboard/${AppStackName}*"
+
               - Sid: DescribeAlarms
                 Effect: Allow
                 Action: cloudwatch:DescribeAlarms

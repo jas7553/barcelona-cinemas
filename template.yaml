@@ -544,6 +544,201 @@ Resources:
       ComparisonOperator: GreaterThanOrEqualToThreshold
       TreatMissingData: notBreaching
 
+  # ── Dashboard ─────────────────────────────────────────────────────────────
+  #
+  # One dashboard is free while it holds at most 50 metrics (plan §7.6).
+
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Ref AWS::StackName
+      DashboardBody: !Sub |
+        {
+          "start": "-P7D",
+          "widgets": [
+            {
+              "type": "alarm", "x": 0, "y": 0, "width": 18, "height": 4,
+              "properties": {
+                "title": "Alarms",
+                "alarms": [
+                  "${RefreshErrorAlarm.Arn}",
+                  "${RefreshV2HeartbeatAlarm.Arn}",
+                  "${RefreshProviderDegradedAlarm.Arn}",
+                  "${RefreshPartialFailureAlarm.Arn}",
+                  "${RefreshFilmsFloorAlarm.Arn}",
+                  "${RefreshCinemaEmptiedAlarm.Arn}",
+                  "${RefreshTmdbIdChangedAlarm.Arn}",
+                  "${RenderErrorAlarm.Arn}"
+                ]
+              }
+            },
+            {
+              "type": "text", "x": 18, "y": 0, "width": 6, "height": 4,
+              "properties": {
+                "markdown": "[Site](https://${CloudFrontDistribution.DomainName})\n\nLogs: [refresh](https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#logsV2:log-groups/log-group/$252Faws$252Flambda$252F${AWS::StackName}-refresh), [render](https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#logsV2:log-groups/log-group/$252Faws$252Flambda$252F${AWS::StackName}-render)"
+              }
+            },
+            {
+              "type": "metric", "x": 0, "y": 4, "width": 8, "height": 6,
+              "properties": {
+                "title": "Refresh: runs", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Sum", "period": 3600,
+                "metrics": [
+                  ["BarcelonaThisWeek", "RefreshSuccess", "Trigger", "schedule", {"label": "Succeeded"}],
+                  ["BarcelonaThisWeek", "RefreshFailure", "Trigger", "schedule", {"label": "Failed"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 8, "y": 4, "width": 8, "height": 6,
+              "properties": {
+                "title": "Refresh: duration (ms)", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Maximum", "period": 3600,
+                "metrics": [
+                  ["BarcelonaThisWeek", "RefreshDurationMs", "Trigger", "schedule", {"label": "Duration"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 16, "y": 4, "width": 8, "height": 6,
+              "properties": {
+                "title": "Refresh: published", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Minimum", "period": 3600,
+                "metrics": [
+                  ["BarcelonaThisWeek", "FilmsPublished", "Trigger", "schedule", {"label": "Films"}],
+                  ["BarcelonaThisWeek", "ShowingsPublished", "Trigger", "schedule", {"label": "Showings", "yAxis": "right"}]
+                ],
+                "annotations": {"horizontal": [{"label": "Films floor", "value": 30}]}
+              }
+            },
+            {
+              "type": "metric", "x": 0, "y": 10, "width": 12, "height": 6,
+              "properties": {
+                "title": "Data quality", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Sum", "period": 3600,
+                "metrics": [
+                  ["BarcelonaThisWeek", "UnmatchedFilms", "Trigger", "schedule", {"label": "Unmatched films"}],
+                  ["BarcelonaThisWeek", "CinemasEmptied", "Trigger", "schedule", {"label": "Cinemas emptied"}],
+                  ["BarcelonaThisWeek", "TmdbIdChanged", "Trigger", "schedule", {"label": "TMDb id changed"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 12, "y": 10, "width": 12, "height": 6,
+              "properties": {
+                "title": "Providers", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Sum", "period": 3600,
+                "metrics": [
+                  ["BarcelonaThisWeek", "ProviderDegraded", "Trigger", "schedule", {"label": "Degraded"}],
+                  ["BarcelonaThisWeek", "ProviderPartialFailure", "Trigger", "schedule", {"label": "Partial failures"}]
+                ],
+                "annotations": {"horizontal": [{"label": "Partial failure alarm", "value": 15}]}
+              }
+            },
+            {
+              "type": "metric", "x": 0, "y": 16, "width": 12, "height": 6,
+              "properties": {
+                "title": "Model reader: pages", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Sum", "period": 3600,
+                "metrics": [
+                  ["BarcelonaThisWeek", "ReaderPagesRead", "Trigger", "schedule", {"label": "Read"}],
+                  ["BarcelonaThisWeek", "ReaderPagesRetried", "Trigger", "schedule", {"label": "Retried"}],
+                  ["BarcelonaThisWeek", "ReaderPagesUnresolved", "Trigger", "schedule", {"label": "Unresolved"}],
+                  ["BarcelonaThisWeek", "ReaderShadowDifferences", "Trigger", "schedule", {"label": "Shadow differences"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 12, "y": 16, "width": 12, "height": 6,
+              "properties": {
+                "title": "Model reader: tokens", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Sum", "period": 3600,
+                "metrics": [
+                  ["BarcelonaThisWeek", "ReaderInputTokens", "Trigger", "schedule", {"label": "Input"}],
+                  ["BarcelonaThisWeek", "ReaderOutputTokens", "Trigger", "schedule", {"label": "Output"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 0, "y": 22, "width": 6, "height": 6,
+              "properties": {
+                "title": "Refresh Lambda", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Sum", "period": 3600,
+                "metrics": [
+                  ["AWS/Lambda", "Invocations", "FunctionName", "${RefreshFunction}"],
+                  ["AWS/Lambda", "Errors", "FunctionName", "${RefreshFunction}"],
+                  ["AWS/Lambda", "Throttles", "FunctionName", "${RefreshFunction}"]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 6, "y": 22, "width": 6, "height": 6,
+              "properties": {
+                "title": "Refresh Lambda: duration (ms)", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Maximum", "period": 3600,
+                "metrics": [
+                  ["AWS/Lambda", "Duration", "FunctionName", "${RefreshFunction}", {"label": "Max"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 12, "y": 22, "width": 6, "height": 6,
+              "properties": {
+                "title": "Render Lambda", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "Sum", "period": 3600,
+                "metrics": [
+                  ["AWS/Lambda", "Invocations", "FunctionName", "${RenderFunction}"],
+                  ["AWS/Lambda", "Errors", "FunctionName", "${RenderFunction}"],
+                  ["AWS/Lambda", "Throttles", "FunctionName", "${RenderFunction}"],
+                  ["AWS/Lambda", "Url4xxCount", "FunctionName", "${RenderFunction}", {"label": "URL 4xx"}],
+                  ["AWS/Lambda", "Url5xxCount", "FunctionName", "${RenderFunction}", {"label": "URL 5xx"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 18, "y": 22, "width": 6, "height": 6,
+              "properties": {
+                "title": "Render Lambda: duration (ms)", "region": "${AWS::Region}", "view": "timeSeries",
+                "stat": "p95", "period": 3600,
+                "metrics": [
+                  ["AWS/Lambda", "Duration", "FunctionName", "${RenderFunction}", {"label": "p95"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 0, "y": 28, "width": 8, "height": 6,
+              "properties": {
+                "title": "CloudFront: requests", "region": "us-east-1", "view": "timeSeries",
+                "stat": "Sum", "period": 3600,
+                "metrics": [
+                  ["AWS/CloudFront", "Requests", "DistributionId", "${CloudFrontDistribution}", "Region", "Global"]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 8, "y": 28, "width": 8, "height": 6,
+              "properties": {
+                "title": "CloudFront: error rate (%)", "region": "us-east-1", "view": "timeSeries",
+                "stat": "Average", "period": 3600,
+                "metrics": [
+                  ["AWS/CloudFront", "4xxErrorRate", "DistributionId", "${CloudFrontDistribution}", "Region", "Global", {"label": "4xx"}],
+                  ["AWS/CloudFront", "5xxErrorRate", "DistributionId", "${CloudFrontDistribution}", "Region", "Global", {"label": "5xx"}]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 16, "y": 28, "width": 8, "height": 6,
+              "properties": {
+                "title": "CloudFront: bytes served", "region": "us-east-1", "view": "timeSeries",
+                "stat": "Sum", "period": 3600,
+                "metrics": [
+                  ["AWS/CloudFront", "BytesDownloaded", "DistributionId", "${CloudFrontDistribution}", "Region", "Global"]
+                ]
+              }
+            }
+          ]
+        }
+
   # ── CloudFront response headers: browser hardening ───────────────────────
   #
   # Every policy carries the security headers in app/render/csp.ts;
@@ -825,3 +1020,7 @@ Outputs:
   ArchiveBucketName:
     Description: S3 bucket for each refresh's pages and readings
     Value: !Ref ArchiveBucket
+
+  DashboardUrl:
+    Description: CloudWatch dashboard
+    Value: !Sub "https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards/dashboard/${Dashboard}"
