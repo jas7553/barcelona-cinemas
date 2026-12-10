@@ -555,6 +555,7 @@ Resources:
       DashboardBody: !Sub |
         {
           "start": "-P7D",
+          "periodOverride": "inherit",
           "widgets": [
             {
               "type": "alarm", "x": 0, "y": 0, "width": 18, "height": 4,
@@ -582,7 +583,7 @@ Resources:
               "type": "metric", "x": 0, "y": 4, "width": 8, "height": 6,
               "properties": {
                 "title": "Refresh: runs", "region": "${AWS::Region}", "view": "timeSeries",
-                "stat": "Sum", "period": 3600,
+                "stat": "Sum", "period": 86400,
                 "metrics": [
                   ["BarcelonaThisWeek", "RefreshSuccess", "Trigger", "schedule", {"label": "Succeeded"}],
                   ["BarcelonaThisWeek", "RefreshFailure", "Trigger", "schedule", {"label": "Failed"}]
@@ -593,7 +594,7 @@ Resources:
               "type": "metric", "x": 8, "y": 4, "width": 8, "height": 6,
               "properties": {
                 "title": "Refresh: duration (ms)", "region": "${AWS::Region}", "view": "timeSeries",
-                "stat": "Maximum", "period": 3600,
+                "stat": "Maximum", "period": 86400,
                 "metrics": [
                   ["BarcelonaThisWeek", "RefreshDurationMs", "Trigger", "schedule", {"label": "Duration"}]
                 ]
@@ -603,7 +604,7 @@ Resources:
               "type": "metric", "x": 16, "y": 4, "width": 8, "height": 6,
               "properties": {
                 "title": "Refresh: published", "region": "${AWS::Region}", "view": "timeSeries",
-                "stat": "Minimum", "period": 3600,
+                "stat": "Minimum", "period": 86400,
                 "metrics": [
                   ["BarcelonaThisWeek", "FilmsPublished", "Trigger", "schedule", {"label": "Films"}],
                   ["BarcelonaThisWeek", "ShowingsPublished", "Trigger", "schedule", {"label": "Showings", "yAxis": "right"}]
@@ -615,7 +616,7 @@ Resources:
               "type": "metric", "x": 0, "y": 10, "width": 12, "height": 6,
               "properties": {
                 "title": "Data quality", "region": "${AWS::Region}", "view": "timeSeries",
-                "stat": "Sum", "period": 3600,
+                "stat": "Sum", "period": 86400,
                 "metrics": [
                   ["BarcelonaThisWeek", "UnmatchedFilms", "Trigger", "schedule", {"label": "Unmatched films"}],
                   ["BarcelonaThisWeek", "CinemasEmptied", "Trigger", "schedule", {"label": "Cinemas emptied"}],
@@ -627,7 +628,7 @@ Resources:
               "type": "metric", "x": 12, "y": 10, "width": 12, "height": 6,
               "properties": {
                 "title": "Providers", "region": "${AWS::Region}", "view": "timeSeries",
-                "stat": "Sum", "period": 3600,
+                "stat": "Maximum", "period": 86400,
                 "metrics": [
                   ["BarcelonaThisWeek", "ProviderDegraded", "Trigger", "schedule", {"label": "Degraded"}],
                   ["BarcelonaThisWeek", "ProviderPartialFailure", "Trigger", "schedule", {"label": "Partial failures"}]
@@ -639,7 +640,7 @@ Resources:
               "type": "metric", "x": 0, "y": 16, "width": 12, "height": 6,
               "properties": {
                 "title": "Model reader: pages", "region": "${AWS::Region}", "view": "timeSeries",
-                "stat": "Sum", "period": 3600,
+                "stat": "Sum", "period": 86400,
                 "metrics": [
                   ["BarcelonaThisWeek", "ReaderPagesRead", "Trigger", "schedule", {"label": "Read"}],
                   ["BarcelonaThisWeek", "ReaderPagesRetried", "Trigger", "schedule", {"label": "Retried"}],
@@ -652,7 +653,7 @@ Resources:
               "type": "metric", "x": 12, "y": 16, "width": 12, "height": 6,
               "properties": {
                 "title": "Model reader: tokens", "region": "${AWS::Region}", "view": "timeSeries",
-                "stat": "Sum", "period": 3600,
+                "stat": "Sum", "period": 86400,
                 "metrics": [
                   ["BarcelonaThisWeek", "ReaderInputTokens", "Trigger", "schedule", {"label": "Input"}],
                   ["BarcelonaThisWeek", "ReaderOutputTokens", "Trigger", "schedule", {"label": "Output"}]
