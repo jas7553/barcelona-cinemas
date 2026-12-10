@@ -329,8 +329,11 @@ Resources:
                 Action:
                   - cloudwatch:DeleteDashboards
                   - cloudwatch:GetDashboard
+                  - cloudwatch:ListTagsForResource
                   - cloudwatch:PutDashboard
-                Resource: !Sub "arn:aws:cloudwatch::${AWS::AccountId}:dashboard/${AppStackName}*"
+                  - cloudwatch:TagResource
+                  - cloudwatch:UntagResource
+                Resource: !Sub "arn:aws:cloudwatch::${AWS::AccountId}:dashboard/${AppStackName}"
 
               - Sid: DescribeAlarms
                 Effect: Allow
