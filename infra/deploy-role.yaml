@@ -115,10 +115,14 @@ Resources:
                 Action: cloudformation:CreateChangeSet
                 Resource: !Sub "arn:aws:cloudformation:${AWS::Region}:aws:transform/Serverless-2016-10-31"
 
-              # resolve_s3 reads the bucket from SAM's managed stack.
+              # resolve_s3 reads the bucket from SAM's managed stack, and
+              # SAM CLI 1.175+ checks that stack's template before using it.
               - Sid: SamManagedStack
                 Effect: Allow
-                Action: cloudformation:DescribeStacks
+                Action:
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackResource
+                  - cloudformation:GetTemplate
                 Resource: !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/aws-sam-cli-managed-default/*"
 
               # Neither action takes a resource.
