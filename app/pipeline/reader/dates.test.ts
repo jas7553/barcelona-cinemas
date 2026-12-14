@@ -21,6 +21,8 @@ describe("parseDateText", () => {
     ["Sun 13 Sept", "2027-09-13"],
     ["Sat 7 Mar", "2027-03-07"],
     ["Mar 9", "2027-03-09"],
+    ["Fri 20 Nov", "2026-11-20"],
+    ["Thu 19 Nov", "2027-11-19"],
   ])("reads %s", (text, date) => {
     expect(parseDateText(text, TODAY)).toBe(date);
   });

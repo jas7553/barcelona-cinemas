@@ -168,7 +168,7 @@ const upcoming = (films: readonly ScrapedFilm[], now: Date): ScrapedFilm[] =>
 /**
  * The refresh's own path over two recordings of a source: `first` read from scratch, then `second`
  * read the way a later refresh would, reusing what it can of the first reading. Scores the second
- * against `expected` of it, counting only showings still to start, as the shadow trial does.
+ * against `expected` of it, counting only showings still to start: a reused reading has dropped the rest.
  */
 export async function scorePair(
   first: { pages: readonly Page[]; dir: string },

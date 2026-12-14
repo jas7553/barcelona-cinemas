@@ -39,7 +39,11 @@ const iso = (year: number, month: number, day: number): string =>
 
 const valid = (date: string): string | undefined => (isCalendarDay(date) ? date : undefined);
 
-/** `today` is `YYYY-MM-DD`; a date without a year is the next one on or after yesterday. */
+const ROLLOVER_DAYS = 8;
+
+/**
+ * `today` is `YYYY-MM-DD`; a date without a year is the next one on or after `ROLLOVER_DAYS` ago.
+ */
 export function parseDateText(text: string, today: string): string | undefined {
   const stamp = /\b(\d{4})(\d{2})(\d{2})(?:\d{4}|\d{6})?\b/.exec(text);
   if (stamp) return valid(iso(Number(stamp[1]), Number(stamp[2]), Number(stamp[3])));
@@ -79,7 +83,9 @@ function nextOccurrence(
   if (year !== undefined) return valid(iso(Number(year), month, day));
   const thisYear = Number(today.slice(0, 4));
   const candidate = iso(thisYear, month, day);
-  return valid(candidate >= addDays(today, -1) ? candidate : iso(thisYear + 1, month, day));
+  return valid(
+    candidate >= addDays(today, -ROLLOVER_DAYS) ? candidate : iso(thisYear + 1, month, day),
+  );
 }
 
 /** Every date a page shows, in any of the forms `parseDateText` reads. */

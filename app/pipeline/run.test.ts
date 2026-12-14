@@ -11,7 +11,8 @@ import { reportPartialFailure } from "./errors.ts";
 import type { Fetcher } from "./http.ts";
 import { emfMetrics } from "./metrics.ts";
 import { filmsOnly, sourceCinemas } from "./providers/support.ts";
-import { recordingLogger } from "./providers/testFetcher.ts";
+import { englishCinemaBcnProvider } from "./providers/englishCinemaBcn.ts";
+import { fakeModel, recordingLogger } from "./providers/testFetcher.ts";
 import { collectAndEnrich, type Refreshed } from "./refresh.ts";
 import { parseRegistry } from "./registry.ts";
 import {
@@ -204,23 +205,37 @@ describe("runRefresh", () => {
     expect(summary).toMatchObject({ film_count: 1, showing_count: 1 });
   });
 
-  it("meters the model reader's summaries, summed over providers, and nothing of it without one", async () => {
-    const summary = { read: 3, retried: 1, unresolved: 0, input_tokens: 900, output_tokens: 90 };
-    const h = harness({
-      collect: (ctx) => {
-        ctx.log.info("reader_summary", { provider: "a", ...summary, differences: 2 });
-        ctx.log.info("reader_summary", { provider: "b", ...summary, differences: 0 });
-        return Promise.resolve(refreshed(ctx.now, [alien()]));
-      },
+  it("meters the model reader's summaries, and nothing of it without one", async () => {
+    const feed = "https://listings.example.test/films";
+    const page = "https://listings.example.test/m/alien";
+    const fetcher: Fetcher = {
+      get: (url) =>
+        Promise.resolve({
+          url,
+          status: 200,
+          contentType: url.startsWith(feed) ? "text/html" : "application/json",
+          text:
+            url === feed
+              ? '<a class="film-card" data-title="Alien" href="/m/alien"></a>'
+              : url === page
+                ? "<h1>Alien</h1><h3>Cines Verdi</h3><a data-label='Wed 25 Nov 20:00'>20:00</a>"
+                : '{"results":[]}',
+        }),
+    };
+    const converse = fakeModel({
+      title: "Alien",
+      groups: [{ cinema: "Cines Verdi", date: "Wed 25 Nov", times: ["20:00"] }],
     });
+    const english = englishCinemaBcnProvider({ feedUrl: feed, converse });
+    const h = harness({ collect: collectAndEnrich, providers: [english], fetcher });
     await h.run();
+    expect(converse.calls).toBe(1);
     expect(h.metrics()[0]).toMatchObject({
-      ReaderPagesRead: 6,
-      ReaderPagesRetried: 2,
+      ReaderPagesRead: 1,
+      ReaderPagesRetried: 0,
       ReaderPagesUnresolved: 0,
-      ReaderInputTokens: 1800,
-      ReaderOutputTokens: 180,
-      ReaderShadowDifferences: 2,
+      ReaderInputTokens: 100,
+      ReaderOutputTokens: 10,
     });
     const without = harness();
     await without.run();
@@ -489,7 +504,7 @@ describe("runRefresh", () => {
       return { h, upload, unpacked };
     };
 
-    it("uploads the providers' requests, not TMDb's, with each page and provider's films", async () => {
+    it("uploads the providers' requests, not TMDb's, with each page", async () => {
       const { h, unpacked } = archived();
       await h.run();
       const dir = unpacked();
@@ -505,8 +520,8 @@ describe("runRefresh", () => {
         run_id: "run-1",
         trigger: "schedule",
         pages: [{ provider: "verdi", url: PAGE, outcome: "skipped" }],
-        films: { verdi: [{ title: "Alien" }] },
       });
+      expect(run).not.toHaveProperty("films");
       expect(h.event("archive_written")).toMatchObject({ pages: 1 });
     });
 

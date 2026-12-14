@@ -44,9 +44,9 @@ npm run serve
 Other commands:
 
 - `npm run fixture -- <out.json> [--now <ISO-8601>|late-night] [--state all-stale]` writes the fixture document.
-- `npm run refresh:local -- [--replay <recording-dir>] [--out <file>] [--state-out <file>]` runs the pipeline from a cold start and stores nothing. It reads `LISTINGS_FEED_URL`, `SECONDARY_LISTINGS_URL` and `TMDB_API_KEY` from the environment or from `.env`. With one unset, that source reports "not configured", or TMDb is skipped; a replay needs `TMDB_API_KEY` set to any value to replay TMDb. Serve its output with `npm run serve -- --doc <file>`.
-- `npm run record -- [<out-dir>]` records the live sources' HTTP for replay in tests. It reads the same variables.
-- `npm run corpus:unpack -- <bundle.json.gz> <out-dir>` turns a refresh's archive bundle (`runs/<date>/<HHMM>-<run id>.json.gz` in the stack's `ArchiveBucketName` bucket) into a recording directory, with the model's readings and each provider's films in `run.json`. It holds no TMDb requests.
+- `npm run refresh:local -- [--replay <recording-dir>] [--out <file>] [--state-out <file>]` runs the pipeline from a cold start and stores nothing. It reads `LISTINGS_FEED_URL`, `SECONDARY_LISTINGS_URL` and `TMDB_API_KEY` from the environment or from `.env`. With one unset, that source reports "not configured", or TMDb is skipped. The English feed always reports "not configured" here: only the deployed refresh has its page reader model. A replay needs `TMDB_API_KEY` set to any value to replay TMDb. Serve its output with `npm run serve -- --doc <file>`.
+- `npm run record -- [<out-dir>]` records the live sources' HTTP for replay in tests. It reads the same variables, and records no English feed, which needs the page reader model.
+- `npm run corpus:unpack -- <bundle.json.gz> <out-dir>` turns a refresh's archive bundle (`runs/<date>/<HHMM>-<run id>.json.gz` in the stack's `ArchiveBucketName` bucket) into a recording directory, with the model's readings in `run.json`. It holds no TMDb requests.
 - `npm run ranking -- <doc>` prints Home's relevance ranking for a document.
 
 ## Checks
@@ -55,7 +55,7 @@ Other commands:
 - `npm test`: unit, property and guardrail tests.
 - `npm run evals`: the TMDb matching, event and version-label evals, with output.
 - `npm run evals:tmdb`: the TMDb eval from the command line.
-- `npm run evals:llm-parse -- parse`: scores the model page reader against the providers on the recordings (`full-*` in `app/pipeline/fixtures/recorded/`, untracked: copy them into a worktree, or pass `--recording` a directory, a run archive bundle or `s3://…`). Calls Bedrock, so it needs credentials that can; replies are cached in `.cache/llm-parse/`, and `--offline` uses only those. `pair --recording <earlier> --recording <later>` scores a later refresh's reading of the second; `measure` estimates input tokens. Options are in `app/pipeline/evals/llm-parse/cli.ts`.
+- `npm run evals:llm-parse -- parse`: scores the model page reader on the recordings (`full-*` in `app/pipeline/fixtures/recorded/`, untracked: copy them into a worktree, or pass `--recording` a directory, a run archive bundle or `s3://…`) against the films saved for each in `app/pipeline/evals/llm-parse/expected/`. Calls Bedrock, so it needs credentials that can; replies are cached in `.cache/llm-parse/`, and `--offline` uses only those. `pair --recording <earlier> --recording <later>` scores a later refresh's reading of the second; `measure` estimates input tokens. Options are in `app/pipeline/evals/llm-parse/cli.ts`.
 - `npm run e2e`: Playwright on every page and state: html-validate, axe, assertions, layout.
 - `npm run budgets`: gzip size budgets.
 - `npm run shots`: screenshots at five widths, written to `shots/`.

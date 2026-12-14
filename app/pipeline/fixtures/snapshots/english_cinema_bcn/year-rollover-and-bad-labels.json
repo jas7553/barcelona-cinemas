@@ -15,11 +15,6 @@
         },
         {
           "cinema": "Verdi",
-          "starts_at": "2026-12-20T18:00+01:00",
-          "version": "original"
-        },
-        {
-          "cinema": "Verdi",
           "starts_at": "2027-12-19T18:00+01:00",
           "version": "original"
         },
@@ -61,25 +56,7 @@
       "skipped": 0,
       "input_tokens": 200,
       "output_tokens": 20,
-      "failed": false,
-      "differences": 1
-    },
-    {
-      "level": "info",
-      "event": "reader_shadow_diff",
-      "provider": "english_cinema_bcn",
-      "matched": 4,
-      "missed": 0,
-      "invented": 1,
-      "versionWrong": 0,
-      "urlWrong": 0,
-      "imdbWrong": 0,
-      "retitled": 0,
-      "reused_pages": 0,
-      "lines": [
-        "Year End Film: provider 4, model 5",
-        "invented Verdi 2027-12-20T18:00+01:00 original"
-      ]
+      "failed": false
     }
   ]
 }

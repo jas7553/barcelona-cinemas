@@ -1,8 +1,8 @@
 /**
  * The model reader across a refresh: a page is read once a cinema day, and again whenever it gains a
- * showtime; otherwise the refresh reuses its reading, minus the showtimes that have started. A
- * reading with problems, or a page the model couldn't read, falls back to the page's last clean
- * reading.
+ * showtime; otherwise the refresh reuses its reading, minus the showtimes that have started or left
+ * the page. A reading with problems, or a page the model couldn't read, falls back to the page's
+ * last clean reading.
  */
 import { load } from "cheerio";
 import { createHash } from "node:crypto";
@@ -13,6 +13,7 @@ import { showingStart } from "../normalize.ts";
 import { mapPool } from "../providers/support.ts";
 import type { ArchiveSink, StoredReading, StoredReadings } from "../types.ts";
 import { cleanHtml } from "./clean.ts";
+import { parseDateText } from "./dates.ts";
 import { readPage, type Converse, type PageChecks, type PageShowing } from "./reader.ts";
 
 /** A page URL's key in `StoredReadings`: some sources' URLs are secrets, kept out of the state. */
@@ -21,34 +22,52 @@ export function readingKey(url: string): string {
 }
 
 /** As in the reader's count check: an element with a text that starts with a time is a showtime. */
-const SHOWTIME = /^\s*\d{1,2}[:.h]\d{2}\b/;
+const SHOWTIME = /^\s*(\d{1,2})[:.h](\d{2})\b/;
+
+/** A showtime element on the page: its hash, and what a stored showing is matched to it by. */
+interface PageShowtime {
+  hash: string;
+  heading: string;
+  time: string;
+  /** The date its own attributes give, if any. */
+  date: string | undefined;
+}
+
+const fold = (text: string): string => text.replace(/\s+/g, " ").trim().toLowerCase();
 
 /**
- * A short hash per showtime on the page: the element as the model sees it (its attributes carry the
- * date) with its link and the nearest heading before it (the cinema). Other text changes nothing.
+ * Each showtime on the page, hashed short: the element as the model sees it (its attributes carry
+ * the date) with its link and the nearest heading before it (the cinema). Other text changes nothing.
  */
-function pageShowtimes(html: string): string[] {
+function pageShowtimes(html: string, today: string): PageShowtime[] {
   const { text, links } = cleanHtml(html);
   const $ = load(text);
-  const hashes: string[] = [];
+  const found: PageShowtime[] = [];
   let heading = "";
   $("*").each((_, element) => {
     if (!("tagName" in element)) return;
     if (/^h[1-6]$/.test(element.tagName)) heading = $(element).text().trim();
-    if (!element.children.some((child) => "data" in child && SHOWTIME.test(child.data))) return;
+    const match = element.children
+      .map((child) => ("data" in child ? SHOWTIME.exec(child.data) : null))
+      .find((m) => m !== null);
+    if (!match) return;
     const block = $.html(element).replace(/href="L(\d+)"/g, (_, ref: string) => {
       return `href="${links[Number(ref)] ?? ""}"`;
     });
-    hashes.push(
-      createHash("sha256")
-        .update(block)
-        .update("\0")
-        .update(heading)
-        .digest("base64url")
-        .slice(0, 8),
-    );
+    const hash = createHash("sha256")
+      .update(block)
+      .update("\0")
+      .update(heading)
+      .digest("base64url")
+      .slice(0, 8);
+    const date = Object.entries(element.attribs)
+      .filter(([name]) => name !== "href")
+      .map(([, value]) => parseDateText(value, today))
+      .find((d) => d !== undefined);
+    const time = `${(match[1] ?? "").padStart(2, "0")}:${match[2] ?? ""}`;
+    found.push({ hash, heading: fold(heading), time, date });
   });
-  return hashes;
+  return found;
 }
 
 /** Whether every showtime on the page was on it when it was read, so the reading still holds. */
@@ -60,6 +79,30 @@ function nothingGained(now: readonly string[], read: readonly string[]): boolean
     left.set(hash, count - 1);
     return count > 0;
   });
+}
+
+/**
+ * A reused reading of a page that lost showtimes since, without the showings no showtime left on the
+ * page matches: same time, under its cinema's heading, and on its date where the element gives one.
+ * `undefined` when that drops more showings than the page lost: the match missed, so read it again.
+ */
+function withoutLost(
+  reading: StoredReading,
+  page: readonly PageShowtime[],
+): StoredReading | undefined {
+  const hashes = page.map(({ hash }) => hash);
+  const lost = (reading.showtimes?.length ?? 0) - hashes.length;
+  if (lost === 0) return reading;
+  const showings = reading.showings.filter((showing) =>
+    page.some(
+      ({ heading, time, date }) =>
+        time === showing.time &&
+        heading.includes(fold(showing.cinema)) &&
+        (date === undefined || date === showing.date),
+    ),
+  );
+  if (reading.showings.length - showings.length > lost) return undefined;
+  return { ...reading, showtimes: hashes, showings };
 }
 
 /** What a refresh's pages gave: its own reading, a reused one, or none. */
@@ -94,6 +137,11 @@ export interface DailyReadings {
   summary: ReaderSummary;
   /** Too many model calls failed for the readings to stand for the source. */
   failed: boolean;
+}
+
+/** Too many of a source's pages failed to read for its readings to stand for it. */
+export class ReaderFailedError extends Error {
+  override readonly name = "ReaderFailedError";
 }
 
 export interface DailyOptions {
@@ -137,14 +185,17 @@ export async function readDaily(
   { converse, now, previous, checks, log, provider, windDown, archive }: DailyOptions,
 ): Promise<DailyReadings> {
   const today = cinemaDay(now);
-  const showtimes = pages.map(({ html }) => pageShowtimes(html));
+  const found = pages.map(({ html }) => pageShowtimes(html, today));
+  const showtimes = found.map((page) => page.map(({ hash }) => hash));
   const outcomes: (Outcome | undefined)[] = pages.map(({ url }, index) => {
     const stored = previous[readingKey(url)];
-    return stored?.day === today &&
+    const kept =
+      stored?.day === today &&
       stored.showtimes !== undefined &&
       nothingGained(showtimes[index] ?? [], stored.showtimes)
-      ? { kind: "reused", reading: stored }
-      : undefined;
+        ? withoutLost(stored, found[index] ?? [])
+        : undefined;
+    return kept && { kind: "reused", reading: kept };
   });
   const replies: unknown[][][] = pages.map(() => []);
   const toRead = pages.flatMap((page, index) => (outcomes[index] ? [] : [{ ...page, index }]));
@@ -255,5 +306,6 @@ export async function readDaily(
       errors: [...new Set(errors)].sort(),
     });
   }
+  log.info("reader_summary", { provider, ...summary, failed });
   return { pages: usedPages, stored, summary, failed };
 }

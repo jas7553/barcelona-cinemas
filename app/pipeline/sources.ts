@@ -22,7 +22,7 @@ export interface SourceConfig {
   tmdbApiKey?: string;
   /** Narrows SensaCine to the pages a recording holds. */
   sensacine?: SensacineOptions;
-  /** The page reader's model: with it, the English feed also reads its pages with it. */
+  /** The page reader's model, which reads the English feed's pages. */
   converse?: Converse;
 }
 
@@ -64,10 +64,7 @@ export interface LiveSources {
 export const liveSources: LiveSources = {
   providers: [
     (config) =>
-      englishCinemaBcnProvider({
-        feedUrl: config.listingsFeedUrl,
-        ...(config.converse && { converse: config.converse }),
-      }),
+      englishCinemaBcnProvider({ feedUrl: config.listingsFeedUrl, converse: config.converse }),
     (config) => secondaryProvider({ listingsUrl: config.secondaryListingsUrl }),
     () => verdiProvider(),
     (config) => sensacineProvider(config.sensacine),

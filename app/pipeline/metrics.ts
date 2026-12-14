@@ -19,8 +19,7 @@ export type MetricName =
   | "ReaderPagesRetried"
   | "ReaderPagesUnresolved"
   | "ReaderInputTokens"
-  | "ReaderOutputTokens"
-  | "ReaderShadowDifferences";
+  | "ReaderOutputTokens";
 
 export interface Metrics {
   /** Adds to the metric's value for this run. */

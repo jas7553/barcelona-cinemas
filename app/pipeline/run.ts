@@ -86,7 +86,6 @@ const READER_METRICS: readonly (readonly [string, MetricName])[] = [
   ["unresolved", "ReaderPagesUnresolved"],
   ["input_tokens", "ReaderInputTokens"],
   ["output_tokens", "ReaderOutputTokens"],
-  ["differences", "ReaderShadowDifferences"],
 ];
 
 const UPSTREAM_EVENTS: ReadonlySet<string> = new Set([
@@ -220,14 +219,6 @@ export async function runRefresh(input: RunInput): Promise<RunSummary> {
       throw error;
     });
     await reportProviders(refreshed.providers);
-    archive?.films(
-      Object.fromEntries(
-        refreshed.providers.flatMap(({ provider, source }) => {
-          const films = refreshed.snapshots[provider]?.films;
-          return source === "fresh" && films ? [[provider, films]] : [];
-        }),
-      ),
-    );
 
     const previous = previousDocument && {
       listings: previousDocument,
