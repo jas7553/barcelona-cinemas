@@ -11,7 +11,8 @@ import type { Provider, ScrapedFilm } from "../types.ts";
 import { englishCinemaBcnProvider } from "./englishCinemaBcn.ts";
 import { secondaryProvider } from "./secondary.ts";
 import { sensacineProvider } from "./sensacine.ts";
-import { recordedModel, replay } from "./testFetcher.ts";
+import { recordedModel } from "../reader/replay.ts";
+import { replay } from "./testFetcher.ts";
 import { verdiProvider } from "./verdi.ts";
 
 const FIXTURES = fileURLToPath(new URL("../fixtures/", import.meta.url));

@@ -1,12 +1,9 @@
 /** Test doubles for the provider tests: a fetcher that serves canned pages, a logger that keeps events, and page readers' models. */
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { z } from "zod";
 import { FetchError } from "../errors.ts";
 import type { Fetcher, FetchResponse } from "../http.ts";
 import type { Logger } from "../log.ts";
-import { cleanHtml } from "../reader/clean.ts";
 import type { Converse } from "../reader/reader.ts";
+import { usage } from "../reader/replay.ts";
 import { replayFetcher, UnrecordedRequestError } from "../recordings.ts";
 import { parseRegistry } from "../registry.ts";
 import type { ProviderContext } from "../types.ts";
@@ -108,8 +105,6 @@ export function replay(dir: string): { fetcher: Fetcher; unrecorded: string[] } 
   };
 }
 
-const usage = { inputTokens: 100, outputTokens: 10 };
-
 /** A reply's content: one call of the reader's tool with `input`. */
 export const toolCall = (input: unknown): unknown[] => [
   { toolUse: { toolUseId: "t", name: "record_showings", input } },
@@ -125,41 +120,4 @@ export function fakeModel(input: unknown): Converse & { calls: number } {
     { calls: 0 },
   );
   return converse;
-}
-
-/**
- * A page reader's model that answers each page with its saved replies' content, in turn, the last
- * again once they run out. A page with none rejects.
- */
-export function replayModel(
-  pages: readonly { html: string; replies: readonly unknown[][] }[],
-): Converse {
-  const byText = new Map(pages.map(({ html, replies }) => [cleanHtml(html).text, replies]));
-  return ({ messages }) => {
-    const [block] = messages[0]?.content ?? [];
-    const text = block !== undefined && "text" in block ? (block.text ?? "") : "";
-    const replies = byText.get(text) ?? [];
-    const round = messages.filter((message) => message.role === "assistant").length;
-    const content = replies[Math.min(round, replies.length - 1)];
-    return content === undefined
-      ? Promise.reject(new Error(`no saved reply for the page "${text.slice(0, 80)}"`))
-      : Promise.resolve({ content, usage });
-  };
-}
-
-/** A recording's `replies.json`: each page's replies, as the run archive's `run.json` lists them. */
-const SavedReplies = z.array(z.object({ url: z.string(), replies: z.array(z.array(z.unknown())) }));
-
-/** `replayModel` over the replies saved in recording `dir`'s `replies.json`, if it has one. */
-export function recordedModel(dir: string): Converse {
-  const file = join(dir, "replies.json");
-  const saved = existsSync(file) ? SavedReplies.parse(JSON.parse(readFileSync(file, "utf8"))) : [];
-  const fetcher = replayFetcher(dir);
-  const model = Promise.all(
-    saved.map(async ({ url, replies }) => ({
-      html: (await fetcher.get(url, { timeoutMs: 0 })).text,
-      replies,
-    })),
-  ).then(replayModel);
-  return async (request) => (await model)(request);
 }

@@ -15,11 +15,10 @@
  * is free; `--offline` answers only from it. `--restructure` first rewrites each page's markup, as
  * a stand-in for a redesign.
  */
-import { BedrockRuntimeClient } from "@aws-sdk/client-bedrock-runtime";
 import { basename } from "node:path";
 import { parseArgs } from "node:util";
 import { cleanHtml } from "../../reader/clean.ts";
-import { bedrockConverse } from "../../reader/reader.ts";
+import { localBedrockConverse } from "../../reader/reader.ts";
 import { loadRegistry } from "../../registry.ts";
 import { cachedConverse } from "./cache.ts";
 import { pagesOf } from "./pages.ts";
@@ -99,9 +98,7 @@ if (command === "measure") {
   const registry = loadRegistry();
   const converse = cachedConverse(
     values.cache,
-    values.offline
-      ? undefined
-      : bedrockConverse(new BedrockRuntimeClient({ region: "eu-central-1" })),
+    values.offline ? undefined : localBedrockConverse(),
   );
   const limit = values.limit === undefined ? Infinity : Number(values.limit);
   let total = 0;
