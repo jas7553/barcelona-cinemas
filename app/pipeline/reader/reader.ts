@@ -4,8 +4,8 @@
  * the problems, when a showing fails a check or fewer showtimes come back than the page shows.
  */
 import {
+  BedrockRuntimeClient,
   ConverseCommand,
-  type BedrockRuntimeClient,
   type ContentBlock,
   type Message,
 } from "@aws-sdk/client-bedrock-runtime";
@@ -89,6 +89,10 @@ const Reply = z.object({
   content: z.array(z.unknown()),
   usage: z.object({ inputTokens: z.number(), outputTokens: z.number() }),
 });
+
+/** Bedrock in the stack's region, for scripts run outside the Lambda; credentials as the SDK finds them. */
+export const localBedrockConverse = (): Converse =>
+  bedrockConverse(new BedrockRuntimeClient({ region: "eu-central-1" }));
 
 export function bedrockConverse(client: BedrockRuntimeClient, modelId = READER_MODEL): Converse {
   return async ({ system, messages }) => {

@@ -9,7 +9,8 @@ import { getOk, type Fetcher } from "./http.ts";
 import type { Logger } from "./log.ts";
 import { replayFetcher } from "./recordings.ts";
 import { englishCinemaBcnProvider } from "./providers/englishCinemaBcn.ts";
-import { replayModel, testRegistry, toolCall } from "./providers/testFetcher.ts";
+import { testRegistry, toolCall } from "./providers/testFetcher.ts";
+import { recordedModel, replayModel } from "./reader/replay.ts";
 import { parseRegistry } from "./registry.ts";
 import {
   readReplayCase,
@@ -246,11 +247,10 @@ describe("recordSources", () => {
       title: "Alien",
       groups: [{ cinema: "Verdi", date: "Sun 29 Nov", times: ["18:00"] }],
     });
-    const provider = (feedUrl: string | undefined): Provider =>
-      englishCinemaBcnProvider({
-        feedUrl,
-        converse: replayModel([{ html: ALIEN, replies: [reply] }]),
-      });
+    const provider = (
+      feedUrl: string | undefined,
+      converse = replayModel([{ html: ALIEN, replies: [reply] }]),
+    ): Provider => englishCinemaBcnProvider({ feedUrl, converse });
     const feedSources: LiveSources = {
       providers: [(config) => provider(config.listingsFeedUrl)],
     };
@@ -269,7 +269,7 @@ describe("recordSources", () => {
       }
     }
 
-    it("records the film pages it links to under the stand-in, and replays them", async () => {
+    it("records the film pages and the model's replies under the stand-in, and replays them", async () => {
       const outDir = mkdtempSync(join(tmpdir(), "record-"));
 
       expect(await recordFeed(outDir)).toEqual([]);
@@ -283,7 +283,7 @@ describe("recordSources", () => {
         previousFilms: [],
       });
       const { config, now: replayNow } = readReplayCase(outDir);
-      const replayed = await provider(config.listingsFeedUrl).fetch({
+      const replayed = await provider(config.listingsFeedUrl, recordedModel(outDir)).fetch({
         fetcher: replayFetcher(outDir),
         now: replayNow,
         registry: testRegistry,

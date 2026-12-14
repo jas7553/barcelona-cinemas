@@ -4,9 +4,12 @@
  * document passes the schema, `--out` writes it to a file and `--state-out` the state a refresh
  * would store beside it. The sources' config and the TMDb key come from the environment (see
  * `sourceConfigFromEnv`); a recording's `case.json`, when it has one, supplies the instant and the
- * narrowing it was recorded with. Log events go to stderr, the summary to stdout.
+ * narrowing it was recorded with. The English feed's pages are read by the model's replies the
+ * recording saved, or with `--model` by the page reader's model on Bedrock, with whatever AWS
+ * credentials the SDK finds; with neither, that source isn't configured. Log events go to stderr,
+ * the summary to stdout.
  *
- *   npm run refresh:local -- [--replay <recording-dir>] [--out <file>] [--state-out <file>]
+ *   npm run refresh:local -- [--replay <recording-dir>] [--model] [--out <file>] [--state-out <file>]
  */
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,6 +19,8 @@ import { CollectionError, realTimer, type ProviderReport, type Timer } from "./c
 import { buildDocument, cinemaFacts } from "./document.ts";
 import { liveFetcher } from "./http.ts";
 import type { Logger, LogFields } from "./log.ts";
+import { localBedrockConverse } from "./reader/reader.ts";
+import { hasReplies, recordedModel } from "./reader/replay.ts";
 import { countShowings } from "./reconcile.ts";
 import { replayFetcher } from "./recordings.ts";
 import { collectAndEnrich, type Refreshed } from "./refresh.ts";
@@ -24,7 +29,12 @@ import { liveSources, readReplayCase, sourceConfigFromEnv } from "./sources.ts";
 import { serializeState } from "./state.ts";
 
 const { values } = parseArgs({
-  options: { replay: { type: "string" }, out: { type: "string" }, "state-out": { type: "string" } },
+  options: {
+    replay: { type: "string" },
+    model: { type: "boolean" },
+    out: { type: "string" },
+    "state-out": { type: "string" },
+  },
 });
 const startedAt = performance.now();
 /** About what a production run gets: its 300 s limit less `COLLECTION_RESERVE_MS`. */
@@ -45,7 +55,12 @@ const replayCase =
   replay !== undefined && existsSync(join(replay, "case.json"))
     ? readReplayCase(replay)
     : undefined;
-const config = { ...envConfig, ...replayCase?.config };
+const converse = values.model
+  ? localBedrockConverse()
+  : replay !== undefined && hasReplies(replay)
+    ? recordedModel(replay)
+    : undefined;
+const config = { ...envConfig, ...replayCase?.config, ...(converse && { converse }) };
 const now = replayCase?.now ?? new Date();
 // A recording answers at once, so a retry there needn't wait.
 const timer: Timer =

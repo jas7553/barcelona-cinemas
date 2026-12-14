@@ -11,9 +11,10 @@ import { sensacineProvider, type SensacineOptions } from "./providers/sensacine.
 import { verdiProvider } from "./providers/verdi.ts";
 import { recordingFetcher, type Recorder, type StandIn } from "./recordings.ts";
 import type { Converse } from "./reader/reader.ts";
+import { REPLIES_FILE, type SavedReplies } from "./reader/replay.ts";
 import type { CinemaRegistry } from "./registry.ts";
 import { enrichIfKeyed } from "./tmdb.ts";
-import type { PipelineContext, Provider, ScrapedFilm } from "./types.ts";
+import type { ArchiveSink, PipelineContext, Provider, ScrapedFilm } from "./types.ts";
 
 /** Values kept out of the repo. Absent when unset: each source decides whether it can run without. */
 export interface SourceConfig {
@@ -117,7 +118,8 @@ export interface RecordOptions {
 /**
  * Runs `sources` from a cold start through a recorder and writes the recording to `outDir`, with a
  * `case.json` that replays it: the instant, and the secret URLs as the stand-ins stored in their
- * place, over whatever else an earlier `case.json` there held. A source that fails is logged and
+ * place, over whatever else an earlier `case.json` there held, and the model's replies to the pages
+it read, which replay it. A source that fails is logged and
  * the rest still run; returns the names of those that failed. Refuses, before fetching anything, an
  * `outDir` holding anything but a `case.json`, so a recording never lands among other files.
  */
@@ -136,7 +138,13 @@ export async function recordSources(
   }
   const secrets = secretStandIns(config);
   const recorder = recordingFetcher(fetcher, secrets);
+  const replies: SavedReplies = [];
   const ctx: PipelineContext = { fetcher: recorder.fetcher, now, registry, log };
+  const archive: ArchiveSink = {
+    page({ url, replies: saved }) {
+      if (saved !== undefined) replies.push({ url, replies: saved });
+    },
+  };
   const failed: string[] = [];
   const films: ScrapedFilm[] = [];
   for (const build of sources.providers) {
@@ -146,7 +154,7 @@ export async function recordSources(
       const provider = build(config);
       name = provider.name;
       secretUrls = provider.secretUrls ?? false;
-      const result = await provider.fetch({ ...ctx, previousFilms: [] });
+      const result = await provider.fetch({ ...ctx, previousFilms: [], archive });
       films.push(...result.films);
       log.info("record_provider", { provider: name, film_count: result.films.length });
     } catch (error) {
@@ -168,6 +176,7 @@ export async function recordSources(
     : {};
   recorder.save(outDir, {
     "case.json": { ...previousCase, ...replayCase(recorder, secrets, now) },
+    ...(replies.length > 0 && { [REPLIES_FILE]: replies }),
   });
   return failed;
 }
