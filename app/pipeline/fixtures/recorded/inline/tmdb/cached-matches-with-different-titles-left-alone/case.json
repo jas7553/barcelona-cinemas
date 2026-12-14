@@ -32,7 +32,7 @@
       "tmdb_id": 275,
       "english_title": "Fargo",
       "enriched_at": "2026-10-20T07:00:00+00:00",
-      "tmdb_match_version": 7,
+      "tmdb_match_version": 8,
       "showings": []
     },
     {
@@ -40,7 +40,7 @@
       "tmdb_id": 1366,
       "english_title": "Rocky",
       "enriched_at": "2026-10-20T07:00:00+00:00",
-      "tmdb_match_version": 7,
+      "tmdb_match_version": 8,
       "showings": []
     }
   ]

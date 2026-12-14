@@ -810,6 +810,15 @@
     "tags": ["english-title", "repertory"]
   },
   {
+    "title": "Matrix",
+    "now": "2026-12-14T18:44:18.755Z",
+    "truth": {
+      "tmdb_id": 603
+    },
+    "tags": ["spanish-title", "repertory", "namesake"],
+    "note": "SensaCine at Phenomena, session 13829 (17 Dec 22:35): originalTitle The Matrix, 2h 15min, synopsis names the Wachowskis and Keanu Reeves = TMDb 603. TMDb's only exact 'Matrix' is Nicky Hamlyn's 7-min 1998 short (555879)."
+  },
+  {
     "title": "Meditar",
     "imdb_id": "tt43698488",
     "now": "2026-11-28T20:24:32.559Z",

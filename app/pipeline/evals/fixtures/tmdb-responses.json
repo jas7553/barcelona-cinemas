@@ -2226,6 +2226,18 @@
       ]
     }
   },
+  "https://api.themoviedb.org/3/movie/373223?language=en-US&append_to_response=release_dates": {
+    "id": 373223,
+    "title": "Matrix",
+    "original_title": "Matrix",
+    "original_language": "en",
+    "release_date": "1973-09-06",
+    "runtime": 18,
+    "imdb_id": "",
+    "release_dates": {
+      "results": []
+    }
+  },
   "https://api.themoviedb.org/3/movie/390?language=en-US&append_to_response=release_dates": {
     "id": 390,
     "title": "Lisbon Story",
@@ -2262,6 +2274,18 @@
           ]
         }
       ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/411948?language=en-US&append_to_response=release_dates": {
+    "id": 411948,
+    "title": "Matrix",
+    "original_title": "Matrix",
+    "original_language": "en",
+    "release_date": "1971-05-18",
+    "runtime": 6,
+    "imdb_id": "tt5968306",
+    "release_dates": {
+      "results": []
     }
   },
   "https://api.themoviedb.org/3/movie/42703?language=en-US&append_to_response=release_dates": {
@@ -2394,6 +2418,18 @@
       ]
     }
   },
+  "https://api.themoviedb.org/3/movie/555879?language=en-US&append_to_response=release_dates": {
+    "id": 555879,
+    "title": "Matrix",
+    "original_title": "Matrix",
+    "original_language": "en",
+    "release_date": "1998-12-31",
+    "runtime": 7,
+    "imdb_id": null,
+    "release_dates": {
+      "results": []
+    }
+  },
   "https://api.themoviedb.org/3/movie/5767?language=en-US&append_to_response=release_dates": {
     "id": 5767,
     "title": "Two for the Road",
@@ -2434,6 +2470,36 @@
             {
               "type": 3,
               "release_date": "1952-02-29T00:00:00.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "https://api.themoviedb.org/3/movie/603?language=en-US&append_to_response=release_dates": {
+    "id": 603,
+    "title": "The Matrix",
+    "original_title": "The Matrix",
+    "original_language": "en",
+    "release_date": "1999-03-31",
+    "runtime": 136,
+    "imdb_id": "tt0133093",
+    "release_dates": {
+      "results": [
+        {
+          "iso_3166_1": "ES",
+          "release_dates": [
+            {
+              "type": 2,
+              "release_date": "2012-05-05T00:00:00.000Z"
+            },
+            {
+              "type": 3,
+              "release_date": "1999-06-25T00:00:00.000Z"
+            },
+            {
+              "type": 3,
+              "release_date": "2021-12-03T00:00:00.000Z"
             }
           ]
         }
@@ -8220,6 +8286,170 @@
         "original_language": "en",
         "release_date": "2017-03-24",
         "genre_ids": [10770, 35, 10749]
+      }
+    ]
+  },
+  "https://api.themoviedb.org/3/search/movie?language=en-US&query=Matrix": {
+    "results": [
+      {
+        "id": 603,
+        "title": "The Matrix",
+        "original_title": "The Matrix",
+        "original_language": "en",
+        "release_date": "1999-03-31",
+        "genre_ids": [28, 878]
+      },
+      {
+        "id": 604,
+        "title": "The Matrix Reloaded",
+        "original_title": "The Matrix Reloaded",
+        "original_language": "en",
+        "release_date": "2003-05-15",
+        "genre_ids": [28, 53, 878]
+      },
+      {
+        "id": 624860,
+        "title": "The Matrix Resurrections",
+        "original_title": "The Matrix Resurrections",
+        "original_language": "en",
+        "release_date": "2021-12-16",
+        "genre_ids": [878, 28, 12]
+      },
+      {
+        "id": 605,
+        "title": "The Matrix Revolutions",
+        "original_title": "The Matrix Revolutions",
+        "original_language": "en",
+        "release_date": "2003-11-05",
+        "genre_ids": [28, 53, 878]
+      },
+      {
+        "id": 21769,
+        "title": "Armitage: Dual Matrix",
+        "original_title": "アミテージ・ザ・サード DUAL-MATRIX",
+        "original_language": "ja",
+        "release_date": "2002-03-22",
+        "genre_ids": [53, 28, 16, 878, 12]
+      },
+      {
+        "id": 1217455,
+        "title": "The Matrix: Generation",
+        "original_title": "Matrix génération",
+        "original_language": "fr",
+        "release_date": "2023-12-13",
+        "genre_ids": [99]
+      },
+      {
+        "id": 33322,
+        "title": "Armitage III: Poly Matrix",
+        "original_title": "アミテージ・ザ・サード POLY-MATRIX",
+        "original_language": "ja",
+        "release_date": "1996-06-25",
+        "genre_ids": [16, 878, 53]
+      },
+      {
+        "id": 14543,
+        "title": "The Matrix Revisited",
+        "original_title": "The Matrix Revisited",
+        "original_language": "en",
+        "release_date": "2001-11-19",
+        "genre_ids": [99]
+      },
+      {
+        "id": 51767,
+        "title": "Sexual Matrix",
+        "original_title": "Sexual Matrix",
+        "original_language": "en",
+        "release_date": "2000-04-01",
+        "genre_ids": [878, 10749]
+      },
+      {
+        "id": 555879,
+        "title": "Matrix",
+        "original_title": "Matrix",
+        "original_language": "en",
+        "release_date": "1998-12-31",
+        "genre_ids": []
+      },
+      {
+        "id": 373223,
+        "title": "Matrix",
+        "original_title": "Matrix",
+        "original_language": "en",
+        "release_date": "1973-09-06",
+        "genre_ids": []
+      },
+      {
+        "id": 684431,
+        "title": "Making \"The Matrix\"",
+        "original_title": "Making \"The Matrix\"",
+        "original_language": "en",
+        "release_date": "1999-09-21",
+        "genre_ids": [99]
+      },
+      {
+        "id": 411948,
+        "title": "Matrix",
+        "original_title": "Matrix",
+        "original_language": "en",
+        "release_date": "1971-05-18",
+        "genre_ids": [16]
+      },
+      {
+        "id": 221495,
+        "title": "The Matrix Recalibrated",
+        "original_title": "The Matrix Recalibrated",
+        "original_language": "en",
+        "release_date": "2004-04-06",
+        "genre_ids": [99, 878]
+      },
+      {
+        "id": 775293,
+        "title": "Matrix",
+        "original_title": "Matrix",
+        "original_language": "en",
+        "release_date": "1973-01-01",
+        "genre_ids": []
+      },
+      {
+        "id": 1502836,
+        "title": "The Matrix",
+        "original_title": "A Matriz",
+        "original_language": "en",
+        "release_date": "",
+        "genre_ids": [99, 36]
+      },
+      {
+        "id": 393587,
+        "title": "Matrix III",
+        "original_title": "Matrix III",
+        "original_language": "en",
+        "release_date": "1972-11-01",
+        "genre_ids": [16]
+      },
+      {
+        "id": 344225,
+        "title": "Sex and the Matrix",
+        "original_title": "Sex and the Matrix",
+        "original_language": "en",
+        "release_date": "2000-06-03",
+        "genre_ids": [35]
+      },
+      {
+        "id": 386137,
+        "title": "Matrix AB",
+        "original_title": "Matrix AB",
+        "original_language": "cs",
+        "release_date": "2015-10-29",
+        "genre_ids": [99]
+      },
+      {
+        "id": 1386216,
+        "title": "The Matrix",
+        "original_title": "The Matrix",
+        "original_language": "fr",
+        "release_date": "2004-12-27",
+        "genre_ids": []
       }
     ]
   },
