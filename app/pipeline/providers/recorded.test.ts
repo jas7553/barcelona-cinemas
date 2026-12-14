@@ -11,7 +11,7 @@ import type { Provider, ScrapedFilm } from "../types.ts";
 import { englishCinemaBcnProvider } from "./englishCinemaBcn.ts";
 import { secondaryProvider } from "./secondary.ts";
 import { sensacineProvider } from "./sensacine.ts";
-import { replay } from "./testFetcher.ts";
+import { recordedModel, replay } from "./testFetcher.ts";
 import { verdiProvider } from "./verdi.ts";
 
 const FIXTURES = fileURLToPath(new URL("../fixtures/", import.meta.url));
@@ -23,10 +23,13 @@ const SalaMap = z.looseObject({ salaMap: z.record(z.string(), z.string()).option
 const KINDS = ["english_cinema_bcn", "secondary", "sensacine", "verdi"] as const;
 type Kind = (typeof KINDS)[number];
 
-function build(kind: Kind, config: SourceConfig): Provider {
+function build(kind: Kind, config: SourceConfig, dir: string): Provider {
   switch (kind) {
     case "english_cinema_bcn":
-      return englishCinemaBcnProvider({ feedUrl: config.listingsFeedUrl });
+      return englishCinemaBcnProvider({
+        feedUrl: config.listingsFeedUrl,
+        converse: recordedModel(dir),
+      });
     case "secondary":
       return secondaryProvider({ listingsUrl: config.secondaryListingsUrl });
     case "sensacine":
@@ -71,7 +74,7 @@ async function outcome(kind: Kind, dir: string): Promise<unknown> {
   const log: Logger = { info: record("info"), warn: record("warn"), error: record("error") };
   let result: object;
   try {
-    const { films } = await build(kind, config).fetch({
+    const { films } = await build(kind, config, dir).fetch({
       fetcher,
       now,
       registry,

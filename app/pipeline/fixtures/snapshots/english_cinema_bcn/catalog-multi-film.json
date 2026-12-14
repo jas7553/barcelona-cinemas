@@ -68,6 +68,42 @@
       "names": [
         "Nonexistent Cinema"
       ]
+    },
+    {
+      "level": "warn",
+      "event": "reader_unresolved",
+      "provider": "english_cinema_bcn",
+      "title": "Project Hail Mary",
+      "kept": "partial",
+      "problems": [
+        "Nonexistent Cinema Sat 28 Mar \"22:00\": unknown cinema \"Nonexistent Cinema\""
+      ]
+    },
+    {
+      "level": "warn",
+      "event": "reader_unresolved",
+      "provider": "english_cinema_bcn",
+      "title": "Ghost Film",
+      "kept": "partial",
+      "problems": [
+        "Nonexistent Cinema Sat 28 Mar \"18:00\": unknown cinema \"Nonexistent Cinema\""
+      ]
+    },
+    {
+      "level": "info",
+      "event": "reader_summary",
+      "provider": "english_cinema_bcn",
+      "pages": 3,
+      "read": 3,
+      "reused": 0,
+      "retried": 2,
+      "unresolved": 2,
+      "errors": 0,
+      "skipped": 0,
+      "input_tokens": 500,
+      "output_tokens": 50,
+      "failed": false,
+      "differences": 0
     }
   ]
 }
