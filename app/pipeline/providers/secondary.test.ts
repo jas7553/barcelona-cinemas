@@ -80,6 +80,22 @@ describe("parseShops", () => {
     ]);
   });
 
+  it("takes the version from an original-version tag closing the title when the label is blank", () => {
+    const films = parse({
+      1: aribau([
+        {
+          ...event("", "", "Call Me by Your Name", ""),
+          locale_title: "Call Me by Your Name (VOSE)",
+        },
+        { ...event("", "", "Talk", ""), locale_title: "Talk (in English)" },
+      ]),
+    });
+    expect(films.map(({ title, showings }) => [title, showings[0]?.version])).toEqual([
+      ["Call Me by Your Name", "original"],
+      ["Talk", undefined],
+    ]);
+  });
+
   it("reads a language given as null as one that isn't English", () => {
     const [film] = parse({ 1: aribau([{ ...event("", ""), language: null }]) });
     expect(film?.showings[0]?.audio_lang).toBe("other");

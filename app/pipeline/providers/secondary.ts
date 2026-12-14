@@ -55,6 +55,8 @@ const Event = z.looseObject({
   imdbid: text,
   /** "VOSE", "DOBLADA ESP". */
   version: text,
+  /** The Spanish title; may carry a version the label leaves blank: "Call Me by Your Name (VOSE)". */
+  locale_title: text,
   /** Comma-separated categories: "Eventos,Opera y Ballet". */
   keywords: text,
   language: languageLabel,
@@ -149,6 +151,11 @@ export function secondaryVersion({
   return undefined;
 }
 
+/** An original-version tag closing a title, "(VOSE)" or "(V.O.)"; `""` when there is none. */
+function versionInTitle(title: string | undefined): string {
+  return /\((V\.?O[^)]*)\)\s*$/i.exec(title ?? "")?.[1] ?? "";
+}
+
 function readLabels(labels: EventLabels): LabelReading | undefined {
   const reading = secondaryVersion(labels);
   const spoken = SPOKEN[firstWord(labels.version)];
@@ -192,7 +199,7 @@ export function parseShops(
       const { name, performances, language, subtitles_lang: subtitles } = event.data;
       if (!name?.trim() || !performances || performances.length === 0) continue;
 
-      const version = event.data.version ?? "";
+      const version = nonEmpty(event.data.version) ?? versionInTitle(event.data.locale_title);
       const reading = readLabels({ version, language, subtitles });
       const subtitle_lang = normalizeSubtitleLang(subtitles);
       const showings: ScrapedShowing[] = [];
