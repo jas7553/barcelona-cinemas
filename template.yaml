@@ -160,9 +160,6 @@ Resources:
           TMDB_SSM_PARAMETER: /barcelona-movie-db/tmdb-api-key
           LISTINGS_FEED_SSM_PARAMETER: /barcelona-movie-db/listings-feed-url
           SECONDARY_LISTINGS_SSM_PARAMETER: /barcelona-movie-db/secondary-listings-url
-          # `shadow` runs the Bedrock page reader beside the parsers, logging
-          # the differences; anything else turns it off.
-          PAGE_READER: shadow
       Policies:
         - Statement:
             - Sid: ReadCache
@@ -644,8 +641,7 @@ Resources:
                 "metrics": [
                   ["BarcelonaThisWeek", "ReaderPagesRead", "Trigger", "schedule", {"label": "Read"}],
                   ["BarcelonaThisWeek", "ReaderPagesRetried", "Trigger", "schedule", {"label": "Retried"}],
-                  ["BarcelonaThisWeek", "ReaderPagesUnresolved", "Trigger", "schedule", {"label": "Unresolved"}],
-                  ["BarcelonaThisWeek", "ReaderShadowDifferences", "Trigger", "schedule", {"label": "Shadow differences"}]
+                  ["BarcelonaThisWeek", "ReaderPagesUnresolved", "Trigger", "schedule", {"label": "Unresolved"}]
                 ]
               }
             },

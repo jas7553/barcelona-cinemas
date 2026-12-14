@@ -1,8 +1,8 @@
 /**
  * The run's archive, kept as a private corpus for scoring the model reader: the providers' requests
- * as a recording (TMDb's aside), the model's readings of each page with every reply, and the films
- * each provider returned. One gzipped JSON bundle per run, `{ files }`, which `unpackBundle` turns
- * into a recording directory that `replayFetcher` and `readReplayCase` load unchanged.
+ * as a recording (TMDb's aside), and the model's readings of each page with every reply. One
+ * gzipped JSON bundle per run, `{ files }`, which `unpackBundle` turns into a recording directory
+ * that `replayFetcher` and `readReplayCase` load unchanged.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -13,14 +13,12 @@ import { madridWallClock } from "../shared/madrid.ts";
 import type { Fetcher } from "./http.ts";
 import { recordingFetcher } from "./recordings.ts";
 import { replayCase, secretStandIns, type SourceConfig } from "./sources.ts";
-import type { ArchivedPage, ArchiveSink, ScrapedFilm } from "./types.ts";
+import type { ArchivedPage, ArchiveSink } from "./types.ts";
 
 export interface RunArchive {
   /** The providers' fetcher: every response it gets is kept. */
   fetcher: Fetcher;
   sink: ArchiveSink;
-  /** The films each provider returned this run, by provider name. */
-  films(byProvider: Readonly<Record<string, readonly ScrapedFilm[]>>): void;
   /** The bundle and its key. Throws if any of it still holds a secret. */
   bundle(): { key: string; body: Uint8Array; pages: number };
 }
@@ -42,7 +40,6 @@ export function runArchive(inner: Fetcher, config: SourceConfig, run: ArchiveRun
   const secrets = secretStandIns(config);
   const recorder = recordingFetcher(inner, secrets);
   const pages: ArchivedPage[] = [];
-  let films: Readonly<Record<string, readonly ScrapedFilm[]>> = {};
   return {
     fetcher: recorder.fetcher,
     sink: {
@@ -50,13 +47,10 @@ export function runArchive(inner: Fetcher, config: SourceConfig, run: ArchiveRun
         pages.push(entry);
       },
     },
-    films(byProvider) {
-      films = byProvider;
-    },
     bundle() {
       const files = recorder.files({
         "case.json": replayCase(recorder, secrets, run.now),
-        "run.json": { run_id: run.runId, trigger: run.trigger, pages, films },
+        "run.json": { run_id: run.runId, trigger: run.trigger, pages },
       });
       const body = gzipSync(JSON.stringify({ files: Object.fromEntries(files) }));
       return { key: bundleKey(run), body, pages: pages.length };

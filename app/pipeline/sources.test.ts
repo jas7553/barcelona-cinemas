@@ -9,7 +9,7 @@ import { getOk, type Fetcher } from "./http.ts";
 import type { Logger } from "./log.ts";
 import { replayFetcher } from "./recordings.ts";
 import { englishCinemaBcnProvider } from "./providers/englishCinemaBcn.ts";
-import { testRegistry } from "./providers/testFetcher.ts";
+import { fakeModel, testRegistry } from "./providers/testFetcher.ts";
 import { parseRegistry } from "./registry.ts";
 import {
   readReplayCase,
@@ -241,8 +241,14 @@ describe("recordSources", () => {
           : Promise.reject(new Error(`offline: ${url}`));
       },
     };
+    const converse = fakeModel({
+      title: "Alien",
+      groups: [{ cinema: "Verdi", date: "Sun 29 Mar", times: ["18:00"] }],
+    });
     const feedSources: LiveSources = {
-      providers: [(config) => englishCinemaBcnProvider({ feedUrl: config.listingsFeedUrl })],
+      providers: [
+        (config) => englishCinemaBcnProvider({ feedUrl: config.listingsFeedUrl, converse }),
+      ],
     };
     const recordFeed = (outDir: string) =>
       recordSources(
@@ -265,7 +271,7 @@ describe("recordSources", () => {
       expect(await recordFeed(outDir)).toEqual([]);
 
       expectClean(outDir);
-      const live = await englishCinemaBcnProvider({ feedUrl: SECRET }).fetch({
+      const live = await englishCinemaBcnProvider({ feedUrl: SECRET, converse }).fetch({
         fetcher,
         now,
         registry: testRegistry,
@@ -273,7 +279,10 @@ describe("recordSources", () => {
         previousFilms: [],
       });
       const { config, now: replayNow } = readReplayCase(outDir);
-      const replayed = await englishCinemaBcnProvider({ feedUrl: config.listingsFeedUrl }).fetch({
+      const replayed = await englishCinemaBcnProvider({
+        feedUrl: config.listingsFeedUrl,
+        converse,
+      }).fetch({
         fetcher: replayFetcher(outDir),
         now: replayNow,
         registry: testRegistry,

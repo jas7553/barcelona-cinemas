@@ -28,7 +28,6 @@ describe("runArchive", () => {
     await archive.fetcher.get(FEED, { timeoutMs: 1 });
     await archive.fetcher.get(FILM, { timeoutMs: 1 });
     archive.sink.page({ provider: "english", url: FILM, showtimes: [], outcome: "skipped" });
-    archive.films({ english: [{ title: "Alien", showings: [] }] });
 
     const { key, body, pages } = archive.bundle();
     expect(key).toBe("runs/2026-12-10/0600-r1.json.gz");
@@ -47,8 +46,8 @@ describe("runArchive", () => {
       run_id: "r1",
       trigger: "manual",
       pages: [{ url: "https://listings-feed.example.test/films/alien-2026" }],
-      films: { english: [{ title: "Alien" }] },
     });
+    expect(run).not.toHaveProperty("films");
   });
 });
 

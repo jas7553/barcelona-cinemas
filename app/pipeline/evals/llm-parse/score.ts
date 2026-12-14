@@ -34,9 +34,13 @@ const quiet: Logger = { info: () => undefined, warn: () => undefined, error: () 
 /** As many pages at once as the refresh reads. */
 const READERS = 6;
 
-async function providerFilms(dir: string, registry: CinemaRegistry): Promise<ScrapedFilm[]> {
+async function providerFilms(
+  dir: string,
+  registry: CinemaRegistry,
+  converse: Converse,
+): Promise<ScrapedFilm[]> {
   const { now, config } = readReplayCase(dir);
-  const provider = englishCinemaBcnProvider({ feedUrl: config.listingsFeedUrl });
+  const provider = englishCinemaBcnProvider({ feedUrl: config.listingsFeedUrl, converse });
   const result = await provider.fetch({
     fetcher: replayFetcher(dir),
     now,
@@ -127,7 +131,7 @@ export async function scoreParse(
   limit = Infinity,
 ): Promise<SourceResult> {
   const pages = allPages.slice(0, limit);
-  const expected = await providerFilms(dir, registry);
+  const expected = await providerFilms(dir, registry, converse);
   let scored = expected;
   if (pages.length < allPages.length) {
     const texts = pages.map((page) => foldTitle(cleanHtml(page.html).text));
@@ -191,7 +195,7 @@ export async function scorePair(
     });
   const rules = rulesFor(registry);
   const before = await read(first, rules, {});
-  const expected = await providerFilms(second.dir, registry);
+  const expected = await providerFilms(second.dir, registry, converse);
   const started = Date.now();
   const after = await read(second, rules, before.stored);
   const seconds = (Date.now() - started) / 1000;

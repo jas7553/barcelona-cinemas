@@ -26,7 +26,10 @@ type Kind = (typeof KINDS)[number];
 function build(kind: Kind, config: SourceConfig): Provider {
   switch (kind) {
     case "english_cinema_bcn":
-      return englishCinemaBcnProvider({ feedUrl: config.listingsFeedUrl });
+      return englishCinemaBcnProvider({
+        feedUrl: config.listingsFeedUrl,
+        converse: () => Promise.reject(new Error("no model in a replay")),
+      });
     case "secondary":
       return secondaryProvider({ listingsUrl: config.secondaryListingsUrl });
     case "sensacine":

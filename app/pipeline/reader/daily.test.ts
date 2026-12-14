@@ -135,6 +135,16 @@ describe("readDaily", () => {
       expect(times(result.pages[0])).toEqual(["22:30"]);
     });
 
+    it("drops a showtime still to come that left the page, without asking", async () => {
+      const { calls, result } = await reread(
+        html("", at("Verdi", "22:30"), at("Verdi", "23:00")),
+        html("", at("Verdi", "23:00")),
+      );
+      expect(calls).toBe(0);
+      expect(times(result.pages[0])).toEqual(["23:00"]);
+      expect(times(result.stored[readingKey("u")])).toEqual(["23:00"]);
+    });
+
     it("reads the page again when it gained a showtime, even at the last refresh", async () => {
       const { calls, result } = await reread(
         html("", at("Verdi", "22:30")),
