@@ -145,6 +145,27 @@ describe("readDaily", () => {
       expect(times(result.stored[readingKey("u")])).toEqual(["23:00"]);
     });
 
+    it("reads the page again when a lost showtime would drop more showings than it held", async () => {
+      const first = await readDaily(
+        [{ url: "u", html: html("", at("Verdi", "22:30"), at("Verdi", "23:00")) }],
+        options(model().converse).options,
+      );
+      // The model named the cinema differently from its heading, so no showing matches the page.
+      const renamed = Object.fromEntries(
+        Object.entries(first.stored).map(([key, reading]) => [
+          key,
+          { ...reading, showings: reading.showings.map((s) => ({ ...s, cinema: "Cines Verdi" })) },
+        ]),
+      );
+      const late = model();
+      const result = await readDaily([{ url: "u", html: html("", at("Verdi", "23:00")) }], {
+        ...options(late.converse, renamed).options,
+        now: new Date("2026-11-28T21:00:00Z"),
+      });
+      expect(late.calls()).toBe(1);
+      expect(times(result.pages[0])).toEqual(["23:00"]);
+    });
+
     it("reads the page again when it gained a showtime, even at the last refresh", async () => {
       const { calls, result } = await reread(
         html("", at("Verdi", "22:30")),

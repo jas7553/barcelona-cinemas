@@ -84,10 +84,15 @@ function nothingGained(now: readonly string[], read: readonly string[]): boolean
 /**
  * A reused reading of a page that lost showtimes since, without the showings no showtime left on the
  * page matches: same time, under its cinema's heading, and on its date where the element gives one.
+ * `undefined` when that drops more showings than the page lost: the match missed, so read it again.
  */
-function withoutLost(reading: StoredReading, page: readonly PageShowtime[]): StoredReading {
+function withoutLost(
+  reading: StoredReading,
+  page: readonly PageShowtime[],
+): StoredReading | undefined {
   const hashes = page.map(({ hash }) => hash);
-  if (reading.showtimes?.length === hashes.length) return reading;
+  const lost = (reading.showtimes?.length ?? 0) - hashes.length;
+  if (lost === 0) return reading;
   const showings = reading.showings.filter((showing) =>
     page.some(
       ({ heading, time, date }) =>
@@ -96,6 +101,7 @@ function withoutLost(reading: StoredReading, page: readonly PageShowtime[]): Sto
         (date === undefined || date === showing.date),
     ),
   );
+  if (reading.showings.length - showings.length > lost) return undefined;
   return { ...reading, showtimes: hashes, showings };
 }
 
@@ -183,11 +189,13 @@ export async function readDaily(
   const showtimes = found.map((page) => page.map(({ hash }) => hash));
   const outcomes: (Outcome | undefined)[] = pages.map(({ url }, index) => {
     const stored = previous[readingKey(url)];
-    return stored?.day === today &&
+    const kept =
+      stored?.day === today &&
       stored.showtimes !== undefined &&
       nothingGained(showtimes[index] ?? [], stored.showtimes)
-      ? { kind: "reused", reading: withoutLost(stored, found[index] ?? []) }
-      : undefined;
+        ? withoutLost(stored, found[index] ?? [])
+        : undefined;
+    return kept && { kind: "reused", reading: kept };
   });
   const replies: unknown[][][] = pages.map(() => []);
   const toRead = pages.flatMap((page, index) => (outcomes[index] ? [] : [{ ...page, index }]));
