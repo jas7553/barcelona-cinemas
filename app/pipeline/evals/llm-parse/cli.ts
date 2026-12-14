@@ -1,6 +1,6 @@
 /**
- * Scores the model page reader (`app/pipeline/reader/`) against the real providers replayed over
- * the same recordings.
+ * Scores the model page reader (`app/pipeline/reader/`) against the films expected of each
+ * recording, saved in `app/pipeline/evals/llm-parse/expected/` under the recording's name.
  *
  *   npm run evals:llm-parse -- measure [--recording <r>]...
  *   npm run evals:llm-parse -- parse [--recording <r>]...
@@ -25,7 +25,7 @@ import { cachedConverse } from "./cache.ts";
 import { pagesOf } from "./pages.ts";
 import { localRecordings, recordingDir, RECORDED } from "./recording.ts";
 import { restructure } from "./restructure.ts";
-import { scorePair, scoreParse, type SourceResult } from "./score.ts";
+import { expectedFilms, scorePair, scoreParse, type SourceResult } from "./score.ts";
 
 /** Nova 2 Lite's on-demand price per token, input and output. */
 const PRICE = { input: 0.39e-6, output: 3.27e-6 };
@@ -110,10 +110,11 @@ if (command === "measure") {
     const name = command === "pair" ? `${first?.name ?? ""} → ${target.name}` : target.name;
     let result: SourceResult;
     try {
+      const expected = expectedFilms(target.name);
       result =
         command === "pair" && first !== undefined
-          ? await scorePair(first, target, converse, registry)
-          : await scoreParse(target.pages, target.dir, converse, registry, limit);
+          ? await scorePair(first, target, expected, converse, registry)
+          : await scoreParse(target.pages, target.dir, expected, converse, registry, limit);
     } catch (error) {
       console.log(`${name}: skipped (${String(error)})`);
       continue;

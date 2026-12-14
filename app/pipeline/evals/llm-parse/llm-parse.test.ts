@@ -1,6 +1,5 @@
 /** The llm-parse eval's offline parts: recordings, the reply cache and scoring, with a fake model. */
 import {
-  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -12,57 +11,26 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
+import { recordedModel, toolCall } from "../../providers/testFetcher.ts";
 import type { Converse } from "../../reader/reader.ts";
 import { replayFetcher } from "../../recordings.ts";
 import { loadRegistry } from "../../registry.ts";
+import type { ScrapedFilm } from "../../types.ts";
 import { cachedConverse, NotCachedError } from "./cache.ts";
 import { pagesOf } from "./pages.ts";
 import { localRecordings, recordingDir, unpackBundle } from "./recording.ts";
 import { restructure } from "./restructure.ts";
-import { scorePair, scoreParse } from "./score.ts";
+import { expectedFilms, scorePair, scoreParse } from "./score.ts";
 
 const INLINE = "app/pipeline/fixtures/recorded/inline";
 const ENGLISH = join(INLINE, "english_cinema_bcn/catalog-multi-film");
 
 const tempDir = (): string => mkdtempSync(join(tmpdir(), "llm-parse-test-"));
 
-const usage = { inputTokens: 100, outputTokens: 10 };
-
 const reply = (input: unknown) => ({
-  content: [{ toolUse: { toolUseId: "t1", name: "record_showings", input } }],
-  usage,
+  content: toolCall(input),
+  usage: { inputTokens: 100, outputTokens: 10 },
 });
-
-/** Reads the English case's film pages as they show them; finds nothing on any other page. */
-const fakeModel: Converse = ({ messages }) => {
-  const page = JSON.stringify(messages[0]?.content);
-  if (page.includes("Mooby Gran Sarri")) {
-    return Promise.resolve(
-      reply({
-        title: "Project Hail Mary",
-        groups: [
-          { cinema: "Verdi", date: "Sat 28 Mar", times: ["18:00", "18:00"] },
-          { cinema: "Cinemes Verdi", date: "Sun 29 Mar", times: ["20:30 VOSE IMAX"] },
-          { cinema: "Cin Diag", date: "Sat 28 Mar", times: ["21:00 IMAX"] },
-          { cinema: "Mooby Gran Sarrià", date: "Mon 30 Mar", times: ["19:15"] },
-          { cinema: "Nonexistent Cinema", date: "Sat 28 Mar", times: ["22:00"] },
-        ],
-      }),
-    );
-  }
-  if (page.includes("Zumzeig")) {
-    return Promise.resolve(
-      reply({
-        title: "Dune: Part Three",
-        groups: [
-          { cinema: "Cinesa Diagonal", date: "Tue 31 Mar", times: ["17:45"] },
-          { cinema: "Zumzeig Cinema", date: "Tue 31 Mar", times: ["22:30"] },
-        ],
-      }),
-    );
-  }
-  return Promise.resolve(reply({ title: "", groups: [] }));
-};
 
 describe("pagesOf", () => {
   it("keeps the English feed's film pages, not its index", () => {
@@ -152,18 +120,25 @@ describe("recordings", () => {
   });
 });
 
+describe("expectedFilms", () => {
+  it("reads a recording's saved films, and refuses one with none", () => {
+    const root = tempDir();
+    const films = [{ title: "Alien", showings: [] }];
+    writeFileSync(join(root, "full-1.json"), JSON.stringify(films));
+    expect(expectedFilms("full-1", root)).toEqual(films);
+    expect(() => expectedFilms("full-2", root)).toThrow("no expected films for full-2");
+  });
+});
+
 describe("scoring", () => {
   const registry = loadRegistry();
-  // The English case, with Dune's title on its page, so its reading has no problem.
-  const scored = tempDir();
-  cpSync(ENGLISH, scored, { recursive: true });
-  const dune = readdirSync(scored).find((file) => file.includes("dune")) ?? "";
-  const duneHtml = readFileSync(join(scored, dune), "utf8");
-  writeFileSync(join(scored, dune), duneHtml.replace("<body>", "<body><h1>Dune: Part Three</h1>"));
+  const model = recordedModel(ENGLISH);
+  const snapshot = "app/pipeline/fixtures/snapshots/english_cinema_bcn/catalog-multi-film.json";
+  const { films } = JSON.parse(readFileSync(snapshot, "utf8")) as { films: ScrapedFilm[] };
 
-  it("scores a reading against the provider, with its tokens", async () => {
-    const pages = pagesOf(scored);
-    const result = await scoreParse(pages, scored, fakeModel, registry);
+  it("scores a reading against the expected films, with its tokens", async () => {
+    const pages = pagesOf(ENGLISH);
+    const result = await scoreParse(pages, ENGLISH, films, model, registry);
     // Six distinct showings; the unknown cinema's is left out, and so is the page only it is on.
     expect(result.score).toMatchObject({ matched: 6, missed: 0, invented: 0, versionWrong: 0 });
     expect(result.unresolved).toBe(2);
@@ -173,16 +148,16 @@ describe("scoring", () => {
 
   it("with a limit, scores only the films on the pages read", async () => {
     // Ghost Film's page, then Dune's: Hail Mary's showings are on a page left unread.
-    const pages = pagesOf(scored).reverse();
-    const result = await scoreParse(pages, scored, fakeModel, registry, 2);
+    const pages = pagesOf(ENGLISH).reverse();
+    const result = await scoreParse(pages, ENGLISH, films, model, registry, 2);
     expect(result.pages).toBe(2);
     expect(result.score.missed).toBe(0);
     expect(result.score.matched).toBeGreaterThan(0);
   });
 
   it("in a pair, reuses the earlier recording's clean readings", async () => {
-    const recording = { pages: pagesOf(scored), dir: scored };
-    const result = await scorePair(recording, recording, fakeModel, registry);
+    const recording = { pages: pagesOf(ENGLISH), dir: ENGLISH };
+    const result = await scorePair(recording, recording, films, model, registry);
     expect(result.score).toMatchObject({ matched: 6, missed: 0, invented: 0 });
     // Only the pages left with problems are read again.
     expect(result.read).toBe(2);

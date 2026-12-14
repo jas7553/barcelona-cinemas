@@ -1,0 +1,1838 @@
+[
+  {
+    "title": "Canaletto & the Art of Venice",
+    "showings": [
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-25T18:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "VP",
+        "starts_at": "2026-11-25T11:30+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Wild Horse Nine",
+    "showings": [
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-25T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-25T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-25T18:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-25T20:25+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-25T22:35+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Aribau",
+        "starts_at": "2026-11-25T21:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T19:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T21:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Bosque",
+        "starts_at": "2026-11-25T21:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-25T18:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-25T21:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-25T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-25T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-25T18:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-25T20:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "VP",
+        "starts_at": "2026-11-25T11:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-26T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-26T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-26T18:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-26T20:25+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-26T22:35+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Aribau",
+        "starts_at": "2026-11-26T19:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Aribau",
+        "starts_at": "2026-11-26T21:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Bosque",
+        "starts_at": "2026-11-26T21:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-26T18:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-26T21:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-26T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "VP",
+        "starts_at": "2026-11-26T11:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-27T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-11-27T20:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-27T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-27T18:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-27T20:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-27T22:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-28T21:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-11-28T18:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-28T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-28T18:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-28T20:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-28T22:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-29T11:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-29T12:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-29T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-11-29T15:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-29T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-29T18:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-29T20:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-29T22:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-30T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-11-30T17:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-30T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-30T18:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-30T20:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-30T22:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-01T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-01T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-01T18:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-01T20:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-01T22:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-02T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-02T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-02T18:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-02T20:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-02T22:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-03T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-03T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-03T18:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-03T20:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-03T22:20+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Wicker",
+    "showings": [
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T15:45+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T20:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T17:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T20:50+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "The Hunger Games: Sunrise on the Reaping",
+    "showings": [
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-25T16:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-25T17:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-25T18:35+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-25T19:45+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-25T20:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-25T21:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-25T21:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-25T18:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-25T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Aribau",
+        "starts_at": "2026-11-25T18:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Aribau",
+        "starts_at": "2026-11-25T18:25+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Aribau",
+        "starts_at": "2026-11-25T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Aribau",
+        "starts_at": "2026-11-25T21:25+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T17:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T18:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T19:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T20:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Bosque",
+        "starts_at": "2026-11-25T21:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-25T17:25+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-25T17:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-25T20:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-25T20:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-25T21:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-25T18:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-25T21:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-25T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-25T19:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-25T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-26T16:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-26T17:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-26T18:35+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-26T19:45+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-26T21:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-26T18:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-26T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Aribau",
+        "starts_at": "2026-11-26T18:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Aribau",
+        "starts_at": "2026-11-26T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T16:45+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T18:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T19:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T21:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Bosque",
+        "starts_at": "2026-11-26T21:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-26T17:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-26T20:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-26T21:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-26T18:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-26T21:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-27T18:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-27T21:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-27T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-27T19:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-27T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-28T18:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-28T21:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-28T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-28T19:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-28T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-29T11:45+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-29T18:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-29T21:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-29T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-29T19:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-29T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-30T18:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-30T21:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-30T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-30T19:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-30T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-01T21:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-01T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-01T19:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-01T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-02T18:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-02T21:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-02T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-02T19:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-02T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-03T18:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-03T21:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-03T16:00+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Ebenezer",
+    "showings": [
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-25T18:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T15:55+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T18:25+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Bosque",
+        "starts_at": "2026-11-25T21:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-25T21:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-25T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-26T19:45+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-26T18:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T15:55+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T18:25+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Bosque",
+        "starts_at": "2026-11-26T21:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-26T21:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-26T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-29T12:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-12-04T17:45+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-12-05T21:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-12-08T20:00+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "The Cat in the Hat",
+    "showings": [
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T16:00+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "The Invite",
+    "showings": [
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-25T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T18:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Bosque",
+        "starts_at": "2026-11-25T18:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-25T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-25T20:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-25T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "VP",
+        "starts_at": "2026-11-25T17:35+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Malda",
+        "starts_at": "2026-11-26T14:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-26T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-26T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-26T20:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "VP",
+        "starts_at": "2026-11-26T17:35+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-29T12:00+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Young Washington",
+    "showings": [
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-25T16:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-26T16:00+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Sense and Sensibility",
+    "showings": [
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-25T22:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T16:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T16:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T21:00+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Wildwood",
+    "showings": [
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-25T21:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T16:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T18:55+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T21:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Bosque",
+        "starts_at": "2026-11-25T20:45+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-25T18:55+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-25T21:35+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-26T21:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T16:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T18:55+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T21:40+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Bosque",
+        "starts_at": "2026-11-26T21:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-26T18:55+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-26T21:35+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "The Social Reckoning",
+    "showings": [
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T16:15+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
+    "showings": [
+      {
+        "cinema": "CinDigMar",
+        "starts_at": "2026-11-25T19:00+01:00",
+        "version": "original",
+        "premium_format": "imax",
+        "labels": {
+          "format": "IMAX"
+        }
+      },
+      {
+        "cinema": "CinDigMar",
+        "starts_at": "2026-11-25T22:15+01:00",
+        "version": "original",
+        "premium_format": "imax",
+        "labels": {
+          "format": "IMAX"
+        }
+      },
+      {
+        "cinema": "CinDigMar",
+        "starts_at": "2026-11-26T15:45+01:00",
+        "version": "original",
+        "premium_format": "imax",
+        "labels": {
+          "format": "IMAX"
+        }
+      },
+      {
+        "cinema": "CinDigMar",
+        "starts_at": "2026-11-26T22:15+01:00",
+        "version": "original",
+        "premium_format": "imax",
+        "labels": {
+          "format": "IMAX"
+        }
+      }
+    ]
+  },
+  {
+    "title": "Teenage Sex and Death at Camp Miasma",
+    "showings": [
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-25T21:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Girona",
+        "starts_at": "2026-11-25T20:20+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-25T20:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "VP",
+        "starts_at": "2026-11-25T22:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-26T21:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Girona",
+        "starts_at": "2026-11-26T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "VP",
+        "starts_at": "2026-11-26T22:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-27T22:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-28T22:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-29T22:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-11-30T22:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-01T22:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-02T22:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "RenFlo",
+        "starts_at": "2026-12-03T22:30+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Resident Evil",
+    "showings": [
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-25T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-26T22:00+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Heart of the Beast",
+    "showings": [
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-25T22:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T22:10+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "You Can See Everything",
+    "showings": [
+      {
+        "cinema": "Girona",
+        "starts_at": "2026-11-26T20:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T19:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T19:45+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T20:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "VP",
+        "starts_at": "2026-11-26T20:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "VP",
+        "starts_at": "2026-11-26T21:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Zumzeig",
+        "starts_at": "2026-11-26T11:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Zumzeig",
+        "starts_at": "2026-12-25T17:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Zumzeig",
+        "starts_at": "2026-12-25T20:30+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "North by Northwest",
+    "showings": [
+      {
+        "cinema": "Verdi",
+        "starts_at": "2026-11-26T20:30+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "VP",
+        "starts_at": "2026-11-26T11:30+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Bram Stoker's Dracula",
+    "showings": [
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-11-26T15:25+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Dune",
+    "showings": [
+      {
+        "cinema": "Aribau",
+        "starts_at": "2026-11-26T20:30+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "The Odyssey",
+    "showings": [
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-26T21:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-11-29T18:00+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Johnny Mnemonic",
+    "showings": [
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-11-27T15:30+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Focker In-Law",
+    "showings": [
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-27T19:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-27T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-27T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-27T17:55+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-27T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-27T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-27T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-27T22:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-27T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-27T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-28T19:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-28T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-28T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-28T17:55+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-28T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-28T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-28T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-28T22:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-28T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-28T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-29T19:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-29T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-29T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-29T17:55+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-29T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-29T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-29T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-29T22:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-29T12:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-29T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-29T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-30T19:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-11-30T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-30T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-30T17:55+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-30T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-11-30T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-30T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-11-30T22:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-30T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-30T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-12-01T19:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-12-01T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-12-01T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-12-01T17:55+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-12-01T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-12-01T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-12-01T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-12-01T22:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-01T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-01T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-12-02T19:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-12-02T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-12-02T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-12-02T17:55+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-12-02T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-12-02T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-12-02T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-12-02T22:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-02T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-02T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-12-03T19:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Arenas",
+        "starts_at": "2026-12-03T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-12-03T15:50+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-12-03T17:55+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-12-03T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Balmes",
+        "starts_at": "2026-12-03T22:15+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-12-03T20:05+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Glòries",
+        "starts_at": "2026-12-03T22:10+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-03T22:15+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "The Devils",
+    "showings": [
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-11-27T17:35+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Celia",
+    "showings": [
+      {
+        "cinema": "FdC",
+        "starts_at": "2026-11-27T19:00+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "La La Land",
+    "showings": [
+      {
+        "cinema": "Aribau",
+        "starts_at": "2026-11-27T21:00+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "The Weight",
+    "showings": [
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-27T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-28T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-29T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-11-30T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-01T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-02T22:00+01:00",
+        "version": "original"
+      },
+      {
+        "cinema": "Sarrià",
+        "starts_at": "2026-12-03T22:00+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "The Aviator",
+    "showings": [
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-11-28T15:25+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "The Rocky Horror Picture Show",
+    "showings": [
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-11-28T23:30+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "T2 Trainspotting",
+    "showings": [
+      {
+        "cinema": "Phenomena",
+        "starts_at": "2026-11-29T21:30+01:00",
+        "version": "original"
+      }
+    ]
+  },
+  {
+    "title": "Snowpiercer",
+    "showings": [
+      {
+        "cinema": "EspaiTexas",
+        "starts_at": "2026-11-30T19:00+01:00",
+        "version": "original"
+      }
+    ]
+  }
+]

@@ -35,5 +35,51 @@
     "https://listings.example.test/films",
     "https://listings.example.test/m/year-end-film"
   ],
-  "events": []
+  "events": [
+    {
+      "level": "warn",
+      "event": "reader_unresolved",
+      "provider": "english_cinema_bcn",
+      "title": "Year End Film",
+      "kept": "partial",
+      "problems": [
+        "Verdi Fri 29 Feb \"18:00\": can't read the date \"Fri 29 Feb\"",
+        "Verdi Sat 28 Foo \"18:00\": can't read the date \"Sat 28 Foo\"",
+        "Verdi Sat xx Jan \"18:00\": can't read the date \"Sat xx Jan\""
+      ]
+    },
+    {
+      "level": "info",
+      "event": "reader_summary",
+      "provider": "english_cinema_bcn",
+      "pages": 1,
+      "read": 1,
+      "reused": 0,
+      "retried": 1,
+      "unresolved": 1,
+      "errors": 0,
+      "skipped": 0,
+      "input_tokens": 200,
+      "output_tokens": 20,
+      "failed": false,
+      "differences": 1
+    },
+    {
+      "level": "info",
+      "event": "reader_shadow_diff",
+      "provider": "english_cinema_bcn",
+      "matched": 4,
+      "missed": 0,
+      "invented": 1,
+      "versionWrong": 0,
+      "urlWrong": 0,
+      "imdbWrong": 0,
+      "retitled": 0,
+      "reused_pages": 0,
+      "lines": [
+        "Year End Film: provider 4, model 5",
+        "invented Verdi 2027-12-20T18:00+01:00 original"
+      ]
+    }
+  ]
 }
