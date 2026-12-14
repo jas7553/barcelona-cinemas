@@ -334,6 +334,16 @@ describe("enrich", () => {
       expect(films[0]?.tmdb_id).toBeUndefined();
     });
 
+    it("is a pinned title's film, whatever the search finds", async () => {
+      const fetcher = fakeTmdb({
+        "/search/movie?query=Matrix": [ok({ results: [result(555879, "Matrix", "1998-01-01")] })],
+        "/movie/603": [ok({ id: 603, title: "The Matrix", runtime: 136 })],
+      });
+      const { films } = await enrich([listing(" MATRIX ")], context(fetcher), { apiKey: "k" });
+      expect(films[0]?.tmdb_id).toBe(603);
+      expect(fetcher.urls.some((url) => url.includes("/search/"))).toBe(false);
+    });
+
     it("is stood in by a new release in its Spanish first run", async () => {
       const { films } = await lookUp(listing("La pelota negra"), {
         "/search/movie?query=La pelota negra": [

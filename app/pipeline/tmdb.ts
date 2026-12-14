@@ -36,7 +36,7 @@ import type { PipelineContext, ScrapedFilm } from "./types.ts";
  * Bump when the matching rules change, so matches made under the old rules are looked up again on
  * the next refresh rather than at their TTL.
  */
-export const TMDB_MATCH_VERSION = 7;
+export const TMDB_MATCH_VERSION = 8;
 
 const DEFAULT_ENRICH_TTL_DAYS = 7;
 /** A film TMDb doesn't know yet may be added any day. */
@@ -176,6 +176,15 @@ class TmdbClient {
   }
 }
 
+/**
+ * Listed titles the matcher gets wrong, by `normalizeTitle`, and their TMDb ids. For one-off
+ * mismatches only: each pin also holds for any other film listed under that title.
+ */
+const PINNED_MATCHES: ReadonlyMap<string, number> = new Map([
+  // SensaCine's Spanish title for the Wachowskis' film; TMDb's only exact "Matrix" is a 1998 short.
+  ["matrix", 603],
+]);
+
 interface LookupResult {
   film: EnrichedFilm;
   enriched: boolean;
@@ -202,6 +211,9 @@ async function findMatch(
     ctx,
   }: { today: string; knownTitle: string | undefined; ctx: PipelineContext },
 ): Promise<TmdbMetadata | undefined> {
+  const pinned = PINNED_MATCHES.get(normalizeTitle(film.title));
+  if (pinned !== undefined)
+    return metadataOf(client, pinned, await client.detail(pinned), film.title, ctx);
   let title = film.title;
   let results = await client.search(title);
   const searched = [results];
@@ -272,15 +284,22 @@ async function findMatch(
     }
   }
   if (chosen === undefined) return undefined;
+  return metadataOf(client, chosen, await detailOf(chosen), title, ctx);
+}
 
-  const detail = await detailOf(chosen);
+/** Film `id`'s metadata from its `detail`, with its trailer and credits. */
+async function metadataOf(
+  client: TmdbClient,
+  id: number,
+  detail: Detail,
+  title: string,
+  ctx: PipelineContext,
+): Promise<TmdbMetadata | undefined> {
   const warn = (part: string) => (error: unknown) => {
     ctx.log.warn("tmdb_fetch_failed", { title, part, error: errorDetail(error) });
   };
-  const videos = Videos.safeParse(await client.optional(`/movie/${chosen}/videos`, warn("videos")));
-  const credits = Credits.safeParse(
-    await client.optional(`/movie/${chosen}/credits`, warn("credits")),
-  );
+  const videos = Videos.safeParse(await client.optional(`/movie/${id}/videos`, warn("videos")));
+  const credits = Credits.safeParse(await client.optional(`/movie/${id}/credits`, warn("credits")));
   return tmdbMetadata(detail, videos.data, credits.data);
 }
 
