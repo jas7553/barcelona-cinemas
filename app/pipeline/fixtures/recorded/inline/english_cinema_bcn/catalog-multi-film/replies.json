@@ -1,0 +1,113 @@
+[
+  {
+    "url": "https://listings.example.test/m/project-hail-mary/in-english-in-barcelona",
+    "replies": [
+      [
+        {
+          "toolUse": {
+            "toolUseId": "t",
+            "name": "record_showings",
+            "input": {
+              "title": "Project Hail Mary",
+              "groups": [
+                {
+                  "cinema": "Verdi",
+                  "date": "Sat 28 Mar",
+                  "times": [
+                    "18:00",
+                    "18:00"
+                  ]
+                },
+                {
+                  "cinema": "Cinemes Verdi",
+                  "date": "Sun 29 Mar",
+                  "times": [
+                    "20:30 VOSE IMAX"
+                  ]
+                },
+                {
+                  "cinema": "Cin Diag",
+                  "date": "Sat 28 Mar",
+                  "times": [
+                    "21:00 IMAX"
+                  ]
+                },
+                {
+                  "cinema": "Mooby Gran Sarrià",
+                  "date": "Mon 30 Mar",
+                  "times": [
+                    "19:15"
+                  ]
+                },
+                {
+                  "cinema": "Nonexistent Cinema",
+                  "date": "Sat 28 Mar",
+                  "times": [
+                    "22:00"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "url": "https://listings.example.test/m/dune-part-three/in-english-in-barcelona",
+    "replies": [
+      [
+        {
+          "toolUse": {
+            "toolUseId": "t",
+            "name": "record_showings",
+            "input": {
+              "title": "Dune: Part Three",
+              "groups": [
+                {
+                  "cinema": "Cinesa Diagonal",
+                  "date": "Tue 31 Mar",
+                  "times": [
+                    "17:45"
+                  ]
+                },
+                {
+                  "cinema": "Zumzeig Cinema",
+                  "date": "Tue 31 Mar",
+                  "times": [
+                    "22:30"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "url": "https://listings.example.test/m/ghost-film",
+    "replies": [
+      [
+        {
+          "toolUse": {
+            "toolUseId": "t",
+            "name": "record_showings",
+            "input": {
+              "title": "Ghost Film",
+              "groups": [
+                {
+                  "cinema": "Nonexistent Cinema",
+                  "date": "Sat 28 Mar",
+                  "times": [
+                    "18:00"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    ]
+  }
+]

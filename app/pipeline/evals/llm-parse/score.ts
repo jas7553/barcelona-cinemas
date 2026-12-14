@@ -1,11 +1,13 @@
 /**
- * Scores the model page reader against the real providers replayed over the same recording: the
- * model's showings, interpreted with the pipeline's own rules, set against the provider's.
+ * Scores the model page reader against a recording's expected films: the model's showings,
+ * interpreted with the pipeline's own rules, set against the films expected of the source.
  */
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { z } from "zod";
 import { cinemaDay } from "../../../shared/madrid.ts";
 import type { Logger } from "../../log.ts";
 import { showingStart } from "../../normalize.ts";
-import { englishCinemaBcnProvider } from "../../providers/englishCinemaBcn.ts";
 import { mapPool } from "../../providers/support.ts";
 import {
   compare,
@@ -17,7 +19,6 @@ import {
 import { cleanHtml } from "../../reader/clean.ts";
 import { readDaily } from "../../reader/daily.ts";
 import { readPage, type Converse, type PageChecks, type PageShowing } from "../../reader/reader.ts";
-import { replayFetcher } from "../../recordings.ts";
 import { foldTitle } from "../../reconcile.ts";
 import {
   buildCinemaAliasLookup,
@@ -27,6 +28,7 @@ import {
 } from "../../registry.ts";
 import { readReplayCase } from "../../sources.ts";
 import type { ScrapedFilm, StoredReadings } from "../../types.ts";
+import { validateFilms } from "../../validate.ts";
 import type { Page } from "./pages.ts";
 
 const quiet: Logger = { info: () => undefined, warn: () => undefined, error: () => undefined };
@@ -34,21 +36,15 @@ const quiet: Logger = { info: () => undefined, warn: () => undefined, error: () 
 /** As many pages at once as the refresh reads. */
 const READERS = 6;
 
-async function providerFilms(
-  dir: string,
-  registry: CinemaRegistry,
-  converse: Converse,
-): Promise<ScrapedFilm[]> {
-  const { now, config } = readReplayCase(dir);
-  const provider = englishCinemaBcnProvider({ feedUrl: config.listingsFeedUrl, converse });
-  const result = await provider.fetch({
-    fetcher: replayFetcher(dir),
-    now,
-    registry,
-    log: quiet,
-    previousFilms: [],
-  });
-  return result.films;
+/** The English feed's films for each `full-*` recording, as its former HTML parser read them. */
+const EXPECTED = "app/pipeline/evals/llm-parse/expected";
+
+/** The films expected of the recording `name`. */
+export function expectedFilms(name: string, root = EXPECTED): ScrapedFilm[] {
+  const file = join(root, `${name}.json`);
+  if (!existsSync(file)) throw new Error(`no expected films for ${name} in ${root}`);
+  const films = z.array(z.unknown()).parse(JSON.parse(readFileSync(file, "utf8")));
+  return validateFilms(films, "english_cinema_bcn", quiet);
 }
 
 /** How the pipeline's own rules read a source's verbatim showings. */
@@ -126,12 +122,12 @@ export interface SourceResult {
 export async function scoreParse(
   allPages: readonly Page[],
   dir: string,
+  expected: readonly ScrapedFilm[],
   converse: Converse,
   registry: CinemaRegistry,
   limit = Infinity,
 ): Promise<SourceResult> {
   const pages = allPages.slice(0, limit);
-  const expected = await providerFilms(dir, registry, converse);
   let scored = expected;
   if (pages.length < allPages.length) {
     const texts = pages.map((page) => foldTitle(cleanHtml(page.html).text));
@@ -172,11 +168,12 @@ const upcoming = (films: readonly ScrapedFilm[], now: Date): ScrapedFilm[] =>
 /**
  * The refresh's own path over two recordings of a source: `first` read from scratch, then `second`
  * read the way a later refresh would, reusing what it can of the first reading. Scores the second
- * against the provider on it, counting only showings still to start, as the shadow trial does.
+ * against `expected` of it, counting only showings still to start: a reused reading has dropped the rest.
  */
 export async function scorePair(
   first: { pages: readonly Page[]; dir: string },
   second: { pages: readonly Page[]; dir: string },
+  expected: readonly ScrapedFilm[],
   converse: Converse,
   registry: CinemaRegistry,
 ): Promise<SourceResult> {
@@ -195,7 +192,6 @@ export async function scorePair(
     });
   const rules = rulesFor(registry);
   const before = await read(first, rules, {});
-  const expected = await providerFilms(second.dir, registry, converse);
   const started = Date.now();
   const after = await read(second, rules, before.stored);
   const seconds = (Date.now() - started) / 1000;

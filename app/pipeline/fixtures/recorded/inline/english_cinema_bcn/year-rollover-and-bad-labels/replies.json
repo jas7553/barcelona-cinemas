@@ -1,0 +1,76 @@
+[
+  {
+    "url": "https://listings.example.test/m/year-end-film",
+    "replies": [
+      [
+        {
+          "toolUse": {
+            "toolUseId": "t",
+            "name": "record_showings",
+            "input": {
+              "title": "Year End Film",
+              "groups": [
+                {
+                  "cinema": "Verdi",
+                  "date": "Sun 28 Dec",
+                  "times": [
+                    "20:00"
+                  ]
+                },
+                {
+                  "cinema": "Verdi",
+                  "date": "Mon 5 Jan",
+                  "times": [
+                    "18:00"
+                  ]
+                },
+                {
+                  "cinema": "Verdi",
+                  "date": "Sat 20 Dec",
+                  "times": [
+                    "18:00"
+                  ]
+                },
+                {
+                  "cinema": "Verdi",
+                  "date": "Fri 19 Dec",
+                  "times": [
+                    "18:00"
+                  ]
+                },
+                {
+                  "cinema": "Verdi",
+                  "date": "Sun 13 Sept",
+                  "times": [
+                    "20:45"
+                  ]
+                },
+                {
+                  "cinema": "Verdi",
+                  "date": "Fri 29 Feb",
+                  "times": [
+                    "18:00"
+                  ]
+                },
+                {
+                  "cinema": "Verdi",
+                  "date": "Sat 28 Foo",
+                  "times": [
+                    "18:00"
+                  ]
+                },
+                {
+                  "cinema": "Verdi",
+                  "date": "Sat xx Jan",
+                  "times": [
+                    "18:00"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    ]
+  }
+]

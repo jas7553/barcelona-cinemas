@@ -9,7 +9,7 @@ import { getOk, type Fetcher } from "./http.ts";
 import type { Logger } from "./log.ts";
 import { replayFetcher } from "./recordings.ts";
 import { englishCinemaBcnProvider } from "./providers/englishCinemaBcn.ts";
-import { fakeModel, testRegistry } from "./providers/testFetcher.ts";
+import { replayModel, testRegistry, toolCall } from "./providers/testFetcher.ts";
 import { parseRegistry } from "./registry.ts";
 import {
   readReplayCase,
@@ -222,6 +222,8 @@ describe("recordSources", () => {
     const QUERY_VALUE = "Q7xSecretFeedId";
     const SECRET = `http://feed-host.test/catalog?id=${QUERY_VALUE}`;
     const FINAL = `https://www.feed-host.test/catalog?id=${QUERY_VALUE}`;
+    const ALIEN = `<h1>Alien</h1><div class="cinema-block"><h3 class="cinema-block-name">Verdi</h3>
+          <a class="showtime-chip" data-showtime-label="Sun 29 Nov 18:00">18:00</a></div>`;
     const pages: Readonly<Record<string, { url: string; text: string }>> = {
       [SECRET]: {
         url: FINAL,
@@ -229,8 +231,7 @@ describe("recordSources", () => {
       },
       "https://www.feed-host.test/m/alien": {
         url: "https://www.feed-host.test/m/alien",
-        text: `<div class="cinema-block"><h3 class="cinema-block-name">Verdi</h3>
-          <a class="showtime-chip" data-showtime-label="Sun 29 Mar 18:00"></a></div>`,
+        text: ALIEN,
       },
     };
     const fetcher: Fetcher = {
@@ -241,14 +242,17 @@ describe("recordSources", () => {
           : Promise.reject(new Error(`offline: ${url}`));
       },
     };
-    const converse = fakeModel({
+    const reply = toolCall({
       title: "Alien",
-      groups: [{ cinema: "Verdi", date: "Sun 29 Mar", times: ["18:00"] }],
+      groups: [{ cinema: "Verdi", date: "Sun 29 Nov", times: ["18:00"] }],
     });
+    const provider = (feedUrl: string | undefined): Provider =>
+      englishCinemaBcnProvider({
+        feedUrl,
+        converse: replayModel([{ html: ALIEN, replies: [reply] }]),
+      });
     const feedSources: LiveSources = {
-      providers: [
-        (config) => englishCinemaBcnProvider({ feedUrl: config.listingsFeedUrl, converse }),
-      ],
+      providers: [(config) => provider(config.listingsFeedUrl)],
     };
     const recordFeed = (outDir: string) =>
       recordSources(
@@ -271,7 +275,7 @@ describe("recordSources", () => {
       expect(await recordFeed(outDir)).toEqual([]);
 
       expectClean(outDir);
-      const live = await englishCinemaBcnProvider({ feedUrl: SECRET, converse }).fetch({
+      const live = await provider(SECRET).fetch({
         fetcher,
         now,
         registry: testRegistry,
@@ -279,10 +283,7 @@ describe("recordSources", () => {
         previousFilms: [],
       });
       const { config, now: replayNow } = readReplayCase(outDir);
-      const replayed = await englishCinemaBcnProvider({
-        feedUrl: config.listingsFeedUrl,
-        converse,
-      }).fetch({
+      const replayed = await provider(config.listingsFeedUrl).fetch({
         fetcher: replayFetcher(outDir),
         now: replayNow,
         registry: testRegistry,
@@ -291,6 +292,8 @@ describe("recordSources", () => {
       });
       expect(live.films).toHaveLength(1);
       expect(replayed.films).toEqual(live.films);
+      // A reading is kept only if the saved reply matched the replayed page.
+      expect(Object.keys(replayed.readings ?? {})).toHaveLength(1);
     });
 
     it("keeps what an earlier case.json held beside the config it replaces", async () => {

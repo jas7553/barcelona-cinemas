@@ -1,8 +1,31 @@
 {
-  "error": {
-    "name": "ReaderFailedError",
-    "message": "the model failed to read the film pages"
-  },
+  "films": [
+    {
+      "title": "Year End Film",
+      "showings": [
+        {
+          "cinema": "Verdi",
+          "starts_at": "2026-12-28T20:00+01:00",
+          "version": "original"
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2027-01-05T18:00+01:00",
+          "version": "original"
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2027-12-19T18:00+01:00",
+          "version": "original"
+        },
+        {
+          "cinema": "Verdi",
+          "starts_at": "2027-09-13T20:45+02:00",
+          "version": "original"
+        }
+      ]
+    }
+  ],
   "requests": [
     "https://listings.example.test/films",
     "https://listings.example.test/m/year-end-film"
@@ -10,12 +33,14 @@
   "events": [
     {
       "level": "warn",
-      "event": "reader_failed",
+      "event": "reader_unresolved",
       "provider": "english_cinema_bcn",
-      "error_count": 1,
-      "attempted_count": 1,
-      "errors": [
-        "Error"
+      "title": "Year End Film",
+      "kept": "partial",
+      "problems": [
+        "Verdi Fri 29 Feb \"18:00\": can't read the date \"Fri 29 Feb\"",
+        "Verdi Sat 28 Foo \"18:00\": can't read the date \"Sat 28 Foo\"",
+        "Verdi Sat xx Jan \"18:00\": can't read the date \"Sat xx Jan\""
       ]
     },
     {
@@ -23,15 +48,15 @@
       "event": "reader_summary",
       "provider": "english_cinema_bcn",
       "pages": 1,
-      "read": 0,
+      "read": 1,
       "reused": 0,
-      "retried": 0,
-      "unresolved": 0,
-      "errors": 1,
+      "retried": 1,
+      "unresolved": 1,
+      "errors": 0,
       "skipped": 0,
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "failed": true
+      "input_tokens": 200,
+      "output_tokens": 20,
+      "failed": false
     }
   ]
 }
