@@ -15,8 +15,9 @@ frozen instant) and, by kind:
   (the secret URLs, replaced by `*.example.test` stand-ins).
 - `verdi`: optional `salaMap` ({session code: cinema key}, the cached map the provider is seeded with).
   Its cases are the live API's responses of 2026-12-10, narrowed to a few events.
-- `sensacine`: `sensacine.ids` (cinema key to theatre id, in order) and
-  `sensacine.daysAhead`: the theatres and days the provider is narrowed to.
+- `sensacine`: `sensacine.ids` (cinema key to theatre id, in order),
+  `sensacine.daysAhead` and optional `sensacine.pagesPerDay`: the theatres, days and pages per
+  theatre-day the provider is narrowed to.
 - `tmdb`: `movies` (provider films, input to enrichment), optional `cached` (the previous
   refresh's enriched films), optional `reconcileFirst` (reconcile `movies` first).
 - `tmdb-rank`: `title`, `results`, optional `year`, `today`; or `details` (first-run window cases).
@@ -26,7 +27,8 @@ All cases use the repo's `cinemas.json` (snapshot: `../../cinemas.json`).
 TMDb URLs are stored without the credential parameter, the others in request order.
 
 Live sets (`../live-<date>/`) use the same manifest format; their `case.json` has
-`now` and `sensacine.{ids,daysAhead}`. Their snapshot is
+`now` and `sensacine.{ids,daysAhead,pagesPerDay}`. `live-2026-11-24` holds only each
+theatre-day's first page, so it is narrowed to `pagesPerDay: 1`. Their snapshot is
 `../../snapshots/live-<date>/collected.json`.
 
 ## Cases and the old Python tests they came from

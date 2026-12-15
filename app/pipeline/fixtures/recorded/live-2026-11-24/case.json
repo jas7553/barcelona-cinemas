@@ -11,6 +11,7 @@
       "Verdi": "E0608",
       "Malda": "E0682"
     },
-    "daysAhead": 2
+    "daysAhead": 2,
+    "pagesPerDay": 1
   }
 }

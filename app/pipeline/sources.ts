@@ -195,7 +195,11 @@ const ReplayCase = z.looseObject({
     })
     .optional(),
   sensacine: z
-    .object({ ids: z.record(z.string(), z.string()), daysAhead: z.int().positive() })
+    .object({
+      ids: z.record(z.string(), z.string()),
+      daysAhead: z.int().positive(),
+      pagesPerDay: z.int().positive().exactOptional(),
+    })
     .optional(),
 });
 

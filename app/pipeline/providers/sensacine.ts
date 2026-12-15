@@ -1,6 +1,6 @@
 /**
- * SensaCine's showtimes API: one JSON page per theatre per day, each film with its showtimes
- * grouped by version (`original`, `original_st`, `local`, `dubbed`, ...).
+ * SensaCine's showtimes API: JSON pages of ten films per theatre per day, each film with its
+ * showtimes grouped by version (`original`, `original_st`, `local`, `dubbed`, ...).
  */
 import { z } from "zod";
 import { addDays, cinemaDay } from "../../shared/madrid.ts";
@@ -28,7 +28,7 @@ const BASE_URL = "https://www.sensacine.com";
 const TIMEOUT_MS = 15_000;
 
 /**
- * One page per cinema per day, a few hundred in all. A few cinemas at a time, each a day after
+ * A page or two per cinema per day, a few hundred in all. A few cinemas at a time, each a day after
  * another: enough to stop one slow page holding up the rest, few enough to stay a polite client.
  */
 const CINEMA_WORKERS = 4;
@@ -67,6 +67,9 @@ export const ADMIT_ONE_THEATRES: Readonly<Record<string, string>> = {
 /** The site's window: today's cinema day and the twenty after it. */
 const WINDOW_DAYS = 21;
 
+/** The most pages asked for per theatre-day, whatever the page says it has. */
+const PAGES_PER_DAY = 10;
+
 /** A cinema's listings have run out after this many empty days in a row. */
 const EMPTY_DAYS_TO_STOP = 2;
 
@@ -103,6 +106,16 @@ const Entry = z.looseObject({
 });
 
 const Page = z.looseObject({ results: z.array(z.unknown()).nullish().catch(undefined) });
+
+const Pagination = z.looseObject({
+  pagination: z.looseObject({ totalPages: z.int() }).nullish().catch(undefined),
+});
+
+/** How many pages a theatre-day's page says it has: 1 when it doesn't say. */
+function pageCount(body: unknown): number {
+  const parsed = Pagination.safeParse(body);
+  return parsed.success ? (parsed.data.pagination?.totalPages ?? 1) : 1;
+}
 
 /** `YYYY-MM-DD` for each of `days` days from the cinema day at `now`. */
 export function fetchDates(now: Date, days: number): string[] {
@@ -273,11 +286,14 @@ export interface SensacineOptions {
   ids?: Readonly<Record<string, string>>;
   /** How many days from today to ask for, at most. */
   daysAhead?: number;
+  /** How many pages to ask for per theatre-day, at most. */
+  pagesPerDay?: number;
 }
 
 export function sensacineProvider({
   ids = SENSACINE_IDS,
   daysAhead = WINDOW_DAYS,
+  pagesPerDay = PAGES_PER_DAY,
 }: SensacineOptions = {}): Provider {
   return {
     name: SENSACINE,
@@ -290,29 +306,43 @@ export function sensacineProvider({
       }
       const theatres = Object.entries(ids).filter(([key]) => registry.has(key));
 
-      const fetchPage = async (cinema: string, id: string, date: string) => {
-        try {
-          const response = await getOk(
-            fetcher,
-            `${BASE_URL}/_/showtimes/theater-${id}/d-${date}/`,
-            { timeoutMs: TIMEOUT_MS },
-          );
-          const films = parsePage(JSON.parse(response.text), cinema);
-          if (films === undefined) throw new Error("not a showtimes page");
-          return films;
-        } catch (error) {
-          log.warn("sensacine_page_failed", {
-            provider: SENSACINE,
-            cinema,
-            date,
-            error: String(error),
-          });
-          return undefined;
-        }
-      };
-
       let asked = 0;
       let failed = 0;
+
+      /**
+       * A theatre-day's films, page by page: `undefined` if the first page can't be read, and
+       * `complete` false if a later one can't.
+       */
+      const fetchDay = async (cinema: string, id: string, date: string) => {
+        const films: ListedFilm[] = [];
+        let pages = 1;
+        for (let page = 1; page <= Math.min(pages, pagesPerDay); page += 1) {
+          asked += 1;
+          try {
+            const response = await getOk(
+              fetcher,
+              `${BASE_URL}/_/showtimes/theater-${id}/d-${date}/${page === 1 ? "" : `p-${String(page)}/`}`,
+              { timeoutMs: TIMEOUT_MS },
+            );
+            const body: unknown = JSON.parse(response.text);
+            const read = parsePage(body, cinema);
+            if (read === undefined) throw new Error("not a showtimes page");
+            films.push(...read);
+            if (page === 1) pages = pageCount(body);
+          } catch (error) {
+            failed += 1;
+            log.warn("sensacine_page_failed", {
+              provider: SENSACINE,
+              cinema,
+              date,
+              error: String(error),
+            });
+            return page === 1 ? undefined : { films, complete: false };
+          }
+        }
+        return { films, complete: true };
+      };
+
       const answered = new Set<string>();
       const lostFrom = new Map<string, string>();
       const unasked: string[] = [];
@@ -325,18 +355,18 @@ export function sensacineProvider({
             unasked.push(cinema);
             break;
           }
-          asked += 1;
-          const page = await fetchPage(cinema, id, date);
-          if (page === undefined) {
+          const day = await fetchDay(cinema, id, date);
+          if (day !== undefined) {
+            answered.add(cinema);
+            films.push(...day.films);
+          }
+          if (day?.complete !== true) {
             // A lost page says nothing about whether the listings ran out.
-            failed += 1;
             emptyDays = 0;
             if (!lostFrom.has(cinema)) lostFrom.set(cinema, date);
             continue;
           }
-          answered.add(cinema);
-          films.push(...page);
-          emptyDays = page.length === 0 ? emptyDays + 1 : 0;
+          emptyDays = day.films.length === 0 ? emptyDays + 1 : 0;
           if (emptyDays === EMPTY_DAYS_TO_STOP) break;
         }
         return films;
