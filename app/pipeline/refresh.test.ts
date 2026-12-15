@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import type { Timer } from "./collect.ts";
 import type { Logger } from "./log.ts";
-import { replay } from "./providers/testFetcher.ts";
+import { replay, stubFetcher, testRegistry } from "./providers/testFetcher.ts";
 import { collectAndEnrich } from "./refresh.ts";
 import { parseRegistry } from "./registry.ts";
 import { liveSources, readReplayCase } from "./sources.ts";
@@ -299,6 +299,56 @@ describe("collectAndEnrich", () => {
     expect(seen).toEqual([["Old Verdi", "Old SensaCine"]]);
     // A provider that isn't run this time leaves its snapshot behind.
     expect(Object.keys(snapshots)).toEqual(["verdi"]);
+  });
+});
+
+describe("collectAndEnrich without Verdi's own listings", () => {
+  const SEATS = "https://verdibcn.admit-one.eu/seats";
+  const at = (code: string, cinema = "Verdi", booking_url = `${SEATS}/${code}`) => ({
+    cinema,
+    starts_at: "2026-03-28T20:00+01:00",
+    version: "original" as const,
+    booking_url,
+  });
+
+  it("moves the Verdi Park sessions SensaCine files under Verdi to Verdi Park", async () => {
+    const { fetcher } = stubFetcher({
+      [`${SEATS}/201/`]: "<p>Cines Verdi Barcelona | Sala B V.Park</p>",
+      [`${SEATS}/202/`]: "<p>Cines Verdi Barcelona | Sala 2</p>",
+    });
+    const { films, snapshots } = await collectAndEnrich(
+      context({ fetcher, registry: testRegistry }),
+      {
+        providers: [
+          provider("verdi", new Error("bot challenge")),
+          provider("sensacine", [
+            { title: "Hamnet", showings: ["200", "201", "202"].map((c) => at(c)) },
+          ]),
+        ],
+        previousSnapshots: {
+          verdi: {
+            fetched_at: "2026-03-25T09:00:00Z",
+            films: [{ title: "Hamnet", showings: [at("200", "VP", `${SEATS}/200/`)] }],
+          },
+        },
+        timer,
+        collectionDeadlineMs: DEADLINE_MS,
+      },
+    );
+
+    expect(films.flatMap(({ showings }) => showings.map((s) => [s.cinema, s.booking_url]))).toEqual(
+      [
+        ["VP", `${SEATS}/200/`],
+        ["VP", `${SEATS}/201/`],
+        ["Verdi", `${SEATS}/202/`],
+      ],
+    );
+    expect(snapshots["verdi"]).toBeUndefined();
+    expect(snapshots["sensacine"]?.films[0]?.showings.map(({ cinema }) => cinema)).toEqual([
+      "VP",
+      "VP",
+      "Verdi",
+    ]);
   });
 });
 

@@ -7,15 +7,23 @@
  */
 import { z } from "zod";
 import { cinemaDay } from "../../shared/madrid.ts";
+import type { Collection } from "../collect.ts";
 import { reportPartialFailure } from "../errors.ts";
 import { isEvent } from "../events.ts";
 import { getOk } from "../http.ts";
 import { normalizeSubtitleLang, scrapedFilm, showingStart } from "../normalize.ts";
 import { reconcile } from "../reconcile.ts";
-import type { Provider, ScrapedFilm, ScrapedShowing, VersionAudio } from "../types.ts";
+import type {
+  PipelineContext,
+  Provider,
+  ScrapedFilm,
+  ScrapedShowing,
+  VersionAudio,
+} from "../types.ts";
 import {
   buildShowing,
   filmsOnly,
+  mapPool,
   ProviderParseError,
   sourceCinemas,
   type LabelReading,
@@ -150,6 +158,108 @@ export function salaMapFromFilms(films: readonly ScrapedFilm[]): Map<string, str
     }
   }
   return salas;
+}
+
+const SENSACINE = "sensacine";
+const SENSACINE_LINK = /^https:\/\/verdibcn\.admit-one\.eu\/seats\/(\d+)$/;
+/** On a session's booking page: "Cines Verdi Barcelona | Sala C V.Park". */
+const BOOKING_PAGE_SALA = /Cines Verdi Barcelona \| (Sala [^<]+)</;
+/** At most 20 s however slow Admit One is: refreshes run this after collection, in TMDb's time. */
+const MAX_BOOKING_PAGES = 24;
+const BOOKING_PAGE_WORKERS = 6;
+const BOOKING_PAGE_TIMEOUT_MS = 5_000;
+
+/**
+ * SensaCine files Verdi Park's sessions under Verdi. Without fresh verdi listings to tell them
+ * apart (`preferOwnSource`), places SensaCine's sessions at Verdi by sala: as the previous refresh's
+ * films place them, else as the session's booking page names it. A session placed gets the verdi
+ * provider's booking URL, so the next refresh reads its sala back (`salaMapFromFilms`); one that
+ * can't be placed stays at Verdi.
+ */
+export async function placeSensacineVerdiSessions(
+  collection: Collection,
+  {
+    fetcher,
+    now,
+    registry,
+    log,
+    previousFilms,
+  }: PipelineContext & { previousFilms: readonly ScrapedFilm[] },
+): Promise<Collection> {
+  const verdiFresh = collection.providers.some(
+    ({ provider, source }) => provider === VERDI && source === "fresh",
+  );
+  if (verdiFresh || !registry.has("VP")) return collection;
+
+  const codeOf = ({ cinema, booking_url }: ScrapedShowing) =>
+    cinema === "Verdi" ? SENSACINE_LINK.exec(booking_url ?? "")?.[1] : undefined;
+  const salas = salaMapFromFilms(previousFilms);
+  const unknown = new Set<string>();
+  for (const { showings } of collection.films) {
+    for (const showing of showings) {
+      const code = codeOf(showing);
+      if (
+        code !== undefined &&
+        showing.sources?.includes(SENSACINE) === true &&
+        !salas.has(code) &&
+        Date.parse(showing.starts_at) > now.getTime()
+      ) {
+        unknown.add(code);
+      }
+    }
+  }
+  const asked = [...unknown].slice(0, MAX_BOOKING_PAGES);
+  let failed = 0;
+  await mapPool(asked, BOOKING_PAGE_WORKERS, async (code) => {
+    try {
+      const page = await getOk(fetcher, `${ADMIT_ONE_BASE}/seats/${code}/`, {
+        timeoutMs: BOOKING_PAGE_TIMEOUT_MS,
+      });
+      // An expired session redirects to a page without one.
+      const sala = BOOKING_PAGE_SALA.exec(page.text)?.[1];
+      if (sala === undefined) failed += 1;
+      else salas.set(code, sala.includes(VP_HALL) ? "VP" : "Verdi");
+    } catch {
+      failed += 1;
+    }
+  });
+
+  const place = (showing: ScrapedShowing): ScrapedShowing => {
+    const code = codeOf(showing);
+    const cinema = code === undefined ? undefined : salas.get(code);
+    if (code === undefined || cinema === undefined) return showing;
+    return { ...showing, cinema, booking_url: `${ADMIT_ONE_BASE}/seats/${code}/` };
+  };
+  let moved = 0;
+  const films = collection.films.map((film) => ({
+    ...film,
+    showings: film.showings.map((showing) => {
+      if (showing.sources?.includes(SENSACINE) !== true) return showing;
+      const placed = place(showing);
+      if (placed.cinema !== showing.cinema) moved += 1;
+      return placed;
+    }),
+  }));
+  log.info("sensacine_verdi_sessions_placed", {
+    moved_to_vp: moved,
+    booking_pages: asked.length,
+    booking_pages_failed: failed,
+    booking_pages_left: unknown.size - asked.length,
+  });
+  const snapshot = collection.snapshots[SENSACINE];
+  return {
+    ...collection,
+    films,
+    snapshots: {
+      ...collection.snapshots,
+      ...(snapshot && {
+        [SENSACINE]: {
+          ...snapshot,
+          films: snapshot.films.map((film) => ({ ...film, showings: film.showings.map(place) })),
+        },
+      }),
+    },
+  };
 }
 
 interface Session {
