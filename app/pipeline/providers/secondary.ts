@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import { NotConfiguredError } from "../errors.ts";
-import { getOk } from "../http.ts";
+import { type FetchResponse, getOk } from "../http.ts";
 import type { Logger } from "../log.ts";
 import {
   ADMIT_ONE_ENGLISH,
@@ -71,19 +71,19 @@ const Performance = z.looseObject({
 });
 
 /** The shops by id; throws `ProviderParseError` when the page has no readable payload. */
-export function extractShops(html: string): Record<string, unknown> {
-  const match = WINDOW_SHOPS.exec(html);
+export function extractShops(page: Pick<FetchResponse, "url" | "text">): Record<string, unknown> {
+  const match = WINDOW_SHOPS.exec(page.text);
   if (match?.[1] === undefined) {
-    throw new ProviderParseError("Could not find window.shops payload on listings page");
+    throw new ProviderParseError("Could not find window.shops payload on listings page", { page });
   }
   let payload: unknown;
   try {
     payload = JSON.parse(match[1]);
   } catch (error) {
-    throw new ProviderParseError("Could not decode shops payload", { cause: error });
+    throw new ProviderParseError("Could not decode shops payload", { cause: error, page });
   }
   const shops = z.record(z.string(), z.unknown()).safeParse(payload);
-  if (!shops.success) throw new ProviderParseError("Shops payload was not an object");
+  if (!shops.success) throw new ProviderParseError("Shops payload was not an object", { page });
   return shops.data;
 }
 
@@ -254,7 +254,7 @@ export function secondaryProvider(options: SecondaryOptions): Provider {
         throw new NotConfiguredError("SECONDARY_LISTINGS_URL is not set");
       }
       const page = await getOk(fetcher, options.listingsUrl, { timeoutMs: TIMEOUT_MS });
-      const shops = extractShops(page.text);
+      const shops = extractShops(page);
       const { films, cinemas } = parseShops(shops, registry, log);
       return {
         films: filmsOnly(films, SECONDARY, log),

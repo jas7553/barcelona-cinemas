@@ -13,6 +13,7 @@ const LISTINGS = "https://secondary.example.test/";
 
 const page = (shops: unknown): string =>
   `<script>window.shops = ${JSON.stringify(shops)};</script>`;
+const listing = (text: string) => ({ url: LISTINGS, text });
 
 const performance = {
   schedule_date: "20260329",
@@ -37,8 +38,10 @@ const aribau = (events: unknown[], extra: object = {}) => ({
 
 describe("extractShops", () => {
   it("fails on a page without the blob, or with one that is not JSON", () => {
-    expect(() => extractShops("<html></html>")).toThrow(ProviderParseError);
-    expect(() => extractShops("window.shops = {nope};")).toThrow("Could not decode shops payload");
+    expect(() => extractShops(listing("<html></html>"))).toThrow(ProviderParseError);
+    expect(() => extractShops(listing("window.shops = {nope};"))).toThrow(
+      "Could not decode shops payload",
+    );
   });
 });
 
@@ -56,7 +59,7 @@ describe("fillTemplate", () => {
 
 describe("parseShops", () => {
   const parse = (shops: object) =>
-    parseShops(extractShops(page(shops)), testRegistry, recordingLogger().log).films.map(
+    parseShops(extractShops(listing(page(shops))), testRegistry, recordingLogger().log).films.map(
       ({ film }) => film,
     );
 
@@ -115,9 +118,11 @@ describe("parseShops", () => {
   it("keeps each event's categories as its kinds", () => {
     const { films } = parseShops(
       extractShops(
-        page({
-          1: aribau([{ ...event("", ""), keywords: "Eventos,Opera y Ballet" }, event("", "")]),
-        }),
+        listing(
+          page({
+            1: aribau([{ ...event("", ""), keywords: "Eventos,Opera y Ballet" }, event("", "")]),
+          }),
+        ),
       ),
       testRegistry,
       recordingLogger().log,
@@ -136,7 +141,9 @@ describe("parseShops", () => {
   it("skips a shop it can't name, and logs the labels it was given", () => {
     const { log, events } = recordingLogger();
     const films = parseShops(
-      extractShops(page({ 1: { label: "NOWHERE", slug: "/x", events: [event("English", "")] } })),
+      extractShops(
+        listing(page({ 1: { label: "NOWHERE", slug: "/x", events: [event("English", "")] } })),
+      ),
       testRegistry,
       log,
     );
