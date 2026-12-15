@@ -400,6 +400,77 @@ describe("sensacineProvider", () => {
     expect(result.films.flatMap(({ showings }) => showings)).toHaveLength(3);
   });
 
+  describe("pages", () => {
+    const at = (title: string, totalPages?: number) =>
+      JSON.stringify({
+        results: [entry(title, ["ENGLISH"], { original: [showtime("2026-03-28T20:00:00")] })],
+        ...(totalPages !== undefined && {
+          pagination: { page: 1, totalPages, itemsPerPage: 10, totalItems: 10 * totalPages },
+        }),
+      });
+    const titles = (films: readonly { title: string }[]) => films.map(({ title }) => title);
+
+    it("reads every page a theatre-day says it has", async () => {
+      const { fetcher, requests } = stubFetcher({
+        [url("E1", "2026-03-28")]: at("One", 3),
+        [`${url("E1", "2026-03-28")}p-2/`]: at("Two", 3),
+        [`${url("E1", "2026-03-28")}p-3/`]: at("Three", 3),
+      });
+      const { log, events } = recordingLogger();
+      const { films } = await sensacineProvider({ ids: { Verdi: "E1" }, daysAhead: 1 }).fetch(
+        context(fetcher, { log }),
+      );
+      expect(titles(films)).toEqual(["One", "Two", "Three"]);
+      expect(requests).toHaveLength(3);
+      expect(events).toEqual([]);
+    });
+
+    it("asks for no more than its cap", async () => {
+      const pages = Object.fromEntries(
+        Array.from({ length: 12 }, (_, i) => [
+          `${url("E1", "2026-03-28")}${i === 0 ? "" : `p-${String(i + 1)}/`}`,
+          at(`Film ${String(i + 1)}`, 1000),
+        ]),
+      );
+      const { fetcher, requests } = stubFetcher(pages);
+      const { films } = await sensacineProvider({ ids: { Verdi: "E1" }, daysAhead: 1 }).fetch(
+        context(fetcher),
+      );
+      expect(requests).toHaveLength(10);
+      expect(films).toHaveLength(10);
+      const narrowed = stubFetcher(pages);
+      await sensacineProvider({ ids: { Verdi: "E1" }, daysAhead: 1, pagesPerDay: 1 }).fetch(
+        context(narrowed.fetcher),
+      );
+      expect(narrowed.requests).toHaveLength(1);
+    });
+
+    it("keeps a day's read pages past a lost one, and reports the day lost", async () => {
+      const { fetcher } = stubFetcher({
+        [url("E1", "2026-03-28")]: at("One", 2),
+        [`${url("E1", "2026-03-28")}p-2/`]: { status: 500 },
+        [url("E1", "2026-03-29")]: at("Next"),
+        [url("E1", "2026-03-30")]: at("Last"),
+      });
+      const { log, events } = recordingLogger();
+      const result = await sensacineProvider({ ids: { Verdi: "E1" }, daysAhead: 3 }).fetch(
+        context(fetcher, { log }),
+      );
+      expect(titles(result.films)).toEqual(["One", "Next", "Last"]);
+      expect(result.cinemas).toEqual({ Verdi: { lost_from: "2026-03-28" } });
+      expect(events.find(({ event }) => event === "sensacine_page_failed")?.fields).toMatchObject({
+        date: "2026-03-28",
+        error: `HttpError: HTTP 500 from ${url("E1", "2026-03-28")}p-2/`,
+      });
+      expect(events.find(({ event }) => event === "provider_partial_failure")?.fields).toEqual({
+        provider: "sensacine",
+        kind: "pages",
+        failed_count: 1,
+        total_count: 4,
+      });
+    });
+  });
+
   it("winding down, stops asking and reports a cinema only through the day before the first unread", async () => {
     const at = (date: string) =>
       JSON.stringify({
