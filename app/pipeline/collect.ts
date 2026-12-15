@@ -7,6 +7,7 @@ import { addDays } from "../shared/madrid.ts";
 import type { CinemaStatus } from "./document.ts";
 import { errorMessage, FetchError, HttpError, isRetryable, NotConfiguredError } from "./errors.ts";
 import type { LogFields } from "./log.ts";
+import { ProviderParseError } from "./providers/support.ts";
 import { countShowings } from "./reconcile.ts";
 import type { CinemaRegistry } from "./registry.ts";
 import type {
@@ -66,6 +67,8 @@ interface Failure {
   error: string;
   http_status?: number;
   host?: string;
+  /** The page it couldn't read was SiteGround's bot challenge. */
+  challenge?: true;
 }
 
 type Fallback =
@@ -141,6 +144,10 @@ function errorFields(error: unknown, { secretUrls = false }: Provider): Omit<Fai
     return { ...fields, http_status: error.status, ...host(error.url) };
   }
   if (error instanceof FetchError) return { ...fields, ...host(error.url) };
+  if (error instanceof ProviderParseError && error.page !== undefined) {
+    const { url, text } = error.page;
+    return { ...fields, ...host(url), ...(text.includes("sgcaptcha") && { challenge: true }) };
+  }
   return fields;
 }
 

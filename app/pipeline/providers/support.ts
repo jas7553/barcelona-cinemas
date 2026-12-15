@@ -4,6 +4,7 @@
  */
 import { addDays, cinemaDay } from "../../shared/madrid.ts";
 import { isEvent } from "../events.ts";
+import type { FetchResponse } from "../http.ts";
 import type { Logger } from "../log.ts";
 import { showingStart } from "../normalize.ts";
 import type {
@@ -18,6 +19,16 @@ import type {
 /** A source's page did not have the shape the provider reads. */
 export class ProviderParseError extends Error {
   override readonly name = "ProviderParseError";
+  /** The response it read, for diagnostics. */
+  readonly page: Pick<FetchResponse, "url" | "text"> | undefined;
+
+  constructor(
+    message: string,
+    options: ErrorOptions & { page?: Pick<FetchResponse, "url" | "text"> } = {},
+  ) {
+    super(message, options);
+    this.page = options.page;
+  }
 }
 
 /** `fn` over `items`, at most `limit` at a time; results in the order of `items`. */

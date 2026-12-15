@@ -9,7 +9,7 @@ import { z } from "zod";
 import { cinemaDay } from "../../shared/madrid.ts";
 import { reportPartialFailure } from "../errors.ts";
 import { isEvent } from "../events.ts";
-import { getOk } from "../http.ts";
+import { type FetchResponse, getOk } from "../http.ts";
 import { normalizeSubtitleLang, scrapedFilm, showingStart } from "../normalize.ts";
 import { reconcile } from "../reconcile.ts";
 import type { Provider, ScrapedFilm, ScrapedShowing, VersionAudio } from "../types.ts";
@@ -80,15 +80,15 @@ const Halls = z.looseObject({
   }),
 });
 
-function parseJson<T>(body: string, schema: z.ZodType<T>, what: string): T {
+function parseJson<T>(page: FetchResponse, schema: z.ZodType<T>, what: string): T {
   let json: unknown;
   try {
-    json = JSON.parse(body);
+    json = JSON.parse(page.text);
   } catch (error) {
-    throw new ProviderParseError(`${what} is not JSON`, { cause: error });
+    throw new ProviderParseError(`${what} is not JSON`, { cause: error, page });
   }
   const parsed = schema.safeParse(json);
-  if (!parsed.success) throw new ProviderParseError(`${what} has an unexpected shape`);
+  if (!parsed.success) throw new ProviderParseError(`${what} has an unexpected shape`, { page });
   return parsed.data;
 }
 
@@ -201,7 +201,7 @@ export function verdiProvider(): Provider {
       });
       let unreadableEvents = 0;
       let unreadablePerformances = 0;
-      const read = parseJson(entry.text, Events, "get-events").result.flatMap((raw) => {
+      const read = parseJson(entry, Events, "get-events").result.flatMap((raw) => {
         const event = Event.safeParse(raw);
         const title = event.success ? event.data.title_locale_name?.trim() : undefined;
         if (!event.success || !title) {
@@ -250,7 +250,7 @@ export function verdiProvider(): Provider {
             `${VERDI_BASE}/api/get-event-by-imdbid/${encodeURIComponent(imdbid)}`,
             { timeoutMs: LOOKUP_TIMEOUT_MS },
           );
-          const halls = parseJson(response.text, Halls, "get-event-by-imdbid");
+          const halls = parseJson(response, Halls, "get-event-by-imdbid");
           for (const { performances } of halls.result.events) {
             for (const { performance_code: code, hall_name: hall } of performances) {
               if (code && hall) salas.set(code, hall.includes(VP_HALL) ? "VP" : "Verdi");

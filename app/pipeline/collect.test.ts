@@ -190,6 +190,28 @@ describe("collect: retry", () => {
     expect(find("provider_retry")).toEqual([]);
   });
 
+  it("names the host of a page it couldn't read, and flags a bot challenge", async () => {
+    const challenge = `<meta http-equiv="refresh" content="0;/.well-known/sgcaptcha/?r=%2F">`;
+    const page = { url: "https://barcelona.cines-verdi.com/api/get-events", text: challenge };
+    const verdi = provider("verdi", [new ProviderParseError("get-events is not JSON", { page })]);
+    const secret = {
+      ...provider("secondary", [new ProviderParseError("no payload", { page })]),
+      secretUrls: true,
+    };
+
+    const { providers, find } = await run([verdi, secret, healthy()]);
+
+    expect(find("collection_failure")).toEqual([
+      expect.objectContaining({
+        provider: "verdi",
+        host: "barcelona.cines-verdi.com",
+        challenge: true,
+      }),
+      expect.objectContaining({ provider: "secondary", challenge: true }),
+    ]);
+    expect(providers[1]?.failure).not.toHaveProperty("host");
+  });
+
   it("doesn't retry a provider that isn't configured", async () => {
     const feed = provider("english_cinema_bcn", [
       new NotConfiguredError("LISTINGS_FEED_URL is not set"),
