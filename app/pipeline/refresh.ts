@@ -18,6 +18,7 @@ import {
   type RetryPolicy,
   type Timer,
 } from "./collect.ts";
+import { placeSensacineVerdiSessions } from "./providers/verdi.ts";
 import { countShowings, reconcile } from "./reconcile.ts";
 import {
   enrichIfKeyed,
@@ -91,20 +92,20 @@ export async function collectAndEnrich(
 ): Promise<Refreshed> {
   const started = timer.now();
   const previousFilms = Object.values(previousSnapshots).flatMap(({ films }) => films);
-  const collection = await collect(
-    providers,
-    {
-      ...ctx,
-      ...(providerFetcher && { fetcher: providerFetcher }),
-      ...(archive && { archive }),
-      previousFilms,
-    },
-    {
+  const providerCtx = {
+    ...ctx,
+    ...(providerFetcher && { fetcher: providerFetcher }),
+    ...(archive && { archive }),
+    previousFilms,
+  };
+  const collection = await placeSensacineVerdiSessions(
+    await collect(providers, providerCtx, {
       previousSnapshots,
       timer,
       ...(retry && { retry }),
       deadlineMs: collectionDeadlineMs,
-    },
+    }),
+    providerCtx,
   );
   const collected = reconcile(collection.films, ctx.log);
   const reports = collection.providers;

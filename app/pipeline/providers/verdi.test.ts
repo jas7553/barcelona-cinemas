@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { HttpError, PartialFetchError } from "../errors.ts";
-import type { ScrapedFilm } from "../types.ts";
+import type { Collection, ProviderReport } from "../collect.ts";
+import type { ScrapedFilm, ScrapedShowing } from "../types.ts";
 import { context, recordingLogger, stubFetcher, TIMEOUT, type Page } from "./testFetcher.ts";
 import { ProviderParseError } from "./support.ts";
-import { salaMapFromFilms, verdiProvider } from "./verdi.ts";
+import { placeSensacineVerdiSessions, salaMapFromFilms, verdiProvider } from "./verdi.ts";
 
 const API = "https://barcelona.cines-verdi.com/api";
 const EVENTS = `${API}/get-events`;
@@ -388,5 +389,119 @@ describe("salaMapFromFilms", () => {
         ]),
       ]).size,
     ).toBe(0);
+  });
+});
+
+describe("placeSensacineVerdiSessions", () => {
+  const LATER = "2026-03-28T20:00+01:00";
+  const bookingPage = (sala: string) =>
+    `<p class="font-display text-sm">Cines Verdi Barcelona | ${sala}</p>`;
+  const listed = (code: string, starts_at = LATER, sources = ["sensacine"]): ScrapedShowing => ({
+    cinema: "Verdi",
+    starts_at,
+    version: "original",
+    booking_url: `${SEATS}/${code}`,
+    sources,
+  });
+  const report = (provider: string, source: ProviderReport["source"]): ProviderReport => ({
+    provider,
+    source,
+    attempts: 1,
+    duration_ms: 0,
+    film_count: 0,
+    showing_count: 0,
+  });
+  const collection = (showings: ScrapedShowing[], verdi: ProviderReport["source"]): Collection => ({
+    films: [{ title: "Film", showings }],
+    snapshots: {
+      sensacine: {
+        fetched_at: "2026-03-28T09:00:00.000Z",
+        films: [{ title: "Film", showings }],
+      },
+    },
+    providers: [report("verdi", verdi), report("sensacine", "fresh")],
+    cinemaStatus: new Map(),
+  });
+  const place = async (
+    input: Collection,
+    pages: Record<string, Page>,
+    previousFilms: ScrapedFilm[] = [],
+  ) => {
+    const { fetcher, requests } = stubFetcher(pages);
+    const placed = await placeSensacineVerdiSessions(input, context(fetcher, { previousFilms }));
+    const at = (films: readonly ScrapedFilm[]) =>
+      films.flatMap(({ showings }) =>
+        showings.map(({ cinema, booking_url }) => [cinema, booking_url]),
+      );
+    return {
+      films: at(placed.films),
+      snapshot: at(placed.snapshots["sensacine"]?.films ?? []),
+      requests: requests.map(({ url }) => url),
+    };
+  };
+
+  it("leaves SensaCine's sessions to the verdi provider's fresh listings", async () => {
+    const input = collection([listed("100")], "fresh");
+    const { fetcher, requests } = stubFetcher({});
+    expect(await placeSensacineVerdiSessions(input, context(fetcher))).toBe(input);
+    expect(requests).toEqual([]);
+  });
+
+  it("without them, places each session by the sala its booking page names", async () => {
+    const { films, snapshot, requests } = await place(
+      collection([listed("100"), listed("101")], "none"),
+      {
+        [`${SEATS}/100/`]: bookingPage("Sala C V.Park"),
+        [`${SEATS}/101/`]: bookingPage("Sala 3"),
+      },
+    );
+    const placed = [
+      ["VP", `${SEATS}/100/`],
+      ["Verdi", `${SEATS}/101/`],
+    ];
+    expect(films).toEqual(placed);
+    expect(snapshot).toEqual(placed);
+    expect(requests.sort()).toEqual([`${SEATS}/100/`, `${SEATS}/101/`]);
+  });
+
+  it("asks for no page of a session the previous refresh's films place", async () => {
+    const previous: ScrapedFilm = {
+      title: "Film",
+      showings: [{ ...listed("100"), cinema: "VP", booking_url: `${SEATS}/100/` }],
+    };
+    const { films, requests } = await place(collection([listed("100")], "fallback"), {}, [
+      previous,
+    ]);
+    expect(films).toEqual([["VP", `${SEATS}/100/`]]);
+    expect(requests).toEqual([]);
+  });
+
+  it("keeps at Verdi, to ask again next time, a session whose page names no sala or fails", async () => {
+    const { films, snapshot } = await place(collection([listed("100"), listed("101")], "none"), {
+      [`${SEATS}/100/`]: "<p>Sessió no seleccionada o expirada.</p>",
+    });
+    const unplaced = [
+      ["Verdi", `${SEATS}/100`],
+      ["Verdi", `${SEATS}/101`],
+    ];
+    expect(films).toEqual(unplaced);
+    expect(snapshot).toEqual(unplaced);
+  });
+
+  it("asks for no started session, nor another source's", async () => {
+    const { requests } = await place(
+      collection(
+        [listed("100", "2026-03-28T09:00+01:00"), listed("101", LATER, ["english_cinema_bcn"])],
+        "none",
+      ),
+      {},
+    );
+    expect(requests).toEqual([]);
+  });
+
+  it("asks for at most 24 pages a refresh", async () => {
+    const showings = Array.from({ length: 30 }, (_, i) => listed(String(100 + i)));
+    const { requests } = await place(collection(showings, "none"), {});
+    expect(requests).toHaveLength(24);
   });
 });
