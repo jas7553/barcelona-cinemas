@@ -72,7 +72,7 @@ describe("loadRegistry", () => {
 
   it("lists only the cinemas no full-programme source covers as English-only", () => {
     const englishOnly = [...loadRegistry()].filter(([, c]) => c.coverage === "english_only");
-    expect(englishOnly.map(([key]) => key).sort()).toEqual(["EspaiTexas", "FdC", "Maquinista"]);
+    expect(englishOnly.map(([key]) => key).sort()).toEqual(["FdC", "Maquinista"]);
   });
 
   it("gives every cinema its own Google place_id", () => {

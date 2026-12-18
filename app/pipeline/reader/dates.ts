@@ -49,6 +49,12 @@ export function parseDateText(text: string, today: string): string | undefined {
   if (stamp) return valid(iso(Number(stamp[1]), Number(stamp[2]), Number(stamp[3])));
   const isoDate = /\b\d{4}-\d{2}-\d{2}\b/.exec(text);
   if (isoDate) return valid(isoDate[0]);
+  // Day first, as Spanish and Catalan sites write it: "19/12/26".
+  const numeric = /\b(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})\b/.exec(text);
+  if (numeric) {
+    const [, day = "", month = "", year = ""] = numeric;
+    return valid(iso(Number(year.length === 2 ? `20${year}` : year), Number(month), Number(day)));
+  }
 
   const folded = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   for (const [word, offset] of Object.entries(RELATIVE)) {
@@ -94,6 +100,7 @@ export function pageDates(page: string, today: string): Set<string> {
   const candidates = [
     ...folded.matchAll(/\b\d{8}(?:\d{4}|\d{6})?\b/g),
     ...folded.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g),
+    ...folded.matchAll(/\b\d{1,2}\/\d{1,2}\/(?:\d{4}|\d{2})\b/g),
     ...folded.matchAll(/\b\d{1,2}(?:\s+de)?\s+[a-z]{2,}\.?(?:\s+(?:de\s+)?\d{4})?/g),
     ...folded.matchAll(/\b[a-z]{3,}\.?\s+\d{1,2}\b(?:,?\s+\d{4})?/g),
   ];
