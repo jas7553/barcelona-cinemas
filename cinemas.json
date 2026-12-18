@@ -324,7 +324,7 @@
     "description": "Neighborhood cinema and theater",
     "address": "Carrer de Bailèn, 205",
     "website_url": "https://espaitexas.cat/",
-    "coverage": "full",
+    "coverage": "english_only",
     "maps_url": "https://maps.google.com/?q=Espai+Texas,+Carrer+de+Bailèn+205,+Barcelona",
     "lat": 41.40204,
     "lng": 2.16368,
