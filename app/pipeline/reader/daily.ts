@@ -1,12 +1,13 @@
 /**
- * The model reader across a refresh: a page is read once a cinema day, and again whenever it gains a
- * showtime; otherwise the refresh reuses its reading, minus the showtimes that have started or left
- * the page. A reading with problems, or a page the model couldn't read, falls back to the page's
+ * The model reader across a refresh: a page is read once a cinema day, and again at the afternoon
+ * refresh if it has gained a showtime since; otherwise the refresh reuses its reading, minus the
+ * showtimes that have started or left the page. Showtimes a page gains at other refreshes wait for
+ * the afternoon one, or the next day's read: re-reads were over half the reader's cost. A reading with problems, or a page the model couldn't read, falls back to the page's
  * last clean reading.
  */
 import { load } from "cheerio";
 import { createHash } from "node:crypto";
-import { cinemaDay } from "../../shared/madrid.ts";
+import { cinemaDay, madridWallClock } from "../../shared/madrid.ts";
 import { MAX_FAILED_SHARE } from "../errors.ts";
 import type { Logger } from "../log.ts";
 import { showingStart } from "../normalize.ts";
@@ -93,7 +94,14 @@ function withoutLost(
   const hashes = page.map(({ hash }) => hash);
   const lost = (reading.showtimes?.length ?? 0) - hashes.length;
   if (lost === 0) return reading;
-  const showings = reading.showings.filter((showing) =>
+  const showings = stillListed(reading, page);
+  if (reading.showings.length - showings.length > lost) return undefined;
+  return { ...reading, showtimes: hashes, showings };
+}
+
+/** The reading's showings that some showtime on the page still matches. */
+const stillListed = (reading: StoredReading, page: readonly PageShowtime[]): PageShowing[] =>
+  reading.showings.filter((showing) =>
     page.some(
       ({ heading, time, date }) =>
         time === showing.time &&
@@ -101,9 +109,12 @@ function withoutLost(
         (date === undefined || date === showing.date),
     ),
   );
-  if (reading.showings.length - showings.length > lost) return undefined;
-  return { ...reading, showtimes: hashes, showings };
-}
+
+/**
+ * Whether a refresh at `now` reads again a page that gained showtimes since today's reading: only
+ * the scheduled 17:00 Madrid one (template.yaml's RefreshSchedule).
+ */
+const rereads = (now: Date): boolean => madridWallClock(now).time.startsWith("17:");
 
 /** What a refresh's pages gave: its own reading, a reused one, or none. */
 interface UsedReading {
@@ -118,6 +129,8 @@ interface ReaderSummary {
   read: number;
   /** Today's clean reading, reused: the page has gained no showtime since. */
   reused: number;
+  /** Today's reading, reused though the page gained showtimes: this refresh doesn't read again. */
+  deferred: number;
   /** Read twice because the first reading failed a check. */
   retried: number;
   /** Read with problems left after the retry. */
@@ -172,7 +185,7 @@ const used = (reading: StoredReading, now: Date): UsedReading => {
 };
 
 type Outcome =
-  | { kind: "reused"; reading: StoredReading }
+  | { kind: "reused"; reading: StoredReading; deferred?: true }
   | { kind: "read"; reading: Awaited<ReturnType<typeof readPage>> }
   | { kind: "error"; error: unknown }
   | { kind: "skipped" };
@@ -187,15 +200,22 @@ export async function readDaily(
   const today = cinemaDay(now);
   const found = pages.map(({ html }) => pageShowtimes(html, today));
   const showtimes = found.map((page) => page.map(({ hash }) => hash));
-  const outcomes: (Outcome | undefined)[] = pages.map(({ url }, index) => {
+  const reread = rereads(now);
+  const outcomes: (Outcome | undefined)[] = pages.map(({ url }, index): Outcome | undefined => {
     const stored = previous[readingKey(url)];
-    const kept =
-      stored?.day === today &&
-      stored.showtimes !== undefined &&
-      nothingGained(showtimes[index] ?? [], stored.showtimes)
-        ? withoutLost(stored, found[index] ?? [])
-        : undefined;
-    return kept && { kind: "reused", reading: kept };
+    if (stored?.day !== today || stored.showtimes === undefined) return undefined;
+    const page = found[index] ?? [];
+    if (nothingGained(showtimes[index] ?? [], stored.showtimes)) {
+      const kept = withoutLost(stored, page);
+      return kept && { kind: "reused", reading: kept };
+    }
+    if (reread) return undefined;
+    // Its read hashes stay, so the afternoon refresh still sees the gain.
+    return {
+      kind: "reused",
+      reading: { ...stored, showings: stillListed(stored, page) },
+      deferred: true,
+    };
   });
   const replies: unknown[][][] = pages.map(() => []);
   const toRead = pages.flatMap((page, index) => (outcomes[index] ? [] : [{ ...page, index }]));
@@ -231,6 +251,7 @@ export async function readDaily(
     pages: pages.length,
     read: 0,
     reused: 0,
+    deferred: 0,
     retried: 0,
     unresolved: 0,
     errors: 0,
@@ -245,7 +266,8 @@ export async function readDaily(
     const last = previous[key];
     const outcome = outcomes[index] ?? { kind: "skipped" };
     if (outcome.kind === "reused") {
-      summary.reused += 1;
+      if (outcome.deferred) summary.deferred += 1;
+      else summary.reused += 1;
       stored[key] = outcome.reading;
       return used(outcome.reading, now);
     }

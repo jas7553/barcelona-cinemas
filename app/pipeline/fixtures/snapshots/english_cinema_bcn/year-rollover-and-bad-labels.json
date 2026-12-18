@@ -50,6 +50,7 @@
       "pages": 1,
       "read": 1,
       "reused": 0,
+      "deferred": 0,
       "retried": 1,
       "unresolved": 1,
       "errors": 0,

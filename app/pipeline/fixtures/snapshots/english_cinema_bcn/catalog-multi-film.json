@@ -68,6 +68,7 @@
       "pages": 3,
       "read": 3,
       "reused": 0,
+      "deferred": 0,
       "retried": 0,
       "unresolved": 0,
       "errors": 0,

@@ -15,7 +15,7 @@ The terms the code uses. Rules live in the file named with each term. The spec i
 
 ## Sources
 
-- **Page reader.** The Bedrock model that reads the English feed's film pages into showings, which are published as read; there is no parser behind it. A page is read once a cinema day and again when it gains a showtime; otherwise its stored reading is reused, minus showtimes that have started or left the page. A page it can't read keeps its last reading, and past a quarter of pages failed the source falls back to its last snapshot (`app/pipeline/reader/daily.ts`, `app/pipeline/providers/englishCinemaBcn.ts`).
+- **Page reader.** The Bedrock model that reads the English feed's film pages into showings, which are published as read; there is no parser behind it. A page is read once a cinema day and again at the 17:00 refresh if it has gained a showtime; otherwise its stored reading is reused, minus showtimes that have started or left the page. A page it can't read keeps its last reading, and past a quarter of pages failed the source falls back to its last snapshot (`app/pipeline/reader/daily.ts`, `app/pipeline/providers/englishCinemaBcn.ts`).
 - **Unrecognized cinema.** A cinema name a source gives that the registry's aliases neither know nor drop. Its showings are left out and the refresh warns `unrecognized_cinema_names` (`app/pipeline/registry.ts`).
 
 ## Language
