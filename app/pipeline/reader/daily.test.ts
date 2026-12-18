@@ -7,6 +7,9 @@ import type { Converse } from "./reader.ts";
 // 10:00 in Madrid on 2026-11-28.
 const NOW = new Date("2026-11-28T09:00:00Z");
 const TODAY = "2026-11-28";
+// The refreshes at 22:00 and 17:00 in Madrid.
+const LATE = new Date("2026-11-28T21:00:00Z");
+const AFTERNOON = new Date("2026-11-28T16:00:00Z");
 
 const page = (url: string, times: readonly string[]) => ({
   url,
@@ -98,8 +101,8 @@ describe("readDaily", () => {
   });
 
   describe("a page changed since today's reading", () => {
-    /** Read at 10:00 Madrid, then the changed page at 22:00. */
-    async function reread(before: string, after: string) {
+    /** Read at 10:00 Madrid, then the changed page at 22:00 or `now`. */
+    async function reread(before: string, after: string, now = LATE) {
       const first = await readDaily(
         [{ url: "u", html: before }],
         options(model().converse).options,
@@ -107,7 +110,7 @@ describe("readDaily", () => {
       const late = model();
       const result = await readDaily([{ url: "u", html: after }], {
         ...options(late.converse, first.stored).options,
-        now: new Date("2026-11-28T21:00:00Z"),
+        now,
       });
       return { calls: late.calls(), result, first };
     }
@@ -166,12 +169,37 @@ describe("readDaily", () => {
       expect(times(result.pages[0])).toEqual(["23:00"]);
     });
 
-    it("reads the page again when it gained a showtime, even at the last refresh", async () => {
+    it("reads the page again when it gained a showtime, at the 17:00 refresh", async () => {
       const { calls, result } = await reread(
         html("", at("Verdi", "22:30")),
         html("", at("Verdi", "22:30"), at("Verdi", "23:00")),
+        AFTERNOON,
       );
       expect(calls).toBe(1);
+      expect(times(result.pages[0])).toEqual(["22:30", "23:00"]);
+    });
+
+    it("defers a gained showtime to the 17:00 refresh, still dropping one that left", async () => {
+      const before = html("", at("Verdi", "20:00"), at("Verdi", "22:30"));
+      const after = html("", at("Verdi", "22:30"), at("Verdi", "23:00"));
+      const first = await readDaily(
+        [{ url: "u", html: before }],
+        options(model().converse).options,
+      );
+      const noon = model();
+      const deferred = await readDaily([{ url: "u", html: after }], {
+        ...options(noon.converse, first.stored).options,
+        now: new Date("2026-11-28T11:00:00Z"),
+      });
+      expect(noon.calls()).toBe(0);
+      expect(times(deferred.pages[0])).toEqual(["22:30"]);
+      expect(deferred.summary).toMatchObject({ read: 0, reused: 0, deferred: 1 });
+      const afternoon = model();
+      const result = await readDaily([{ url: "u", html: after }], {
+        ...options(afternoon.converse, deferred.stored).options,
+        now: AFTERNOON,
+      });
+      expect(afternoon.calls()).toBe(1);
       expect(times(result.pages[0])).toEqual(["22:30", "23:00"]);
     });
 
@@ -179,6 +207,7 @@ describe("readDaily", () => {
       const { calls } = await reread(
         html("", "<p>Sala 2<br>20:00</p>"),
         html("", "<p>Sala 2<br>20:00</p>", "<p>Sala 2<br>22:00</p>"),
+        AFTERNOON,
       );
       expect(calls).toBe(1);
     });
@@ -187,6 +216,7 @@ describe("readDaily", () => {
       const { calls } = await reread(
         html("", at("Verdi", "22:30")),
         html("", at("Arenas", "22:30")),
+        AFTERNOON,
       );
       expect(calls).toBe(1);
     });
