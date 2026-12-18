@@ -6,6 +6,7 @@ import { errorMessage } from "./errors.ts";
 import { liveFetcher, type Fetcher } from "./http.ts";
 import type { Logger } from "./log.ts";
 import { englishCinemaBcnProvider } from "./providers/englishCinemaBcn.ts";
+import { espaiTexasProvider } from "./providers/espaiTexas.ts";
 import { secondaryProvider } from "./providers/secondary.ts";
 import { sensacineProvider, type SensacineOptions } from "./providers/sensacine.ts";
 import { verdiProvider } from "./providers/verdi.ts";
@@ -23,7 +24,7 @@ export interface SourceConfig {
   tmdbApiKey?: string;
   /** Narrows SensaCine to the pages a recording holds. */
   sensacine?: SensacineOptions;
-  /** The page reader's model, which reads the English feed's pages. */
+  /** The page reader's model, which reads the English feed's and Espai Texas's pages. */
   converse?: Converse;
 }
 
@@ -69,6 +70,7 @@ export const liveSources: LiveSources = {
     (config) => secondaryProvider({ listingsUrl: config.secondaryListingsUrl }),
     () => verdiProvider(),
     (config) => sensacineProvider(config.sensacine),
+    (config) => espaiTexasProvider({ converse: config.converse }),
   ],
   enrich: async (films, ctx, { tmdbApiKey }) =>
     (await enrichIfKeyed(films, ctx, { apiKey: tmdbApiKey })).films,

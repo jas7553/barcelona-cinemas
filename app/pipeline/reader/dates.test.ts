@@ -7,6 +7,8 @@ describe("parseDateText", () => {
   it.each([
     ["20261129202000", "2026-11-29"],
     ["2026-12-01", "2026-12-01"],
+    ["Dissabte 19/12/26", "2026-12-19"],
+    ["2/1/2027", "2027-01-02"],
     ["Sun 29 Nov", "2026-11-29"],
     ["Tue Dec 1", "2026-12-01"],
     ["Thursday Thu · Dec 3", "2026-12-03"],
@@ -31,6 +33,7 @@ describe("parseDateText", () => {
     "Tonight",
     "Tue",
     "31 Nov 2026",
+    "31/11/26",
     "Sala 3",
     "Martes 15",
     "Mié 9",
@@ -45,8 +48,14 @@ describe("parseDateText", () => {
 
 describe("pageDates", () => {
   it("finds the dates a page shows in any form", () => {
-    const page = "dissabte 28 de novembre … Thu · Dec 3 … x-show=\"!ispast('20261204180000')\"";
-    expect([...pageDates(page, TODAY)].sort()).toEqual(["2026-11-28", "2026-12-03", "2026-12-04"]);
+    const page =
+      "dissabte 28 de novembre … Thu · Dec 3 … x-show=\"!ispast('20261204180000')\" … 05/12/26";
+    expect([...pageDates(page, TODAY)].sort()).toEqual([
+      "2026-11-28",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-05",
+    ]);
   });
 
   it("doesn't take a number and a word for a date", () => {

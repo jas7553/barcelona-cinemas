@@ -1,5 +1,5 @@
 /**
- * What the four providers share: their failure type, a bounded-concurrency map, showing assembly,
+ * What the providers share: their failure type, a bounded-concurrency map, showing assembly,
  * and what they report beyond their films.
  */
 import { addDays, cinemaDay } from "../../shared/madrid.ts";
