@@ -54,6 +54,19 @@ describe("espaiTexasProvider", () => {
     expect(result.cinemas).toEqual({ EspaiTexas: { published_through: "2026-03-28" } });
   });
 
+  it("reads a session whose date the model writes before its time", async () => {
+    const { fetcher } = stubFetcher({
+      [PROGRAMME]: card("ROSE", FILM, "/ VOSC"),
+      [FILM]: filmPage(session("28/03/26", "18:30")),
+    });
+    const { films } = await espaiTexasProvider({
+      converse: reply(["28/03/26 - 29/03/26", ["Dissabte 28/03/26 18:30 L0"]]),
+    }).fetch(context(fetcher));
+    expect(films[0]?.showings.map(({ starts_at }) => starts_at)).toEqual([
+      "2026-03-28T18:30+01:00",
+    ]);
+  });
+
   it("skips a card with no dates without fetching its page or asking the model", async () => {
     const converse = reply();
     const { fetcher, requests } = stubFetcher({

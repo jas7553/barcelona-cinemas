@@ -186,6 +186,16 @@ interface Page {
   showtimes: number;
 }
 
+/** A date the page shows, though maybe rewritten ("2026-11-29" for "Sun 29 Nov"). */
+function readDate(text: string, page: Page): { date?: string; issue?: string } {
+  const date = parseDateText(text, page.today);
+  if (date === undefined) return { issue: `can't read the date "${text}"` };
+  if (!onPage(page.text, text) && !page.dates.has(date)) {
+    return { date, issue: `"${text}" isn't on the page` };
+  }
+  return { date };
+}
+
 /** One reply's showings, keeping those that pass every check. */
 function check(input: unknown, page: Page, checks: PageChecks): Checked {
   const parsed = z
@@ -209,20 +219,20 @@ function check(input: unknown, page: Page, checks: PageChecks): Checked {
       ...(cinema !== "" && !onPage(page.text, cinema) ? [`"${cinema}" isn't on the page`] : []),
       ...(checks.knownCinema && !checks.knownCinema(cinema) ? [`unknown cinema "${cinema}"`] : []),
     ];
-    const date = parseDateText(dateText, page.today);
-    // A date may be rewritten ("2026-11-29" for "Sun 29 Nov"), as long as the page shows it.
-    if (date === undefined) groupIssues.push(`can't read the date "${dateText}"`);
-    else if (!onPage(page.text, dateText) && !page.dates.has(date))
-      groupIssues.push(`"${dateText}" isn't on the page`);
+    const groupDate = readDate(dateText, page);
     for (const entry of group.data.times) {
       const where = [cinema, dateText, `"${entry}"`].filter((part) => part !== "").join(" ");
-      const time = /^(\d{1,2})[:.h](\d{2})(?:\s*h\b)?\s*(.*)$/i.exec(decode(entry).trim());
-      if (time === null) {
+      const time = /^(.*?)\s*\b(\d{1,2})[:.h](\d{2})(?:\s*h\b)?\s*(.*)$/i.exec(
+        decode(entry).trim(),
+      );
+      const [, before = "", hours = "", minutes = "", rest = ""] = time ?? [];
+      // The model sometimes writes the showing's own date before its time.
+      const { date, issue } = before === "" ? groupDate : readDate(before, page);
+      if (time === null || (before !== "" && date === undefined)) {
         entries += 1;
         problems.push(`${where}: can't read the time`);
         continue;
       }
-      const [, hours = "", minutes = "", rest = ""] = time;
       const hhmm = `${hours.padStart(2, "0")}:${minutes}`;
       const words = rest.split(/\s+/).filter((word) => word !== "");
       const refs = words.filter((word) => /^L\d+$/.test(word));
@@ -230,6 +240,7 @@ function check(input: unknown, page: Page, checks: PageChecks): Checked {
       const labels = words.filter((word) => !/^L\d+$/.test(word));
       const issues = [
         ...groupIssues,
+        ...(issue === undefined ? [] : [issue]),
         ...[`${hours}:${minutes}`, ...labels]
           .filter(
             (value) => !onPage(page.text, value) && !onPage(page.text, value.replace(":", ".")),
