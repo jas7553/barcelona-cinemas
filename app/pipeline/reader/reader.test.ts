@@ -64,6 +64,38 @@ describe("readPage", () => {
     expect(sent[0]).not.toContain("tickets.test");
   });
 
+  it("takes a date written before the time over the group's", async () => {
+    const page = `<h1>Rose</h1><div>18/12/26 - 23/12/26</div>
+<a href="https://tickets.test/1"><div>Dissabte</div><div>19/12/26</div><div>21:00</div></a>
+<a href="https://tickets.test/2"><div>Diumenge</div><div>20/12/26</div><div>18:30</div></a>`;
+    const { converse } = model({
+      title: "Rose",
+      groups: [
+        {
+          cinema: "",
+          date: "18/12/26 - 23/12/26",
+          times: ["Dissabte 19/12/26 21:00 L0", "20/12/26 18:30 L1"],
+        },
+      ],
+    });
+    const reading = await readPage(converse, page, "2026-12-19");
+    expect(reading.problems).toEqual([]);
+    expect(reading.showings.map(({ date, time }) => [date, time])).toEqual([
+      ["2026-12-19", "21:00"],
+      ["2026-12-20", "18:30"],
+    ]);
+  });
+
+  it.each([
+    ["words that aren't a date", "Sala 3 20:20 L0", "can't read the time"],
+    ["a date the page doesn't show", "dilluns 30 de novembre 20:20 L0", "isn't on the page"],
+  ])("leaves out a showtime with %s before it", async (_, entry, problem) => {
+    const { converse } = model(reply(entry, "22:25 L1"));
+    const reading = await readPage(converse, PAGE, TODAY);
+    expect(reading.showings.map(({ time }) => time)).toEqual(["22:25"]);
+    expect(reading.problems.join("; ")).toContain(problem);
+  });
+
   it("leaves out a showtime the page doesn't show and asks again, naming it", async () => {
     const { converse, sent } = model(
       reply("20:20 L0", "22:25 L1", "23:59 L1"),
