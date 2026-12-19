@@ -102,6 +102,8 @@ export function bedrockConverse(client: BedrockRuntimeClient, modelId = READER_M
         system: [{ text: system }],
         messages,
         inferenceConfig: { temperature: 0, maxTokens: 10_000 },
+        // About half the standard price, for slower replies.
+        serviceTier: { type: "flex" },
         toolConfig: {
           tools: [
             {
